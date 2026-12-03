@@ -81,6 +81,64 @@ window.openSpotify = () => {
   window.open('https://open.spotify.com/', '_blank', 'noopener');
 };
 
+/* ----- Mise à jour de l'appli -----
+   Quand une nouvelle version est publiée, le téléphone la télécharge en arrière-plan,
+   puis un bandeau « Nouvelle version » propose de l'installer d'un geste. */
+K.update = {
+  reg: null,
+  init() {
+    const sw = navigator.serviceWorker;
+    const hadController = !!sw.controller;
+    let reloaded = false;
+    // La nouvelle version a pris la main (après « Mettre à jour ») : on recharge une fois.
+    sw.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    sw.register('sw.js').then((reg) => {
+      this.reg = reg;
+      if (reg.waiting && sw.controller) this.show();
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener('statechange', () => { if (w.state === 'installed' && sw.controller) this.show(); });
+      });
+      // Vérifie s'il y a du nouveau au retour dans l'appli et toutes les 30 min.
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+  },
+  show() {
+    if (document.getElementById('updateBar')) return;
+    const p = K.profiles.active();
+    const bar = document.createElement('div');
+    bar.id = 'updateBar';
+    bar.className = 'update-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<div class="update-ico">' + K.icon('download') + '</div>'
+      + '<div class="update-txt"><b>Nouvelle version</b><span>'
+      + (p && p.activeSession ? 'Ta séance en cours est gardée.' : 'Un geste, quelques secondes.') + '</span></div>'
+      + '<button type="button" class="btn-primary update-btn" onclick="K.update.apply()">Installer</button>'
+      + '<button type="button" class="btn-icon-close" aria-label="Plus tard" onclick="K.update.later()">✕</button>';
+    document.body.appendChild(bar);
+    requestAnimationFrame(() => bar.classList.add('show'));
+  },
+  apply() {
+    const btn = document.querySelector('#updateBar .update-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Installation…'; }
+    const w = this.reg && this.reg.waiting;
+    if (w) w.postMessage('SKIP_WAITING');
+    else location.reload();
+    setTimeout(() => location.reload(), 4000); // filet de sécurité
+  },
+  later() {
+    const bar = document.getElementById('updateBar');
+    if (bar) bar.remove(); // reviendra au prochain retour dans l'appli
+  }
+};
+
 /* ----- Démarrage ----- */
 (function init() {
   K.db.load();
@@ -100,17 +158,5 @@ window.openSpotify = () => {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
   // Mode hors-ligne : uniquement quand l'appli est servie depuis un site (pas en double-clic sur le fichier).
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-    // Nouvelle version installée : on recharge une fois pour l'utiliser tout de suite
-    // (sauf pendant une séance, pour ne pas couper la saisie : ce sera au prochain lancement).
-    const hadController = !!navigator.serviceWorker.controller;
-    let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const p = K.profiles.active();
-      if (!hadController || reloaded || (p && p.activeSession)) return;
-      reloaded = true;
-      location.reload();
-    });
-  }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) K.update.init();
 })();

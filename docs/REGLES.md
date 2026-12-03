@@ -6,7 +6,7 @@
 - Champs décimaux : `type="text" inputmode="decimal"` (pas `type="number"` : Safari en français refuse la virgule). Lecture avec `K.profiles._num()`.
 - Données : clé localStorage `kinetiks_data`, `schemaVersion` 1. Changer la forme = augmenter `K.SCHEMA_VERSION` et prévoir la migration dans `K.db.normalize`.
 - Export JSON sans la clé Gemini.
-- **Mise à jour** : augmenter `VERSION` dans `app/sw.js` et ajouter tout nouveau fichier à `FILES`. Stratégie réseau d'abord (3 s), cache sinon.
+- **Mise à jour** : augmenter `VERSION` dans `app/sw.js` et ajouter tout nouveau fichier à `FILES`. Stratégie réseau d'abord (3 s), cache sinon. La nouvelle version attend dans le téléphone : bandeau « Nouvelle version · Installer » (`K.update`, message `SKIP_WAITING`). Ne pas remettre `skipWaiting()` automatique dans `install`.
 - Avant chaque étape : copie `sauvegardes/app_<date>_etape<N>`.
 - Tester : serveur local `.claude/launch.json` (« kinetiks », port 8765).
 - Scripts internes isolés dans `(() => { ... })();` quand ils déclarent des constantes (évite les collisions de noms entre fichiers).

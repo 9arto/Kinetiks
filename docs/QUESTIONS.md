@@ -13,3 +13,5 @@
 - Listes d'exercices à risque par douleur : choix prudents faits par Claude, à faire relire si l'ami connaît un kiné.
 - Défis du Club et nouvelles règles `challenges` : à tester sur le vrai projet Firebase (penser à recoller `firebase/firestore.rules`).
 - Image de séance : partage direct vers Instagram selon la version d'iOS ; sinon « Enregistrer dans Photos ». À essayer.
+- Notification push « nouvelle version » (même appli fermée) : possible plus tard via Firebase Cloud Messaging une fois le projet Firebase du Club créé. À décider.
+- Bandeau de mise à jour : à vérifier sur iPhone à la prochaine publication.

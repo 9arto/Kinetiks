@@ -1,7 +1,7 @@
 /* Kinetiks — mode hors-ligne.
    À chaque mise à jour, augmenter VERSION (nettoie l'ancien cache)
    et ajouter tout nouveau fichier à la liste FILES. */
-const VERSION = 'kinetiks-v0.10';
+const VERSION = 'kinetiks-v0.10.1';
 importScripts('js/data/exercise_images.js'); // liste des photos des mouvements (self.K_EX_IMG)
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
@@ -16,8 +16,12 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))
     // Photos des mouvements (~4 Mo) : en plus, sans bloquer l'installation si l'une échoue.
     .then(() => Promise.all((self.K_EX_IMG || []).flatMap((id) => [0, 1].map((n) => c.add('img/ex/' + id + '_' + n + '.jpg').catch(() => {}))))))
-    .then(() => self.skipWaiting()));
+  );
+  // Pas de skipWaiting ici : la nouvelle version attend que l'utilisateur touche « Mettre à jour »
+  // (bandeau dans l'appli). Première installation : elle s'active toute seule (rien n'est en place).
 });
+
+self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()

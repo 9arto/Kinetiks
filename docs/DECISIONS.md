@@ -40,3 +40,4 @@
 - **03/12/2026 — Défis : progression calculée sur chaque téléphone**, seul un nombre (séances ou kg) est partagé. Pas de poids, nutrition ni Santé.
 - **03/12/2026 — Cardio sans lecture en direct du cœur** : une appli web n'a pas accès à l'Apple Watch ; zones calculées (Tanaka 208 − 0,7 × âge ; Karvonen avec la FC repos importée) comme repères pour la montre.
 - **03/12/2026 — Repères santé** : sommeil ≥ 7 h (AASM/SRS 2015) ; pas ~7 000/jour (Ding et al., Lancet Public Health 2025, 57 études) ; cardio OMS 150-300 min modéré/sem.
+- **03/12/2026 — Mises à jour : bandeau dans l'appli, pas de notification push** (demande de Jérémy). Raison : une vraie notification exige Firebase Cloud Messaging, une autorisation de l'utilisateur et l'appli ajoutée à l'écran d'accueil (iOS 16.4+) ; le bandeau marche tout de suite pour tous, sans serveur. La nouvelle version n'est plus activée d'office : elle attend « Installer ».

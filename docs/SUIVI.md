@@ -1,5 +1,11 @@
 # Suivi
 
+## 03/12/2026 — v0.10.1 (bandeau de mise à jour)
+- Nouvelle version publiée → le téléphone la télécharge en arrière-plan, puis un bandeau « Nouvelle version · Installer » s'affiche au-dessus du menu (`K.update` dans `js/app.js`). Toucher « Installer » = activation + rechargement ; ✕ = plus tard (revient au prochain retour dans l'appli).
+- Vérification d'une nouvelle version à chaque retour dans l'appli et toutes les 30 min. La séance en cours est gardée.
+- Vérifié dans le navigateur (taille iPhone, sombre et clair) : 1re installation sans bandeau, bandeau à la nouvelle version, « Installer » recharge et supprime l'ancien cache, ✕ ferme. 6 suites node OK.
+- Non testé en vrai : sur iPhone (appli ajoutée à l'écran d'accueil).
+
 ## 03/12/2026 — v0.10 (récupération + Club)
 - Icônes Lucide (ISC) fines et monochromes : accueil, Club, bandeaux, écrans vides, bilan de séance (`js/data/icons.js`, `K.icon()`).
 - Mobilité guidée (`js/recovery.js`, `K.mobility`) : 4 routines 5-8 min, minuteur, transitions 5 s, vibration, photo si dispo. « S'échauffer » sur la séance du jour (haut/bas/complet selon les muscles), « Mobilité récupération » les jours de repos.

@@ -46,7 +46,7 @@
   - Compteur de reps par caméra (« 📹 Compter mes reps » en séance) : compte, signale les reps incomplètes, annonce à voix haute, remplit et valide la série.
   - Testé : tests node OK (dont compteur simulé et journal) ; vrai Open Food Facts (Nutella par code, recherche « skyr ») ; lecture d'un code-barres dessiné par le lecteur iPhone ; détection de posture réelle sur les photos d'exercices (Chromium sans écran) ; écran caméra complet avec caméra simulée.
   - **Non testé** : vraie caméra (iPhone), vraie personne devant la caméra, WebKit/Safari.
-- **GitHub** : dépôt public `9arto/Kinetiks`, branche main, **sans** `original/` (retiré de l'historique). GitHub Pages non activé.
+- **GitHub** : dépôt public `9arto/Kinetiks`, branche main, **sans** `original/` (retiré de l'historique). GitHub Pages activé : https://9arto.github.io/Kinetiks/
 - **Version 0.8 : nutrition reliée à tout le profil + Santé iPhone** (copie `sauvegardes/app_2026-12-03_v0.8`, avant : `app_2026-12-03_avant-v0.8`) :
   - Objectifs nutrition dans le profil : perdre, recomposition, maintenir, prendre (ou automatique d'après le programme), rythme, poids visé, 3 à 5 prises par jour, régime (omni, pesco, végé, vegan), aliments évités (8 allergènes).
   - Moteur (`engine/nutrition.js`) : Katch-McArdle si le % de gras est connu (profil, mensurations ou Santé), sinon Mifflin. Activité d'après les pas réels (Santé) ou la fréquence. Déficit ≤ 25 % et ≤ 1 %/sem., surplus ≤ 15 %, planchers 1 200/1 500 kcal. Protéines par objectif. Fibres, sucres, sel, eau. +150 kcal les jours d'entraînement (moyenne de la semaine conservée). Ajustement d'après la tendance réelle du poids (régression sur 28 jours, ≥ 4 pesées sur ≥ 14 jours, ±250 kcal max, au plus tous les 14 jours). Date estimée pour le poids visé.
@@ -71,4 +71,4 @@
   - Correctifs : durée des séances démo (affichait des milliers de minutes), RIR « 3+ » mal augmenté en semaine allégée.
   - Testé : 5 suites node OK, dont `v09_test.js` (2 160 programmes avec douleurs, 864 séances compressées, cycles, bilan). Navigateur au format iPhone, clair et sombre : accueil 7 écrans, Aujourd'hui, 30 min + forme moyenne, superset (15 s puis repos), préférences + régénération, « ne plus proposer », favoris, comme hier, journée type notée, bilan ; aucune erreur.
   - **Non testé** : vibration sur un vrai iPhone, rendu Safari/iPhone, mode clair sur iPhone.
-- Prochaine : créer le projet Firebase (guide), mise en ligne GitHub Pages (après accord), test iPhone + Club réel + vrai export Santé.
+- Prochaine : créer le projet Firebase (guide), test iPhone sur https://9arto.github.io/Kinetiks/ + Club réel + vrai export Santé.

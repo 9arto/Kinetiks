@@ -32,3 +32,4 @@
 - **03/12/2026 — Douleurs : exercices écartés par précaution, pas de diagnostic.** Listes fixes par zone dans `engine/program.js` (`PAINS`) ; message « médecin ou kiné si > 2 semaines ».
 - **03/12/2026 — Pas de notifications push** : il faudrait un serveur payant (Firebase Blaze) ; les rappels de l'agenda `.ics` les remplacent.
 - **03/12/2026 — Préférences hors de la signature du programme quand elles sont vides** : les programmes existants ne sont pas marqués « à mettre à jour » après la mise à jour de l'appli.
+- **03/12/2026 — Mise en ligne sur GitHub Pages** (accord de Jérémy) : https://9arto.github.io/Kinetiks/. GitHub Actions publie seulement le dossier `app/` à chaque envoi sur main. Site public (n'importe qui avec le lien peut l'ouvrir) mais les données restent sur chaque appareil. Raison : gratuit, HTTPS (nécessaire pour la caméra, l'installation et le Club), déjà relié au dépôt.

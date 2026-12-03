@@ -55,6 +55,7 @@ K.tabs.profil = {
       +   '<p class="note">⚠️ Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme, tes séances, tes repères nutrition et des moyennes Santé (pas, sommeil, FC au repos), rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
       + '</div>'
 
+      + this.prefsCard(p)
       + this.nutriCard(p)
       + K.health.card(p)
 
@@ -81,7 +82,18 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.8</p>';
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.9</p>';
+  },
+
+  prefsCard(p) {
+    const pr = K.program.prefs(p);
+    const esc = K.ui.esc;
+    const bits = [pr.minutes ? pr.minutes + ' min par séance' : 'pas de limite de temps',
+      pr.pains.length ? 'douleurs : ' + pr.pains.map((k) => K.program.PAINS[k].label.toLowerCase()).join(', ') : 'aucune douleur',
+      pr.like.length + ' aimé' + (pr.like.length > 1 ? 's' : '') + ', ' + pr.avoid.length + ' évité' + (pr.avoid.length > 1 ? 's' : '')];
+    return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Mes préférences d\'entraînement</div>'
+      + '<button type="button" class="btn-secondary" onclick="K.prefs.open()">Modifier</button></div>'
+      + '<p class="note" style="margin:0;">' + esc(bits.join(' · ')) + '</p></div>';
   },
 
   nutriCard(p) {

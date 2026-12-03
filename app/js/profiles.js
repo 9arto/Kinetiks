@@ -97,6 +97,11 @@ K.profiles = {
       deload: raw.deload && typeof raw.deload.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.deload.week) ? { week: raw.deload.week, at: String(raw.deload.at || '') } : null,
       lastDeloadWeek: /^\d{4}-\d{2}-\d{2}$/.test(raw.lastDeloadWeek || '') ? raw.lastDeloadWeek : null,
       deloadDismissedWeek: /^\d{4}-\d{2}-\d{2}$/.test(raw.deloadDismissedWeek || '') ? raw.deloadDismissedWeek : null,
+      // Préférences d'entraînement (temps, douleurs, exercices aimés/évités), cycle, bilan vu.
+      prefs: K.program ? K.program.normalizePrefs(raw.prefs) : (raw.prefs || {}),
+      cycle: K.cycle ? K.cycle.normalize(raw.cycle) : null,
+      cycleDismissedWeek: /^\d{4}-\d{2}-\d{2}$/.test(raw.cycleDismissedWeek || '') ? raw.cycleDismissedWeek : null,
+      reviewSeen: /^\d{4}-\d{2}-\d{2}$/.test(raw.reviewSeen || '') ? raw.reviewSeen : null,
       // Journal alimentaire (food.js).
       food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),
       // Objectifs nutrition (engine/nutrition.js) et données de l'appli Santé (health.js).

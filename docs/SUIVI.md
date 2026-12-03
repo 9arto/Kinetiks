@@ -59,4 +59,16 @@
   - Coach IA : reçoit objectifs, repères, moyenne du journal, tendance du poids, moyennes Santé, forme du jour.
   - Testé : 4 suites node OK, dont `nutrition_test.js` (journée type sur 36 cas, faux export Santé zip, import texte, forme du jour, agenda). Navigateur au format iPhone : objectifs, plan, recherche Ciqual, ajout, journal, alternatives, import texte, forme du jour, profil, agenda ; aucune erreur.
   - **Non testé** : vrai export Santé d'un iPhone (taille, formats réels), Raccourci réel, Safari/iPhone, téléchargement `.ics` sur iPhone. Open Food Facts « meilleur Nutri-Score » : serveur en panne le jour du test (erreur gérée, message affiché).
+- **Version 0.9 : fluidité + personnalisation** (copie `sauvegardes/app_2026-12-03_v0.9`, avant : `app_2026-12-03_avant-v0.9`) :
+  - Écran **Aujourd'hui** (1er onglet, remplace Programme) : forme du jour, séance du jour avec « J'ai 30/45/60/75/90 min » et durée recalculée, version adaptée à la forme, repas (reste à manger, favoris, « comme hier », annuler), pesée en 1 touche (+/− maintenus), semaine en un coup d'œil, conseil du jour, bilan. Le programme détaillé s'ouvre depuis cet écran (« ← Aujourd'hui » pour revenir).
+  - **Accueil guidé en 7 écrans** (prénom, objectif + niveau, corps, poids visé, alimentation, matériel/jours/temps, douleurs + Santé) ; carte « Complète ton profil » pour les profils existants ; « Mes préférences » dans Exos & Profil.
+  - **Douleurs** (épaule, coude, poignet, bas du dos, genou) : exercices à risque écartés, séance complétée par des exercices sans risque si elle se vide trop. **Exercices aimés 👍 / évités 🚫** (aussi depuis « Changer » dans le programme).
+  - **J'ai X minutes** : 1 série de moins sur les secondaires → supersets (repos après le 2e) → retrait d'accessoires → en dernier recours 1 série de moins sur les principaux (jamais retirés).
+  - **Forme du jour** : bouton « version adaptée » (forme moyenne : RIR +1 et 1 série de moins sur les secondaires ; forme basse : séance allégée). Le ressenti seul suffit désormais.
+  - **Cycles de 5 semaines** proposés (1 bouton) : volume, intensité, allégée ; au cycle suivant, variante proposée pour les principaux qui stagnent.
+  - **Bilan de la semaine** (dimanche/lundi) : séances, records, poids moyen, tour de taille, nutrition, 3 actions.
+  - Finitions : vibration de confirmation (Android ; iPhone iOS 18+), transitions douces (désactivées si « Réduire les animations »), **mode clair automatique** selon le réglage du téléphone.
+  - Correctifs : durée des séances démo (affichait des milliers de minutes), RIR « 3+ » mal augmenté en semaine allégée.
+  - Testé : 5 suites node OK, dont `v09_test.js` (2 160 programmes avec douleurs, 864 séances compressées, cycles, bilan). Navigateur au format iPhone, clair et sombre : accueil 7 écrans, Aujourd'hui, 30 min + forme moyenne, superset (15 s puis repos), préférences + régénération, « ne plus proposer », favoris, comme hier, journée type notée, bilan ; aucune erreur.
+  - **Non testé** : vibration sur un vrai iPhone, rendu Safari/iPhone, mode clair sur iPhone.
 - Prochaine : créer le projet Firebase (guide), mise en ligne GitHub Pages (après accord), test iPhone + Club réel + vrai export Santé.

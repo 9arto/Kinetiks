@@ -72,8 +72,11 @@ K.sessions = {
     return { kg: topKg > 0 ? topKg : null, reps: Math.min(item.max, Math.max(item.min, minReps + (allDone ? 1 : 0))), up: false, last };
   },
 
-  /* Prépare une séance à partir d'un jour du programme. */
-  start(p, dayIndex) {
+  /* Prépare une séance à partir d'un jour du programme.
+     opts.minutes : temps disponible (séance compressée si besoin).
+     opts.adapt : 'moderate' ou 'easy' (forme du jour). */
+  start(p, dayIndex, opts) {
+    opts = opts || {};
     const day = p.program.days[dayIndex];
     const s = {
       id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
@@ -96,10 +99,74 @@ K.sessions = {
         return base;
       })
     };
+    if (K.cycle) K.cycle.apply(p, s);
     if (K.deload && K.deload.active(p)) K.deload.apply(s);
+    else if (opts.adapt) this.adapt(s, opts.adapt);
+    if (opts.minutes) this.fit(s, opts.minutes);
     p.activeSession = s;
     K.db.save();
     return s;
+  },
+
+  /* RIR + n : « 1-2 » → « 2-3 », « 0 » → « 1 » ; « 3+ » reste « 3+ ». */
+  bumpRir(rir, n) {
+    const r = String(rir == null ? '' : rir);
+    if (!/^\d+(-\d+)?$/.test(r)) return r;
+    return r.split('-').map((x) => Number(x) + n).join('-');
+  },
+
+  /* Forme du jour : 'moderate' = 1 répétition de plus en réserve et 1 série de
+     moins sur les exercices secondaires ; 'easy' = séance allégée. */
+  adapt(s, level) {
+    if (level === 'easy' && K.deload) { K.deload.apply(s); s.adapted = 'easy'; return; }
+    if (level !== 'moderate') return;
+    s.adapted = 'moderate';
+    s.items.forEach((it) => {
+      it.rir = this.bumpRir(it.rir, 1);
+      if (it.role !== 'M' && it.sets > 2) { it.sets--; it.log = it.log.slice(0, it.sets); }
+    });
+  },
+
+  /* Séance compressée pour tenir en « minutes » : d'abord 1 série de moins sur
+     les secondaires/accessoires, puis supersets (2 exercices enchaînés, repos
+     après le 2e), puis on retire des accessoires en partant de la fin, et en
+     dernier recours 1 série de moins sur les principaux. Les principaux restent. */
+  fit(s, minutes) {
+    const est = () => K.program.duration(s, true);
+    const before = est();
+    if (before <= minutes) return;
+    const removed = [];
+    const secondary = () => s.items.filter((it) => it.role !== 'M' && it.role !== 'power');
+    const trim = (it, min) => { if (it.sets > min) { it.sets--; it.log = it.log.slice(0, it.sets); return true; } return false; };
+    // 1. Une série de moins sur les secondaires/accessoires (en partant de la fin).
+    for (const it of secondary().reverse()) { if (est() <= minutes) break; trim(it, 2); }
+    // 2. Supersets : exercices non principaux voisins, deux par deux.
+    if (est() > minutes) {
+      let n = 0;
+      for (let i = 0; i < s.items.length - 1; i++) {
+        const a = s.items[i], b = s.items[i + 1];
+        if (a.ss || b.ss || a.role === 'M' || b.role === 'M' || a.role === 'power' || b.role === 'power') continue;
+        const tag = String.fromCharCode(65 + n++);
+        a.ss = b.ss = tag; a.ssPos = 1; b.ssPos = 2;
+        a.rest = b.rest = Math.max(a.rest, b.rest);
+        i++;
+        if (est() <= minutes) break;
+      }
+    }
+    // 3. On retire des accessoires (puis secondaires) depuis la fin, en gardant au moins 3 exercices.
+    for (const role of ['A', 'S']) {
+      for (let i = s.items.length - 1; i >= 0 && est() > minutes && s.items.length > 3; i--) {
+        const it = s.items[i];
+        if (it.role !== role) continue;
+        removed.push(it.name);
+        const partner = it.ss ? s.items.find((x) => x !== it && x.ss === it.ss) : null;
+        if (partner) { delete partner.ss; delete partner.ssPos; }
+        s.items.splice(i, 1);
+      }
+    }
+    // 4. Dernier recours : une série de moins sur les principaux (minimum 2).
+    s.items.filter((it) => it.role === 'M').forEach((it) => { if (est() > minutes) trim(it, 2); });
+    s.fit = { minutes, before, after: est(), removed };
   },
 
   /* Résumé d'une séance : séries faites, volume (kg × reps), durée. */
@@ -184,7 +251,9 @@ K.sessions = {
             l.done = true;
           });
         });
-        this.finish(p);
+        const end = s.endedAt;
+        const saved = this.finish(p);
+        if (saved) saved.endedAt = end; // finish() met l'heure actuelle : on garde l'heure simulée
       });
     }
   },
@@ -209,6 +278,8 @@ K.sessions = {
       rest: num(it.rest, 0, 900) || 90,
       rir: str(it.rir, 10),
       up: !!it.up,
+      ss: /^[A-H]$/.test(it.ss || '') ? it.ss : undefined,
+      ssPos: it.ssPos === 1 || it.ssPos === 2 ? it.ssPos : undefined,
       log: (Array.isArray(it.log) ? it.log : []).slice(0, 20).map((l) => ({
         kg: num(l && l.kg, 0, 600),
         reps: num(l && l.reps, 0, 999),
@@ -226,6 +297,9 @@ K.sessions = {
       dayName: str(raw.dayName, 60) || 'Séance',
       note: str(raw.note, 500),
       deload: !!raw.deload,
+      adapted: raw.adapted === 'moderate' || raw.adapted === 'easy' ? raw.adapted : undefined,
+      phase: /^[VID]$/.test(raw.phase || '') ? raw.phase : undefined,
+      fit: raw.fit && isFinite(raw.fit.minutes) ? { minutes: num(raw.fit.minutes, 10, 200), before: num(raw.fit.before, 0, 600), after: num(raw.fit.after, 0, 600), removed: (Array.isArray(raw.fit.removed) ? raw.fit.removed : []).slice(0, 10).map((x) => str(x, 80)) } : undefined,
       items
     };
   }

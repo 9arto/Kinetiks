@@ -92,12 +92,57 @@ const STYLE_WHY = {
   longevite: 'Santé et articulations : amplitude complète, charges modérées, 2 à 3 répétitions en réserve, mouvements stables, travail du gainage et du haut du dos.'
 };
 
-K.program = {
-  WEEKDAYS, DAY_PLACEMENT, STYLE_WHY,
+/* Douleurs : exercices écartés par précaution (charge forte sur l'articulation,
+   amplitude extrême ou appui sur la zone). Ce n'est pas un diagnostic : une
+   douleur qui dure plus de 2 semaines ou qui augmente se montre à un médecin
+   ou un kiné. */
+const PAINS = {
+  epaule: { label: 'Épaule', risky: ['dm_barre', 'dm_halteres', 'shoulder_press', 'hspu', 'pike_pushup', 'dips', 'dips_banc', 'dc_barre', 'dc_incline_barre', 'ecarte_h', 'pompes_archer', 'ext_nuque_h', 'barre_front'],
+    tip: 'Prise neutre (paumes face à face), machines guidées, amplitude sans douleur. Évite de pousser au-dessus de la tête.' },
+  coude: { label: 'Coude', risky: ['barre_front', 'ext_nuque_h', 'dips', 'dips_banc', 'pompes_serrees', 'curl_barre', 'chin_up', 'pompes_archer'],
+    tip: 'Poulies et haltères plutôt que barre droite, tempo contrôlé, pas de verrouillage brutal des bras.' },
+  poignet: { label: 'Poignet', risky: ['front_squat', 'pompes', 'pompes_declinees', 'pompes_archer', 'pompes_serrees', 'pike_pushup', 'hspu', 'curl_barre', 'dips_banc', 'ab_wheel'],
+    tip: 'Poignets dans l\'axe de l\'avant-bras ; pour les pompes, poignées ou haltères au sol.' },
+  dos: { label: 'Bas du dos', risky: ['sdt', 'squat_barre', 'front_squat', 'rowing_barre', 'sdt_roumain', 'dm_barre', 'swing', 'box_jump', 'squat_saute', 'releve_jambes', 'ab_wheel', 'farmer'],
+    tip: 'Exercices avec appui (machine, banc), gainage, charges raisonnables. Le mouvement doux aide souvent plus que le repos complet.' },
+  genou: { label: 'Genou', risky: ['pistol_assiste', 'fentes_marchees', 'fentes_pdc', 'bulgare_h', 'bulgare_pdc', 'squat_saute', 'box_jump', 'broad_jump', 'leg_ext', 'hack_squat', 'front_squat', 'nordic'],
+    tip: 'Amplitude sans douleur, pas de sauts. Les exercices de hanche (hip thrust, leg curl) restent possibles.' }
+};
+const MINUTES = [30, 45, 60, 75, 90];
 
-  /* Signature des réglages : si elle change, le programme n'est plus à jour. */
+K.program = {
+  WEEKDAYS, DAY_PLACEMENT, STYLE_WHY, PAINS, MINUTES,
+
+  /* Préférences d'entraînement du profil (temps, douleurs, exercices aimés/évités). */
+  normalizePrefs(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const ids = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && /^[\w-]{1,40}$/.test(x)) : []).filter((x, i, l) => l.indexOf(x) === i).slice(0, 40);
+    const like = ids(r.like);
+    return {
+      minutes: MINUTES.includes(Number(r.minutes)) ? Number(r.minutes) : null,
+      pains: (Array.isArray(r.pains) ? r.pains : []).filter((x, i, l) => PAINS[x] && l.indexOf(x) === i),
+      like,
+      avoid: ids(r.avoid).filter((x) => !like.includes(x)),
+      done: !!r.done
+    };
+  },
+  prefs(p) { return this.normalizePrefs(p && p.prefs); },
+  /* Exercices écartés pour ce profil (douleurs + évités). */
+  blocked(p) {
+    const pr = this.prefs(p);
+    const set = new Set(pr.avoid);
+    pr.pains.forEach((k) => PAINS[k].risky.forEach((id) => set.add(id)));
+    return set;
+  },
+
+  /* Signature des réglages : si elle change, le programme n'est plus à jour.
+     Douleurs et exercices évités/aimés n'y entrent que s'il y en a : les
+     programmes existants ne sont pas marqués « à mettre à jour » sans raison. */
   basis(p) {
-    return [p.style, p.level, p.freq, p.equip].join('|');
+    const b = [p.style, p.level, p.freq, p.equip].join('|');
+    const pr = this.prefs(p);
+    const extra = [pr.pains.slice().sort().join(','), pr.avoid.slice().sort().join(','), pr.like.slice().sort().join(',')];
+    return extra.some(Boolean) ? b + '|' + extra.join('|') : b;
   },
 
   allowedEq(p) {
@@ -148,15 +193,17 @@ K.program = {
     if (p.level === 'debutant') { s -= (ex.s === 3 ? 4 : ex.s === 2 ? 1 : 0); if (machine) s += 1; }
     if (p.level === 'intermediaire' && ex.s === 3) s -= 1;
     if (p.level === 'avance' && main && ex.s >= 2) s += 0.5;
+    if (p.prefs && Array.isArray(p.prefs.like) && p.prefs.like.includes(ex.id)) s += 3;
     return s;
   },
 
   /* Exercices possibles pour un mouvement, triés du plus adapté au moins adapté. */
   candidates(pattern, p, role) {
     const eq = this.allowedEq(p);
+    const no = this.blocked(p);
     const list = K.EXERCISES
       .map((ex, i) => ({ ex, i }))
-      .filter((o) => o.ex.p === pattern && eq.includes(o.ex.eq));
+      .filter((o) => o.ex.p === pattern && eq.includes(o.ex.eq) && !no.has(o.ex.id));
     list.sort((a, b) => (this.score(b.ex, p, role) - this.score(a.ex, p, role)) || (a.i - b.i));
     return list.map((o) => o.ex);
   },
@@ -223,9 +270,24 @@ K.program = {
         weekUsed.add(ex.id);
         exercises.push(Object.assign({ exId: ex.id, role }, this.scheme(p, role, ex)));
       });
+      // Douleurs / exercices évités : si la séance s'est trop vidée, on la complète
+      // avec des mouvements sans risque pour ces zones (dos, arrière d'épaule, gainage…).
+      let adapted = false;
+      if (exercises.length < 4 && this.blocked(p).size) {
+        for (const pattern of ['h_pull', 'rear_delt', 'core', 'hinge', 'knee_flexion', 'calves', 'v_pull', 'biceps', 'carry']) {
+          if (exercises.length >= 4) break;
+          const ex = this.candidates(pattern, p, 'A').find((e) => !used.has(e.id));
+          if (!ex) continue;
+          used.add(ex.id);
+          weekUsed.add(ex.id);
+          exercises.push(Object.assign({ exId: ex.id, role: 'A' }, this.scheme(p, 'A', ex)));
+          adapted = true;
+        }
+      }
       return {
         id: 'd' + dayIdx,
         template: templateId,
+        adapted: adapted || undefined,
         name: tpl.name + (repeat ? ' (bis)' : ''),
         focus: tpl.focus,
         weekday: DAY_PLACEMENT[p.freq][dayIdx],
@@ -264,13 +326,17 @@ K.program = {
   },
 
   /* Durée estimée d'une séance en minutes (séries × ~40 s + repos + 8 min d'échauffement). */
-  duration(day) {
+  /* Durée estimée (min) : 8 min d'échauffement, ~40 s par série, repos, 1 min de
+     changement par exercice. En superset, le 1er exercice de la paire n'a pas de
+     repos (15 s pour passer au 2e). exact = sans arrondi à 5 min. */
+  duration(day, exact) {
     let sec = 8 * 60;
-    day.exercises.forEach((it) => {
+    (day.exercises || day.items || []).forEach((it) => {
       const work = it.unit === 's' ? it.max : 40;
-      sec += it.sets * work + Math.max(0, it.sets - 1) * it.rest + 60;
+      if (it.ssPos === 1) sec += it.sets * (work + 15) + 30;
+      else sec += it.sets * work + Math.max(0, it.sets - 1) * it.rest + 60;
     });
-    return Math.round(sec / 60 / 5) * 5;
+    return exact ? Math.round(sec / 60) : Math.round(sec / 60 / 5) * 5;
   },
 
   progressionText(p, item) {

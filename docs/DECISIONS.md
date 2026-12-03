@@ -26,3 +26,9 @@
 - **03/12/2026 — Santé iPhone : export zip + Raccourci**, pas d'appli native. Raison : un site ne peut pas lire HealthKit ; une appli App Store coûte 99 $/an et beaucoup de maintenance. Données Santé jamais envoyées (ni Club, ni sauvegarde en ligne), coach = moyennes seulement. Saisies manuelles prioritaires sur les données importées.
 - **03/12/2026 — Ajustement des calories : proposé, jamais automatique** (bouton « Appliquer »), au plus tous les 14 jours. Raison : une semaine de rétention d'eau ne doit pas changer l'objectif.
 - **03/12/2026 — Forme du jour : indicative** (VFC/FC repos/sommeil vs 30 jours, ou ressenti). Preuves modérées pour l'entraînement guidé par la VFC : simple conseil, le programme n'est pas modifié.
+- **03/12/2026 — « Aujourd'hui » remplace l'onglet Programme** (choix de Jérémy) : 5 onglets gardés ; le programme de la semaine s'ouvre depuis Aujourd'hui.
+- **03/12/2026 — Cycles proposés avec 1 bouton, jamais imposés** (choix de Jérémy) : 5 semaines (2 volume, 2 intensité, 1 allégée). Raison : périodisation légèrement meilleure pour la force (méta-analyses), sans modèle clairement supérieur.
+- **03/12/2026 — Mode clair qui suit le réglage de l'iPhone** (choix de Jérémy), pas de bouton dans l'appli.
+- **03/12/2026 — Douleurs : exercices écartés par précaution, pas de diagnostic.** Listes fixes par zone dans `engine/program.js` (`PAINS`) ; message « médecin ou kiné si > 2 semaines ».
+- **03/12/2026 — Pas de notifications push** : il faudrait un serveur payant (Firebase Blaze) ; les rappels de l'agenda `.ics` les remplacent.
+- **03/12/2026 — Préférences hors de la signature du programme quand elles sont vides** : les programmes existants ne sont pas marqués « à mettre à jour » après la mise à jour de l'appli.

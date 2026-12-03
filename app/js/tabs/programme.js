@@ -40,7 +40,8 @@ K.tabs.programme = {
       + K.program.WEEKDAYS[d.weekday] + '</button>').join('');
 
     let html = ''
-      + '<h1 class="section-title">Salut ' + esc(p.name) + ' 👋</h1>'
+      + '<button type="button" class="btn-ghost back-btn" onclick="switchTab(\'today\')">← Aujourd\'hui</button>'
+      + '<h1 class="section-title">Programme de la semaine</h1>'
       + '<p class="section-sub">' + esc(K.OPTIONS.style[p.style]) + '</p>'
       + '<div class="tag-row" style="margin-bottom:14px;">'
       +   '<span class="tag tag-accent">' + p.freq + ' séances / sem</span>'
@@ -48,27 +49,8 @@ K.tabs.programme = {
       +   '<span class="tag">' + esc(K.OPTIONS.equip[p.equip].split(' (')[0]) + '</span>'
       +   (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '')
       +   (prog.customized ? '<span class="tag">modifié</span>' : '')
-      + '</div>'
-      + '<button type="button" class="btn-secondary coach-btn" onclick="K.coach.open()">🤖 Demander au coach IA' + (K.gemini.enabled() ? '' : ' <span class="note" style="margin:0;">(clé à ajouter)</span>') + '</button>';
-
-    const due = K.reminder.due(p);
-    if (due) {
-      html += '<div class="rationale-box"><strong>💾 Pense à sauvegarder.</strong> '
-        + (due.days == null ? 'Tu n\'as encore jamais exporté tes données.' : 'Dernière sauvegarde il y a ' + due.days + ' jours.')
-        + ' Si Safari efface ses données, tout serait perdu.'
-        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.backup.exportJSON();K.app.render()">Exporter maintenant</button>'
-        + '<button type="button" class="btn-ghost" onclick="K.reminder.later()">Plus tard</button></div></div>';
-    }
-    const dl = K.deload.advice(p);
-    if (K.deload.active(p)) {
-      html += '<div class="rationale-box"><strong>😮‍💨 Semaine allégée en cours :</strong> moitié des séries, mêmes charges, 2 répétitions de plus en réserve.'
-        + '<div style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.deload.stop(K.profiles.active());K.app.render()">Arrêter la semaine allégée</button></div></div>';
-    } else if (dl) {
-      html += '<div class="rationale-box"><strong>😮‍💨 Semaine allégée conseillée.</strong> ' + esc(dl.why)
-        + ' Concrètement : moitié des séries, mêmes charges, sans aller près de l\'échec.'
-        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.deload.start(K.profiles.active());K.app.render()">Activer cette semaine</button>'
-        + '<button type="button" class="btn-ghost" onclick="K.deload.dismiss(K.profiles.active());K.app.render()">Pas maintenant</button></div></div>';
-    }
+      +   K.program.prefs(p).pains.map((k) => '<span class="tag">⚠️ ' + esc(K.program.PAINS[k].label) + '</span>').join('')
+      + '</div>';
 
     if (outdated) {
       html += '<div class="rationale-box"><strong>Ton profil a changé</strong> (objectif, niveau, fréquence ou matériel). '
@@ -76,14 +58,13 @@ K.tabs.programme = {
         + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
     }
 
-    html += K.health.readinessCard(p);
-
     html += '<div class="day-pills-row">' + pills + '</div>'
       + '<div class="card" style="padding:14px 16px;">'
       +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name) + '</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + esc(day.focus) + '</div></div>'
       +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + K.program.duration(day) + ' min</div>'
       +   '<div class="note" style="margin:0;">' + day.exercises.length + ' exercices</div></div></div>'
+      +   (day.adapted ? '<p class="note" style="margin:6px 0 0;">⚠️ Séance complétée avec des exercices sans risque pour tes douleurs (Exos & Profil → Mes préférences).</p>' : '')
       +   '<details class="why"><summary>Pourquoi ce programme ?</summary>'
       +     '<p>' + esc(prog.why) + '</p><p>' + esc(K.program.STYLE_WHY[p.style]) + '</p>'
       +     '<p><b>RIR</b> = répétitions en réserve : avec « RIR 1-2 », arrête la série quand tu pourrais encore en faire 1 ou 2. '
@@ -100,7 +81,7 @@ K.tabs.programme = {
 
     html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">＋ Ajouter un exercice</button>';
 
-    html += this.volumeCard(p, prog) + K.food.card(p);
+    html += this.volumeCard(p, prog);
 
     html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.calendar.open()">📅 Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
       + '';
@@ -363,7 +344,9 @@ K.tabs.programme = {
       + '<div class="note" style="margin:2px 0 0;">' + esc(cur ? cur.n : '') + ' · mêmes muscles, ton matériel</div></div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="card" style="padding:4px 14px;">' + (rows || '<p class="note">' + (cur ? 'Aucune autre option avec ton matériel.' : 'Exercice ajouté depuis GymFit : retire-le puis ajoute-en un autre.') + '</p>') + '</div>'
-      + '<p class="note">●●● = difficulté technique. Les plus adaptés à ton profil sont en haut.</p>');
+      + '<p class="note">●●● = difficulté technique. Les plus adaptés à ton profil sont en haut.</p>'
+      + (cur ? '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.prefs.likeEx(\'' + cur.id + '\')">👍 J\'aime cet exercice</button>'
+        + '<button type="button" class="btn-danger" onclick="K.prefs.avoidEx(\'' + cur.id + '\')">🚫 Ne plus me le proposer</button></div>' : ''));
   },
 
   swap(di, i, exId) {

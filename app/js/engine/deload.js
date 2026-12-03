@@ -13,7 +13,7 @@ window.K = window.K || {};
 
 K.deload = {
   week() { return K.tabs.scanstats.monday(K.ui.today()); },
-  active(p) { return !!(p.deload && p.deload.week === this.week()); },
+  active(p) { return !!(p.deload && p.deload.week === this.week()) || !!(K.cycle && K.cycle.phase(p) === 'D'); },
 
   /* Semaines d'affilée avec séance, depuis la dernière semaine allégée. */
   weeksInRow(p) {
@@ -45,6 +45,7 @@ K.deload = {
   /* Conseil à afficher, ou null. */
   advice(p) {
     if (this.active(p) || p.deloadDismissedWeek === this.week()) return null;
+    if (K.cycle && K.cycle.current(p)) return null; // le cycle prévoit déjà sa semaine allégée
     const n = this.weeksInRow(p);
     const st = this.stalled(p);
     if (st.length >= 2) return { why: 'Tu stagnes sur ' + st.slice(0, 3).join(', ') + '. Une semaine plus légère laisse la fatigue retomber : la force remonte souvent juste après.' };
@@ -69,7 +70,7 @@ K.deload = {
       it.sets = n;
       it.log = it.log.slice(0, n);
       it.up = false;
-      it.rir = it.rir === '0' ? '2' : String(it.rir).split('-').map((x) => (Number(x) || 0) + 2).join('-');
+      it.rir = K.sessions.bumpRir(it.rir, 2);
       // Pas d'augmentation de charge pendant la semaine allégée.
       const last = K.sessions.last(K.profiles.active(), it.exId);
       if (last) {

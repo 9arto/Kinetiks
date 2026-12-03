@@ -1,0 +1,396 @@
+/* ============================================================================
+   Kinetiks — ONGLET PROGRAMME
+   Affiche le programme généré par K.program (engine/program.js) et permet
+   de l'adapter : remplacer, déplacer, supprimer ou ajouter un exercice.
+   ============================================================================ */
+window.K = window.K || {};
+K.tabs = K.tabs || {};
+
+K.tabs.programme = {
+  /* Crée le programme s'il n'existe pas encore. */
+  ensure(p) {
+    if (!p.program || !Array.isArray(p.program.days) || !p.program.days.length) {
+      p.program = K.program.generate(p);
+      K.db.save();
+    }
+    return p.program;
+  },
+
+  /* Jour affiché : celui choisi, sinon aujourd'hui si c'est un jour d'entraînement, sinon le premier. */
+  dayIndex(prog) {
+    if (K.state.selectedDay != null && K.state.selectedDay < prog.days.length) return K.state.selectedDay;
+    const today = (new Date().getDay() + 6) % 7; // 0 = lundi
+    const i = prog.days.findIndex((d) => d.weekday === today);
+    return i >= 0 ? i : 0;
+  },
+
+  fmtRest(sec) {
+    return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  },
+
+  render(p) {
+    const esc = K.ui.esc;
+    const prog = this.ensure(p);
+    const di = this.dayIndex(prog);
+    const day = prog.days[di];
+    const outdated = prog.basis !== K.program.basis(p);
+
+    const pills = prog.days.map((d, i) =>
+      '<button type="button" class="day-pill' + (i === di ? ' active' : '') + '" onclick="K.app.selectDay(' + i + ')">'
+      + K.program.WEEKDAYS[d.weekday] + '</button>').join('');
+
+    let html = ''
+      + '<h1 class="section-title">Salut ' + esc(p.name) + ' 👋</h1>'
+      + '<p class="section-sub">' + esc(K.OPTIONS.style[p.style]) + '</p>'
+      + '<div class="tag-row" style="margin-bottom:14px;">'
+      +   '<span class="tag tag-accent">' + p.freq + ' séances / sem</span>'
+      +   '<span class="tag">' + esc(K.OPTIONS.level[p.level].split(' (')[0]) + '</span>'
+      +   '<span class="tag">' + esc(K.OPTIONS.equip[p.equip].split(' (')[0]) + '</span>'
+      +   (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '')
+      +   (prog.customized ? '<span class="tag">modifié</span>' : '')
+      + '</div>';
+
+    if (outdated) {
+      html += '<div class="rationale-box"><strong>Ton profil a changé</strong> (objectif, niveau, fréquence ou matériel). '
+        + 'Le programme ci-dessous correspond aux anciens réglages.'
+        + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
+    }
+
+    html += '<div class="day-pills-row">' + pills + '</div>'
+      + '<div class="card" style="padding:14px 16px;">'
+      +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name) + '</div>'
+      +   '<div class="note" style="margin:2px 0 0;">' + esc(day.focus) + '</div></div>'
+      +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + K.program.duration(day) + ' min</div>'
+      +   '<div class="note" style="margin:0;">' + day.exercises.length + ' exercices</div></div></div>'
+      +   '<details class="why"><summary>Pourquoi ce programme ?</summary>'
+      +     '<p>' + esc(prog.why) + '</p><p>' + esc(K.program.STYLE_WHY[p.style]) + '</p>'
+      +     '<p><b>RIR</b> = répétitions en réserve : avec « RIR 1-2 », arrête la série quand tu pourrais encore en faire 1 ou 2. '
+      +     '« RIR 0 » = jusqu\'à l\'échec.</p>'
+      +     '<p>Toutes les 5 à 6 semaines, ou si la fatigue s\'accumule : une semaine allégée (moitié des séries, mêmes charges).</p>'
+      +   '</details>'
+      + '</div>';
+
+    html += day.exercises.map((it, i) => this.exerciseCard(p, di, it, i, day.exercises.length)).join('');
+
+    html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">＋ Ajouter un exercice</button>';
+
+    html += this.volumeCard(p, prog) + this.nutritionCard(p);
+
+    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
+      + '<p class="note" style="text-align:center;">Saisie des séries et charges pendant la séance : étape 4.</p>';
+    return html;
+  },
+
+  exerciseCard(p, di, it, i, count) {
+    const esc = K.ui.esc;
+    const ex = this.exOf(it);
+    if (!ex) {
+      return '<div class="exo-card"><div class="error-box">Exercice inconnu (' + esc(it.exId) + ').</div>'
+        + '<button type="button" class="btn-danger" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">Retirer</button></div>';
+    }
+    const gfOn = K.gymfit.enabled();
+    const roleLabel = { M: 'Principal', S: 'Secondaire', A: 'Accessoire', power: 'Explosif' }[it.role] || '';
+    const roleClass = it.role === 'M' ? 'tag-accent' : it.role === 'power' ? 'tag-green' : '';
+    const reps = it.min === it.max ? String(it.min) : it.min + '-' + it.max;
+    const unit = it.unit === 's' ? ' s' : ' reps';
+    const muscles = ex.gfGroups
+      ? ex.gfGroups.slice(0, 3).map((g) => '<span class="tag">' + esc(g) + '</span>').join('') + '<span class="tag tag-green">GymFit</span>'
+      : ex.m.map((m) => '<span class="tag">' + esc(K.MUSCLES[m]) + '</span>').join('');
+    const lead = gfOn
+      ? '<div class="anatomy-plate" style="width:84px;height:84px;" data-gf-day="' + di + '" data-gf-idx="' + i + '" role="button" aria-label="Fiche détaillée" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">'
+        + '<span class="plate-num">' + (i + 1) + '</span><span class="plate-msg">…</span></div>'
+      : '<div class="exo-num">' + (i + 1) + '</div>';
+    return ''
+      + '<div class="exo-card">'
+      +   '<div class="exo-header-grid' + (gfOn ? '' : ' exo-header-num') + '">'
+      +     lead
+      +     '<div class="exo-title-block"><div class="exo-name">' + esc(ex.n) + '</div>'
+      +       '<div class="tag-row"><span class="tag ' + roleClass + '">' + roleLabel + '</span>' + muscles + '</div></div>'
+      +     '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">✕</button>'
+      +   '</div>'
+      +   '<div class="scheme-line mono"><b>' + it.sets + ' × ' + reps + '</b>' + unit
+      +     ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div>'
+      +   '<div class="exo-toolbar-3">'
+      +     '<button type="button" class="btn-secondary" onclick="K.timer.start(' + it.rest + ')">⏱ Repos ' + this.fmtRest(it.rest) + '</button>'
+      +     '<div class="order-pair">'
+      +       '<button type="button" class="btn-secondary" aria-label="Monter"' + (i === 0 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',-1)">↑</button>'
+      +       '<button type="button" class="btn-secondary" aria-label="Descendre"' + (i === count - 1 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',1)">↓</button>'
+      +     '</div>'
+      +     '<button type="button" class="btn-secondary" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ')">↻ Changer</button>'
+      +   '</div>'
+      +   '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Technique</div>'
+      +     (ex.cue ? '<div style="font-size:13px;">' + esc(ex.cue) + '</div>' : '')
+      +     (gfOn ? '<button type="button" class="link-btn" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">📖 Fiche détaillée GymFit</button>' : '')
+      +     (it.role === 'M' ? '<div class="note" style="color:var(--text-2);">Échauffement : 2-3 séries montantes (~50 %, 70 %, 85 % de la charge) avant les séries de travail.</div>' : '')
+      +   '</div>'
+      +   '<details class="why"><summary>Comment progresser</summary><p>' + esc(K.program.progressionText(p, it)) + '</p></details>'
+      + '</div>';
+  },
+
+  volumeCard(p, prog) {
+    const vol = K.program.weeklyVolume(prog);
+    const order = ['pecs', 'dos', 'epaules', 'biceps', 'triceps', 'quadriceps', 'ischios', 'fessiers', 'mollets', 'abdos'];
+    const hyper = ['hypertrophie', 'powerbuilding', 'perte_gras'].includes(p.style);
+    const max = Math.max(22, ...order.map((m) => vol[m] || 0));
+    const rows = order.map((m) => {
+      const v = vol[m] || 0;
+      const low = hyper && v < 10 && m !== 'mollets' && m !== 'abdos';
+      const val = String(v).replace('.', ',');
+      return '<div class="vol-row"><span class="vol-name">' + K.MUSCLES[m] + '</span>'
+        + '<span class="vol-track">'
+        +   (hyper ? '<span class="vol-zone" style="left:' + (10 / max * 100) + '%;width:' + (10 / max * 100) + '%;"></span>' : '')
+        +   '<span class="vol-bar' + (low ? ' low' : '') + '" style="width:' + Math.min(100, v / max * 100) + '%;"></span>'
+        + '</span><span class="vol-val mono">' + val + '</span></div>';
+    }).join('');
+    return '<div class="card"><div class="label-xs">Séries par muscle et par semaine</div>' + rows
+      + '<p class="note">' + (hyper
+        ? 'Zone claire = 10 à 20 séries, le repère le plus documenté pour la prise de muscle. Muscle secondaire compté pour une demi-série.'
+        : 'Muscle principal = 1 série, muscle secondaire = ½ série.') + '</p></div>';
+  },
+
+  nutritionCard(p) {
+    const t = K.nutrition.targets(p);
+    const box = (v, l) => '<div class="macro-box"><div class="macro-val">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
+    return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Repères nutrition / jour</div><span class="tag">' + K.ui.esc(t.goal) + '</span></div>'
+      + '<div class="grid-4">' + box(t.kcal, 'kcal') + box(t.protein + ' g', 'protéines') + box(t.carbs + ' g', 'glucides') + box(t.fat + ' g', 'lipides') + '</div>'
+      + '<p class="note">Estimation à ±10-15 %. Le vrai juge, c\'est ta balance : moyenne sur 2-3 semaines, puis ajuste de 100-200 kcal. '
+      + 'Ce n\'est pas un avis médical.</p></div>';
+  },
+
+  /* Exercice affichable : de la base locale, ou ajouté depuis GymFit (it.gf). */
+  exOf(it) {
+    if (K.exById[it.exId]) return K.exById[it.exId];
+    if (it.gf) return { id: it.exId, n: it.gf.name, m: [], m2: [], cue: '', k: 'gf', gfGroups: it.gf.groups || [] };
+    return null;
+  },
+
+  /* Après affichage : charge les schémas de muscles GymFit des cartes visibles. */
+  mounted() {
+    if (!K.gymfit.enabled()) return;
+    const p = K.profiles.active();
+    const plates = document.querySelectorAll('.anatomy-plate[data-gf-idx]');
+    let warned = false;
+    plates.forEach((plate) => {
+      const it = p.program.days[+plate.dataset.gfDay].exercises[+plate.dataset.gfIdx];
+      if (!it) return;
+      K.gymfit.match(it)
+        .then((m) => K.gymfit.heatmapUrl(m.id))
+        .then((url) => {
+          if (!plate.isConnected) return;
+          plate.querySelector('.plate-msg').remove();
+          const img = document.createElement('img');
+          img.alt = 'Muscles sollicités';
+          img.src = url;
+          plate.appendChild(img);
+        })
+        .catch((e) => {
+          if (!plate.isConnected) return;
+          const msg = plate.querySelector('.plate-msg');
+          if (msg) { msg.textContent = '!'; msg.title = e.message; }
+          if (!warned && e.code !== 'not_found') { warned = true; K.ui.toast(e.message, 4000); }
+        });
+    });
+  },
+
+  _list(v) {
+    if (!v) return [];
+    const arr = Array.isArray(v) ? v : [v];
+    return arr.map((x) => typeof x === 'string' ? x : (x && (x.description || x.text || x.name || x.commonName)) || '').filter(Boolean);
+  },
+
+  async openFiche(di, i) {
+    const esc = K.ui.esc;
+    const { day } = this._day(di);
+    const it = day.exercises[i];
+    const ex = this.exOf(it);
+    const head = '<div class="card-header"><div class="section-title" style="margin:0;">' + esc(ex ? ex.n : '') + '</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>';
+    K.ui.openSheet(head + '<p class="note">Chargement de la fiche GymFit…</p>');
+    try {
+      const m = await K.gymfit.match(it);
+      const [d, img] = await Promise.all([K.gymfit.details(m.id), K.gymfit.heatmapUrl(m.id).catch(() => null)]);
+      if (!document.getElementById('sheetBackdrop').classList.contains('open')) return;
+      const muscles = (arr) => this._list((arr || []).map((x) => x && (x.commonName || x.name))).map(esc).join(', ');
+      const steps = (d.instructions || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+      const listHtml = (title, items) => items.length ? '<div class="label-xs" style="margin-top:12px;">' + title + '</div><ul class="gf-list">' + items.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
+      const info = [d.difficulty, d.equipment, d.category, d.type].filter(Boolean).map((t) => '<span class="tag">' + esc(t) + '</span>').join('');
+      K.ui.openSheet(head
+        + (img ? '<div class="anatomy-plate" style="height:220px;margin-bottom:12px;cursor:default;"><img src="' + img + '" alt="Muscles sollicités"></div>' : '')
+        + '<div class="tag-row" style="margin-bottom:10px;">' + info + '</div>'
+        + (ex && ex.cue ? '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Consigne Kinetiks</div><div style="font-size:13px;">' + esc(ex.cue) + '</div></div>' : '')
+        + (d.targetMuscles ? '<p style="font-size:13px;margin:6px 0;"><b>Muscles ciblés :</b> ' + muscles(d.targetMuscles) + '</p>' : '')
+        + (d.secondaryMuscles && d.secondaryMuscles.length ? '<p style="font-size:13px;margin:6px 0;color:var(--text-2);"><b>Secondaires :</b> ' + muscles(d.secondaryMuscles) + '</p>' : '')
+        + (d.description ? '<p style="font-size:13px;color:var(--text-2);">' + esc(d.description) + '</p>' : '')
+        + listHtml('Exécution', this._list(steps))
+        + listHtml('Conseils', this._list(d.tips))
+        + listHtml('Erreurs fréquentes', this._list(d.mistakes))
+        + '<p class="note">Contenu fourni par GymFit (en anglais). Exercice GymFit : « ' + esc(d.name || m.name) + ' ».'
+        + (it.gf ? '' : ' <button type="button" class="link-btn" onclick="K.tabs.programme.openMatch(' + di + ',' + i + ')">Ce n\'est pas le bon exercice ?</button>')
+        + '</p>');
+    } catch (e) {
+      K.ui.openSheet(head + '<div class="error-box">' + esc(e.message) + '</div>');
+    }
+  },
+
+  async openMatch(di, i) {
+    const esc = K.ui.esc;
+    const it = this._day(di).day.exercises[i];
+    K.ui.openSheet('<div class="section-title">Choisir la bonne fiche</div><p class="note">Recherche…</p>');
+    try {
+      const list = await K.gymfit.candidatesFor(it.exId);
+      this._matchList = list;
+      K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Choisir la bonne fiche</div>'
+        + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+        + '<div class="card" style="padding:4px 14px;">' + (list.map((r, k) =>
+          '<div class="list-row"><div><div style="font-weight:600;">' + esc(r.name) + '</div><div class="note" style="margin:0;">' + esc([r.equipment, r.difficulty].filter(Boolean).join(' · ')) + '</div></div>'
+          + '<button type="button" class="btn-secondary" onclick="K.tabs.programme.setMatch(' + di + ',' + i + ',' + k + ')">Choisir</button></div>').join('')
+          || '<p class="note">Aucun résultat.</p>') + '</div>');
+    } catch (e) {
+      K.ui.openSheet('<div class="error-box">' + esc(e.message) + '</div>');
+    }
+  },
+
+  setMatch(di, i, k) {
+    const it = this._day(di).day.exercises[i];
+    const r = this._matchList && this._matchList[k];
+    if (!r) return;
+    K.gymfit.setMatch(it.exId, Object.assign({}, r, { manual: true }));
+    K.ui.closeSheet();
+    K.app.render();
+    K.ui.toast('Fiche GymFit mise à jour.');
+  },
+
+  _suggestTimer: null,
+  gfSuggest(q, di) {
+    clearTimeout(this._suggestTimer);
+    const box = document.getElementById('gfResults');
+    if (!box) return;
+    if (String(q).trim().length < 2) { box.innerHTML = ''; return; }
+    this._suggestTimer = setTimeout(async () => {
+      box.innerHTML = '<p class="note">Recherche…</p>';
+      try {
+        const res = await K.gymfit.suggest(String(q).trim());
+        this._gfResults = (res && res.results) || [];
+        box.innerHTML = this._gfResults.map((r, k) =>
+          '<button type="button" class="chip-btn" style="margin:0 6px 6px 0;" onclick="K.tabs.programme.addGf(' + di + ',' + k + ')">' + K.ui.esc(r.name) + '</button>').join('')
+          || '<p class="note">Aucun résultat.</p>';
+      } catch (e) {
+        box.innerHTML = '<div class="error-box">' + K.ui.esc(e.message) + '</div>';
+      }
+    }, 350);
+  },
+
+  addGf(di, k) {
+    const { p, day } = this._day(di);
+    const r = this._gfResults && this._gfResults[k];
+    if (!r) return;
+    const exId = 'gf:' + String(r.slug || r.id).slice(0, 80);
+    if (day.exercises.some((e) => e.exId === exId)) { K.ui.toast('Déjà dans la séance.'); return; }
+    day.exercises.push(Object.assign({ exId, role: 'A', gf: { id: r.id || r.slug, name: String(r.name || '').slice(0, 80), groups: [r.equipment, r.category].filter(Boolean) } },
+      K.program.scheme(p, 'A', { u: 'reps' })));
+    K.ui.closeSheet();
+    this._commit(r.name + ' ajouté.');
+  },
+
+  /* ---------- Actions ---------- */
+  _day(di) {
+    const p = K.profiles.active();
+    return { p, day: p.program.days[di] };
+  },
+  _commit(msg) {
+    K.profiles.active().program.customized = true;
+    K.db.save();
+    K.app.render();
+    if (msg) K.ui.toast(msg);
+  },
+
+  move(di, i, dir) {
+    const { day } = this._day(di);
+    const j = i + dir;
+    if (j < 0 || j >= day.exercises.length) return;
+    [day.exercises[i], day.exercises[j]] = [day.exercises[j], day.exercises[i]];
+    this._commit();
+  },
+
+  remove(di, i) {
+    const { day } = this._day(di);
+    if (day.exercises.length <= 1) { K.ui.toast('Garde au moins un exercice.'); return; }
+    const ex = this.exOf(day.exercises[i]);
+    if (!window.confirm('Retirer « ' + (ex ? ex.n : 'cet exercice') + ' » de la séance ?')) return;
+    day.exercises.splice(i, 1);
+    this._commit('Exercice retiré.');
+  },
+
+  openSwap(di, i) {
+    const { p, day } = this._day(di);
+    const cur = K.exById[day.exercises[i].exId];
+    const alts = K.program.alternatives(p, day, i);
+    const esc = K.ui.esc;
+    const rows = alts.map((e) =>
+      '<div class="list-row"><div style="min-width:0;"><div style="font-weight:600;">' + esc(e.n) + '</div>'
+      + '<div class="note" style="margin:0;">' + e.m.map((m) => esc(K.MUSCLES[m])).join(', ') + ' · ' + '●'.repeat(e.s) + '○'.repeat(3 - e.s) + '</div></div>'
+      + '<button type="button" class="btn-secondary" onclick="K.tabs.programme.swap(' + di + ',' + i + ',\'' + e.id + '\')">Choisir</button></div>'
+    ).join('');
+    K.ui.openSheet(''
+      + '<div class="card-header"><div><div class="section-title" style="margin:0;">Remplacer</div>'
+      + '<div class="note" style="margin:2px 0 0;">' + esc(cur ? cur.n : '') + ' · mêmes muscles, ton matériel</div></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<div class="card" style="padding:4px 14px;">' + (rows || '<p class="note">' + (cur ? 'Aucune autre option avec ton matériel.' : 'Exercice ajouté depuis GymFit : retire-le puis ajoute-en un autre.') + '</p>') + '</div>'
+      + '<p class="note">●●● = difficulté technique. Les plus adaptés à ton profil sont en haut.</p>');
+  },
+
+  swap(di, i, exId) {
+    const { p, day } = this._day(di);
+    const ex = K.exById[exId];
+    if (!ex) return;
+    const it = day.exercises[i];
+    day.exercises[i] = Object.assign({ exId, role: it.role }, K.program.scheme(p, it.role, ex));
+    K.ui.closeSheet();
+    this._commit('Remplacé par ' + ex.n + '.');
+  },
+
+  openAdd(di) {
+    const { p, day } = this._day(di);
+    const eq = K.program.allowedEq(p);
+    const inDay = new Set(day.exercises.map((e) => e.exId));
+    const esc = K.ui.esc;
+    const groups = Object.keys(K.PATTERNS).map((pat) => {
+      const list = K.program.candidates(pat, p, 'A').filter((e) => eq.includes(e.eq) && !inDay.has(e.id));
+      if (!list.length) return '';
+      return '<div class="label-xs" style="margin-top:12px;">' + esc(K.PATTERNS[pat]) + '</div>'
+        + '<div class="chip-scroll" style="flex-wrap:wrap;">' + list.map((e) =>
+          '<button type="button" class="chip-btn" onclick="K.tabs.programme.add(' + di + ',\'' + e.id + '\')">' + esc(e.n) + '</button>').join('') + '</div>';
+    }).join('');
+    K.ui.openSheet(''
+      + '<div class="card-header"><div class="section-title" style="margin:0;">Ajouter un exercice</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<p class="note" style="margin-top:0;">Ajouté en fin de séance comme accessoire.</p>'
+      + (K.gymfit.enabled()
+        ? '<div class="label-xs">Chercher parmi les 5 800 exercices GymFit (en anglais)</div>'
+          + '<input type="search" autocomplete="off" placeholder="Ex. cable row, hip thrust…" oninput="K.tabs.programme.gfSuggest(this.value,' + di + ')">'
+          + '<div id="gfResults" style="margin-top:8px;"></div>'
+          + '<div class="label-xs" style="margin-top:14px;color:var(--accent);">Ou dans la base Kinetiks (compatible avec ton matériel)</div>'
+        : '')
+      + groups);
+  },
+
+  add(di, exId) {
+    const { p, day } = this._day(di);
+    const ex = K.exById[exId];
+    if (!ex) return;
+    day.exercises.push(Object.assign({ exId, role: 'A' }, K.program.scheme(p, 'A', ex)));
+    K.ui.closeSheet();
+    this._commit(ex.n + ' ajouté.');
+  },
+
+  regenerate() {
+    const p = K.profiles.active();
+    if (p.program && p.program.customized && !window.confirm('Tes modifications du programme (exercices changés, ajoutés, retirés) seront perdues. Continuer ?')) return;
+    p.program = K.program.generate(p);
+    K.db.save();
+    K.state.selectedDay = null;
+    K.app.render();
+    window.scrollTo(0, 0);
+    K.ui.toast('Programme mis à jour.');
+  }
+};

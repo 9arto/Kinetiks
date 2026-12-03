@@ -1,0 +1,75 @@
+/* ============================================================================
+   Kinetiks — STOCKAGE LOCAL
+   Tout est enregistré dans le téléphone (localStorage).
+   Si le navigateur l'interdit (navigation privée), on garde en mémoire
+   le temps de la visite et on prévient l'utilisateur.
+   ============================================================================ */
+window.K = window.K || {};
+
+K.SafeStorage = (() => {
+  const mem = {};
+  let ok = false;
+  try {
+    window.localStorage.setItem('__k_test__', '1');
+    window.localStorage.removeItem('__k_test__');
+    ok = true;
+  } catch (e) { ok = false; }
+  return {
+    persistent: ok,
+    getItem(k) {
+      if (ok) { try { return window.localStorage.getItem(k); } catch (e) {} }
+      return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+    },
+    /* Renvoie true si l'écriture a réussi (false = mémoire pleine ou interdite). */
+    setItem(k, v) {
+      mem[k] = String(v);
+      if (!ok) return false;
+      try { window.localStorage.setItem(k, String(v)); return true; } catch (e) { return false; }
+    },
+    removeItem(k) {
+      delete mem[k];
+      if (ok) { try { window.localStorage.removeItem(k); } catch (e) {} }
+    }
+  };
+})();
+
+K.STORAGE_KEY = 'kinetiks_data';
+K.SCHEMA_VERSION = 1; // à augmenter si la forme des données change (et ajouter une migration)
+
+K.db = {
+  data: null,
+
+  emptyData() {
+    return { app: 'kinetiks', schemaVersion: K.SCHEMA_VERSION, activeProfileId: null, profiles: {} };
+  },
+
+  load() {
+    const raw = K.SafeStorage.getItem(K.STORAGE_KEY);
+    let parsed = null;
+    if (raw) {
+      try { parsed = JSON.parse(raw); }
+      catch (e) {
+        // Données illisibles : on les met de côté au lieu de les écraser.
+        K.SafeStorage.setItem(K.STORAGE_KEY + '_illisible_' + Date.now(), raw);
+      }
+    }
+    this.data = this.normalize(parsed);
+    return this.data;
+  },
+
+  save() {
+    return K.SafeStorage.setItem(K.STORAGE_KEY, JSON.stringify(this.data));
+  },
+
+  /* Remet n'importe quel objet en forme (données anciennes ou importées). */
+  normalize(obj) {
+    const out = this.emptyData();
+    if (!obj || typeof obj !== 'object' || !obj.profiles || typeof obj.profiles !== 'object') return out;
+    Object.keys(obj.profiles).forEach((id) => {
+      const p = K.profiles.normalize(obj.profiles[id]);
+      if (p) out.profiles[p.id] = p;
+    });
+    out.activeProfileId = out.profiles[obj.activeProfileId] ? obj.activeProfileId : (Object.keys(out.profiles)[0] || null);
+    return out;
+  }
+};

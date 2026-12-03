@@ -1,0 +1,184 @@
+/* ============================================================================
+   Kinetiks — ONGLET EXOS & PROFIL
+   Étape 2 : modifier son profil, clé IA, sauvegarde, gestion des profils.
+   Bibliothèque d'exercices : étape 6.
+   ============================================================================ */
+window.K = window.K || {};
+K.tabs = K.tabs || {};
+
+K.tabs.profil = {
+  render(p) {
+    const esc = K.ui.esc;
+    const o = K.ui.options;
+    const field = (label, html) => '<div><label class="label-xs">' + label + '</label>' + html + '</div>';
+    const keyState = p.geminiKey
+      ? '<span class="quota-badge">clé enregistrée</span>'
+      : '<span class="tag">aucune clé</span>';
+
+    return ''
+      + '<h1 class="section-title">Exos & Profil</h1>'
+      + '<p class="section-sub">Tes infos, ta clé IA et tes sauvegardes.</p>'
+
+      + '<div class="card">'
+      +   '<div class="card-header"><div class="label-xs" style="margin:0;">Mon profil</div>' + (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '') + '</div>'
+      +   '<div id="pfErrors" class="error-box" style="display:none;"></div>'
+      +   '<div class="form-row">' + field('Prénom ou pseudo', '<input id="pf_name" type="text" maxlength="30" autocomplete="off" value="' + esc(p.name) + '">') + '</div>'
+      +   '<div class="grid-2 form-row">'
+      +     field('Sexe', '<select id="pf_sex">' + o(K.OPTIONS.sex, p.sex) + '</select>')
+      +     field('Âge', '<input id="pf_age" type="number" inputmode="numeric" value="' + p.age + '">')
+      +   '</div>'
+      +   '<div class="grid-3 form-row">'
+      +     field('Taille (cm)', '<input id="pf_height" type="number" inputmode="numeric" value="' + p.height + '">')
+      +     field('Poids (kg)', '<input id="pf_weight" type="text" inputmode="decimal" autocomplete="off" value="' + K.ui.fmtNum(p.weight) + '">')
+      +     field('% Gras', '<input id="pf_bf" type="text" inputmode="decimal" autocomplete="off" placeholder="opt." value="' + (p.bf == null ? '' : K.ui.fmtNum(p.bf)) + '">')
+      +   '</div>'
+      +   '<div class="grid-2 form-row">'
+      +     field('Niveau', '<select id="pf_level">' + o(K.OPTIONS.level, p.level) + '</select>')
+      +     field('Séances / semaine', '<select id="pf_freq">' + o(K.OPTIONS.freq, p.freq) + '</select>')
+      +   '</div>'
+      +   '<div class="form-row">' + field('Objectif & style', '<select id="pf_style">' + o(K.OPTIONS.style, p.style) + '</select>') + '</div>'
+      +   '<div class="form-row">' + field('Équipement', '<select id="pf_equip">' + o(K.OPTIONS.equip, p.equip) + '</select>') + '</div>'
+      +   '<button type="button" class="btn-primary" style="width:100%;" onclick="K.tabs.profil.save()">Enregistrer</button>'
+      +   '<p class="note">Changer le poids ici ajoute une pesée datée d\'aujourd\'hui.</p>'
+      + '</div>'
+
+      + '<div class="card">'
+      +   '<div class="card-header"><div class="label-xs" style="margin:0;">Coach IA (Google Gemini)</div>' + keyState + '</div>'
+      +   '<input id="pf_key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle ta clé API Gemini" value="' + esc(p.geminiKey) + '">'
+      +   '<div class="btn-row" style="margin-top:10px;">'
+      +     '<button type="button" class="btn-secondary" onclick="K.tabs.profil.saveKey()">Enregistrer la clé</button>'
+      +     (p.geminiKey ? '<button type="button" class="btn-danger" onclick="K.tabs.profil.clearKey()">Effacer</button>' : '')
+      +   '</div>'
+      +   '<p class="note">La clé reste sur ce téléphone et n\'est jamais incluse dans les sauvegardes exportées. Elle servira au coach IA (étape 3b). Clé gratuite sur aistudio.google.com.</p>'
+      + '</div>'
+
+      + this.gymfitCard()
+
+      + '<div class="card">'
+      +   '<div class="label-xs">Sauvegarde</div>'
+      +   '<div class="btn-row">'
+      +     '<button type="button" class="btn-secondary" onclick="K.backup.exportJSON()">⬇︎ Exporter</button>'
+      +     '<label class="btn-secondary" style="cursor:pointer;">⬆︎ Importer<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label>'
+      +   '</div>'
+      +   '<p class="note">Exporte régulièrement : si les données du navigateur sont effacées, c\'est ta seule copie. Garde le fichier dans Fichiers / iCloud Drive.</p>'
+      + '</div>'
+
+      + '<div class="card">'
+      +   '<div class="label-xs">Profils sur ce téléphone</div>'
+      +   '<div class="btn-row">'
+      +     '<button type="button" class="btn-secondary" onclick="openProfileSwitcher()">Changer / ajouter</button>'
+      +     '<button type="button" class="btn-danger" onclick="K.tabs.profil.remove()">Supprimer ce profil</button>'
+      +   '</div>'
+      + '</div>'
+
+      + '<div class="card empty-state"><div class="big">📚</div><div style="font-weight:700;">Bibliothèque d\'exercices</div>'
+      +   '<p>Fiches animées et muscles ciblés arrivent à l\'étape 6.</p><div style="margin-top:10px;"><span class="step-badge">ÉTAPE 6</span></div></div>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version reconstruite 0.4</p>';
+  },
+
+  gymfitCard() {
+    const esc = K.ui.esc;
+    const key = K.gymfit.getKey();
+    const u = K.gymfit.usage();
+    return ''
+      + '<div class="card">'
+      +   '<div class="card-header"><div class="label-xs" style="margin:0;">Exercices GymFit</div>'
+      +     (key ? '<span class="quota-badge">' + u.used + ' / ' + u.limit + ' ce mois</span>' : '<span class="tag">aucune clé</span>') + '</div>'
+      +   '<input id="gf_key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle ta clé GymFit (X-API-Key)" value="' + esc(key) + '">'
+      +   '<div class="btn-row" style="margin-top:10px;">'
+      +     '<button type="button" class="btn-secondary" onclick="K.tabs.profil.saveGfKey()">Enregistrer</button>'
+      +     (key ? '<button type="button" class="btn-secondary" onclick="K.tabs.profil.testGfKey()">Tester</button>' : '')
+      +     (key ? '<button type="button" class="btn-danger" onclick="K.tabs.profil.clearGfKey()">Effacer</button>' : '')
+      +   '</div>'
+      +   '<div id="gfStatus"></div>'
+      +   '<p class="note">Ajoute aux exercices le schéma des muscles et une fiche détaillée, et permet de chercher parmi 5 800 exercices. '
+      +   'Plan gratuit : 1 000 requêtes / mois, usage non commercial. Les fiches sont gardées 30 jours sur le téléphone pour économiser le quota '
+      +   '(le compteur ci-dessus est une estimation). La clé reste sur cet appareil et n\'est jamais exportée. Clé gratuite sur gymfit-api.com.</p>'
+      +   (key ? '<button type="button" class="btn-ghost" onclick="K.tabs.profil.clearGfCache()">Vider le cache GymFit</button>' : '')
+      + '</div>';
+  },
+
+  saveGfKey() {
+    const key = document.getElementById('gf_key').value.trim();
+    if (key && !/^[\w.-]{10,200}$/.test(key)) { K.ui.toast('Cette clé ne ressemble pas à une clé GymFit.', 3500); return; }
+    K.gymfit.setKey(key);
+    K.app.render();
+    K.ui.toast(key ? 'Clé GymFit enregistrée. Teste-la avec « Tester ».' : 'Clé GymFit effacée.');
+  },
+
+  async testGfKey() {
+    const box = document.getElementById('gfStatus');
+    box.innerHTML = '<p class="note">Test en cours…</p>';
+    try {
+      const r = await K.gymfit.checkKey();
+      // Format exact non documenté : on affiche les nombres et le plan trouvés.
+      const flat = {};
+      (function walk(o, pre) {
+        if (!o || typeof o !== 'object') return;
+        Object.keys(o).forEach((k) => {
+          const v = o[k];
+          if (v && typeof v === 'object') walk(v, pre + k + '.');
+          else if (/plan|tier|used|remaining|limit|quota|reset/i.test(k)) flat[pre + k] = v;
+        });
+      })(r, '');
+      const lines = Object.keys(flat).slice(0, 8).map((k) => K.ui.esc(k) + ' : <b>' + K.ui.esc(flat[k]) + '</b>').join('<br>');
+      box.innerHTML = '<div class="rationale-box" style="margin:10px 0 0;"><strong>✅ Clé valide.</strong>' + (lines ? '<br>' + lines : '') + '</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="error-box" style="margin:10px 0 0;">' + K.ui.esc(e.message) + '</div>';
+    }
+  },
+
+  clearGfKey() {
+    K.gymfit.setKey('');
+    K.app.render();
+    K.ui.toast('Clé GymFit effacée.');
+  },
+
+  async clearGfCache() {
+    if (!window.confirm('Vider le cache GymFit ? Les schémas et fiches seront retéléchargés (et recompteront dans le quota).')) return;
+    await K.gymfit.clearCache();
+    K.ui.toast('Cache GymFit vidé.');
+  },
+
+  save() {
+    const p = K.profiles.active();
+    const ids = ['name', 'sex', 'age', 'height', 'weight', 'bf', 'level', 'freq', 'style', 'equip'];
+    const form = {};
+    ids.forEach((k) => { form[k] = document.getElementById('pf_' + k).value; });
+    const res = K.profiles.validate(form);
+    ids.forEach((k) => document.getElementById('pf_' + k).classList.toggle('field-error', res.errors.some((e) => e.field === k)));
+    const box = document.getElementById('pfErrors');
+    if (!res.ok) {
+      box.innerHTML = res.errors.map((e) => K.ui.esc(e.msg)).join('<br>');
+      box.style.display = 'block';
+      return;
+    }
+    box.style.display = 'none';
+    K.profiles.update(p.id, res.values);
+    K.ui.toast('Profil enregistré.');
+    K.app.render();
+  },
+
+  saveKey() {
+    const key = document.getElementById('pf_key').value.trim();
+    if (key && !/^[\w-]{20,200}$/.test(key)) { K.ui.toast('Cette clé ne ressemble pas à une clé Gemini.', 3500); return; }
+    K.profiles.update(K.profiles.active().id, { geminiKey: key });
+    K.ui.toast(key ? 'Clé enregistrée sur ce téléphone.' : 'Clé effacée.');
+    K.app.render();
+  },
+
+  clearKey() {
+    K.profiles.update(K.profiles.active().id, { geminiKey: '' });
+    K.ui.toast('Clé effacée.');
+    K.app.render();
+  },
+
+  remove() {
+    const p = K.profiles.active();
+    if (!window.confirm('Supprimer définitivement le profil « ' + p.name + ' » et toutes ses données ?\n\nExporte une sauvegarde avant si tu veux pouvoir le récupérer.')) return;
+    K.profiles.remove(p.id);
+    K.ui.toast('Profil supprimé.');
+    if (!K.profiles.active()) window.openOnboarding(false);
+    else K.app.render();
+  }
+};

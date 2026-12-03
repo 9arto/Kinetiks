@@ -1,0 +1,8 @@
+# Copies locales datées (l'historique git les remplace)
+sauvegardes/
+# Fichiers d'outils locaux
+.omc/
+.tokenwise/
+.claude/*
+!.claude/launch.json
+.DS_Store

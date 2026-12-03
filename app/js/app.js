@@ -86,6 +86,8 @@ window.openSpotify = () => {
   K.db.load();
   K.app.render();
   if (!K.profiles.active()) window.openOnboarding(false);
+  setTimeout(() => K.progShare.check(), 300); // lien « programme partagé » ouvert
+  window.addEventListener('hashchange', () => K.progShare.check());
 
   if (!K.SafeStorage.persistent) {
     setTimeout(() => K.ui.toast('Navigation privée : rien ne sera gardé après fermeture.', 6000), 600);

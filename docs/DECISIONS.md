@@ -35,3 +35,8 @@
 - **03/12/2026 — Mise en ligne sur GitHub Pages** (accord de Jérémy) : https://9arto.github.io/Kinetiks/. GitHub Actions publie seulement le dossier `app/` à chaque envoi sur main. Site public (n'importe qui avec le lien peut l'ouvrir) mais les données restent sur chaque appareil. Raison : gratuit, HTTPS (nécessaire pour la caméra, l'installation et le Club), déjà relié au dépôt.
 - **03/12/2026 — Schéma des muscles : formes de react-body-highlighter 2.0.5 (MIT)**, avec l'accord de Jérémy. Raison : plus précis qu'un dessin maison, gratuit, hors ligne, sans clé. ExerciseDB/MuscleWiki écartés (clé payante ou droits flous).
 - **03/12/2026 — Interface sans emojis décoratifs** (demande de Jérémy : « faire premium »). Icônes remplacées par des pastilles, du texte ou des symboles typographiques (★ ✓ ✕ →). Exception : réactions du Club.
+- **03/12/2026 — Icônes Lucide (licence ISC)**, accord de Jérémy : traits fins monochromes, ~12 Ko, hors ligne.
+- **03/12/2026 — Programme partagé par lien sans serveur** : tout le programme est dans le « # » du lien (non envoyé au serveur), vérifié à l'import. Raison : marche sans Firebase, par SMS/WhatsApp.
+- **03/12/2026 — Défis : progression calculée sur chaque téléphone**, seul un nombre (séances ou kg) est partagé. Pas de poids, nutrition ni Santé.
+- **03/12/2026 — Cardio sans lecture en direct du cœur** : une appli web n'a pas accès à l'Apple Watch ; zones calculées (Tanaka 208 − 0,7 × âge ; Karvonen avec la FC repos importée) comme repères pour la montre.
+- **03/12/2026 — Repères santé** : sommeil ≥ 7 h (AASM/SRS 2015) ; pas ~7 000/jour (Ding et al., Lancet Public Health 2025, 57 études) ; cardio OMS 150-300 min modéré/sem.

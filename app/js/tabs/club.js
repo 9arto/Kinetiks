@@ -16,10 +16,10 @@ K.tabs.club = {
     const c = K.club;
     const head = '<h1 class="section-title">Club</h1><p class="section-sub">S\'entraîner entre potes.</p>';
     if (!K.cloud.configured()) return head + this.notConfigured();
-    if (!K.cloud.online()) return head + this.box('', 'Club disponible en ligne', 'Le Club fonctionne quand l\'appli est ouverte depuis son adresse internet (ou installée sur l\'écran d\'accueil), pas depuis un fichier ouvert en double-clic.');
+    if (!K.cloud.online()) return head + this.box('globe', 'Club disponible en ligne', 'Le Club fonctionne quand l\'appli est ouverte depuis son adresse internet (ou installée sur l\'écran d\'accueil), pas depuis un fichier ouvert en double-clic.');
     c.boot();
     if (c.status === 'loading') return head + this.box('', 'Connexion au Club…', '');
-    if (c.status === 'error') return head + this.box('', 'Le Club ne répond pas', K.ui.esc(c.error))
+    if (c.status === 'error') return head + this.box('triangle-alert', 'Le Club ne répond pas', K.ui.esc(c.error))
       + '<button type="button" class="btn-secondary" style="width:100%;" onclick="K.tabs.club.retry()">Réessayer</button>';
     if (c.status === 'signedOut') return head + this.authForm();
     if (c.status === 'noClub') return head + this.noClub();
@@ -28,11 +28,11 @@ K.tabs.club = {
   },
 
   box(icon, title, text) {
-    return '<div class="card empty-state">' + (icon ? '<div class="big">' + icon + '</div>' : '') + '<div style="font-weight:700;">' + title + '</div>' + (text ? '<p>' + text + '</p>' : '') + '</div>';
+    return '<div class="card empty-state">' + (icon ? '<div class="big">' + K.icon(icon) + '</div>' : '') + '<div style="font-weight:700;">' + title + '</div>' + (text ? '<p>' + text + '</p>' : '') + '</div>';
   },
 
   notConfigured() {
-    return this.box('', 'Le Club n\'est pas encore activé',
+    return this.box('users', 'Le Club n\'est pas encore activé',
       'Fil d\'activité, planning de la semaine, classement et « en séance » en direct. Il faut d\'abord créer le serveur gratuit (Firebase) une seule fois : voir le guide <b>docs/CLUB_FIREBASE.md</b>. Ensuite, chaque ami crée son compte ici.');
   },
 
@@ -152,12 +152,13 @@ K.tabs.club = {
         + (isLive ? '<div class="member-sub">' + esc(m.liveDay || 'en séance') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
 
-    html += '<div class="segmented seg-3" style="margin-bottom:14px;">'
-      + [['fil', 'Fil'], ['planning', 'Planning'], ['classement', 'Classement']].map(([k, l]) =>
+    html += '<div class="segmented seg-4" style="margin-bottom:14px;">'
+      + [['fil', 'Fil'], ['defis', 'Défis'], ['planning', 'Planning'], ['classement', 'Classement']].map(([k, l]) =>
         '<button type="button" class="' + (c.view === k ? 'active' : '') + '" onclick="K.tabs.club.show(\'' + k + '\')">' + l + '</button>').join('')
       + '</div>';
 
-    if (c.view === 'planning') html += this.planning();
+    if (c.view === 'defis') html += this.challengesView(p);
+    else if (c.view === 'planning') html += this.planning();
     else if (c.view === 'classement') html += this.ranking();
     else html += this.feedView();
 
@@ -182,7 +183,7 @@ K.tabs.club = {
     const uid = K.cloud.user.uid;
     let html = '<div class="card"><div class="coach-input"><textarea id="clubPost" rows="1" maxlength="280" placeholder="Un message pour le club…">' + esc(c.draft) + '</textarea>'
       + '<button type="button" class="btn-primary" onclick="K.tabs.club.postText()">Publier</button></div></div>';
-    if (!c.feed.length) return html + this.box('', 'Rien pour l\'instant', 'Les séances terminées des membres apparaîtront ici automatiquement.');
+    if (!c.feed.length) return html + this.box('megaphone', 'Rien pour l\'instant', 'Les séances terminées des membres apparaîtront ici automatiquement.');
     html += c.feed.map((f) => {
       const d = f.data || {};
       let body = '';
@@ -295,6 +296,84 @@ K.tabs.club = {
         + '<span class="mono" style="text-align:right;white-space:nowrap;"><b>' + (Number(r.st.sessions) || 0) + (r.st.freq ? '/' + r.st.freq : '') + '</b> séances<br><span class="note" style="margin:0;">' + K.ui.fmtNum((Number(r.st.volume) || 0) / 1000, 1) + ' t · ' + (Number(r.st.sets) || 0) + ' séries</span></span>'
         + '</div>').join('')
       + '<p class="note">Classé par séances puis par volume. Chacun progresse à son niveau : la régularité compte plus que les tonnes.</p></div>';
+  },
+
+  /* ---------- Défis ---------- */
+  challengesView() {
+    const c = K.club;
+    const esc = K.ui.esc;
+    const CH = K.challenges;
+    const uid = K.cloud.user.uid;
+    const lp = c.linkedProfile();
+    const card = (ch, ended) => {
+      const myVal = lp ? CH.value(lp, ch) : null;
+      const st = CH.standings(ch, c.members, uid, myVal);
+      const M = CH.METRICS[ch.metric];
+      const left = CH.daysLeft(ch);
+      let body;
+      if (ch.mode === 'team') {
+        const pct = Math.min(100, Math.round(st.total / ch.target * 100));
+        body = '<div class="step-row"><span class="mono"><b>' + M.fmt(st.total) + '</b> / ' + M.fmt(ch.target) + ' ' + M.label + '</span><span class="note" style="margin:0;">' + pct + ' %</span></div>'
+          + '<div class="mob-progress"><i style="width:' + pct + '%"></i></div>'
+          + '<div style="margin-top:8px;">' + st.rows.filter((r) => r.v > 0).map((r) => '<div class="ch-row"><span>' + esc(r.pseudo) + '</span><span class="mono">' + M.fmt(r.v) + '</span></div>').join('') + '</div>';
+      } else {
+        body = st.rows.map((r, i) => {
+          const pct = Math.min(100, Math.round(r.v / ch.target * 100));
+          return '<div class="ch-member' + (r.uid === uid ? ' me' : '') + '"><div class="ch-row"><span><span class="mono rank-num">' + (r.v ? i + 1 : '–') + '</span>' + esc(r.pseudo)
+            + (r.done ? ' ' + K.icon('circle-check', 'ico-accent') : '') + '</span><span class="mono"><b>' + M.fmt(r.v) + '</b> / ' + M.fmt(ch.target) + '</span></div>'
+            + '<div class="mob-progress"><i style="width:' + pct + '%"></i></div></div>';
+        }).join('');
+      }
+      const result = ended ? (ch.mode === 'team' ? (st.teamDone ? 'Objectif atteint ensemble' : 'Objectif non atteint') : st.rows.filter((r) => r.done).length + ' membre(s) ont réussi') : '';
+      return '<div class="card"><div class="card-header" style="margin-bottom:6px;align-items:flex-start;"><div style="min-width:0;"><div style="font-weight:800;">' + K.icon(ch.mode === 'team' ? 'users' : 'flag', 'ico-accent') + esc(ch.title) + '</div>'
+        + '<div class="note" style="margin:2px 0 0;">' + K.ui.fmtDate(ch.start).slice(0, 5) + ' → ' + K.ui.fmtDate(ch.end).slice(0, 5) + ' · '
+        + (ended ? esc(result) : left === 0 ? 'dernier jour' : left + ' jour' + (left > 1 ? 's' : '') + ' restant' + (left > 1 ? 's' : '')) + (ch.mode === 'team' ? ' · défi collectif' : '') + '</div></div>'
+        + (ch.createdBy === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer le défi" onclick="K.tabs.club.delChallenge(\'' + esc(ch.id) + '\')">✕</button>' : '') + '</div>'
+        + body + '</div>';
+    };
+    const act = CH.active(c.challenges);
+    const old = CH.ended(c.challenges);
+    return '<button type="button" class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="K.tabs.club.newChallenge()">' + K.icon('trophy') + 'Lancer un défi</button>'
+      + (act.length ? act.map((ch) => card(ch, false)).join('') : '<div class="card empty-state"><div class="big">' + K.icon('flag') + '</div><div style="font-weight:700;">Aucun défi en cours</div><p>Lance un défi au club : séances du mois, de la semaine, ou volume cumulé à plusieurs.</p></div>')
+      + (old.length ? '<div class="label-xs" style="margin-top:14px;">Défis terminés</div>' + old.map((ch) => card(ch, true)).join('') : '')
+      + (lp ? '' : '<p class="note">Choisis le profil partagé dans les réglages du Club pour que tes séances comptent.</p>')
+      + '<p class="note">Seul le nombre de séances ou le volume est partagé, jamais le poids, la nutrition ou les données Santé.</p>';
+  },
+  newChallenge() {
+    const esc = K.ui.esc;
+    const T = K.challenges.templates(K.club.linkedProfile() || K.profiles.active());
+    this._tpl = T;
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('trophy', 'ico-accent') + 'Nouveau défi</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + T.map((t, i) => '<div class="card" style="padding:12px 14px;"><div style="font-weight:700;margin-bottom:8px;" id="chT' + i + '">' + esc(t.title(t.target)) + '</div>'
+        + '<div class="ch-new"><label class="label-xs" style="margin:0;" for="chV' + i + '">Objectif ' + (t.mode === 'team' ? '(tonnes, tout le club)' : '(séances, chacun)') + '</label>'
+        + '<input id="chV' + i + '" type="text" inputmode="numeric" value="' + (t.metric === 'volume' ? t.target / 1000 : t.target) + '" oninput="K.tabs.club.tplTitle(' + i + ')">'
+        + '<button type="button" class="btn-secondary" onclick="K.tabs.club.createChallenge(' + i + ')">Lancer</button></div></div>').join('')
+      + '<p class="note">Chacun voit sa progression et celle des autres. Les séances comptent à partir du premier jour de la période.</p>');
+  },
+  _tplTarget(i) {
+    const t = this._tpl[i];
+    const v = Number(String(document.getElementById('chV' + i).value).replace(',', '.'));
+    if (!isFinite(v) || v <= 0) return null;
+    return t.metric === 'volume' ? Math.round(Math.min(v, 10000) * 1000) : Math.round(Math.min(v, 100));
+  },
+  tplTitle(i) { const n = this._tplTarget(i); const el = document.getElementById('chT' + i); if (el && n) el.textContent = this._tpl[i].title(n); },
+  async createChallenge(i) {
+    const t = this._tpl[i];
+    const target = this._tplTarget(i);
+    if (!target) { K.ui.toast('Indique un objectif.'); return; }
+    try {
+      await K.cloud.createChallenge(K.club.club.id, { title: t.title(target), metric: t.metric, mode: t.mode, target, start: t.period.start, end: t.period.end });
+      K.ui.closeSheet();
+      K.club.view = 'defis';
+      K.ui.toast('Défi lancé.');
+      if (K.club.settings().share) K.cloud.post(K.club.club.id, { pseudo: K.club.me.pseudo, type: 'text', text: 'Nouveau défi : ' + t.title(target) }).catch(() => {});
+      K.app.render();
+    } catch (e) { this._err(e.message); }
+  },
+  async delChallenge(id) {
+    if (!window.confirm('Supprimer ce défi pour tout le club ?')) return;
+    try { await K.cloud.deleteChallenge(K.club.club.id, id); } catch (e) { this._err(e.message); }
   },
 
   /* ---------- Réglages ---------- */

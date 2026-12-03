@@ -53,7 +53,7 @@ K.coach = {
 
     if (!K.gemini.enabled()) {
       K.ui.openSheet(head
-        + '<div class="card empty-state"><div style="font-weight:700;">Il faut une clé Gemini (gratuite)</div>'
+        + '<div class="card empty-state"><div class="big">' + K.icon('key-round') + '</div><div style="font-weight:700;">Il faut une clé Gemini (gratuite)</div>'
         + '<p>1. Va sur <b>aistudio.google.com</b> avec un compte Google.<br>2. « Get API key » → « Create API key ».<br>3. Colle-la dans <b>Exos & Profil → Coach IA</b>.</p></div>'
         + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet();switchTab(\'profil\')">Aller dans Exos & Profil</button>');
       return;

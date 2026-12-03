@@ -20,6 +20,7 @@ K.club = {
   club: null,    // { id, name, ownerUid, members }
   members: [],
   feed: [],
+  challenges: [],
   clubNames: {}, // id → nom (pour changer de club)
   view: 'fil',
   draft: '',
@@ -91,11 +92,18 @@ K.club = {
     this.clubNames[id] = club.name;
     this.members = [];
     this.feed = [];
+    this.challenges = [];
     if (this.me.activeClub !== id) { this.me.activeClub = id; K.cloud.updateMe({ activeClub: id }).catch(() => {}); }
     this._unwatch = K.cloud.watch(id,
       (m) => { this.members = m; this.refresh(); },
       (f) => { this.feed = f; this.refresh(); },
-      (e) => this.set('error', e.message));
+      (e) => this.set('error', e.message),
+      (list) => {
+        const before = this.challenges.map((c) => c.id).join();
+        this.challenges = list.map((c) => K.challenges.normalize(c)).filter(Boolean);
+        this.refresh();
+        if (this.challenges.map((c) => c.id).join() !== before) this.pushStats().catch(() => {}); // nouveau défi : on envoie sa progression
+      });
     this.status = 'ready';
     await this.pushStats().catch(() => {});
     this.refresh();
@@ -117,6 +125,9 @@ K.club = {
     const p = this.linkedProfile();
     if (this.status !== 'ready' || !p) return;
     const patch = { pseudo: this.me.pseudo, week: this.weekKey(), stats: this.statsOf(p), updatedAt: Date.now() };
+    const ch = {};
+    K.challenges.tracked(this.challenges).forEach((c) => { ch[c.id] = K.challenges.value(p, c); });
+    patch.challenges = ch; // progression sur les défis en cours (nombres seulement)
     const live = p.activeSession && Date.now() - new Date(p.activeSession.startedAt) < LIVE_MAX;
     patch.live = live ? new Date(p.activeSession.startedAt).getTime() : null;
     patch.liveDay = live ? p.activeSession.dayName : '';

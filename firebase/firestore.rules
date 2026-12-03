@@ -54,6 +54,23 @@ service cloud.firestore {
         allow write: if isMember(clubId) && me() == uid;
       }
 
+      // Défis entre amis : visibles par le club ; créés par un membre (à son nom), supprimés seulement par leur auteur.
+      // La progression de chacun est dans sa propre fiche membre (members/{uid}.challenges).
+      match /challenges/{chId} {
+        allow read: if isMember(clubId);
+        allow create: if isMember(clubId)
+          && request.resource.data.createdBy == me()
+          && request.resource.data.keys().hasOnly(['title', 'metric', 'mode', 'target', 'start', 'end', 'createdBy', 'createdAt'])
+          && request.resource.data.title is string && request.resource.data.title.size() <= 60
+          && request.resource.data.metric in ['sessions', 'volume']
+          && request.resource.data.mode in ['each', 'team']
+          && request.resource.data.target is number && request.resource.data.target > 0 && request.resource.data.target <= 10000000
+          && request.resource.data.start is string && request.resource.data.start.size() == 10
+          && request.resource.data.end is string && request.resource.data.end.size() == 10;
+        allow update: if false;
+        allow delete: if isMember(clubId) && resource.data.createdBy == me();
+      }
+
       // Fil d'activité.
       match /feed/{postId} {
         allow read: if isMember(clubId);

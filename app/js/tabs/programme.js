@@ -83,7 +83,7 @@ K.tabs.programme = {
 
     html += this.volumeCard(p, prog);
 
-    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
+    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.progShare.share()">' + K.icon('share') + 'Partager le programme</button> <button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
       + '';
     return html;
   },

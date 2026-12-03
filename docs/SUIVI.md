@@ -1,5 +1,16 @@
 # Suivi
 
+## 03/12/2026 — v0.10 (récupération + Club)
+- Icônes Lucide (ISC) fines et monochromes : accueil, Club, bandeaux, écrans vides, bilan de séance (`js/data/icons.js`, `K.icon()`).
+- Mobilité guidée (`js/recovery.js`, `K.mobility`) : 4 routines 5-8 min, minuteur, transitions 5 s, vibration, photo si dispo. « S'échauffer » sur la séance du jour (haut/bas/complet selon les muscles), « Mobilité récupération » les jours de repos.
+- Sommeil (`K.sleep`) : conseil si ≥ 3 nuits de suite < 7 h (données Santé), masquable pour la journée.
+- Cardio (`K.cardio`, Scan & Stats) : zones FC (Tanaka, Karvonen si FC repos importée), objectif de pas réglable (7 000 par défaut), ligne « pas/jour » sur Aujourd'hui si des pas sont importés.
+- Image de fin de séance 1080×1920 (`js/share.js`, `K.story`) : partage iPhone, sinon image à enregistrer. Sans aucune donnée corporelle.
+- Programme partagé par lien (`K.progShare`) : contenu dans le « # » du lien (jamais envoyé au serveur), aperçu puis import, données vérifiées (exercices connus, nombres bornés, pas de HTML).
+- Défis du Club (`js/club/challenges.js`, onglet Club → Défis) : séances du mois / de la semaine (chacun) ou volume cumulé (collectif). Progression calculée sur chaque téléphone. Règles Firebase ajoutées (`challenges`).
+- Vérifié : 6 suites node OK ; navigateur iPhone sombre/clair : mobilité complète, sommeil, cardio, image, lien de programme, défis (faux serveur).
+- Non testé en vrai : partage d'image vers Instagram (iPhone), défis sur un vrai Firebase.
+
 ## 03/12/2026 — v0.9.1 (aperçu des exercices)
 - Miniature photo sur chaque carte (programme, séance, bibliothèque, choix d'un remplaçant). Toucher = fiche avec photos animées + schéma des muscles.
 - Schéma du corps face/dos (`js/bodymap.js`) : principaux en orange, soutien en orange pâle. Aussi dans la fiche bibliothèque et « Muscles travaillés » de la séance du jour. Exercices sans photo (11) : vignette du schéma recadrée.

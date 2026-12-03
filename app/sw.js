@@ -1,18 +1,22 @@
 /* Kinetiks — mode hors-ligne.
    À chaque mise à jour, augmenter VERSION (nettoie l'ancien cache)
    et ajouter tout nouveau fichier à la liste FILES. */
-const VERSION = 'kinetiks-v0.4';
+const VERSION = 'kinetiks-v0.7';
+importScripts('js/data/exercise_images.js'); // liste des photos des mouvements (self.K_EX_IMG)
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/backup.js', 'js/timer.js',
-  'js/data/exercises.js', 'js/engine/program.js', 'js/engine/nutrition.js', 'js/api/gymfit.js',
+  'js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/backup.js', 'js/timer.js', 'js/charts.js', 'js/gym_tools.js',
+  'js/data/exercises.js', 'js/data/exercise_images.js', 'js/engine/program.js', 'js/engine/nutrition.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/api/gymfit.js', 'js/api/gemini.js', 'js/coach.js', 'js/library.js', 'js/body.js', 'js/food.js', 'js/repcam.js', 'js/club/config.js', 'js/club/firebase.js', 'js/club/club.js',
   'js/tabs/programme.js', 'js/tabs/seance.js', 'js/tabs/club.js', 'js/tabs/stats.js', 'js/tabs/profil.js',
   'js/onboarding.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))
+    // Photos des mouvements (~4 Mo) : en plus, sans bloquer l'installation si l'une échoue.
+    .then(() => Promise.all((self.K_EX_IMG || []).flatMap((id) => [0, 1].map((n) => c.add('img/ex/' + id + '_' + n + '.jpg').catch(() => {}))))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -35,7 +39,8 @@ function networkFirst(request) {
     let settled = false;
     const fallback = () => caches.match(request, { ignoreSearch: true }).then((hit) => hit || fetch(request));
     const timer = setTimeout(() => { if (!settled) { settled = true; resolve(fallback()); } }, 3000);
-    fetch(request).then((res) => {
+    // no-cache : le navigateur revérifie auprès du site au lieu de resservir une vieille copie.
+    fetch(request, { cache: 'no-cache' }).then((res) => {
       if (res && res.ok) {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(request, copy));

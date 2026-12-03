@@ -1,0 +1,233 @@
+/* ============================================================================
+   Kinetiks — SÉANCES (logique, sans affichage)
+   - Une séance en cours est gardée dans le profil (p.activeSession) : on ne
+     perd rien si l'appli se ferme ou si le téléphone se verrouille.
+   - Charge proposée : « double progression ». Si la dernière fois toutes les
+     séries prévues ont atteint le haut de la fourchette, on monte la charge,
+     sinon on garde la même et on cherche à faire plus de répétitions.
+   - Record estimé (1RM) : formule d'Epley, kg × (1 + reps / 30), fiable
+     jusqu'à ~12 répétitions. C'est une estimation, pas un vrai maximum.
+   ============================================================================ */
+window.K = window.K || {};
+
+(() => {
+
+const STEP = { barre: 2.5, halteres: 1, machine: 2.5, poulie: 2.5, pdc: 2.5, elastique: 0 };
+const UP = { barre: 2.5, halteres: 2, machine: 2.5, poulie: 2.5, pdc: 0, elastique: 0 };
+
+const num = (v, min, max) => {
+  const n = K.profiles._num(v);
+  return isFinite(n) && n >= min && n <= max ? Math.round(n * 100) / 100 : null;
+};
+const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+K.sessions = {
+  STEP,
+
+  /* Infos d'un exercice (base locale ou exercice ajouté depuis GymFit). */
+  info(item) {
+    const ex = K.exById[item.exId];
+    return {
+      name: ex ? ex.n : (item.gf && item.gf.name) || item.name || 'Exercice',
+      k: ex ? ex.k : (item.k || ''),
+      muscles: ex ? ex.m.slice() : []
+    };
+  },
+  step(item) {
+    const k = this.info(item).k;
+    return Object.prototype.hasOwnProperty.call(STEP, k) ? STEP[k] || 1 : 2.5;
+  },
+
+  /* Séries réussies la dernière fois pour cet exercice (ou null). */
+  last(p, exId, beforeId) {
+    for (let i = p.sessions.length - 1; i >= 0; i--) {
+      const s = p.sessions[i];
+      if (beforeId && s.id === beforeId) continue;
+      if (s.deload) continue; // les séances allégées ne servent pas de référence
+      const it = s.items.find((x) => x.exId === exId);
+      if (!it) continue;
+      const done = it.log.filter((l) => l.done && l.reps != null);
+      if (done.length) return { date: s.date, sets: done, target: it };
+    }
+    return null;
+  },
+
+  /* Charge et répétitions proposées pour la prochaine fois. */
+  suggest(p, item) {
+    const last = this.last(p, item.exId);
+    if (!last) return { kg: null, reps: item.min, up: false, last: null };
+    const kgs = last.sets.map((l) => l.kg || 0);
+    const topKg = Math.max(...kgs);
+    const atTop = last.sets.filter((l) => (l.kg || 0) >= topKg);
+    const allDone = last.sets.length >= last.target.sets;
+    const reachedMax = atTop.every((l) => l.reps >= item.max);
+    const k = this.info(item).k;
+    const up = Object.prototype.hasOwnProperty.call(UP, k) ? UP[k] : 2.5;
+    if (item.unit !== 's' && allDone && reachedMax && topKg > 0 && up > 0) {
+      return { kg: topKg + up, reps: item.min, up: true, last };
+    }
+    // Sinon : même charge, viser une répétition de plus que la dernière fois (sans dépasser le haut).
+    const minReps = Math.min(...atTop.map((l) => l.reps));
+    return { kg: topKg > 0 ? topKg : null, reps: Math.min(item.max, Math.max(item.min, minReps + (allDone ? 1 : 0))), up: false, last };
+  },
+
+  /* Prépare une séance à partir d'un jour du programme. */
+  start(p, dayIndex) {
+    const day = p.program.days[dayIndex];
+    const s = {
+      id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: K.ui.today(),
+      startedAt: new Date().toISOString(),
+      endedAt: null,
+      dayId: day.id,
+      dayName: day.name,
+      note: '',
+      items: day.exercises.map((it) => {
+        const inf = this.info(it);
+        const base = {
+          exId: it.exId, name: inf.name, k: inf.k, role: it.role, unit: it.unit === 's' ? 's' : 'reps',
+          sets: it.sets, min: it.min, max: it.max, rest: it.rest, rir: it.rir
+        };
+        const sug = this.suggest(p, base);
+        base.log = [];
+        for (let i = 0; i < it.sets; i++) base.log.push({ kg: sug.kg, reps: sug.reps, done: false });
+        base.up = sug.up;
+        return base;
+      })
+    };
+    if (K.deload && K.deload.active(p)) K.deload.apply(s);
+    p.activeSession = s;
+    K.db.save();
+    return s;
+  },
+
+  /* Résumé d'une séance : séries faites, volume (kg × reps), durée. */
+  summary(s) {
+    let sets = 0, volume = 0, reps = 0;
+    s.items.forEach((it) => it.log.forEach((l) => {
+      if (!l.done) return;
+      sets++;
+      if (it.unit !== 's') { reps += l.reps || 0; volume += (l.kg || 0) * (l.reps || 0); }
+    }));
+    const end = s.endedAt ? new Date(s.endedAt) : new Date();
+    const min = Math.max(0, Math.round((end - new Date(s.startedAt)) / 60000));
+    return { sets, volume: Math.round(volume), reps, minutes: min };
+  },
+
+  e1rm(kg, reps) {
+    if (!kg || !reps || reps > 12) return 0;
+    return Math.round(kg * (1 + reps / 30) * 10) / 10;
+  },
+
+  /* Meilleure série de chaque exercice : { exId: { e1rm, kg, reps, date, name } }. */
+  records(p, skipId) {
+    const best = {};
+    p.sessions.forEach((s) => {
+      if (s.id === skipId) return;
+      s.items.forEach((it) => {
+        if (it.unit === 's') return;
+        it.log.forEach((l) => {
+          if (!l.done) return;
+          const e = this.e1rm(l.kg, l.reps);
+          if (!e) return;
+          if (!best[it.exId] || e > best[it.exId].e1rm) best[it.exId] = { e1rm: e, kg: l.kg, reps: l.reps, date: s.date, name: it.name };
+        });
+      });
+    });
+    return best;
+  },
+
+  /* Records battus dans la séance s (par rapport à toutes les séances d'avant). */
+  newRecords(p, s) {
+    const before = this.records(p, s.id);
+    const now = this.records({ sessions: [s] });
+    return Object.keys(now).filter((id) => before[id] && now[id].e1rm > before[id].e1rm)
+      .map((id) => Object.assign({ exId: id, prev: before[id].e1rm }, now[id]));
+  },
+
+  /* Termine la séance en cours : enregistrée seulement si au moins une série est faite. */
+  finish(p) {
+    const s = p.activeSession;
+    if (!s) return null;
+    s.endedAt = new Date().toISOString();
+    s.items.forEach((it) => { it.log = it.log.filter((l) => l.done); delete it.up; });
+    s.items = s.items.filter((it) => it.log.length);
+    p.activeSession = null;
+    if (!s.items.length) { K.db.save(); return null; }
+    p.sessions.push(s);
+    p.sessions.sort((a, b) => (a.date + a.startedAt).localeCompare(b.date + b.startedAt));
+    K.db.save();
+    return s;
+  },
+
+  /* Mode démo : simule quelques semaines de séances réalistes (progression lente). */
+  demoHistory(p, weeks) {
+    const BASE = { barre: 50, halteres: 16, machine: 40, poulie: 20, pdc: 0, elastique: 0 };
+    const today = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    for (let w = weeks; w >= 1; w--) {
+      p.program.days.forEach((day, di) => {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7 * w + (day.weekday - (today.getDay() + 6) % 7));
+        if (d >= today) return;
+        if ((w + di) % 7 === 3) return; // une séance ratée de temps en temps
+        const s = this.start(p, di);
+        s.date = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        s.startedAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 18, 30).toISOString();
+        s.endedAt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 19, 35 + (w % 4) * 5).toISOString();
+        s.items.forEach((it, i) => {
+          const base = BASE[it.k] != null ? BASE[it.k] : 20;
+          it.log.forEach((l, j) => {
+            if (l.kg == null && base) l.kg = Math.round(base * (it.role === 'M' ? 1.4 : 1) / 2.5) * 2.5;
+            const r = l.reps == null ? it.min : l.reps;
+            l.reps = Math.max(1, Math.min(it.max, r + ((w + i) % 2)) - (j > 1 && (w + j) % 3 === 0 ? 1 : 0));
+            l.done = true;
+          });
+        });
+        this.finish(p);
+      });
+    }
+  },
+
+  remove(p, id) {
+    p.sessions = p.sessions.filter((s) => s.id !== id);
+    K.db.save();
+  },
+
+  /* Remet une séance en forme (chargement, import d'un fichier). */
+  normalize(raw, active) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.items)) return null;
+    const items = raw.items.filter((it) => it && typeof it.exId === 'string').slice(0, 30).map((it) => ({
+      exId: str(it.exId, 80),
+      name: str(it.name, 80) || 'Exercice',
+      k: str(it.k, 20),
+      role: str(it.role, 10),
+      unit: it.unit === 's' ? 's' : 'reps',
+      sets: num(it.sets, 1, 20) || 3,
+      min: num(it.min, 1, 600) || 8,
+      max: num(it.max, 1, 600) || 12,
+      rest: num(it.rest, 0, 900) || 90,
+      rir: str(it.rir, 10),
+      up: !!it.up,
+      log: (Array.isArray(it.log) ? it.log : []).slice(0, 20).map((l) => ({
+        kg: num(l && l.kg, 0, 600),
+        reps: num(l && l.reps, 0, 999),
+        done: !!(l && l.done)
+      }))
+    }));
+    if (!active && !items.length) return null;
+    const date = isDate(raw.date) ? raw.date : K.ui.today();
+    return {
+      id: typeof raw.id === 'string' && /^[\w-]{1,40}$/.test(raw.id) ? raw.id : 's_' + Math.random().toString(36).slice(2, 10),
+      date,
+      startedAt: typeof raw.startedAt === 'string' && !isNaN(Date.parse(raw.startedAt)) ? raw.startedAt : date + 'T12:00:00.000Z',
+      endedAt: typeof raw.endedAt === 'string' && !isNaN(Date.parse(raw.endedAt)) ? raw.endedAt : null,
+      dayId: str(raw.dayId, 20),
+      dayName: str(raw.dayName, 60) || 'Séance',
+      note: str(raw.note, 500),
+      deload: !!raw.deload,
+      items
+    };
+  }
+};
+})();

@@ -29,6 +29,10 @@ K.OPTIONS = {
 };
 
 /* Valeurs acceptées : [minimum, maximum] */
+/* Mensurations suivies (cm). */
+K.MEASURES = { waist: 'Tour de taille', hips: 'Hanches', chest: 'Poitrine', arm: 'Bras (contracté)', thigh: 'Cuisse', calf: 'Mollet', neck: 'Cou' };
+K.MEASURES_KEYS = Object.keys(K.MEASURES);
+
 K.LIMITS = { age: [14, 90], height: [130, 230], weight: [35, 250], bf: [3, 60] };
 
 K.profiles = {
@@ -75,9 +79,30 @@ K.profiles = {
       isDemo: !!raw.isDemo,
       createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
       weightLog,
-      // Réservés aux étapes suivantes (programme, séances) : conservés tels quels.
       program: raw.program && typeof raw.program === 'object' ? raw.program : null,
-      sessions: Array.isArray(raw.sessions) ? raw.sessions : []
+      // Séances terminées (vérifiées une par une) et séance en cours éventuelle.
+      sessions: Array.isArray(raw.sessions)
+        ? raw.sessions.map((s) => K.sessions.normalize(s, false)).filter(Boolean)
+          .sort((a, b) => (a.date + a.startedAt).localeCompare(b.date + b.startedAt))
+        : [],
+      activeSession: raw.activeSession ? K.sessions.normalize(raw.activeSession, true) : null,
+      // Mensurations (cm) et semaine allégée.
+      measures: Array.isArray(raw.measures) ? raw.measures
+        .filter((m) => m && /^\d{4}-\d{2}-\d{2}$/.test(m.date))
+        .map((m) => {
+          const o = { date: m.date };
+          K.MEASURES_KEYS.forEach((k) => { const n = this._num(m[k]); if (isFinite(n) && n >= 10 && n <= 250) o[k] = Math.round(n * 10) / 10; });
+          return o;
+        }).sort((a, b) => a.date.localeCompare(b.date)) : [],
+      deload: raw.deload && typeof raw.deload.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.deload.week) ? { week: raw.deload.week, at: String(raw.deload.at || '') } : null,
+      lastDeloadWeek: /^\d{4}-\d{2}-\d{2}$/.test(raw.lastDeloadWeek || '') ? raw.lastDeloadWeek : null,
+      deloadDismissedWeek: /^\d{4}-\d{2}-\d{2}$/.test(raw.deloadDismissedWeek || '') ? raw.deloadDismissedWeek : null,
+      // Journal alimentaire (food.js).
+      food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),
+      // Historique des échanges avec le coach IA (les derniers seulement).
+      coachLog: Array.isArray(raw.coachLog) ? raw.coachLog
+        .filter((m) => m && (m.role === 'user' || m.role === 'model') && typeof m.text === 'string')
+        .slice(-30).map((m) => ({ role: m.role, text: m.text.slice(0, 8000), at: typeof m.at === 'string' ? m.at : '' })) : []
     };
     this._sortLog(p);
     return p;

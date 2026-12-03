@@ -70,6 +70,10 @@ K.db = {
       if (p) out.profiles[p.id] = p;
     });
     out.activeProfileId = out.profiles[obj.activeProfileId] ? obj.activeProfileId : (Object.keys(out.profiles)[0] || null);
+    // Dates des dernières sauvegardes (pour le rappel d'export).
+    ['lastExportAt', 'lastCloudBackupAt', 'exportReminderAt'].forEach((k) => {
+      if (typeof obj[k] === 'string' && !isNaN(Date.parse(obj[k]))) out[k] = obj[k];
+    });
     return out;
   }
 };

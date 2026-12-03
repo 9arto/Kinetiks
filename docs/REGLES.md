@@ -1,7 +1,7 @@
 # Règles techniques
 
 - Pas d'outil de compilation : HTML + CSS + JS classiques (`<script src>`), objet global `K`. Raison : s'ouvre en double-clic et reste modifiable via Claude.
-- Ordre des scripts dans `app/index.html` : storage → ui → profiles → backup → timer → tabs/* → onboarding → app.
+- Ordre des scripts dans `app/index.html` : storage → ui → profiles → backup → timer → charts → gym_tools → data/exercises → engine/(program, nutrition, sessions, deload) → api/(gymfit, gemini) → coach → library → body → club/(config, firebase, club) → tabs/(programme, seance, club, stats, profil) → onboarding → app.
 - Un onglet = un fichier `app/js/tabs/<onglet>.js` qui expose `K.tabs.<onglet>.render(profil)` et renvoie du HTML. Tout texte venant de l'utilisateur passe par `K.ui.esc()`.
 - Champs décimaux : `type="text" inputmode="decimal"` (pas `type="number"` : Safari en français refuse la virgule). Lecture avec `K.profiles._num()`.
 - Données : clé localStorage `kinetiks_data`, `schemaVersion` 1. Changer la forme = augmenter `K.SCHEMA_VERSION` et prévoir la migration dans `K.db.normalize`.
@@ -13,3 +13,17 @@
 - Exercices : `id` jamais modifié (stocké dans les programmes). Nouvel exercice = nouvelle ligne dans `exercises.js`.
 - Moteur : modifier `DAY_TEMPLATES`, `SPLITS`, `SCHEMES`, `score()` dans `engine/program.js`, puis lancer `node tests/engine_test.js` (doit afficher 0 problème) et augmenter `K.ENGINE_VERSION`.
 - GymFit : tout appel passe par `K.gymfit.request()` (cache 30 j, file d'attente 30/min, compteur). SVG affichés uniquement via `<img>` (jamais injectés dans la page). Termes de recherche anglais des exercices locaux : `SEARCH_TERMS` dans `api/gymfit.js` (à compléter pour tout nouvel exercice).
+- Séances : logique dans `engine/sessions.js` (`K.sessions`), affichage dans `tabs/seance.js`. Séance en cours = `p.activeSession` (sauvegardée à chaque saisie) ; terminées = `p.sessions` (seules les séries validées ✓ sont gardées). Toute séance importée passe par `K.sessions.normalize`. Test : `node tests/sessions_test.js`.
+- Graphiques : `K.charts.line()` / `K.charts.bars()` (SVG maison, une série par graphique, toucher = valeur).
+- Coach IA : tout appel passe par `K.gemini` (`api/gemini.js`). Réponses affichées via `K.coach.format()` (texte échappé, seulement gras et listes). Historique limité à 30 messages (`p.coachLog`).
+- Service worker : `fetch(..., {cache: 'no-cache'})` pour ne jamais resservir une vieille copie ; une nouvelle version recharge la page automatiquement, sauf pendant une séance.
+- Club : tout accès serveur passe par `K.cloud` (`club/firebase.js`), seule interface avec Firebase (chargé à la demande, v13.4.0). Logique dans `club/club.js` (`K.club`), écrans dans `tabs/club.js`. Tests sans serveur : `tests/cloud_fake.js` (même interface que `K.cloud`). Toute modification de la structure Firestore = mettre à jour `firebase/firestore.rules`.
+- Sauvegarde en ligne : `K.club.backupJSON()` retire la clé IA et l'historique du coach ; limite 900 Ko (document Firestore ≤ 1 Mo).
+- Photos : IndexedDB `kinetiks_photos` (`K.photos`, `body.js`), réduites à 1280 px. Jamais exportées, jamais envoyées.
+- Affichage des nombres : `K.ui.fmtNum(n)` = 2 décimales max (1,25 kg doit rester 1,25) ; passer `, 1` pour les tonnes.
+- Semaine allégée : `engine/deload.js` ; les séances `deload` ne servent jamais de base aux charges proposées.
+- Ordre des scripts (suite v0.7) : data/exercises → data/exercise_images ; body → food → repcam → club/…
+- Photos des mouvements : `img/ex/<id>_0.jpg` et `_1.jpg` (420 px) + id ajouté dans `data/exercise_images.js` (lu aussi par `sw.js`, mis en cache hors-ligne).
+- Fenêtre du bas : `K.ui.onSheetClose(fn)` pour libérer une ressource (caméra) quand elle se ferme ou change de contenu.
+- Journal alimentaire : `food.js` (`K.food`), données `p.food` (60 jours, 20 récents), nettoyées par `K.food.normalize`. Recherche → nom + code, puis fiche produit pour les valeurs.
+- Compteur caméra : `repcam.js` (`K.repcam`). Exercices pris en charge : table `EX` ; seuils d'angle : `MOVES`. Sans WebGL, message clair et saisie manuelle.

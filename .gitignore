@@ -6,3 +6,6 @@ sauvegardes/
 .claude/*
 !.claude/launch.json
 .DS_Store
+
+# Fichier d'origine reçu (pas publié : appartient à l'auteur)
+original/

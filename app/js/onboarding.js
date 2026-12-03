@@ -60,6 +60,9 @@ window.startQuickDemo = () => {
       name: 'Démo', sex: 'M', age: 28, height: 178, weight: log[log.length - 1].kg, bf: 18,
       level: 'intermediaire', freq: 4, style: 'powerbuilding', equip: 'salle_complete'
     }, { isDemo: true, weightLog: log });
+    const demo = K.profiles.active();
+    demo.program = K.program.generate(demo);
+    K.sessions.demoHistory(demo, 6);
   }
   window.closeOnboarding(true);
   K.state.tab = 'programme';

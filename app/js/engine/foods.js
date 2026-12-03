@@ -26,7 +26,7 @@ const KEY = [
   [26025, 'P', 'f', 'filet', 150, 'Cabillaud vapeur'],
   [26038, 'P', 'f', 'pavé', 130, 'Saumon vapeur'],
   [10007, 'P', 'f', 'portion', 100, 'Crevettes cuites'],
-  [22000, 'P', 'e', 'œuf', 55, 'Œufs'],
+  [22000, 'P', 'e', 'œuf', 50, 'Œufs'],
   [20904, 'P', 's', 'portion', 100, 'Tofu nature'],
   [20917, 'P', 's', 'portion', 100, 'Tempeh'],
   [25598, 'P', 'g', 'portion', 100, 'Seitan'],
@@ -48,13 +48,13 @@ const KEY = [
   [9683, 'C', 'g', 'assiette', 150, 'Semoule cuite'],
   [32140, 'C', 'g', 'bol', 50, 'Flocons d\'avoine'],
   [7110, 'C', 'g', 'tranche', 40, 'Pain complet'],
-  [7007, 'C', 'g', 'morceau', 60, 'Pain (baguette)'],
-  [7352, 'C', '', 'galette', 10, 'Galettes de riz soufflé'],
+  [7007, 'C', 'g', 'quart de baguette', 60, 'Pain (baguette)'],
+  [7352, 'C', '', 'galette', 8, 'Galettes de riz soufflé'],
   [7130, 'C', 'sg', 'tranche', 40, 'Pain sans gluten'],
   [13005, 'F', '', 'banane', 120, 'Banane'],
   [13620, 'F', '', 'pomme', 150, 'Pomme'],
-  [13034, 'F', '', 'orange', 150, 'Orange'],
-  [13021, 'F', '', 'kiwi', 75, 'Kiwi'],
+  [13034, 'F', '', 'orange', 130, 'Orange'],
+  [13021, 'F', '', 'kiwi', 70, 'Kiwi'],
   [13014, 'F', '', 'bol', 150, 'Fraises'],
   [13028, 'F', '', 'poignée', 100, 'Myrtilles'],
   [20304, 'V', '', 'portion', 150, 'Brocoli vapeur'],
@@ -69,7 +69,7 @@ const KEY = [
   [15005, 'G', 'n', 'poignée', 20, 'Noix'],
   [15202, 'G', 'a', 'c. à soupe', 15, 'Beurre de cacahuète'],
   [13004, 'G', '', 'demi-avocat', 70, 'Avocat'],
-  [31074, 'G', '', 'carré', 10, 'Chocolat noir 70 %']
+  [31074, 'G', '', 'carré', 5, 'Chocolat noir 70 %']
 ];
 
 /* Alternatives par sous-groupe Ciqual ou par mot du nom : [codes conseillés], raison. */
@@ -89,6 +89,69 @@ const SWAPS = [
   { test: /0901|beurre/, alt: [17270], why: 'Réduis la quantité de moitié (1 noisette = 5 g) ou passe à l\'huile d\'olive, meilleure pour le cœur.' }
 ];
 
+
+/* Unités pour le reste de la table Ciqual (poids moyen comestible, sans peau/noyau/coquille).
+   [début du nom sans accents, unité, pluriel, grammes]. Ordre : le plus précis d'abord.
+   Repères : œuf calibre M ≈ 58 g avec coquille → ≈ 50 g mangés (egginfo.co.uk). */
+const UNITS = [
+  [/^oeuf, blanc .*(cru|cuit)/, 'blanc', 'blancs', 33],
+  [/^oeuf, jaune .*(cru|cuit)/, 'jaune', 'jaunes', 17],
+  [/^oeuf de caille/, 'œuf', 'œufs', 10],
+  [/^oeuf (cru|dur|poche|a la coque|au plat|brouille)/, 'œuf', 'œufs', 50],
+  [/^banane, chair/, 'banane', 'bananes', 120],
+  [/^pomme, chair.*crue/, 'pomme', 'pommes', 150],
+  [/^poire \w+, chair.*crue|^poire, chair.*crue/, 'poire', 'poires', 160],
+  [/^orange, chair/, 'orange', 'oranges', 130],
+  [/^clementine/, 'clémentine', 'clémentines', 60],
+  [/^kiwi, chair/, 'kiwi', 'kiwis', 70],
+  [/^peche( \w+)?, chair|^nectarine/, 'pêche', 'pêches', 130],
+  [/^abricot, (chair|cru)/, 'abricot', 'abricots', 40],
+  [/^prune, sans noyau, crue/, 'prune', 'prunes', 30],
+  [/^figue, crue/, 'figue', 'figues', 40],
+  [/^datte, /, 'datte', 'dattes', 8],
+  [/^pruneau/, 'pruneau', 'pruneaux', 8],
+  [/^tomate cerise/, 'tomate cerise', 'tomates cerises', 15],
+  [/^tomate, (chair et peau, )?crue/, 'tomate', 'tomates', 120],
+  [/^avocat, chair/, 'avocat', 'avocats', 140],
+  [/^carotte, crue/, 'carotte', 'carottes', 100],
+  [/^pomme de terre, (bouillie|cuite)/, 'pomme de terre', 'pommes de terre', 120],
+  [/^fromage frais type petit suisse/, 'petit-suisse', 'petits-suisses', 60],
+  [/^yaourt|^yoghourt|^lait fermente ou yaourt a boire/, 'pot', 'pots', 125],
+  [/^compote/, 'pot', 'pots', 100],
+  [/^creme dessert|^flan|^riz au lait|^mousse au chocolat/, 'pot', 'pots', 100],
+  [/^jambon (cuit|de paris)/, 'tranche', 'tranches', 45],
+  [/^jambon de (dinde|poulet|volaille)/, 'tranche', 'tranches', 30],
+  [/^jambon cru|^bacon/, 'tranche', 'tranches', 15],
+  [/^pain de mie/, 'tranche', 'tranches', 25],
+  [/^pain (blanc|de tradition)/, 'quart de baguette', 'quarts de baguette', 60],
+  [/^biscotte/, 'biscotte', 'biscottes', 9],
+  [/^croissant (ordinaire|au beurre|aux amandes)/, 'croissant', 'croissants', 60],
+  [/^pain au chocolat/, 'pain au chocolat', 'pains au chocolat', 70],
+  [/^pain aux raisins/, 'pain aux raisins', 'pains aux raisins', 90],
+  [/^brioche/, 'tranche', 'tranches', 35],
+  [/^madeleine/, 'madeleine', 'madeleines', 25],
+  [/^galette de riz/, 'galette', 'galettes', 8],
+  [/^saucisse de strasbourg/, 'saucisse', 'saucisses', 35],
+  [/^merguez|^chipolata|^saucisse de toulouse/, 'saucisse', 'saucisses', 50],
+  [/^nuggets/, 'nugget', 'nuggets', 20],
+  [/^cordon bleu/, 'cordon bleu', 'cordons bleus', 100],
+  [/^boeuf, steak hache/, 'steak', 'steaks', 100],
+  [/^(camembert|brie|coulommiers|emmental|comte|gouda|cantal|reblochon|roquefort|chevre|tomme|mimolette|beaufort|edam|raclette|saint)/, 'portion', 'portions', 30],
+  [/^beurre de cacahuete/, 'c. à soupe', 'c. à soupe', 15],
+  [/^beurre/, 'noisette', 'noisettes', 5],
+  [/^huile d/, 'c. à soupe', 'c. à soupe', 10],
+  [/^sucre (blanc|roux)/, 'morceau', 'morceaux', 5],
+  [/^miel|^confiture|^pate a tartiner/, 'c. à café', 'c. à café', 7],
+  [/^chocolat (noir|au lait|blanc)/, 'carré', 'carrés', 5],
+  [/^lait (demi|entier|ecreme)/, 'verre', 'verres', 250],
+  [/^boisson gazeuse|^cola|^soda|^limonade/, 'canette', 'canettes', 330],
+  [/^jus d/, 'verre', 'verres', 200],
+  [/^biere/, 'demi', 'demis', 250],
+  [/^vin (rouge|blanc|rose)/, 'verre', 'verres', 125],
+  [/^the( \w+)?, infuse|^cafe, (non sucre|expresso|infusion)/, 'tasse', 'tasses', 150]
+];
+const PLURAL = { morceau: 'morceaux', 'boîte égouttée': 'boîtes égouttées', 'c. à soupe': 'c. à soupe', 'c. à café': 'c. à café', 'demi-avocat': 'demi-avocats', 'quart de baguette': 'quarts de baguette' };
+
 K.foods = {
   KEY, SWAPS, norm,
   sub(code) { return C.sub[code] || ''; },
@@ -98,11 +161,27 @@ K.foods = {
     const r = this.ciqual(code);
     if (!r) return null;
     const k = KEY.find((x) => x[0] === r[0]);
+    const u = k ? null : this.unitRule(r[1]);
     return {
       code: 'c' + r[0], name: (k ? k[5] : r[1]).slice(0, 60), brand: 'Ciqual', grp: r[2],
       per: { kcal: r[3], prot: r[4], carb: r[5], fat: r[6], fib: r[7], sug: r[8], salt: r[9] },
-      serving: k ? k[4] : null, unit: k ? k[3] : null
+      serving: k ? k[4] : u ? u[3] : null, unit: k ? k[3] : u ? u[1] : null
     };
+  },
+  /* Unité d'un aliment Ciqual hors aliments de base (null si on le pèse). */
+  unitRule(name) { const n = norm(name); return UNITS.find((u) => u[0].test(n)) || null; },
+  plural(unit, n) {
+    if (!unit) return '';
+    if (n <= 1) return unit;
+    const u = UNITS.find((x) => x[1] === unit);
+    return PLURAL[unit] || (u ? u[2] : (/[sx]$/.test(unit) ? unit : unit + 's'));
+  },
+  /* « 2 œufs », « ½ banane » ; null si la quantité ne tombe pas sur des demi-unités. */
+  count(g, serving, unit) {
+    if (!unit || !serving || !g) return null;
+    const n = Math.round(g / serving * 2) / 2;
+    if (n < 0.5 || Math.abs(n * serving - g) > Math.max(1, serving * 0.03)) return null;
+    return (n === 0.5 ? '½' : K.ui.fmtNum(n)) + ' ' + this.plural(unit, n);
   },
   /* Recherche tolérante (accents, ordre des mots) ; les aliments de base d'abord. */
   search(q, max) {
@@ -137,8 +216,7 @@ K.foods = {
     const k = this.keyItem(code);
     if (!k) return Math.round(g) + ' g';
     const n = Math.round(g / k[4] * 2) / 2;
-    const PL = { morceau: 'morceaux', 'boîte égouttée': 'boîtes égouttées', 'c. à soupe': 'c. à soupe', 'demi-avocat': 'demi-avocats', 'poignée': 'poignées' };
-    const unit = n > 1 ? (PL[k[3]] || (/s$/.test(k[3]) ? k[3] : k[3] + 's')) : k[3];
+    const unit = this.plural(k[3], n);
     return Math.round(g) + ' g' + (n >= 0.5 ? ' (≈ ' + K.ui.fmtNum(n) + ' ' + unit + ')' : '');
   },
 

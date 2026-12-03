@@ -1,5 +1,5 @@
 // v0.10 : mobilité, sommeil, cardio, partage de programme, défis. Lancer : node tests/v010_test.js
-const K = require('./load.js')(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/data/exercises.js', 'js/data/exercise_images.js', 'js/data/icons.js',
+const K = require('./load.js')(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/data/exercises.js', 'js/data/ciqual.js', 'js/engine/foods.js', 'js/data/exercise_images.js', 'js/data/icons.js',
   'js/engine/program.js', 'js/engine/nutrition.js', 'js/engine/sessions.js', 'js/health.js', 'js/recovery.js', 'js/share.js', 'js/club/challenges.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
@@ -97,6 +97,23 @@ ok(K.challenges.templates(Q, '2026-12-03')[0].target === 12, 'modèle 12 séance
 const R = K.profiles.normalize({ name: 'R', mobilityLog: [{ date: today, key: 'haut' }, { date: 'x', key: 'y' }], sleepTipSeen: today, stepGoal: 8000 });
 ok(R.mobilityLog.length === 1 && R.sleepTipSeen === today && R.stepGoal === 8000, 'champs récupération normalisés');
 ok(K.profiles.normalize({ name: 'R', stepGoal: 123 }).stepGoal === null, 'objectif de pas invalide ignoré');
+
+// 7. Aliments à l'unité (v0.10.2)
+const egg = K.foods.product(22010);
+ok(egg.unit === 'œuf' && egg.serving === 50, 'œuf dur à l\'unité ' + JSON.stringify([egg.unit, egg.serving]));
+ok(K.foods.count(100, 50, 'œuf') === '2 œufs' && K.foods.count(25, 50, 'œuf') === '½ œuf' && K.foods.count(73, 50, 'œuf') === null, 'comptage œufs');
+ok(K.foods.product(13005).unit === 'banane' && K.foods.product(19594).unit === 'pot', 'banane / yaourt');
+ok(K.foods.plural('c. à soupe', 2) === 'c. à soupe' && K.foods.plural('quart de baguette', 2) === 'quarts de baguette', 'pluriels');
+ok(K.foods.product(9104).unit === 'assiette' && !K.foods.product(20587 + 999999), 'riz en assiette');
+const steak = K.foods.search('steak hache 5', 3)[0];
+ok(steak && steak.unit === 'steak', 'steak haché à l\'unité');
+// 8. Douleurs et problèmes de santé
+['scoliose', 'hernie', 'hernie_abdo', 'tension', 'osteoporose', 'nuque', 'hanche', 'cheville'].forEach((k) => ok(K.program.PAINS[k] && K.program.PAINS[k].risky.every((id) => K.exById[id]), 'douleur ' + k + ' : exercices connus'));
+ok(Object.keys(K.program.PAINS).every((k) => ['zone', 'cond'].includes(K.program.PAINS[k].group)), 'groupes de douleurs');
+const S = K.profiles.normalize({ name: 'Sc', style: 'hypertrophie', level: 'intermediaire', freq: 4, equip: 'salle_complete', prefs: { pains: ['scoliose', 'hernie'] } });
+S.program = K.program.generate(S);
+const used = S.program.days.flatMap((d) => d.exercises.map((e) => e.exId));
+ok(!used.some((id) => K.program.PAINS.hernie.risky.includes(id) || K.program.PAINS.scoliose.risky.includes(id)) && S.program.days.every((d) => d.exercises.length >= 4), 'programme scoliose + hernie sans exercice à risque');
 
 console.log(fails ? fails + ' échec(s)' : 'v0.10 : tout est OK');
 process.exitCode = fails ? 1 : 0;

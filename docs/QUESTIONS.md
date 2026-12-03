@@ -15,3 +15,5 @@
 - Image de séance : partage direct vers Instagram selon la version d'iOS ; sinon « Enregistrer dans Photos ». À essayer.
 - Notification push « nouvelle version » (même appli fermée) : possible plus tard via Firebase Cloud Messaging une fois le projet Firebase du Club créé. À décider.
 - Bandeau de mise à jour : à vérifier sur iPhone à la prochaine publication.
+- Unités d'aliments : poids moyens à confirmer à l'usage (ex. œuf 50 g, banane 120 g, pot 125 g). Faut-il un choix de taille (petit/moyen/gros) ?
+- Douleurs / problèmes de santé : listes à faire relire par un kiné ; autres cas à ajouter ? (grossesse, prothèse de hanche/genou, asthme…)

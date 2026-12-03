@@ -1,0 +1,3 @@
+Dessins : Workout Guide de Bryl Lim (github.com/bryllim/workout-guide), d'après Everkinetic.
+Licence CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0/deed.fr).
+Modifications : tracés simplifiés (coordonnées arrondies) par tools/build_drawings.js. Ces fichiers modifiés restent sous CC BY-SA 4.0.

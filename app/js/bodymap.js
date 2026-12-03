@@ -1,37 +1,40 @@
 /* ============================================================================
    Kinetiks — SCHÉMA DES MUSCLES (corps de face et de dos)
    Muscles principaux en couleur pleine, muscles en soutien en couleur pâle.
-   Formes : js/data/body_shapes.js (react-body-highlighter, licence MIT).
+   Formes : js/data/body_shapes.js (MuscleMap, licence MIT).
    ============================================================================ */
 window.K = window.K || {};
 
 K.bodymap = {
-  /* primary / secondary : listes de clés de K.MUSCLES. */
-  svg(primary, secondary, height) {
-    const B = K.BODY_SHAPES;
-    if (!B) return '';
+  BACK: ['dos', 'ischios', 'fessiers', 'lombaires', 'triceps', 'trapezes'],
+  LOWER: ['quadriceps', 'ischios', 'fessiers', 'mollets', 'adducteurs'],
+  _cls(primary, secondary) {
     const P = new Set(primary || []);
     const S = new Set((secondary || []).filter((m) => !P.has(m)));
-    const fig = (list, dx) => '<g transform="translate(' + dx + ',0)">' + list.map(([m, pts]) =>
-      '<polygon class="' + (P.has(m) ? 'bm-p' : S.has(m) ? 'bm-s' : m ? 'bm-n' : 'bm-o') + '" points="' + pts + '"/>').join('') + '</g>';
-    return '<svg class="bodymap" viewBox="0 0 210 212" style="height:' + (height || 200) + 'px" role="img" aria-label="Muscles travaillés">'
-      + fig(B.front, 0) + fig(B.back, 110)
-      + '<text x="50" y="210" text-anchor="middle">Face</text><text x="160" y="210" text-anchor="middle">Dos</text></svg>';
+    return (m) => (P.has(m) ? 'bm-p' : S.has(m) ? 'bm-s' : 'bm-n');
+  },
+  _view(v, cls, stroke) {
+    const B = K.BODY_MM[v];
+    return B.outline.map((d) => '<path class="bm-o" d="' + d + '"/>').join('')
+      + B.muscles.map(([m, d]) => '<path class="' + cls(m) + '" stroke-width="' + stroke + '" d="' + d + '"/>').join('');
+  },
+  /* primary / secondary : listes de clés de K.MUSCLES. */
+  svg(primary, secondary, height) {
+    if (!K.BODY_MM) return '';
+    const cls = this._cls(primary, secondary);
+    return '<svg class="bodymap" viewBox="170 40 1384 1560" style="height:' + (height || 200) + 'px" role="img" aria-label="Muscles travaillés">'
+      + this._view('front', cls, 3) + '<g transform="translate(700,0)">' + this._view('back', cls, 3) + '</g>'
+      + '<text x="512" y="1590" text-anchor="middle">Face</text><text x="1212" y="1590" text-anchor="middle">Dos</text></svg>';
   },
   /* Vignette : une seule vue (face ou dos) recadrée sur la zone travaillée. */
   mini(primary, secondary) {
-    const B = K.BODY_SHAPES;
-    if (!B) return '';
-    const P = new Set(primary || []);
-    const S = new Set((secondary || []).filter((m) => !P.has(m)));
-    const backSet = ['dos', 'ischios', 'fessiers', 'lombaires', 'triceps', 'trapezes'];
+    if (!K.BODY_MM) return '';
     const pr = primary || [];
-    const back = pr.filter((m) => backSet.includes(m)).length > pr.filter((m) => !backSet.includes(m)).length;
-    const lower = ['quadriceps', 'ischios', 'fessiers', 'mollets'];
-    const nLow = pr.filter((m) => lower.includes(m)).length;
-    const vb = nLow && nLow === pr.length ? '5 95 90 90' : !nLow ? '5 18 90 90' : '0 10 100 180';
-    return '<svg class="bodymap" viewBox="' + vb + '" style="width:100%;height:100%;" aria-hidden="true">'
-      + (back ? B.back : B.front).map(([m, pts]) => '<polygon class="' + (P.has(m) ? 'bm-p' : S.has(m) ? 'bm-s' : m ? 'bm-n' : 'bm-o') + '" points="' + pts + '"/>').join('') + '</svg>';
+    const back = pr.filter((m) => this.BACK.includes(m)).length > pr.filter((m) => !this.BACK.includes(m)).length;
+    const nLow = pr.filter((m) => this.LOWER.includes(m)).length;
+    const vb = nLow && nLow === pr.length ? '232 640 560 560' : !nLow ? '222 180 580 580' : '182 120 660 1000';
+    return '<svg class="bodymap" viewBox="' + vb + '" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;" aria-hidden="true">'
+      + this._view(back ? 'back' : 'front', this._cls(primary, secondary), 4) + '</svg>';
   },
   legend(primary, secondary) {
     const esc = K.ui.esc;

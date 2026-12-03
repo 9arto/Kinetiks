@@ -1,5 +1,20 @@
 # Suivi
 
+## 03/12/2026 — v0.11 (225 exercices, dessins animés, nouveau schéma des muscles) — local, non publié
+- **225 exercices** (90 + 135, liste validée : `docs/EXERCICES_V011.md`) : Smith, kettlebell, landmine, belt squat, machines d'abduction/adduction, chaise romaine, élastiques. Muscle **adducteurs** et groupe **isolation hanche** ajoutés (1 emplacement en « Bas du corps B »).
+- Moteur : kettlebell (pas de 4 kg), matériel peu courant (`rare`) proposé en dernier, débutant = jamais d'exercice de difficulté 3, leg curl swiss ball réservé à la salle. Douleurs/problèmes de santé : nouveaux exercices à risque ajoutés à chaque liste.
+- **Dessins animés** (Workout Guide, CC BY-SA 4.0) : 221 exercices, 3 poses (1-2-3-2), silhouette orange, fond clair/sombre selon le thème ; 4 sans dessin → mini schéma des muscles. Photos réelles repliées sous « Voir en photos ». Dessins simplifiés : 18 → 8 Mo (`tools/build_drawings.js`), miniatures gardées hors-ligne, autres poses au fil des fiches.
+- **Schéma des muscles MuscleMap** (MIT) remplace l'ancien (`tools/build_bodymap.js`). Crédits dans Exos & Profil.
+- Testé : 6 suites node OK (360 programmes « problèmes : 0 », 5 040 avec douleurs). Navigateur format iPhone clair + sombre : liste (221 dessins + 4 schémas), fiche animée, schéma face/dos, séance du jour, bandeau de mise à jour ; aucune erreur.
+- **Non testé** : iPhone réel ; consignes des 135 nouveaux exercices et listes « à risque » rédigées par Claude (à relire par un coach/kiné).
+
+## 03/12/2026 — v0.10.2 (aliments à l'unité, douleurs et problèmes de santé)
+- Aliments comptés à l'unité : boutons − / + et ½ 1 2 3 4 (« 2 œufs »), lien « peser en grammes » si besoin. 455 aliments Ciqual ont une unité (règles `UNITS` dans `js/engine/foods.js`), produits du commerce = « portion » de l'étiquette. Le journal affiche « 2 œufs » au lieu de « 100 g ».
+- Portions corrigées : œuf 55 → 50 g (calibre M sans coquille), orange 150 → 130 g, kiwi 75 → 70 g, galette de riz 10 → 8 g, carré de chocolat 10 → 5 g.
+- Douleurs : + cou/nuque, hanche, cheville/Achille. Nouveau groupe « Problèmes de santé » : scoliose, hernie discale/sciatique, hernie abdominale/inguinale, tension élevée, ostéoporose (exercices écartés + conseil). Accueil et Préférences rangés en 2 groupes.
+- Vérifié : 6 suites node OK (dont programme scoliose + hernie sans exercice à risque) ; navigateur taille iPhone : saisie 2 œufs, mode grammes, journal, écran des préférences.
+- Non vérifié : poids moyens des unités (estimations courantes, pas une source unique) ; listes d'exercices par problème de santé = précautions choisies par Claude, à faire relire par un kiné.
+
 ## 03/12/2026 — v0.10.1 (bandeau de mise à jour)
 - Nouvelle version publiée → le téléphone la télécharge en arrière-plan, puis un bandeau « Nouvelle version · Installer » s'affiche au-dessus du menu (`K.update` dans `js/app.js`). Toucher « Installer » = activation + rechargement ; ✕ = plus tard (revient au prochain retour dans l'appli).
 - Vérification d'une nouvelle version à chaque retour dans l'appli et toutes les 30 min. La séance en cours est gardée.

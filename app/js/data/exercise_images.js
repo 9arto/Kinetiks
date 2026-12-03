@@ -6,6 +6,7 @@
    Les deux photos alternent pour montrer le mouvement.
    Fichier lu aussi par sw.js (d'où « self ») pour garder les photos hors-ligne.
    Ajouter un exercice : déposer les 2 photos dans img/ex/ puis ajouter son id ici.
+   Les dessins animés (prioritaires sur les photos) sont dans exercise_drawings.js.
    ============================================================================ */
 self.K_EX_IMG = [
   'ab_wheel', 'barre_front', 'box_jump', 'bulgare_h', 'bulgare_pdc', 'chest_press', 'chin_up',
@@ -27,38 +28,64 @@ if (typeof window !== 'undefined') {
   window.K = window.K || {};
   K.exImages = {
     _set: new Set(self.K_EX_IMG),
-    has(id) { return this._set.has(id); },
+    /* Photo réelle disponible (free-exercise-db). */
+    hasPhoto(id) { return this._set.has(id); },
+    /* Dessin animé disponible (Workout Guide). */
+    drawing(id) { return (K.DRAWINGS && K.DRAWINGS[id]) || null; },
+    /* Quelque chose à montrer pour le mouvement (dessin ou photo). */
+    has(id) { return !!this.drawing(id) || this._set.has(id); },
     src(id, n) { return 'img/ex/' + id + '_' + n + '.jpg'; },
+    wg(slug, n) { return 'img/wg/' + slug + '-' + n + '.svg'; },
+    /* Style du masque en ligne (l'adresse est lue depuis la page, pas depuis la feuille de style). */
+    mask(slug, n) { const u = 'url(\'' + this.wg(slug, n) + '\')'; return '-webkit-mask-image:' + u + ';mask-image:' + u; },
+    CREDIT: 'Dessins : Workout Guide (Bryl Lim, d\'après Everkinetic), licence CC BY-SA 4.0.',
     /* Les 2 photos superposées ; la 2e apparaît et disparaît (animation CSS). */
-    html(id) {
-      if (!this.has(id)) return '';
-      return '<div class="ex-anim" role="img" aria-label="Démonstration du mouvement">'
+    photos(id) {
+      if (!this._set.has(id)) return '';
+      return '<div class="ex-anim" role="img" aria-label="Photos du mouvement">'
         + '<img src="' + this.src(id, 0) + '" alt="" loading="lazy">'
         + '<img class="ex-anim-b" src="' + this.src(id, 1) + '" alt="" loading="lazy">'
-        + '</div><p class="note" style="margin:4px 0 0;">Photos : free-exercise-db (domaine public). Seul le mouvement compte : le matériel peut différer légèrement.</p>';
+        + '</div><p class="note" style="margin:4px 0 0;">Photos : free-exercise-db (domaine public). Le matériel peut différer légèrement.</p>';
     },
-    /* Miniature (1re photo, sinon schéma des muscles). tap = false : simple image (dans une liste à choix). */
+    /* Démonstration : dessin en 3 poses (1 → 2 → 3 → 2…), sinon les photos. */
+    html(id) {
+      const slug = this.drawing(id);
+      if (!slug) return this.photos(id);
+      return '<div class="wg wg-big" role="img" aria-label="Démonstration du mouvement">'
+        + [1, 2, 3].map((n) => '<i class="wg-a' + n + '" style="' + this.mask(slug, n) + '"></i>').join('')
+        + '</div><p class="note" style="margin:4px 0 0;">' + this.CREDIT + '</p>';
+    },
+    /* Miniature (dessin, sinon schéma des muscles). tap = false : simple image (dans une liste à choix). */
     thumb(id, size, tap, badge) {
       const ex = K.exById[id];
       if (!ex) return '';
-      const inner = this.has(id) ? '<img src="' + this.src(id, 0) + '" alt="" loading="lazy">' : K.bodymap.mini(ex.m, ex.m2);
+      const slug = this.drawing(id);
+      const inner = slug ? '<i style="' + this.mask(slug, 2) + '"></i>' : K.bodymap.mini(ex.m, ex.m2);
+      const cls = 'ex-thumb ' + (slug ? 'wg' : 'ex-thumb-map');
       const b = badge != null ? '<span class="ex-thumb-badge">' + badge + '</span>' : '';
       const st = 'width:' + size + 'px;height:' + size + 'px;';
       return tap === false
-        ? '<span class="ex-thumb' + (this.has(id) ? '' : ' ex-thumb-map') + '" style="' + st + '">' + inner + b + '</span>'
-        : '<button type="button" class="ex-thumb' + (this.has(id) ? '' : ' ex-thumb-map') + '" style="' + st + '" aria-label="Aperçu : ' + K.ui.esc(ex.n) + '" onclick="K.exImages.open(\'' + id + '\')">' + inner + b + '</button>';
+        ? '<span class="' + cls + '" style="' + st + '">' + inner + b + '</span>'
+        : '<button type="button" class="' + cls + '" style="' + st + '" aria-label="Aperçu : ' + K.ui.esc(ex.n) + '" onclick="K.exImages.open(\'' + id + '\')">' + inner + b + '</button>';
     },
     /* Bouton « Voir le mouvement » pour une carte d'exercice. */
     button(id) {
       return K.exById[id] ? '<button type="button" class="link-btn" onclick="K.exImages.open(\'' + id + '\')">' + (this.has(id) ? '▶ Voir le mouvement et les muscles' : 'Voir les muscles travaillés') + '</button>' : '';
     },
+    /* Fiche : dessin animé, photos (repliées), schéma des muscles, consigne. */
+    detail(id) {
+      const ex = K.exById[id];
+      const drawn = !!this.drawing(id);
+      return this.html(id)
+        + (drawn && this._set.has(id) ? '<details class="why" style="margin-top:8px;"><summary>Voir en photos</summary>' + this.photos(id) + '</details>' : '')
+        + '<div class="label-xs" style="margin-top:12px;">Muscles travaillés</div>' + K.bodymap.forExercise(ex, 260)
+        + (ex && ex.cue ? '<div class="pro-cue-box" style="margin-top:12px;"><div class="label-xs" style="color:var(--accent);">Technique</div><div style="font-size:14px;">' + K.ui.esc(ex.cue) + '</div></div>' : '');
+    },
     open(id) {
       const ex = K.exById[id];
       K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.ui.esc(ex ? ex.n : '') + '</div>'
         + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
-        + this.html(id)
-        + '<div class="label-xs" style="margin-top:12px;">Muscles travaillés</div>' + K.bodymap.forExercise(ex)
-        + (ex && ex.cue ? '<div class="pro-cue-box" style="margin-top:12px;"><div class="label-xs" style="color:var(--accent);">Technique</div><div style="font-size:14px;">' + K.ui.esc(ex.cue) + '</div></div>' : ''));
+        + this.detail(id));
     }
   };
 }

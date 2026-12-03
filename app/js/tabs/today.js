@@ -281,7 +281,7 @@ K.tabs.today = {
     const n = Math.floor(Date.UTC(...d.split('-').map((x, i) => Number(x) - (i === 1 ? 1 : 0))) / 864e5);
     const pains = K.program.prefs(p).pains;
     let tip = this.TIPS[n % this.TIPS.length];
-    if (pains.length && n % 3 === 0) tip = 'Douleur ' + K.program.PAINS[pains[n % pains.length]].label.toLowerCase() + ' : ' + K.program.PAINS[pains[n % pains.length]].tip;
+    if (pains.length && n % 3 === 0) tip = K.program.PAINS[pains[n % pains.length]].label + ' : ' + K.program.PAINS[pains[n % pains.length]].tip;
     return '<div class="card"><div class="label-xs">Conseil du jour</div><p style="margin:0 0 10px;">' + K.ui.esc(tip) + '</p>'
       + '<button type="button" class="btn-secondary coach-btn" style="margin:0;" onclick="K.coach.open()">Demander au coach IA' + (K.gemini.enabled() ? '' : ' <span class="note" style="margin:0;">(clé à ajouter)</span>') + '</button></div>';
   },

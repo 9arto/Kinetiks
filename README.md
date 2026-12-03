@@ -4,7 +4,7 @@ Appli web de musculation, pensée pour l'iPhone : écran « Aujourd'hui » (séa
 
 ## Utiliser
 - **Sur ordinateur** : ouvrir `app/index.html` dans un navigateur.
-- **Sur iPhone** : une fois l'appli en ligne (GitHub Pages par exemple), l'ouvrir dans Safari → Partager → « Sur l'écran d'accueil ».
+- **Sur iPhone** : ouvrir https://9arto.github.io/Kinetiks/ dans Safari → Partager → « Sur l'écran d'accueil ».
 - Les données restent sur l'appareil. Exporter régulièrement une sauvegarde (Exos & Profil → Exporter).
 - Clés GymFit / Gemini : à saisir dans l'appli (Exos & Profil). Elles ne sont jamais dans le code ni dans les exports.
 - **Club** : nécessite un projet Firebase gratuit, à créer une fois → `docs/CLUB_FIREBASE.md`. Les photos ne quittent jamais le téléphone.

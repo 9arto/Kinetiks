@@ -8,3 +8,6 @@
 - Club : projet Firebase à créer par Jérémy ou l'ami (`docs/CLUB_FIREBASE.md`), puis donner la configuration Web (non secrète). Règles `firebase/firestore.rules` pas encore vérifiées sur un vrai projet.
 - Écran allumé (Wake Lock) : à vérifier sur iPhone (iOS 16.4+ ; peut ne pas marcher dans l'appli installée sur certaines versions).
 - Compteur caméra et scanner : à essayer sur iPhone (autorisation caméra, vitesse du détecteur, fiabilité réelle). Seuils d'angle à ajuster après essai si les reps sont mal comptées.
+- Import Santé : à essayer avec un vrai export d'iPhone (taille, temps de lecture, formats). Le Raccourci (`docs/RACCOURCI_SANTE.md`) n'a pas pu être créé ni testé ici : noms d'actions à confirmer.
+- Alternatives Open Food Facts (meilleur Nutri-Score) : serveur indisponible le jour du test, à revérifier.
+- Agenda `.ics` : à vérifier sur iPhone (téléchargement puis « Ajouter tout »).

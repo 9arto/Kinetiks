@@ -76,6 +76,8 @@ K.tabs.programme = {
         + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
     }
 
+    html += K.health.readinessCard(p);
+
     html += '<div class="day-pills-row">' + pills + '</div>'
       + '<div class="card" style="padding:14px 16px;">'
       +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name) + '</div>'
@@ -98,9 +100,9 @@ K.tabs.programme = {
 
     html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">＋ Ajouter un exercice</button>';
 
-    html += this.volumeCard(p, prog) + K.food.card(p) + this.nutritionCard(p);
+    html += this.volumeCard(p, prog) + K.food.card(p);
 
-    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
+    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.calendar.open()">📅 Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
       + '';
     return html;
   },

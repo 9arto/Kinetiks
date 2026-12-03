@@ -27,3 +27,7 @@
 - Fenêtre du bas : `K.ui.onSheetClose(fn)` pour libérer une ressource (caméra) quand elle se ferme ou change de contenu.
 - Journal alimentaire : `food.js` (`K.food`), données `p.food` (60 jours, 20 récents), nettoyées par `K.food.normalize`. Recherche → nom + code, puis fiche produit pour les valeurs.
 - Compteur caméra : `repcam.js` (`K.repcam`). Exercices pris en charge : table `EX` ; seuils d'angle : `MOVES`. Sans WebGL, message clair et saisie manuelle.
+- Nutrition : tout calcul passe par `K.nutrition` (`engine/nutrition.js`) ; `targets(p, date)` garde ses anciens champs (`kcal`, `protein`, `fat`, `carbs`, `goal`). Réglages dans `p.nutri` (`K.nutrition.normalize`). Aliments de référence et alternatives : `engine/foods.js` (`K.foods.KEY`, `SWAPS`, codes Ciqual). Un aliment ajouté à `KEY` doit exister dans Ciqual (vérifié par `tests/nutrition_test.js`).
+- Ciqual : `app/js/data/ciqual.js` est généré, ne pas l'éditer à la main → `python3 -I tools/build_ciqual.py <dossier des XML>`. Mentionner « ANSES, table Ciqual » (Licence Ouverte).
+- Entrées du journal : `meal` (n° du repas), `code` (`c<code Ciqual>` ou code-barres), `grp` (sous-groupe Ciqual), `cat` (catégorie OFF), `fib`/`sug`/`salt` = `null` si inconnus (jamais 0 par défaut).
+- Santé : `health.js` (`K.health`), données `p.health.series[clé][date]`. Supprimé par `K.club.backupJSON()`. Ordre des scripts : data/ciqual → engine/nutrition → engine/foods ; food → health → calendar.

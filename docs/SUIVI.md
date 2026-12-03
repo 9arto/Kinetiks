@@ -46,4 +46,17 @@
   - Compteur de reps par caméra (« 📹 Compter mes reps » en séance) : compte, signale les reps incomplètes, annonce à voix haute, remplit et valide la série.
   - Testé : tests node OK (dont compteur simulé et journal) ; vrai Open Food Facts (Nutella par code, recherche « skyr ») ; lecture d'un code-barres dessiné par le lecteur iPhone ; détection de posture réelle sur les photos d'exercices (Chromium sans écran) ; écran caméra complet avec caméra simulée.
   - **Non testé** : vraie caméra (iPhone), vraie personne devant la caméra, WebKit/Safari.
-- Prochaine : créer le projet Firebase (guide), envoi sur GitHub (après accord), mise en ligne GitHub Pages, test iPhone + Club réel.
+- **GitHub** : dépôt public `9arto/Kinetiks`, branche main, **sans** `original/` (retiré de l'historique). GitHub Pages non activé.
+- **Version 0.8 : nutrition reliée à tout le profil + Santé iPhone** (copie `sauvegardes/app_2026-12-03_v0.8`, avant : `app_2026-12-03_avant-v0.8`) :
+  - Objectifs nutrition dans le profil : perdre, recomposition, maintenir, prendre (ou automatique d'après le programme), rythme, poids visé, 3 à 5 prises par jour, régime (omni, pesco, végé, vegan), aliments évités (8 allergènes).
+  - Moteur (`engine/nutrition.js`) : Katch-McArdle si le % de gras est connu (profil, mensurations ou Santé), sinon Mifflin. Activité d'après les pas réels (Santé) ou la fréquence. Déficit ≤ 25 % et ≤ 1 %/sem., surplus ≤ 15 %, planchers 1 200/1 500 kcal. Protéines par objectif. Fibres, sucres, sel, eau. +150 kcal les jours d'entraînement (moyenne de la semaine conservée). Ajustement d'après la tendance réelle du poids (régression sur 28 jours, ≥ 4 pesées sur ≥ 14 jours, ±250 kcal max, au plus tous les 14 jours). Date estimée pour le poids visé.
+  - Table Ciqual 2025 (ANSES) intégrée : 3 337 aliments, hors-ligne, 85 Ko compressé. Recherche instantanée sans accents ; Open Food Facts en second pour les produits du commerce.
+  - Journal par repas, « il te reste X kcal / Y g de protéines » avec des grammes concrets, alertes fibres/sucres/sel, aliments qui pèsent le plus, alternatives (conseils + Ciqual plus léger + Open Food Facts mieux noté au Nutri-Score).
+  - « Mon plan » : chiffres expliqués pas à pas, journée type avec quantités (aliments adaptés à chaque repas, régime et allergies respectés), bouton « Menu par le coach ».
+  - Import Santé (`health.js`) : export.zip lu en flux sur le téléphone (zip64 compris), ou texte d'un Raccourci (`docs/RACCOURCI_SANTE.md`). Pas dédoublonnés iPhone/montre.
+  - Forme du jour (Programme) : sommeil, FC au repos et VFC comparés à la moyenne des 30 jours, ou ressenti en 3 touches. Conseil adapté (RIR +1, séance allégée).
+  - Export agenda `.ics` : séances récurrentes chaque semaine avec rappel.
+  - Coach IA : reçoit objectifs, repères, moyenne du journal, tendance du poids, moyennes Santé, forme du jour.
+  - Testé : 4 suites node OK, dont `nutrition_test.js` (journée type sur 36 cas, faux export Santé zip, import texte, forme du jour, agenda). Navigateur au format iPhone : objectifs, plan, recherche Ciqual, ajout, journal, alternatives, import texte, forme du jour, profil, agenda ; aucune erreur.
+  - **Non testé** : vrai export Santé d'un iPhone (taille, formats réels), Raccourci réel, Safari/iPhone, téléchargement `.ics` sur iPhone. Open Food Facts « meilleur Nutri-Score » : serveur en panne le jour du test (erreur gérée, message affiché).
+- Prochaine : créer le projet Firebase (guide), mise en ligne GitHub Pages (après accord), test iPhone + Club réel + vrai export Santé.

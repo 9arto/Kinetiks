@@ -26,6 +26,7 @@ Obtenir une appli de musculation **qui marche sur téléphone**, installable sur
 | 8 | Club entre potes : serveur gratuit **Firebase** + comptes email | fil, planning, classement, en séance | ✅ 03/12 (code + faux serveur) ; reste : vrai projet Firebase |
 | 8b | Extras : disques, échauffement, écran allumé, mensurations/photos, semaine allégée, rappel de sauvegarde | — | ✅ 03/12 |
 | 8c | % de gras (US Navy), photos des mouvements, journal alimentaire + scan, compteur de reps caméra | — | ✅ 03/12 (v0.7) |
+| 8d | Nutrition reliée au profil (objectifs, Ciqual, conseils, journée type), import Santé iPhone, forme du jour, agenda .ics | — | ✅ 03/12 (v0.8) |
 | 9 | Tests sur iPhone en priorité (Safari, installé sur l'écran d'accueil), mise en ligne (GitHub Pages ou Netlify, gratuit) | lien à envoyer à l'ami | Sonnet |
 
 Chaque étape se termine par : test dans le navigateur, copie datée dans `sauvegardes/`, mise à jour de `docs/SUIVI.md`.

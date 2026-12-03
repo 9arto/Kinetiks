@@ -104,7 +104,8 @@ K.food = {
     const prods = (a, max) => (Array.isArray(a) ? a : []).filter((r) => r && typeof r.name === 'string').slice(0, max).map((r) => ({
       code: str(r.code, 16, /^c?\d{1,14}$/), name: r.name.slice(0, 60), brand: String(r.brand || '').slice(0, 40),
       grp: str(r.grp, 6, /^\d+$/), cat: str(r.cat, 80, /^[a-z]{2}:[\w-]+$/), ns: str(r.ns, 1, /^[a-e]$/),
-      per: per(r.per), serving: num(r.serving, 2000) || null, lastG: num(r.lastG, 5000) || null
+      per: per(r.per), serving: num(r.serving, 2000) || null, lastG: num(r.lastG, 5000) || null,
+      unit: typeof r.unit === 'string' && r.unit.length <= 24 && !/[<>]/.test(r.unit) ? r.unit : null
     }));
     out.recent = prods(raw.recent, 20);
     out.fav = prods(raw.fav, 15);
@@ -123,6 +124,7 @@ K.food = {
       brand: brand.replace(/(^|, )xx:/g, '$1').slice(0, 40),
       per: { kcal: kcal, prot: n.proteins_100g, carb: n.carbohydrates_100g, fat: n.fat_100g, fib: n.fiber_100g, sug: n.sugars_100g, salt: n.salt_100g },
       serving: Number(p.serving_quantity) || null,
+      unit: Number(p.serving_quantity) > 0 ? 'portion' : null,
       cat: cats.length ? cats[cats.length - 1].slice(0, 80) : '',
       ns: /^[a-e]$/.test(p.nutriscore_grade || '') ? p.nutriscore_grade : '',
       complete: kcal != null && n.proteins_100g != null
@@ -217,7 +219,7 @@ K.food = {
     const logged = days.filter((x) => this.entries(p, x).length);
     const avgK = logged.length ? logged.reduce((acc, x) => acc + this.totals(this.entries(p, x)).kcal, 0) / logged.length : 0;
     const avgP = logged.length ? logged.reduce((acc, x) => acc + this.totals(this.entries(p, x)).prot, 0) / logged.length : 0;
-    const row = (e) => '<div class="list-row"><span style="min-width:0;"><b>' + esc(e.name) + '</b><br><span class="note" style="margin:0;">' + ui.fmtNum(e.g) + ' g · ' + Math.round(e.kcal) + ' kcal · ' + ui.fmtNum(e.prot, 1) + ' g prot.</span></span>'
+    const row = (e) => '<div class="list-row"><span style="min-width:0;"><b>' + esc(e.name) + '</b><br><span class="note" style="margin:0;">' + esc(this.qtyLabel(e)) + ' · ' + Math.round(e.kcal) + ' kcal · ' + ui.fmtNum(e.prot, 1) + ' g prot.</span></span>'
       + '<span style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="btn-ghost" title="Favori" aria-label="Favori" onclick="K.food.toggleFav(\'' + e.id + '\')">' + (this.isFav(p, e) ? '★' : '☆') + '</button>' + (e.kcal >= 120 ? '<button type="button" class="btn-ghost" title="Alternatives" onclick="K.food.openSwaps(\'' + e.id + '\')">⇄</button>' : '')
       + '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.food.remove(\'' + e.id + '\')">✕</button></span></div>';
     const byMeal = meals.map((m, i) => {
@@ -247,13 +249,20 @@ K.food = {
       + (logged.length ? '<p class="note">Moyenne des jours notés : ' + Math.round(avgK) + ' kcal et ' + Math.round(avgP) + ' g de protéines (repères : ' + t.kcal + ' kcal, ' + t.protein + ' g). C\'est cette moyenne qui compte, pas un jour isolé.</p>' : '')
       + '<p class="note">Pas besoin de tout noter toute la vie : 1 à 2 semaines suffisent pour savoir où tu en es. Valeurs Ciqual (ANSES) ou Open Food Facts (base collaborative) : vérifie l\'étiquette en cas de doute.</p>');
   },
+  /* « 2 œufs » si la quantité tombe sur des unités, sinon « 110 g ». */
+  qtyLabel(e) {
+    const prod = this._prodOf(e);
+    let unit = prod.unit, serving = prod.serving;
+    if (!unit && /^c\d+$/.test(e.code || '')) { const c = K.foods.product(e.code.slice(1)); if (c) { unit = c.unit; serving = c.serving; } }
+    return K.foods.count(e.g, serving, unit) || K.ui.fmtNum(e.g) + ' g';
+  },
   shiftDay(n) { this._day = K.nutrition.addDays(this.day(), n); if (this._day > K.ui.today()) this._day = K.ui.today(); this.openDay(); },
   quickAdd(code, g) {
     const prod = K.foods.product(code);
     if (!prod) return;
     const p = K.profiles.active();
     this.add(p, prod, g);
-    K.ui.toast('Ajouté : ' + prod.name + ' (' + g + ' g).');
+    K.ui.toast('Ajouté : ' + prod.name + ' (' + (K.foods.count(g, prod.serving, prod.unit) || g + ' g') + ').');
     this.openDay();
     K.app.render();
   },
@@ -312,7 +321,7 @@ K.food = {
     const p = K.profiles.active();
     const x = this.data(p).fav[i];
     if (!x) return;
-    this._addMany([{ prod: x, g: x.lastG || x.serving || 100, meal: this.mealNow(p) }], '★ ' + x.name + ' (' + K.ui.fmtNum(x.lastG || x.serving || 100) + ' g)');
+    this._addMany([{ prod: x, g: x.lastG || x.serving || 100, meal: this.mealNow(p) }], '★ ' + x.name + ' (' + (K.foods.count(x.lastG || x.serving, x.serving, x.unit) || K.ui.fmtNum(x.lastG || x.serving || 100) + ' g') + ')');
   },
   /* Repas « comme hier » : le même repas noté la veille (repas en cours selon l'heure). */
   yesterdayMeal(p) {
@@ -430,37 +439,79 @@ K.food = {
   },
 
   openQty(prod) {
+    // Aliment Ciqual : unité à jour depuis la table (les anciens récents n'en avaient pas).
+    if (/^c\d+$/.test(prod.code || '') && !prod.unit) { const c = K.foods.product(prod.code.slice(1)); if (c && c.unit) prod = Object.assign({}, prod, { unit: c.unit, serving: c.serving }); }
     this._prod = prod;
     const p = K.profiles.active();
     const esc = K.ui.esc;
     const g = prod.lastG || prod.serving || 100;
+    const hasUnit = !!(prod.unit && prod.serving);
+    // À l'unité par défaut, sauf si la dernière fois la quantité était pesée (pas un nombre de demi-unités).
+    this._mode = hasUnit && (!prod.lastG || K.foods.count(prod.lastG, prod.serving, prod.unit)) ? 'n' : 'g';
+    const n0 = hasUnit ? Math.max(0.5, Math.round(g / prod.serving * 2) / 2) : 1;
     const quick = [prod.serving, 50, 100, 150, 200].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4);
     const meals = K.nutrition.MEALS[K.nutrition.settings(p).meals];
     const cur = this.day() === K.ui.today() ? this.mealNow(p) : 0;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + esc(prod.name) + '</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + (prod.brand ? '<p class="note" style="margin-top:0;">' + esc(prod.brand) + (prod.ns ? ' · Nutri-Score ' + prod.ns.toUpperCase() : '') + '</p>' : '')
-      + '<p class="note">Pour 100 g : ' + Math.round(prod.per.kcal) + ' kcal · ' + K.ui.fmtNum(prod.per.prot || 0, 1) + ' g prot. · ' + K.ui.fmtNum(prod.per.carb || 0, 1) + ' g gluc. · ' + K.ui.fmtNum(prod.per.fat || 0, 1) + ' g lip.'
-      + (prod.per.fib != null ? ' · ' + K.ui.fmtNum(prod.per.fib, 1) + ' g fibres' : '') + '</p>'
-      + '<div class="form-row"><label class="label-xs">Quantité (g ou ml)' + (prod.unit ? ' — 1 ' + esc(prod.unit) + ' ≈ ' + prod.serving + ' g' : '') + '</label><input id="foodG" type="text" inputmode="decimal" autocomplete="off" value="' + g + '" oninput="K.food.preview()"></div>'
-      + '<div class="btn-row" style="margin-bottom:10px;">' + quick.map((q) => '<button type="button" class="btn-secondary" onclick="document.getElementById(\'foodG\').value=' + q + ';K.food.preview()">' + q + (q === prod.serving ? ' (portion)' : '') + '</button>').join('') + '</div>'
+      + (hasUnit ? '<div id="qtyN"' + (this._mode === 'n' ? '' : ' hidden') + '>'
+        + '<div class="qty-stepper"><button type="button" class="btn-secondary qty-btn" aria-label="Moins" onclick="K.food.stepN(-1)">−</button>'
+        + '<div class="qty-val"><input id="foodN" type="text" inputmode="decimal" autocomplete="off" value="' + K.ui.fmtNum(n0) + '" oninput="K.food.preview()"><span id="foodUnit">' + esc(K.foods.plural(prod.unit, n0)) + '</span></div>'
+        + '<button type="button" class="btn-secondary qty-btn" aria-label="Plus" onclick="K.food.stepN(1)">+</button></div>'
+        + '<div class="btn-row qty-chips">' + [0.5, 1, 2, 3, 4].map((q) => '<button type="button" class="btn-secondary" onclick="K.food.setN(' + q + ')">' + (q === 0.5 ? '½' : q) + '</button>').join('') + '</div>'
+        + '<p class="note" style="margin:4px 0 10px;">1 ' + esc(prod.unit) + ' ≈ ' + K.ui.fmtNum(prod.serving) + ' g · <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.setMode(\'g\')">peser en grammes</button></p></div>' : '')
+      + '<div id="qtyG"' + (this._mode === 'g' ? '' : ' hidden') + '>'
+      + '<div class="form-row"><label class="label-xs">Quantité (g ou ml)</label><input id="foodG" type="text" inputmode="decimal" autocomplete="off" value="' + g + '" oninput="K.food.preview()"></div>'
+      + '<div class="btn-row" style="margin-bottom:10px;">' + quick.map((q) => '<button type="button" class="btn-secondary" onclick="document.getElementById(\'foodG\').value=' + q + ';K.food.preview()">' + q + '</button>').join('') + '</div>'
+      + (hasUnit ? '<p class="note" style="margin:-4px 0 10px;"><button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.setMode(\'n\')">compter à l\'unité (' + esc(prod.unit) + ')</button></p>' : '')
+      + '</div>'
       + '<div class="form-row"><label class="label-xs">Repas</label><select id="foodMeal">' + meals.map((m, i) => '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + esc(m[0]) + '</option>').join('') + '</select></div>'
       + '<div id="foodPrev" class="rationale-box"></div>'
-      + '<button type="button" class="btn-primary" style="width:100%;margin-top:10px;" onclick="K.food.confirmAdd()">Ajouter au journal</button>'
+      + '<p class="note">Pour 100 g : ' + Math.round(prod.per.kcal) + ' kcal · ' + K.ui.fmtNum(prod.per.prot || 0, 1) + ' g prot. · ' + K.ui.fmtNum(prod.per.carb || 0, 1) + ' g gluc. · ' + K.ui.fmtNum(prod.per.fat || 0, 1) + ' g lip.'
+      + (prod.per.fib != null ? ' · ' + K.ui.fmtNum(prod.per.fib, 1) + ' g fibres' : '') + '</p>'
+      + '<button type="button" class="btn-primary" style="width:100%;margin-top:4px;" onclick="K.food.confirmAdd()">Ajouter au journal</button>'
       + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;" onclick="K.food.openAdd()">← Autre aliment</button>');
     this.preview();
   },
-  _g() { const n = K.profiles._num(document.getElementById('foodG').value); return isFinite(n) && n > 0 && n <= 5000 ? n : null; },
+  _n() { const el = document.getElementById('foodN'); const n = el ? K.profiles._num(el.value.replace('½', '0.5')) : NaN; return isFinite(n) && n > 0 && n <= 50 ? n : null; },
+  setN(n) {
+    const el = document.getElementById('foodN');
+    if (!el) return;
+    n = Math.max(0.5, Math.min(50, Math.round(n * 2) / 2));
+    el.value = K.ui.fmtNum(n);
+    K.ui.haptic();
+    this.preview();
+  },
+  stepN(d) { const n = this._n() || 1; this.setN(d < 0 && n <= 1 ? 0.5 : (n === 0.5 && d > 0 ? 1 : n + d)); },
+  setMode(m) {
+    const prod = this._prod;
+    const g = this._g();
+    this._mode = m;
+    if (m === 'g' && g) document.getElementById('foodG').value = K.ui.fmtNum(Math.round(g * 10) / 10);
+    if (m === 'n' && g) document.getElementById('foodN').value = K.ui.fmtNum(Math.max(0.5, Math.round(g / prod.serving * 2) / 2));
+    document.getElementById('qtyN').hidden = m !== 'n';
+    document.getElementById('qtyG').hidden = m !== 'g';
+    this.preview();
+  },
+  _g() {
+    if (this._mode === 'n') { const n = this._n(); return n ? n * this._prod.serving : null; }
+    const n = K.profiles._num(document.getElementById('foodG').value);
+    return isFinite(n) && n > 0 && n <= 5000 ? n : null;
+  },
   preview() {
     const el = document.getElementById('foodPrev');
     const g = this._g();
     if (!el) return;
-    if (!g) { el.textContent = 'Quantité entre 1 et 5000 g.'; return; }
+    const u = document.getElementById('foodUnit');
+    if (u && this._mode === 'n') u.textContent = K.foods.plural(this._prod.unit, this._n() || 1);
+    if (!g) { el.textContent = this._mode === 'n' ? 'Nombre entre ½ et 50.' : 'Quantité entre 1 et 5000 g.'; return; }
     const v = this.portion(this._prod.per, g);
     const p = K.profiles.active();
     const t = K.nutrition.targets(p, this.day());
     const left = t.kcal - this.totals(this.entries(p)).kcal;
-    el.innerHTML = '<strong>' + Math.round(v.kcal) + ' kcal</strong> · ' + K.ui.fmtNum(v.prot, 1) + ' g protéines · ' + K.ui.fmtNum(v.carb, 1) + ' g glucides · ' + K.ui.fmtNum(v.fat, 1) + ' g lipides'
+    el.innerHTML = '<strong>' + Math.round(v.kcal) + ' kcal</strong>' + (this._mode === 'n' ? ' <span class="note" style="margin:0;">(' + K.ui.fmtNum(Math.round(g)) + ' g)</span>' : '')
+      + ' · ' + K.ui.fmtNum(v.prot, 1) + ' g protéines · ' + K.ui.fmtNum(v.carb, 1) + ' g glucides · ' + K.ui.fmtNum(v.fat, 1) + ' g lipides'
       + '<br><span class="note" style="margin:0;">' + (left - v.kcal >= 0 ? 'Il restera ' + Math.round(left - v.kcal) + ' kcal aujourd\'hui.' : 'Dépasse l\'objectif du jour de ' + Math.round(v.kcal - left) + ' kcal.') + '</span>';
   },
   confirmAdd() {

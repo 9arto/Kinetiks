@@ -38,7 +38,7 @@ const DAY_TEMPLATES = {
   lower_a: { name: 'Bas du corps A', focus: 'Quadriceps dominant', slots: [
     ['squat', 'M', 0], ['hinge', 'S', 1], ['knee_ext', 'A', 0], ['knee_flexion', 'A', 0], ['calves', 'A', 0], ['core', 'A', 0]] },
   lower_b: { name: 'Bas du corps B', focus: 'Ischios et fessiers dominant', slots: [
-    ['hinge', 'M', 0], ['squat', 'S', 1], ['lunge', 'S', 0], ['knee_flexion', 'A', 1], ['calves', 'A', 1], ['core', 'A', 1]] },
+    ['hinge', 'M', 0], ['squat', 'S', 1], ['lunge', 'S', 0], ['knee_flexion', 'A', 1], ['hip_iso', 'A', 0], ['calves', 'A', 1], ['core', 'A', 1]] },
   push: { name: 'Poussée', focus: 'Pecs, épaules, triceps', slots: [
     ['h_push', 'M', 0], ['v_push', 'S', 0], ['h_push', 'S', 1], ['chest_iso', 'A', 0], ['lat_delt', 'A', 0], ['triceps', 'A', 0]] },
   pull: { name: 'Tirage', focus: 'Dos, arrière d\'épaule, biceps', slots: [
@@ -63,7 +63,7 @@ const DAY_PLACEMENT = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4
 /* Si aucun exercice n'existe pour un mouvement avec ce matériel, on se rabat sur un mouvement proche. */
 const FALLBACK = {
   knee_ext: ['lunge', 'squat'], knee_flexion: ['hinge'], chest_iso: ['h_push'], v_pull: ['h_pull'],
-  rear_delt: ['h_pull'], carry: ['core'], power: ['squat'], calves: [], lat_delt: ['v_push']
+  rear_delt: ['h_pull'], carry: ['core'], power: ['squat'], calves: [], lat_delt: ['v_push'], hip_iso: ['hinge']
 };
 
 /* Séries × répétitions selon l'objectif. [séries, repsMin, repsMax, repos (s), RIR] */
@@ -97,21 +97,46 @@ const STYLE_WHY = {
    douleur qui dure plus de 2 semaines ou qui augmente se montre à un médecin
    ou un kiné. */
 const PAINS = {
-  epaule: { label: 'Épaule', risky: ['dm_barre', 'dm_halteres', 'shoulder_press', 'hspu', 'pike_pushup', 'dips', 'dips_banc', 'dc_barre', 'dc_incline_barre', 'ecarte_h', 'pompes_archer', 'ext_nuque_h', 'barre_front'],
+  // Zones douloureuses
+  nuque: { group: 'zone', label: 'Cou / nuque', risky: ['squat_barre', 'hspu', 'pike_pushup', 'dm_barre', 'squat_smith', 'good_morning', 'shrug_barre', 'push_press', 'hspu_libre', 'pike_pieds_sureleves', 'split_squat_smith', 'bulgare_smith', 'fentes_smith', 'dragon_flag'],
+    tip: 'Tête dans l\'axe du dos, pas de barre posée sur la nuque (goblet squat, presse, haltères à la place), pas de position tête en bas.' },
+  epaule: { group: 'zone', label: 'Épaule', risky: ['dm_barre', 'dm_halteres', 'shoulder_press', 'hspu', 'pike_pushup', 'dips', 'dips_banc', 'dc_barre', 'dc_incline_barre', 'ecarte_h', 'pompes_archer', 'ext_nuque_h', 'barre_front', 'dc_smith', 'dc_decline_barre', 'dips_lestes', 'dips_assistes', 'pompes_typewriter', 'arnold_press', 'dm_halteres_debout', 'push_press', 'pike_pieds_sureleves', 'hspu_libre', 'tirage_menton', 'barre_front_h', 'ext_nuque_1bras', 'tractions_commando', 'tractions_lestees', 'pompes_explosives', 'burpee', 'battle_ropes'],
     tip: 'Prise neutre (paumes face à face), machines guidées, amplitude sans douleur. Évite de pousser au-dessus de la tête.' },
-  coude: { label: 'Coude', risky: ['barre_front', 'ext_nuque_h', 'dips', 'dips_banc', 'pompes_serrees', 'curl_barre', 'chin_up', 'pompes_archer'],
+  coude: { group: 'zone', label: 'Coude', risky: ['barre_front', 'ext_nuque_h', 'dips', 'dips_banc', 'pompes_serrees', 'curl_barre', 'chin_up', 'pompes_archer', 'dips_lestes', 'dips_assistes', 'barre_front_h', 'ext_nuque_1bras', 'dc_serre', 'chin_up_lestees', 'drag_curl', 'curl_inverse', 'spider_curl'],
     tip: 'Poulies et haltères plutôt que barre droite, tempo contrôlé, pas de verrouillage brutal des bras.' },
-  poignet: { label: 'Poignet', risky: ['front_squat', 'pompes', 'pompes_declinees', 'pompes_archer', 'pompes_serrees', 'pike_pushup', 'hspu', 'curl_barre', 'dips_banc', 'ab_wheel'],
+  poignet: { group: 'zone', label: 'Poignet', risky: ['front_squat', 'pompes', 'pompes_declinees', 'pompes_archer', 'pompes_serrees', 'pike_pushup', 'hspu', 'curl_barre', 'dips_banc', 'ab_wheel', 'pompes_inclinees', 'pompes_genoux', 'pompes_larges', 'pompes_lestees', 'pompes_typewriter', 'pompes_explosives', 'pike_pieds_sureleves', 'hspu_libre', 'dc_serre', 'curl_inverse', 'curl_poignets', 'extension_poignets', 'planche_touches', 'mountain_climber', 'burpee', 'l_sit', 'push_press', 'squat_landmine'],
     tip: 'Poignets dans l\'axe de l\'avant-bras ; pour les pompes, poignées ou haltères au sol.' },
-  dos: { label: 'Bas du dos', risky: ['sdt', 'squat_barre', 'front_squat', 'rowing_barre', 'sdt_roumain', 'dm_barre', 'swing', 'box_jump', 'squat_saute', 'releve_jambes', 'ab_wheel', 'farmer'],
+  dos: { group: 'zone', label: 'Bas du dos', risky: ['sdt', 'squat_barre', 'front_squat', 'rowing_barre', 'sdt_roumain', 'dm_barre', 'swing', 'box_jump', 'squat_saute', 'releve_jambes', 'ab_wheel', 'farmer', 'sdt_trap_bar', 'sdt_sumo', 'sdt_sumo_h', 'rack_pull', 'good_morning', 'sdt_roumain_kb', 'sdt_roumain_landmine', 'sdt_roumain_smith', 'rowing_pendlay', 'rowing_t_bar', 'rowing_2_halteres', 'dm_halteres_debout', 'push_press', 'swing_kb', 'reverse_hyper', 'superman', 'releve_genoux', 'releve_jambes_sol', 'v_up', 'dragon_flag', 'sit_up_decline', 'russian_twist', 'burpee', 'bonds_patineur'],
     tip: 'Exercices avec appui (machine, banc), gainage, charges raisonnables. Le mouvement doux aide souvent plus que le repos complet.' },
-  genou: { label: 'Genou', risky: ['pistol_assiste', 'fentes_marchees', 'fentes_pdc', 'bulgare_h', 'bulgare_pdc', 'squat_saute', 'box_jump', 'broad_jump', 'leg_ext', 'hack_squat', 'front_squat', 'nordic'],
-    tip: 'Amplitude sans douleur, pas de sauts. Les exercices de hanche (hip thrust, leg curl) restent possibles.' }
+  hanche: { group: 'zone', label: 'Hanche', risky: ['pistol_assiste', 'bulgare_h', 'bulgare_pdc', 'fentes_marchees', 'fentes_pdc', 'squat_saute', 'box_jump', 'broad_jump', 'front_squat', 'squat_cosaque', 'fentes_laterales', 'fentes_croisees', 'fentes_deficit', 'split_squat_sureleve', 'pistol', 'squat_crevette', 'bulgare_smith', 'sissy_squat', 'bonds_patineur', 'burpee', 'copenhague'],
+    tip: 'Amplitude sans douleur (squat moins profond si besoin), pas de sauts. Pont fessier, presse et leg curl restent en général bien tolérés.' },
+  genou: { group: 'zone', label: 'Genou', risky: ['pistol_assiste', 'fentes_marchees', 'fentes_pdc', 'bulgare_h', 'bulgare_pdc', 'squat_saute', 'box_jump', 'broad_jump', 'leg_ext', 'hack_squat', 'front_squat', 'nordic', 'pistol', 'squat_crevette', 'sissy_squat', 'squat_cosaque', 'fentes_deficit', 'fentes_croisees', 'split_squat_sureleve', 'bulgare_smith', 'step_down', 'squat_box_1jambe', 'goblet_talons', 'chaise', 'bonds_patineur', 'burpee'],
+    tip: 'Amplitude sans douleur, pas de sauts. Les exercices de hanche (hip thrust, leg curl) restent possibles.' },
+  cheville: { group: 'zone', label: 'Cheville / Achille', risky: ['squat_saute', 'box_jump', 'broad_jump', 'fentes_marchees', 'pistol_assiste', 'bonds_patineur', 'burpee', 'pistol', 'squat_crevette', 'sissy_squat', 'fentes_deficit', 'squat_cosaque'],
+    tip: 'Pas de sauts ni de réceptions. Les montées sur pointes lentes et contrôlées sont souvent utiles pour le tendon d\'Achille : à doser avec un kiné.' },
+  // Problèmes de santé
+  scoliose: { group: 'cond', label: 'Scoliose', risky: ['sdt', 'squat_barre', 'front_squat', 'dm_barre', 'rowing_barre', 'sdt_trap_bar', 'sdt_sumo', 'rack_pull', 'good_morning', 'rowing_pendlay', 'push_press', 'squat_smith'],
+    tip: 'Le renforcement est utile (dos, fessiers, gainage). Par précaution, les charges lourdes sur barre qui compriment la colonne sont remplacées par des versions avec appui (presse, machines, haltères) ; le travail sur un côté à la fois aide à équilibrer. Avis d\'un kiné formé à la scoliose si la courbe est importante, douloureuse ou évolue.' },
+  hernie: { group: 'cond', label: 'Hernie discale / sciatique', risky: ['sdt', 'sdt_roumain', 'sdt_roumain_h', 'rdl_1jambe', 'squat_barre', 'front_squat', 'hack_squat', 'presse', 'rowing_barre', 'dm_barre', 'swing', 'box_jump', 'squat_saute', 'broad_jump', 'releve_jambes', 'crunch_poulie', 'ab_wheel', 'extension_lombaire', 'farmer', 'sdt_trap_bar', 'sdt_sumo', 'sdt_sumo_h', 'rack_pull', 'good_morning', 'sdt_roumain_kb', 'sdt_roumain_landmine', 'sdt_roumain_smith', 'rowing_pendlay', 'rowing_t_bar', 'rowing_2_halteres', 'squat_smith', 'belt_squat', 'push_press', 'swing_kb', 'reverse_hyper', 'superman', 'extension_fessiers', 'releve_genoux', 'releve_jambes_sol', 'v_up', 'dragon_flag', 'sit_up_decline', 'crunch', 'crunch_leste', 'crunch_velo', 'russian_twist', 'burpee', 'bonds_patineur'],
+    tip: 'Dos neutre, gainage sans flexion (planche, dead bug, Pallof), machines avec appui, marche. Stoppe un exercice si la douleur descend dans la jambe. Urgences si perte de force dans une jambe, engourdissement du bassin ou trouble pour uriner.' },
+  hernie_abdo: { group: 'cond', label: 'Hernie abdominale / inguinale', risky: ['sdt', 'squat_barre', 'front_squat', 'presse', 'hack_squat', 'dm_barre', 'ab_wheel', 'releve_jambes', 'crunch_poulie', 'farmer', 'sdt_trap_bar', 'sdt_sumo', 'rack_pull', 'good_morning', 'squat_smith', 'belt_squat', 'push_press', 'releve_genoux', 'releve_jambes_sol', 'v_up', 'dragon_flag', 'sit_up_decline', 'crunch', 'crunch_leste', 'l_sit', 'hollow_hold'],
+    tip: 'Souffle pendant l\'effort (pas de blocage de la respiration), charges modérées, pas d\'exercices qui poussent sur le ventre. Après une opération : délai indiqué par le chirurgien.' },
+  tension: { group: 'cond', label: 'Tension artérielle élevée', risky: ['hspu', 'pike_pushup', 'hspu_libre', 'pike_pieds_sureleves', 'dragon_flag'],
+    tip: 'La musculation aide à faire baisser la tension. Garde 2-3 répétitions en réserve, expire pendant l\'effort, pas de blocage respiratoire ni de tête en bas. Tension non contrôlée : avis du médecin avant de reprendre.' },
+  osteoporose: { group: 'cond', label: 'Ostéoporose', risky: ['crunch_poulie', 'releve_jambes', 'ab_wheel', 'crunch', 'crunch_inverse', 'crunch_velo', 'crunch_leste', 'sit_up_decline', 'releve_genoux', 'releve_jambes_sol', 'v_up', 'russian_twist', 'dragon_flag', 'good_morning', 'woodchop_poulie', 'flexion_laterale', 'bonds_patineur', 'burpee'],
+    tip: 'Les charges progressives renforcent les os : c\'est conseillé. Évite d\'enrouler le dos sous charge (crunchs, relevés de jambes) et les torsions ; gainage dos droit à la place. Progression encadrée au début.' }
 };
+const PAIN_GROUPS = [['zone', 'Douleurs'], ['cond', 'Problèmes de santé']];
 const MINUTES = [30, 45, 60, 75, 90];
 
 K.program = {
-  WEEKDAYS, DAY_PLACEMENT, STYLE_WHY, PAINS, MINUTES,
+  WEEKDAYS, DAY_PLACEMENT, STYLE_WHY, PAINS, PAIN_GROUPS, MINUTES,
+  /* Pastilles de choix des douleurs, rangées par groupe. chip(actif, texte, action) fourni par l'écran. */
+  painChips(selected, chip, toggle, none) {
+    return '<div class="chip-row">' + chip(!selected.length, 'Aucune', none) + '</div>'
+      + PAIN_GROUPS.map((g) => '<div class="label-xs" style="margin:6px 0 4px;">' + g[1] + '</div><div class="chip-row">'
+        + Object.keys(PAINS).filter((k) => PAINS[k].group === g[0]).map((k) => chip(selected.includes(k), K.ui.esc(PAINS[k].label), toggle(k))).join('') + '</div>').join('');
+  },
 
   /* Préférences d'entraînement du profil (temps, douleurs, exercices aimés/évités). */
   normalizePrefs(raw) {
@@ -155,7 +180,7 @@ K.program = {
   score(ex, p, role) {
     let s = 0;
     const main = role === 'M' || role === 'power';
-    const free = ex.k === 'barre' || ex.k === 'halteres';
+    const free = ex.k === 'barre' || ex.k === 'halteres' || ex.k === 'kettlebell';
     const machine = ex.k === 'machine' || ex.k === 'poulie';
     switch (p.style) {
       case 'force': case 'powerbuilding':
@@ -186,9 +211,10 @@ K.program = {
       case 'longevite':
         if (ex.s >= 3) s -= 5;
         if (ex.k === 'barre') s -= 1;
-        if (ex.k === 'halteres' || machine) s += 1;
+        if (ex.k === 'halteres' || ex.k === 'kettlebell' || machine) s += 1;
         break;
     }
+    if (ex.rare) s -= 1.5; // matériel peu courant (trap bar, landmine…) : seulement si rien d'équivalent
     if (main && ex.lim && p.level !== 'debutant' && p.style !== 'calisthenie') s -= 2;
     if (p.level === 'debutant') { s -= (ex.s === 3 ? 4 : ex.s === 2 ? 1 : 0); if (machine) s += 1; }
     if (p.level === 'intermediaire' && ex.s === 3) s -= 1;
@@ -203,7 +229,9 @@ K.program = {
     const no = this.blocked(p);
     const list = K.EXERCISES
       .map((ex, i) => ({ ex, i }))
-      .filter((o) => o.ex.p === pattern && eq.includes(o.ex.eq) && !no.has(o.ex.id));
+      .filter((o) => o.ex.p === pattern && eq.includes(o.ex.eq) && !no.has(o.ex.id))
+      // Débutant : jamais d'exercice très technique (pistol, sissy squat…) ; on se rabat sur un mouvement proche.
+      .filter((o) => p.level !== 'debutant' || o.ex.s < 3);
     list.sort((a, b) => (this.score(b.ex, p, role) - this.score(a.ex, p, role)) || (a.i - b.i));
     return list.map((o) => o.ex);
   },
@@ -346,7 +374,7 @@ K.program = {
     if (item.unit === 's') return 'Quand tu tiens ' + item.max + ' s sur toutes les séries, passe à une variante plus difficile.';
     if (ex.k === 'pdc' || ex.k === 'elastique') return 'Quand tu fais ' + item.max + ' reps sur toutes les séries, passe à une variante plus dure (ou ajoute un lest / un élastique plus fort).';
     if (p.style === 'force' && item.role === 'M') return 'Si les 5 × 5 sont réussies : +2,5 kg la séance suivante (+5 kg au soulevé de terre). Deux échecs de suite : retire 10 %.';
-    const step = ex.k === 'barre' ? '+2,5 kg' : ex.k === 'halteres' ? '+1 à 2 kg par haltère' : '+1 cran';
+    const step = ex.k === 'barre' ? '+2,5 kg' : ex.k === 'halteres' ? '+1 à 2 kg par haltère' : ex.k === 'kettlebell' ? 'la kettlebell suivante (+4 kg)' : '+1 cran';
     return 'Double progression : vise ' + item.min + ' reps, puis monte jusqu\'à ' + item.max + ' sur toutes les séries. Ensuite ' + step + ' et recommence à ' + item.min + '.';
   }
 };

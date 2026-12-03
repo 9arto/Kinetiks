@@ -8,7 +8,7 @@ K.library = {
   q: '',
   muscle: '',
   EQ: { H: 'Haltères / barre / banc', M: 'Machine ou poulie', P: 'Poids du corps / élastique' },
-  KIND: { barre: 'Barre', halteres: 'Haltères', machine: 'Machine', poulie: 'Poulie', pdc: 'Poids du corps', elastique: 'Élastique' },
+  KIND: { barre: 'Barre', halteres: 'Haltères', machine: 'Machine', poulie: 'Poulie', pdc: 'Poids du corps', elastique: 'Élastique', kettlebell: 'Kettlebell' },
   LEVEL: ['', 'Facile', 'Technique moyenne', 'Technique exigeante', 'Très technique'],
 
   norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); },
@@ -59,8 +59,9 @@ K.library = {
       + '<div class="card-header"><button type="button" class="btn-ghost" onclick="K.library.open()">← Liste</button>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="section-title">' + esc(ex.n) + '</div>'
-      + (K.exImages.has(id) ? '<div style="margin-bottom:12px;">' + K.exImages.html(id) + '</div>' : '')
-      + K.bodymap.forExercise(ex)
+      + (K.exImages.has(id) ? '<div style="margin-bottom:12px;">' + K.exImages.html(id)
+        + (K.exImages.drawing(id) && K.exImages.hasPhoto(id) ? '<details class="why" style="margin-top:8px;"><summary>Voir en photos</summary>' + K.exImages.photos(id) + '</details>' : '') + '</div>' : '')
+      + K.bodymap.forExercise(ex, 260)
       + '<div class="tag-row" style="margin-bottom:12px;">'
       +   ex.m.map((m) => '<span class="tag tag-accent">' + esc(K.MUSCLES[m]) + '</span>').join('')
       +   ex.m2.map((m) => '<span class="tag">' + esc(K.MUSCLES[m]) + '</span>').join('')

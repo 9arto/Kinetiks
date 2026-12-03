@@ -12,8 +12,8 @@ window.K = window.K || {};
 
 (() => {
 
-const STEP = { barre: 2.5, halteres: 1, machine: 2.5, poulie: 2.5, pdc: 2.5, elastique: 0 };
-const UP = { barre: 2.5, halteres: 2, machine: 2.5, poulie: 2.5, pdc: 0, elastique: 0 };
+const STEP = { barre: 2.5, halteres: 1, machine: 2.5, poulie: 2.5, pdc: 2.5, elastique: 0, kettlebell: 2 };
+const UP = { barre: 2.5, halteres: 2, machine: 2.5, poulie: 2.5, pdc: 0, elastique: 0, kettlebell: 4 };
 
 const num = (v, min, max) => {
   const n = K.profiles._num(v);
@@ -230,7 +230,7 @@ K.sessions = {
 
   /* Mode démo : simule quelques semaines de séances réalistes (progression lente). */
   demoHistory(p, weeks) {
-    const BASE = { barre: 50, halteres: 16, machine: 40, poulie: 20, pdc: 0, elastique: 0 };
+    const BASE = { barre: 50, halteres: 16, machine: 40, poulie: 20, pdc: 0, elastique: 0, kettlebell: 16 };
     const today = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     for (let w = weeks; w >= 1; w--) {

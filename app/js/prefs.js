@@ -35,11 +35,10 @@ K.prefs = {
       + '<div class="label-xs">Temps habituel par séance</div><div class="chip-row">'
       + [null].concat(K.program.MINUTES).map((m) => chip(d.minutes === m, m ? m + ' min' : 'Pas de limite', 'K.prefs.set(\'minutes\',' + (m || 0) + ')')).join('') + '</div>'
       + '<p class="note" style="margin:0 0 12px;">Si une séance dure plus longtemps, elle est compressée : principaux gardés, secondaires en supersets. Modifiable chaque jour.</p>'
-      + '<div class="label-xs">Douleurs ou zones fragiles</div><div class="chip-row">'
-      + chip(!d.pains.length, 'Aucune', 'K.prefs.set(\'pains\',null)')
-      + Object.keys(K.program.PAINS).map((k) => chip(d.pains.includes(k), K.program.PAINS[k].label, 'K.prefs.togglePain(\'' + k + '\')')).join('') + '</div>'
+      + '<div class="label-xs">Douleurs ou problèmes de santé</div>'
+      + K.program.painChips(d.pains, chip, (k) => 'K.prefs.togglePain(\'' + k + '\')', 'K.prefs.set(\'pains\',null)')
       + (d.pains.length ? '<div class="rationale-box" style="margin-top:0;">' + d.pains.map((k) => '<b>' + esc(K.program.PAINS[k].label) + '</b> : ' + esc(K.program.PAINS[k].tip)).join('<br>')
-        + '<br><span class="note" style="margin:0;">Les exercices à risque pour ces zones sont remplacés. Une douleur qui dure plus de 2 semaines, qui réveille la nuit ou qui augmente : médecin ou kiné.</span></div>' : '')
+        + '<br><span class="note" style="margin:0;">Les exercices à risque sont remplacés. Ce n\'est pas un avis médical. Une douleur qui dure plus de 2 semaines, qui réveille la nuit ou qui augmente : médecin ou kiné.</span></div>' : '')
       + '<div class="label-xs" style="margin-top:10px;">Exercices aimés ou à éviter</div>'
       + '<div class="card" style="padding:4px 12px;">' + (rows || '<p class="note">Pas encore de programme.</p>') + '</div>'
       + '<p class="note" style="margin-top:0;">Aimé = proposé en priorité. Éviter = jamais proposé (un équivalent le remplace).</p>'

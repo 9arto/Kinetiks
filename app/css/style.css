@@ -704,3 +704,31 @@ button .ico:first-child:not(:only-child), strong .ico:first-child, .label-xs .ic
 .update-txt span { color: var(--text-2, var(--muted)); font-size: 12px; }
 .update-btn { flex: none; padding: 8px 12px; font-size: 13px; min-height: 0; width: auto; }
 .update-bar .btn-icon-close { background: transparent; border: none; color: var(--text-2); width: 28px; height: 28px; flex: none; padding: 0; }
+
+/* ===== Saisie à l'unité (aliments) ===== */
+.qty-stepper { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; }
+.qty-btn { width: 52px; height: 52px; min-width: 52px; font-size: 24px; padding: 0; border-radius: 14px; }
+.qty-val { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.qty-val input { width: 72px; text-align: center; font-size: 28px; font-weight: 700; padding: 6px; background: transparent; border: none; border-bottom: 1px solid var(--border-strong); border-radius: 0; color: var(--text); }
+.qty-val span { font-size: 15px; color: var(--text-2); }
+.qty-chips { margin-bottom: 4px; }
+.qty-chips .btn-secondary { flex: 1; padding: 8px 0; min-width: 0; }
+
+/* ---------- Dessins des mouvements (Workout Guide, CC BY-SA 4.0) : silhouette couleur accent ---------- */
+.wg { position: relative; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); }
+.wg i { position: absolute; inset: 0; background: var(--accent); -webkit-mask-position: center; mask-position: center; -webkit-mask-size: 116%; mask-size: 116%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+@media (prefers-color-scheme: dark) { .wg { background: linear-gradient(150deg, #23262d, #121418); border-color: transparent; } }
+.ex-thumb.wg { background-color: var(--surface-2); }
+@media (prefers-color-scheme: dark) { .ex-thumb.wg { background: linear-gradient(150deg, #23262d, #121418); } }
+.wg-big { width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 1; border-radius: 16px; }
+.wg-big i { -webkit-mask-size: 100%; mask-size: 100%; opacity: 0; animation: 3.2s step-end infinite; }
+.wg-big .wg-a1 { animation-name: wgA1; }
+.wg-big .wg-a2 { animation-name: wgA2; }
+.wg-big .wg-a3 { animation-name: wgA3; }
+@keyframes wgA1 { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+@keyframes wgA2 { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } 75%, 100% { opacity: 1; } }
+@keyframes wgA3 { 0%, 25% { opacity: 0; } 50% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wg-big i { animation: none; } .wg-big .wg-a2 { opacity: 1; } }
+.bodymap path { stroke: var(--body-2); stroke-linejoin: round; }
+.bodymap path.bm-o { stroke: none; }
+.bodymap text { font-size: 60px; fill: var(--text-3); font-family: var(--sans); }

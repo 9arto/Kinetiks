@@ -123,9 +123,9 @@ K.ob = {
           + '<p class="note">Si une séance dépasse ton temps, elle est compressée : exercices principaux gardés, les autres enchaînés en supersets.</p>';
         break;
       case 7:
-        title = 'Des douleurs ?';
-        sub = 'Les exercices à risque pour ces zones seront remplacés par des équivalents plus doux.';
-        body = '<div class="chip-row">' + chip(!v.pains.length, 'Aucune', 'K.ob.set(\'pains\',[])') + Object.keys(K.program.PAINS).map((k) => chip(v.pains.includes(k), esc(K.program.PAINS[k].label), 'K.ob.toggle(\'pains\',\'' + k + '\')')).join('') + '</div>'
+        title = 'Douleurs ou problèmes de santé ?';
+        sub = 'Scoliose, hernie, tension… Les exercices à risque seront remplacés par des équivalents plus doux.';
+        body = K.program.painChips(v.pains, chip, (k) => 'K.ob.toggle(\'pains\',\'' + k + '\')', 'K.ob.set(\'pains\',[])')
           + (v.pains.length ? '<p class="note">Précaution, pas un diagnostic : une douleur qui dure plus de 2 semaines ou qui augmente se montre à un médecin ou un kiné.</p>' : '')
           + '<label class="ob-check"><input type="checkbox" id="ob_health"' + (v.health ? ' checked' : '') + ' onchange="K.ob.v.health=this.checked"> <span><b>Importer mes données Santé (iPhone)</b><br><span class="note" style="margin:0;">Poids, pas, sommeil, cœur : repères plus justes et « forme du jour ». Restent sur le téléphone.</span></span></label>';
         break;

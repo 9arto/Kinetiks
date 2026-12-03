@@ -71,7 +71,7 @@ K.tools = {
       return sets;
     }
     if (kg < 10) return null;
-    const step = it.k === 'halteres' ? 2 : 2.5;
+    const step = it.k === 'halteres' || it.k === 'kettlebell' ? 2 : 2.5;
     const round = (x) => Math.round(x / step) * step;
     return [[0.5, 8], [0.75, 4]].map(([pct, reps]) => ({ kg: round(kg * pct), reps })).filter((s) => s.kg > 0 && s.kg < kg);
   }

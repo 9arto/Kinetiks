@@ -82,14 +82,15 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.10.1</p>';
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.11</p>'
+      + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
   prefsCard(p) {
     const pr = K.program.prefs(p);
     const esc = K.ui.esc;
     const bits = [pr.minutes ? pr.minutes + ' min par séance' : 'pas de limite de temps',
-      pr.pains.length ? 'douleurs : ' + pr.pains.map((k) => K.program.PAINS[k].label.toLowerCase()).join(', ') : 'aucune douleur',
+      pr.pains.length ? 'précautions : ' + pr.pains.map((k) => K.program.PAINS[k].label.toLowerCase()).join(', ') : 'aucune précaution',
       pr.like.length + ' aimé' + (pr.like.length > 1 ? 's' : '') + ', ' + pr.avoid.length + ' évité' + (pr.avoid.length > 1 ? 's' : '')];
     return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Mes préférences d\'entraînement</div>'
       + '<button type="button" class="btn-secondary" onclick="K.prefs.open()">Modifier</button></div>'

@@ -1,12 +1,12 @@
 /* Kinetiks — mode hors-ligne.
    À chaque mise à jour, augmenter VERSION (nettoie l'ancien cache)
    et ajouter tout nouveau fichier à la liste FILES. */
-const VERSION = 'kinetiks-v0.10.1';
-importScripts('js/data/exercise_images.js'); // liste des photos des mouvements (self.K_EX_IMG)
+const VERSION = 'kinetiks-v0.11';
+importScripts('js/data/exercise_images.js', 'js/data/exercise_drawings.js'); // photos (self.K_EX_IMG) et dessins (self.K.DRAWINGS)
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/backup.js', 'js/timer.js', 'js/charts.js', 'js/gym_tools.js',
-  'js/data/exercises.js', 'js/data/exercise_images.js', 'js/data/icons.js', 'js/data/body_shapes.js', 'js/bodymap.js', 'js/engine/program.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/engine/cycle.js', 'js/engine/review.js', 'js/api/gymfit.js', 'js/api/gemini.js', 'js/coach.js', 'js/library.js', 'js/body.js', 'js/food.js', 'js/health.js', 'js/calendar.js', 'js/repcam.js', 'js/club/config.js', 'js/club/firebase.js', 'js/club/club.js', 'js/club/challenges.js',
+  'js/data/exercises.js', 'js/data/exercise_drawings.js', 'js/data/exercise_images.js', 'js/data/icons.js', 'js/data/body_shapes.js', 'js/bodymap.js', 'js/engine/program.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/engine/cycle.js', 'js/engine/review.js', 'js/api/gymfit.js', 'js/api/gemini.js', 'js/coach.js', 'js/library.js', 'js/body.js', 'js/food.js', 'js/health.js', 'js/calendar.js', 'js/repcam.js', 'js/club/config.js', 'js/club/firebase.js', 'js/club/club.js', 'js/club/challenges.js',
   'js/tabs/programme.js', 'js/tabs/seance.js', 'js/tabs/club.js', 'js/tabs/stats.js', 'js/tabs/profil.js',
   'js/prefs.js', 'js/recovery.js', 'js/share.js', 'js/tabs/today.js', 'js/onboarding.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
@@ -15,7 +15,9 @@ const FILES = [
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))
     // Photos des mouvements (~4 Mo) : en plus, sans bloquer l'installation si l'une échoue.
-    .then(() => Promise.all((self.K_EX_IMG || []).flatMap((id) => [0, 1].map((n) => c.add('img/ex/' + id + '_' + n + '.jpg').catch(() => {}))))))
+    .then(() => Promise.all((self.K_EX_IMG || []).flatMap((id) => [0, 1].map((n) => c.add('img/ex/' + id + '_' + n + '.jpg').catch(() => {})))))
+    // Miniatures dessinées (pose 2, ~2,5 Mo) ; les poses 1 et 3 se gardent au fil des fiches ouvertes.
+    .then(() => Promise.all([...new Set(Object.values((self.K && self.K.DRAWINGS) || {}))].map((s) => c.add('img/wg/' + s + '-2.svg').catch(() => {})))))
   );
   // Pas de skipWaiting ici : la nouvelle version attend que l'utilisateur touche « Mettre à jour »
   // (bandeau dans l'appli). Première installation : elle s'active toute seule (rien n'est en place).

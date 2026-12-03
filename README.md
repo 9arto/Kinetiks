@@ -1,6 +1,6 @@
 # Kinetiks
 
-Appli web de musculation, pensée pour l'iPhone : programme personnalisé, saisie des séances avec charges proposées, statistiques et records, coach IA (Google Gemini), minuteur de repos, suivi du poids, repères nutrition, fiches d'exercices GymFit, Club entre amis (fil, planning, classement, « en séance »), calcul des disques, échauffement, mensurations, % de gras estimé et photos de progression, photos des mouvements, journal alimentaire avec scan de code-barres, compteur de répétitions par caméra.
+Appli web de musculation, pensée pour l'iPhone : écran « Aujourd'hui » (séance du jour, repas, pesée, conseil), accueil guidé, programme personnalisé (douleurs, exercices aimés/évités, temps disponible, cycles), bilan de la semaine, mode clair automatique, saisie des séances avec charges proposées, statistiques et records, coach IA (Google Gemini), minuteur de repos, suivi du poids, repères nutrition, fiches d'exercices GymFit, Club entre amis (fil, planning, classement, « en séance »), calcul des disques, échauffement, mensurations, % de gras estimé et photos de progression, photos des mouvements, journal alimentaire avec scan de code-barres, compteur de répétitions par caméra.
 
 ## Utiliser
 - **Sur ordinateur** : ouvrir `app/index.html` dans un navigateur.
@@ -12,7 +12,7 @@ Appli web de musculation, pensée pour l'iPhone : programme personnalisé, saisi
 ## Organisation
 - `app/` : l'appli (HTML, CSS, JavaScript sans compilation).
 - `docs/` : audit, plan, suivi, décisions, règles techniques.
-- `tests/` : `node tests/engine_test.js` (générateur de programme, 360 profils) et `node tests/sessions_test.js` (séances, records), `node tests/extras_test.js`, `node tests/nutrition_test.js`.
+- `tests/` : `node tests/engine_test.js` (générateur de programme, 360 profils) et `node tests/sessions_test.js` (séances, records), `node tests/extras_test.js`, `node tests/nutrition_test.js`, `node tests/v09_test.js`.
 - `firebase/` : règles de sécurité de la base du Club.
 
 ## Sources libres utilisées (gratuites, sans clé)

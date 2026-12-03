@@ -11,3 +11,5 @@
 - Import Santé : à essayer avec un vrai export d'iPhone (taille, temps de lecture, formats). Le Raccourci (`docs/RACCOURCI_SANTE.md`) n'a pas pu être créé ni testé ici : noms d'actions à confirmer.
 - Alternatives Open Food Facts (meilleur Nutri-Score) : serveur indisponible le jour du test, à revérifier.
 - Agenda `.ics` : à vérifier sur iPhone (téléchargement puis « Ajouter tout »).
+- Vibration iPhone : astuce de l'interrupteur (iOS 18+), à confirmer sur un vrai iPhone ; sans effet sur les versions plus anciennes.
+- Listes d'exercices à risque par douleur : choix prudents faits par Claude, à faire relire si l'ami connaît un kiné.

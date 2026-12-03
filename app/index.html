@@ -8,7 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kinetiks">
-<meta name="theme-color" content="#090A0C">
+<meta name="theme-color" content="#090A0C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
 <title>Kinetiks — Coach musculation</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -52,9 +54,9 @@
 
 <!-- Bottom Navigation (5 Tabs) -->
 <nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-tab="programme" onclick="switchTab('programme')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    <span>Programme</span>
+  <button type="button" class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/></svg>
+    <span>Aujourd'hui</span>
   </button>
   <button type="button" class="nav-btn" data-tab="seance" onclick="switchTab('seance')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 6.5h11M6.5 17.5h11M4 9.5v5M20 9.5v5M2 11v2M22 11v2M8 12h8"/></svg>
@@ -89,96 +91,7 @@
       <div class="brand-badge">K</div>
       <span>Bienvenue sur Kinetiks</span>
     </div>
-    <p class="section-sub">Ton coach de musculation : programme, séances et suivi. Tes données restent sur ce téléphone.</p>
-
-    <button type="button" class="btn-primary" style="width:100%;margin-bottom:14px;padding:13px 16px;" onclick="startQuickDemo()">
-      ⚡ Démarrer en Mode Démo Rapide
-    </button>
-
-    <div class="card">
-      <div class="label-xs" style="color:var(--accent);margin-bottom:10px;">OU CONFIGURE TON PROFIL EN 30 SECONDES</div>
-      <div id="obErrors" class="error-box" style="display:none;"></div>
-      <div style="margin-bottom:10px;">
-        <label class="label-xs">Prénom ou Pseudo</label>
-        <input id="obName" type="text" maxlength="30" autocomplete="off" placeholder="Ex. Alex, Sam, Camille...">
-      </div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div>
-          <label class="label-xs">Sexe</label>
-          <select id="obSex"><option value="M">Homme</option><option value="F">Femme</option></select>
-        </div>
-        <div>
-          <label class="label-xs">Âge</label>
-          <input id="obAge" type="number" inputmode="numeric" value="28" min="14" max="90">
-        </div>
-      </div>
-      <div class="grid-3" style="margin-bottom:10px;">
-        <div>
-          <label class="label-xs">Taille (cm)</label>
-          <input id="obHeight" type="number" inputmode="numeric" value="178" min="130" max="230">
-        </div>
-        <div>
-          <label class="label-xs">Poids (kg)</label>
-          <input id="obWeight" type="text" inputmode="decimal" autocomplete="off" value="80">
-        </div>
-        <div>
-          <label class="label-xs">% Gras (opt.)</label>
-          <input id="obBf" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 18">
-        </div>
-      </div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div>
-          <label class="label-xs">Niveau</label>
-          <select id="obLevel">
-            <option value="debutant">Débutant (0-1 an)</option>
-            <option value="intermediaire" selected>Intermédiaire (1-3 ans)</option>
-            <option value="avance">Avancé / Pro (3+ ans)</option>
-          </select>
-        </div>
-        <div>
-          <label class="label-xs">Séances / semaine</label>
-          <select id="obFreq">
-            <option value="2">2 jours / sem</option>
-            <option value="3">3 jours / sem</option>
-            <option value="4" selected>4 jours / sem</option>
-            <option value="5">5 jours / sem</option>
-            <option value="6">6 jours / sem</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-bottom:10px;">
-        <label class="label-xs">Objectif & Style d'entraînement</label>
-        <select id="obStyle">
-          <option value="hypertrophie">Hypertrophie Esthétique (Volume & Galbe)</option>
-          <option value="powerbuilding">Powerbuilding (Force + Hypertrophie)</option>
-          <option value="force">Force Pure (5x5 & Charges lourdes)</option>
-          <option value="heavyduty">Heavy-Duty / HIT (Haute intensité, volume bas)</option>
-          <option value="perte_gras">Perte de gras & Densité métabolique</option>
-          <option value="calisthenie">Calisthénie & Poids du corps</option>
-          <option value="athletique">Athlétique & Explosivité</option>
-          <option value="longevite">Santé, Posture & Longévité articulaire</option>
-        </select>
-      </div>
-      <div style="margin-bottom:14px;">
-        <label class="label-xs">Équipement disponible</label>
-        <select id="obEquip">
-          <option value="salle_complete" selected>Salle complète (Fitness Park / Machines / Poulies / Libres)</option>
-          <option value="halteres_banc">Haltères, Barre & Banc</option>
-          <option value="poids_corps">Poids du corps / Parc / Élastiques</option>
-        </select>
-      </div>
-      <button type="button" class="btn-secondary" style="width:100%;border-color:var(--accent);color:var(--accent);" onclick="completeOnboarding()">Créer mon profil personnalisé</button>
-    </div>
-
-    <div style="text-align:center;">
-      <label class="btn-ghost" style="display:inline-block;cursor:pointer;">
-        Importer une sauvegarde JSON
-        <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)">
-      </label>
-    </div>
-    <div id="obCancelWrap" style="text-align:center;margin-top:12px;display:none;">
-      <button type="button" class="btn-ghost" onclick="closeOnboarding()">Annuler</button>
-    </div>
+    <div id="obWizard"></div>
   </div>
 </div>
 
@@ -198,6 +111,8 @@
 <script src="js/engine/foods.js"></script>
 <script src="js/engine/sessions.js"></script>
 <script src="js/engine/deload.js"></script>
+<script src="js/engine/cycle.js"></script>
+<script src="js/engine/review.js"></script>
 <script src="js/api/gymfit.js"></script>
 <script src="js/api/gemini.js"></script>
 <script src="js/coach.js"></script>
@@ -215,6 +130,8 @@
 <script src="js/tabs/club.js"></script>
 <script src="js/tabs/stats.js"></script>
 <script src="js/tabs/profil.js"></script>
+<script src="js/prefs.js"></script>
+<script src="js/tabs/today.js"></script>
 <script src="js/onboarding.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -27,6 +27,7 @@ Obtenir une appli de musculation **qui marche sur téléphone**, installable sur
 | 8b | Extras : disques, échauffement, écran allumé, mensurations/photos, semaine allégée, rappel de sauvegarde | — | ✅ 03/12 |
 | 8c | % de gras (US Navy), photos des mouvements, journal alimentaire + scan, compteur de reps caméra | — | ✅ 03/12 (v0.7) |
 | 8d | Nutrition reliée au profil (objectifs, Ciqual, conseils, journée type), import Santé iPhone, forme du jour, agenda .ics | — | ✅ 03/12 (v0.8) |
+| 8e | Écran Aujourd'hui, accueil guidé 7 écrans, repas en 1 geste, J'ai X minutes, douleurs, exercices aimés/évités, forme → séance adaptée, cycles, bilan du dimanche, mode clair | — | ✅ 03/12 (v0.9) |
 | 9 | Tests sur iPhone en priorité (Safari, installé sur l'écran d'accueil), mise en ligne (GitHub Pages ou Netlify, gratuit) | lien à envoyer à l'ami | Sonnet |
 
 Chaque étape se termine par : test dans le navigateur, copie datée dans `sauvegardes/`, mise à jour de `docs/SUIVI.md`.

@@ -5,19 +5,27 @@
    ============================================================================ */
 window.K = window.K || {};
 
-K.state = { tab: 'programme', selectedDay: null }; // null = jour du programme correspondant à aujourd'hui
+K.state = { tab: 'today', selectedDay: null, minutes: undefined }; // null = jour du programme correspondant à aujourd'hui
 
 K.app = {
   render() {
     const p = K.profiles.active();
     const btn = document.getElementById('headerProfileBtn');
     btn.textContent = p ? p.name : 'Profil';
-    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === K.state.tab));
+    const navTab = K.state.tab === 'programme' ? 'today' : K.state.tab; // le programme s'ouvre depuis « Aujourd'hui »
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === navTab));
     const app = document.getElementById('app');
     if (!p) { app.innerHTML = ''; return; }
-    const tab = K.tabs[K.state.tab] || K.tabs.programme;
+    const tab = K.tabs[K.state.tab] || K.tabs.today;
     try {
       app.innerHTML = tab.render(p);
+      // Petite apparition au changement d'onglet seulement (pas à chaque mise à jour de l'écran).
+      clearTimeout(this._animT);
+      if (this._lastTab !== K.state.tab) {
+        app.classList.remove('tab-enter'); void app.offsetWidth; app.classList.add('tab-enter');
+        this._animT = setTimeout(() => app.classList.remove('tab-enter'), 450);
+      } else app.classList.remove('tab-enter');
+      this._lastTab = K.state.tab;
       if (tab.mounted) tab.mounted(p);
     } catch (e) {
       // Un onglet en erreur ne doit pas bloquer toute l'appli.
@@ -34,6 +42,7 @@ K.app = {
 
 window.switchTab = (tab) => {
   if (!K.tabs[tab]) return;
+  if (K.state.tab !== tab) K.ui.haptic();
   K.state.tab = tab;
   K.app.render();
   window.scrollTo(0, 0);

@@ -360,11 +360,13 @@ K.health = {
     if (feel) {
       signals++;
       if (feel === 3) { score += 2; reasons.push('tu te sens fatigué'); }
-      else if (feel === 2) { score += 1; reasons.push('forme moyenne'); }
+      else if (feel === 2) { score += 1; reasons.push('ressenti : moyen'); }
       else reasons.push('tu te sens bien');
     }
     if (!signals) return null;
-    const level = score <= 1 ? 'go' : score <= 3 ? 'moderate' : 'easy';
+    let level = score <= 1 ? 'go' : score <= 3 ? 'moderate' : 'easy';
+    // Seul le ressenti est connu : on le suit tel quel (« moyen » = séance adaptée).
+    if (signals === 1 && feel) level = feel === 1 ? 'go' : feel === 2 ? 'moderate' : 'easy';
     return { level, score, reasons, feel: feel || null, auto: signals - (feel ? 1 : 0) };
   },
   setFeel(v) {

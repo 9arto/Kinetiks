@@ -54,6 +54,24 @@ K.ui = {
     return (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
   },
 
+  /* Petite vibration de confirmation. Android : API vibrate. iPhone (iOS 18+) :
+     Safari n'a pas cette API, mais un interrupteur (« switch ») coché donne un
+     retour haptique ; sans effet sur les versions plus anciennes. */
+  haptic() {
+    try {
+      if (navigator.vibrate) { navigator.vibrate(12); return; }
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('switch', '');
+      label.style.display = 'none';
+      label.appendChild(input);
+      document.head.appendChild(label);
+      label.click();
+      label.remove();
+    } catch (e) {}
+  },
+
   /* Construit les <option> d'une liste déroulante. */
   options(map, selected) {
     return Object.keys(map).map((k) =>

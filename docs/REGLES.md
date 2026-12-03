@@ -31,3 +31,10 @@
 - Ciqual : `app/js/data/ciqual.js` est généré, ne pas l'éditer à la main → `python3 -I tools/build_ciqual.py <dossier des XML>`. Mentionner « ANSES, table Ciqual » (Licence Ouverte).
 - Entrées du journal : `meal` (n° du repas), `code` (`c<code Ciqual>` ou code-barres), `grp` (sous-groupe Ciqual), `cat` (catégorie OFF), `fib`/`sug`/`salt` = `null` si inconnus (jamais 0 par défaut).
 - Santé : `health.js` (`K.health`), données `p.health.series[clé][date]`. Supprimé par `K.club.backupJSON()`. Ordre des scripts : data/ciqual → engine/nutrition → engine/foods ; food → health → calendar.
+- Écran d'accueil : `tabs/today.js` (`K.tabs.today`, onglet `today`). L'onglet `programme` existe toujours mais n'a plus de bouton dans la barre (la barre surligne « Aujourd'hui »).
+- Préférences : `p.prefs` = `{ minutes, pains, like, avoid, done }`, nettoyées par `K.program.normalizePrefs` ; écran `prefs.js`. Douleurs → `K.program.PAINS` (exercices écartés dans `candidates()`). `basis()` n'inclut les préférences que si elles ne sont pas vides.
+- Séance : `K.sessions.start(p, jour, { minutes, adapt })` ; `fit()` (temps), `adapt()` (forme), supersets = champs `ss` (lettre) et `ssPos` (1/2) sur les exercices de la séance. `K.program.duration()` accepte un jour du programme ou une séance.
+- Cycles : `engine/cycle.js` (`p.cycle = { start (lundi), weeks, n }`). La semaine allégée du cycle passe par `K.deload.active()`. Bilan : `engine/review.js`, vu = `p.reviewSeen`.
+- Favoris repas : `p.food.fav` (15 max, même format que `recent`).
+- Couleurs : uniquement des variables CSS (`:root`) ; le mode clair redéfinit ces variables dans `@media (prefers-color-scheme: light)`. Ne pas écrire de couleur en dur.
+- Test v0.9 : `node tests/v09_test.js`.

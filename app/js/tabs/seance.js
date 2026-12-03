@@ -81,10 +81,16 @@ K.tabs.seance = {
 
   pick(v) { this._pickDay = Number(v); K.app.render(); },
 
-  start(di) {
+  /* opts : { minutes, adapt } (voir K.sessions.start). */
+  start(di, opts) {
     const p = K.profiles.active();
     if (p.activeSession) return;
-    K.sessions.start(p, di);
+    if (!opts) {
+      const m = K.program.prefs(p).minutes;
+      if (m) opts = { minutes: m };
+    }
+    K.sessions.start(p, di, opts);
+    K.ui.haptic();
     K.club.onSessionStart(p);
     this._pickDay = null;
     K.state.tab = 'seance';
@@ -108,6 +114,14 @@ K.tabs.seance = {
       +   '<div class="vol-track" style="height:6px;"><span class="vol-bar" style="top:0;bottom:0;width:' + pct + '%;"></span></div>'
       + '</div>';
 
+    const notes = [];
+    if (s.phase && K.cycle) notes.push('🔁 Cycle, semaine « ' + K.cycle.LABEL[s.phase] + ' » : ' + K.cycle.WHAT[s.phase]);
+    if (s.adapted === 'moderate') notes.push('🟠 Version adaptée à ta forme : 1 répétition de plus en réserve, 1 série de moins sur les exercices secondaires.');
+    if (s.adapted === 'easy') notes.push('🔴 Version allégée : moitié des séries, charges habituelles.');
+    if (s.fit) notes.push('⏱ Séance compressée pour ' + s.fit.minutes + ' min (~' + s.fit.after + ' min au lieu de ~' + s.fit.before + ')'
+      + (s.items.some((it) => it.ss) ? ' : supersets = 2 exercices enchaînés, repos après le 2e' : '')
+      + (s.fit.removed.length ? ' ; retiré : ' + esc(s.fit.removed.join(', ')) : '') + '.');
+    if (notes.length) html += '<div class="rationale-box">' + notes.join('<br>') + '</div>';
     html += s.items.map((it, i) => this.itemCard(p, s, it, i)).join('');
 
     html += '<div class="card"><label class="label-xs" for="sessNote">Notes de séance</label>'
@@ -145,7 +159,8 @@ K.tabs.seance = {
     return ''
       + '<div class="exo-card' + (allDone ? ' exo-done' : '') + '">'
       +   '<div class="card-header" style="margin-bottom:4px;align-items:flex-start;">'
-      +     '<div style="min-width:0;"><div class="exo-name" style="margin:0 0 4px;">' + (i + 1) + '. ' + esc(it.name) + '</div>'
+      +     '<div style="min-width:0;"><div class="exo-name" style="margin:0 0 4px;">' + (i + 1) + '. ' + esc(it.name)
+      +       (it.ss ? ' <span class="tag tag-accent">Superset ' + it.ss + it.ssPos + '</span>' : '') + '</div>'
       +     '<div class="scheme-line mono" style="margin:0;"><b>' + it.sets + ' × ' + reps + '</b>' + (timed ? ' s' : ' reps') + ' · repos ' + K.tabs.programme.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div></div>'
       +     (it.up ? '<span class="tag tag-green" style="flex-shrink:0;">↑ charge</span>' : '')
       +   '</div>'
@@ -237,8 +252,12 @@ K.tabs.seance = {
     l.done = !l.done;
     K.db.save();
     if (l.done) {
+      K.ui.haptic();
       const isLast = i === s.items.length - 1 && it.log.every((x) => x.done);
-      if (!isLast) K.timer.start(it.rest);
+      // Superset : après le 1er exercice de la paire, on enchaîne (15 s pour s'installer).
+      const partner = it.ssPos === 1 ? s.items.find((x) => x !== it && x.ss === it.ss) : null;
+      if (partner && partner.log.some((x) => !x.done)) { K.timer.start(15); K.ui.toast('Superset : enchaîne avec ' + partner.name + '.'); }
+      else if (!isLast) K.timer.start(it.rest);
     }
     K.app.render();
   },

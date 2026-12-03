@@ -644,3 +644,46 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
 .ex-thumb-badge { position: absolute; left: 4px; top: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: rgba(9, 10, 12, 0.82); color: var(--accent); font: 800 11px/20px var(--mono); text-align: center; }
 .card-header .ex-thumb { margin-right: 10px; }
 .list-row .ex-thumb { margin-right: 10px; }
+
+/* ---------- Icônes (js/data/icons.js, Lucide) ---------- */
+.ico { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex-shrink: 0; }
+.ico-lg { width: 26px; height: 26px; }
+.ico-xl { width: 34px; height: 34px; stroke-width: 1.5; color: var(--accent); }
+.ico-accent { color: var(--accent); }
+.ico-muted { color: var(--text-2); }
+button .ico:first-child:not(:only-child), strong .ico:first-child, .label-xs .ico:first-child, .section-title .ico:first-child { margin-right: 6px; }
+.ob-icon .ico { width: 24px; height: 24px; color: var(--accent); }
+.empty-state .big .ico { width: 34px; height: 34px; stroke-width: 1.5; color: var(--accent); }
+
+/* ---------- Mobilité guidée, sommeil, cardio (js/recovery.js) ---------- */
+.mob-pick { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; color: var(--text); font-size: 14px; }
+.mob-pick.active { border-color: var(--accent); }
+.mob-min { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.mob-warm { width: 100%; margin: 4px 0 8px; }
+.mob-progress { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.mob-progress i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.mob-stage { text-align: center; padding: 12px 4px 4px; }
+.mob-name { font-size: 20px; font-weight: 800; margin: 6px 0 4px; line-height: 1.25; }
+.mob-clock { font-size: 64px; font-weight: 800; color: var(--accent); line-height: 1.1; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
+.mob-cue { font-size: 14px; color: var(--text-2); margin: 0 0 12px; }
+.mob-ctrl { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 10px; }
+.mob-ctrl .ico { width: 22px; height: 22px; }
+.mob-ctrl button { display: flex; align-items: center; justify-content: center; padding: 14px; }
+.sleep-tips { margin: 8px 0 4px; padding-left: 18px; font-size: 13px; }
+.sleep-tips li { margin-bottom: 4px; }
+.hr-zone { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.hr-zone:last-of-type { border-bottom: none; }
+.hr-tag { flex-shrink: 0; width: 30px; text-align: center; border-radius: 6px; padding: 2px 0; font-weight: 800; font-size: 11px; color: var(--on-accent); }
+.hr-z1 .hr-tag { background: #94A3B8; } .hr-z2 .hr-tag { background: #38BDF8; } .hr-z3 .hr-tag { background: #34D399; }
+.hr-z4 .hr-tag { background: #E5A00D; } .hr-z5 .hr-tag { background: #F87171; }
+.step-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+
+/* ---------- Défis du Club ---------- */
+.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ch-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; padding: 3px 0; }
+.ch-member { padding: 6px 0 8px; border-bottom: 1px solid var(--border); }
+.ch-member:last-child { border-bottom: none; }
+.ch-member.me .ch-row span:first-child { color: var(--accent); font-weight: 700; }
+.ch-member .rank-num { display: inline-block; min-width: 22px; color: var(--text-3); }
+.ch-new { display: grid; grid-template-columns: 1fr 90px auto; gap: 8px; align-items: center; }
+.ch-new input { text-align: center; }

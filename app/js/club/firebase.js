@@ -153,7 +153,7 @@ K.cloud = {
   },
 
   /* Écoute en direct les membres et le fil d'un club. Renvoie une fonction pour arrêter. */
-  watch(id, onMembers, onFeed, onError) {
+  watch(id, onMembers, onFeed, onError, onChallenges) {
     const offs = [];
     this.init().then(() => {
       const fail = (e) => onError && onError(nice(e));
@@ -161,6 +161,10 @@ K.cloud = {
         (qs) => onMembers(qs.docs.map((d) => Object.assign({ uid: d.id }, d.data()))), fail));
       offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'feed'), fb.F.orderBy('at', 'desc'), fb.F.limit(30)),
         (qs) => onFeed(qs.docs.map((d) => Object.assign({ id: d.id }, d.data(), { at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
+      if (onChallenges) {
+        offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'challenges'), fb.F.orderBy('end', 'desc'), fb.F.limit(20)),
+          (qs) => onChallenges(qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id }))), fail));
+      }
     });
     return () => offs.forEach((off) => off());
   },
@@ -183,6 +187,14 @@ K.cloud = {
     try {
       await fb.F.updateDoc(fb.F.doc(fb.db, 'clubs', id, 'feed', postId), { [field]: emoji || fb.F.deleteField() });
     } catch (e) { throw nice(e); }
+  },
+  async createChallenge(id, ch) {
+    await this.init();
+    try { await fb.F.addDoc(fb.F.collection(fb.db, 'clubs', id, 'challenges'), Object.assign({}, ch, { createdBy: this.user.uid, createdAt: Date.now() })); } catch (e) { throw nice(e); }
+  },
+  async deleteChallenge(id, chId) {
+    await this.init();
+    try { await fb.F.deleteDoc(fb.F.doc(fb.db, 'clubs', id, 'challenges', chId)); } catch (e) { throw nice(e); }
   },
   async deletePost(id, postId) {
     await this.init();

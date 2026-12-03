@@ -333,6 +333,7 @@ K.tabs.seance = {
     const box = (v, l) => '<div class="macro-box"><div class="macro-val">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
     K.ui.openSheet(''
       + ''
+      + '<div style="text-align:center;margin-top:6px;">' + K.icon(prs.length ? 'trophy' : 'circle-check', 'ico-xl') + '</div>'
       + '<div class="section-title" style="text-align:center;">Séance enregistrée</div>'
       + '<div class="grid-3" style="margin:12px 0;">' + box(sm.minutes + ' min', 'durée') + box(sm.sets, 'séries') + box(K.ui.fmtNum(sm.volume / 1000, 1) + ' t', 'volume') + '</div>'
       + (prs.length
@@ -340,6 +341,7 @@ K.tabs.seance = {
           + prs.map((r) => '<div class="list-row"><span>' + K.ui.esc(r.name) + '</span><span class="mono"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b> <span class="note">(' + K.ui.fmtNum(r.prev) + ')</span></span></div>').join('') + '</div>'
         : '<p class="note" style="text-align:center;">La prochaine séance proposera les charges à partir de celle-ci.</p>')
       + (K.gemini.enabled() ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.coach.open(K.coach.QUICK[0][1], true)">Analyser avec le coach IA</button>' : '')
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.story.share(\'' + s.id + '\')">' + K.icon('share') + 'Partager l\'image (story)</button>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet()">Fermer</button>');
   },
 
@@ -357,6 +359,7 @@ K.tabs.seance = {
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="card" style="padding:4px 14px;">' + items + '</div>'
       + (s.note ? '<div class="rationale-box">' + esc(s.note) + '</div>' : '')
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.story.share(\'' + s.id + '\')">' + K.icon('share') + 'Partager l\'image (story)</button>'
       + '<button type="button" class="btn-danger" style="width:100%;" onclick="K.tabs.seance.removeSession(\'' + s.id + '\')">Supprimer cette séance</button>');
   },
 

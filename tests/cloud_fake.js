@@ -1,7 +1,7 @@
 // Faux serveur Club (même interface que K.cloud) pour tester l'onglet Club sans Firebase.
 // À charger APRÈS l'appli dans le navigateur. Données partagées en mémoire (window.__FAKE).
 (function () {
-  const S = window.__FAKE = window.__FAKE || { users: {}, accounts: {}, clubs: {}, members: {}, feed: {}, backups: {}, n: 0 };
+  const S = window.__FAKE = window.__FAKE || { users: {}, accounts: {}, clubs: {}, members: {}, feed: {}, challenges: {}, backups: {}, n: 0 };
   const watchers = [];
   const notify = () => setTimeout(() => watchers.forEach((w) => w()), 0);
   const tick = () => new Promise((r) => setTimeout(r, 30));
@@ -45,9 +45,10 @@
       const u = S.users[this.user.uid]; u.clubs = u.clubs.filter((x) => x !== id); u.activeClub = null; notify();
     },
     async getClub(id) { need(); return S.clubs[id] ? JSON.parse(JSON.stringify(Object.assign({ id }, S.clubs[id]))) : null; },
-    watch(id, onM, onF, onE) {
+    watch(id, onM, onF, onE, onC) {
       const w = () => {
         try { member(id); } catch (e) { onE && onE(e); return; }
+        if (onC) onC((S.challenges[id] || []).map((c) => JSON.parse(JSON.stringify(c))));
         onM(Object.keys(S.members[id]).map((uid) => Object.assign({ uid }, JSON.parse(JSON.stringify(S.members[id][uid])))));
         onF(S.feed[id].slice().sort((a, b) => b.at - a.at).slice(0, 30).map((f) => JSON.parse(JSON.stringify(f))));
       };
@@ -57,6 +58,8 @@
     async setMember(id, patch) { member(id); S.members[id][this.user.uid] = Object.assign(S.members[id][this.user.uid] || {}, JSON.parse(JSON.stringify(patch))); notify(); },
     async post(id, post) { member(id); S.feed[id].push(Object.assign({ reactions: {} }, JSON.parse(JSON.stringify(post)), { id: 'f' + (++S.n), uid: this.user.uid, at: Date.now() })); notify(); },
     async react(id, postId, emoji) { member(id); const f = S.feed[id].find((x) => x.id === postId); if (emoji) f.reactions[this.user.uid] = emoji; else delete f.reactions[this.user.uid]; notify(); },
+    async createChallenge(id, ch) { member(id); (S.challenges[id] = S.challenges[id] || []).push(Object.assign(JSON.parse(JSON.stringify(ch)), { id: 'c' + (++S.n), createdBy: this.user.uid, createdAt: Date.now() })); notify(); },
+    async deleteChallenge(id, chId) { member(id); const c = (S.challenges[id] || []).find((x) => x.id === chId); if (!c || c.createdBy !== this.user.uid) throw new Error('Accès refusé'); S.challenges[id] = S.challenges[id].filter((x) => x !== c); notify(); },
     async deletePost(id, postId) { member(id); const f = S.feed[id].find((x) => x.id === postId); if (f.uid !== this.user.uid) throw new Error('Accès refusé'); S.feed[id] = S.feed[id].filter((x) => x.id !== postId); notify(); },
     async backupSave(json) { need(); if (json.length > 900000) throw new Error('trop gros'); S.backups[this.user.uid] = { json, at: Date.now(), size: json.length }; },
     async backupLoad() { need(); return S.backups[this.user.uid] || null; }

@@ -384,20 +384,20 @@ K.health = {
     if (!r) {
       if (!training) return '';
       return '<div class="card" style="padding:12px 14px;"><div class="label-xs">Forme du jour</div>'
-        + '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.health.setFeel(1)">😀 En forme</button>'
-        + '<button type="button" class="btn-secondary" onclick="K.health.setFeel(2)">😐 Moyen</button>'
-        + '<button type="button" class="btn-secondary" onclick="K.health.setFeel(3)">😴 Fatigué</button></div></div>';
+        + '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.health.setFeel(1)">En forme</button>'
+        + '<button type="button" class="btn-secondary" onclick="K.health.setFeel(2)">Moyen</button>'
+        + '<button type="button" class="btn-secondary" onclick="K.health.setFeel(3)">Fatigué</button></div></div>';
     }
     const txt = {
-      go: ['🟢', 'Feu vert', 'Séance normale : vise tes charges et tes répétitions.'],
-      moderate: ['🟠', 'Forme moyenne', 'Fais la séance, mais garde 1 répétition de plus en réserve (RIR +1). Si l\'échauffement te paraît lourd, retire 1 série par exercice.'],
-      easy: ['🔴', 'Récupération à privilégier', 'Séance allégée (moitié des séries, charges habituelles) ou 30 min de marche et mobilité. Le muscle se construit pendant la récupération.']
+      go: ['<i class="lvl-dot lvl-go"></i>', 'Feu vert', 'Séance normale : vise tes charges et tes répétitions.'],
+      moderate: ['<i class="lvl-dot lvl-mid"></i>', 'Forme moyenne', 'Fais la séance, mais garde 1 répétition de plus en réserve (RIR +1). Si l\'échauffement te paraît lourd, retire 1 série par exercice.'],
+      easy: ['<i class="lvl-dot lvl-low"></i>', 'Récupération à privilégier', 'Séance allégée (moitié des séries, charges habituelles) ou 30 min de marche et mobilité. Le muscle se construit pendant la récupération.']
     }[r.level];
     return '<div class="rationale-box"><strong>' + txt[0] + ' Forme du jour : ' + txt[1] + '</strong>'
       + '<br><span class="note" style="margin:0;">' + K.ui.esc(r.reasons.join(' · ')) + '</span>'
       + '<br>' + (training ? txt[2] : 'Jour de repos : marche, sommeil, protéines.')
       + (r.auto ? '<br><span class="note" style="margin:0;">D\'après Santé, comparé à ta moyenne des 30 derniers jours. Indicatif : ton ressenti compte autant.</span>' : '')
-      + (r.feel ? '' : '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.health.setFeel(1)">😀</button><button type="button" class="btn-ghost" onclick="K.health.setFeel(2)">😐</button><button type="button" class="btn-ghost" onclick="K.health.setFeel(3)">😴</button></div>')
+      + (r.feel ? '' : '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.health.setFeel(1)">En forme</button><button type="button" class="btn-ghost" onclick="K.health.setFeel(2)">Moyen</button><button type="button" class="btn-ghost" onclick="K.health.setFeel(3)">Fatigué</button></div>')
       + '</div>';
   },
 
@@ -426,12 +426,12 @@ K.health = {
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="label-xs">1. Tout l\'historique (une fois)</div>'
       + '<ol class="note" style="margin-top:0;padding-left:18px;"><li>Appli <b>Santé</b> → ta photo en haut à droite.</li><li>Tout en bas : <b>Exporter toutes les données de santé</b> → Exporter (1 à 5 min).</li><li><b>Enregistrer dans Fichiers</b>.</li><li>Ici : choisis le fichier <b>export.zip</b>.</li></ol>'
-      + '<label class="btn-primary" style="display:block;text-align:center;cursor:pointer;">📂 Choisir export.zip<input type="file" accept=".zip,.xml,application/zip,text/xml" style="display:none;" onchange="K.health.importFile(this)"></label>'
+      + '<label class="btn-primary" style="display:block;text-align:center;cursor:pointer;">Choisir export.zip<input type="file" accept=".zip,.xml,application/zip,text/xml" style="display:none;" onchange="K.health.importFile(this)"></label>'
       + '<div id="hkProgress" class="note"></div>'
       + '<div class="label-xs" style="margin-top:16px;">2. Mises à jour rapides (Raccourci)</div>'
       + '<p class="note" style="margin-top:0;">Un raccourci iOS copie tes dernières valeurs ; colle-les ci-dessous. Format d\'une ligne : <span class="mono">poids;2026-12-03;80,4</span> (types : poids, gras, taille, pas, actif, repos, vfc, sommeil). Guide pas à pas dans docs/RACCOURCI_SANTE.md.</p>'
       + '<textarea id="hkText" rows="4" style="width:100%;" placeholder="poids;2026-12-03;80,4&#10;pas;2026-12-03;8450"></textarea>'
-      + '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-secondary" onclick="K.health.pasteClip()">📋 Coller</button>'
+      + '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-secondary" onclick="K.health.pasteClip()">Coller</button>'
       + '<button type="button" class="btn-primary" onclick="K.health.importText()">Importer le texte</button></div>'
       + '<p class="note">Le fichier est lu sur le téléphone : rien n\'est envoyé sur internet.</p>');
   },
@@ -463,7 +463,7 @@ K.health = {
     K.db.save();
     const esc = K.ui.esc;
     const parts = Object.keys(series).map((k) => esc(KEYS[k].label) + ' : ' + Object.keys(series[k]).length + ' jour' + (Object.keys(series[k]).length > 1 ? 's' : ''));
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">✅ Import terminé</div>'
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Import terminé</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<p class="note">' + esc(head) + '.</p><div class="rationale-box">' + parts.join('<br>') + '</div>'
       + '<p class="note">' + res.weightAdded + ' pesée(s) ajoutée(s) à ton historique, ' + res.waistAdded + ' tour(s) de taille ajouté(s) aux mensurations'

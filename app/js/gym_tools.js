@@ -43,7 +43,7 @@ K.tools = {
     const r = this.plates(total, bar);
     const h = { 25: 64, 20: 60, 15: 54, 10: 46, 5: 36, 2.5: 28, 1.25: 22 };
     const visual = r.plates.map((pl) => '<span class="plate plate-' + String(pl).replace('.', '_') + '" style="height:' + h[pl] + 'px;">' + K.ui.fmtNum(pl) + '</span>').join('');
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">🏋 Disques pour ' + K.ui.fmtNum(total) + ' kg</div>'
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Disques pour ' + K.ui.fmtNum(total) + ' kg</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="segmented seg-3" style="margin-bottom:12px;">' + [20, 15, 10].map((b) =>
         '<button type="button" class="' + (b === bar ? 'active' : '') + '" onclick="K.tools.setBar(' + b + ',' + total + ')">Barre ' + b + ' kg</button>').join('') + '</div>'

@@ -102,7 +102,7 @@ K.tabs.scanstats = {
       + '</div>';
 
     if (!p.sessions.length) {
-      html += '<div class="card empty-state"><div class="big">📈</div><div style="font-weight:700;">Pas encore de séance</div>'
+      html += '<div class="card empty-state"><div style="font-weight:700;">Pas encore de séance</div>'
         + '<p>Lance ta première séance depuis l\'onglet Séance : volume, records et courbes de progression apparaîtront ici.</p>'
         + '<button type="button" class="btn-primary" style="margin-top:12px;" onclick="switchTab(\'seance\')">Aller à Séance</button></div>';
     } else {

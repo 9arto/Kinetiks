@@ -38,3 +38,5 @@
 - Favoris repas : `p.food.fav` (15 max, même format que `recent`).
 - Couleurs : uniquement des variables CSS (`:root`) ; le mode clair redéfinit ces variables dans `@media (prefers-color-scheme: light)`. Ne pas écrire de couleur en dur.
 - Test v0.9 : `node tests/v09_test.js`.
+
+- Pas d'emoji décoratif dans l'interface (titres, boutons, bandeaux). Utiliser texte, pastilles CSS ou symboles typographiques (★ ✓ ✕ → ↻). Seule exception : réactions du Club.

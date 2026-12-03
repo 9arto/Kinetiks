@@ -10,10 +10,10 @@ K.coach = {
   busy: false,
 
   QUICK: [
-    ['📊 Analyse ma dernière séance', 'Analyse ma dernière séance : ce qui va bien, ce qui coince, et quoi viser la prochaine fois (charges / reps).'],
-    ['📈 Je stagne, que changer ?', 'Regarde mes dernières séances : est-ce que je progresse ? Si je stagne sur certains exercices, que dois-je changer concrètement ?'],
-    ['🔁 Adapter la séance du jour', 'Je dois adapter ma séance d\'aujourd\'hui (matériel occupé, fatigue ou petite gêne). Propose-moi une version ajustée en gardant le même objectif.'],
-    ['🍽️ Conseils nutrition', 'Avec mes repères nutrition, donne-moi une journée type simple à suivre pour mon objectif.']
+    ['Analyse ma dernière séance', 'Analyse ma dernière séance : ce qui va bien, ce qui coince, et quoi viser la prochaine fois (charges / reps).'],
+    ['Je stagne, que changer ?', 'Regarde mes dernières séances : est-ce que je progresse ? Si je stagne sur certains exercices, que dois-je changer concrètement ?'],
+    ['Adapter la séance du jour', 'Je dois adapter ma séance d\'aujourd\'hui (matériel occupé, fatigue ou petite gêne). Propose-moi une version ajustée en gardant le même objectif.'],
+    ['Conseils nutrition', 'Avec mes repères nutrition, donne-moi une journée type simple à suivre pour mon objectif.']
   ],
 
   /* Texte de l'IA → HTML sûr (échappé d'abord, puis gras et listes). */
@@ -48,12 +48,12 @@ K.coach = {
   render() {
     const p = K.profiles.active();
     const esc = K.ui.esc;
-    const head = '<div class="card-header"><div class="section-title" style="margin:0;">🤖 Coach IA</div>'
+    const head = '<div class="card-header"><div class="section-title" style="margin:0;">Coach IA</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>';
 
     if (!K.gemini.enabled()) {
       K.ui.openSheet(head
-        + '<div class="card empty-state"><div class="big">🔑</div><div style="font-weight:700;">Il faut une clé Gemini (gratuite)</div>'
+        + '<div class="card empty-state"><div style="font-weight:700;">Il faut une clé Gemini (gratuite)</div>'
         + '<p>1. Va sur <b>aistudio.google.com</b> avec un compte Google.<br>2. « Get API key » → « Create API key ».<br>3. Colle-la dans <b>Exos & Profil → Coach IA</b>.</p></div>'
         + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet();switchTab(\'profil\')">Aller dans Exos & Profil</button>');
       return;

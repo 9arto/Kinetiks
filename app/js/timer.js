@@ -44,7 +44,7 @@ K.timer = {
     this.stop();
     this._beep();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]); // Android uniquement (l'iPhone ne vibre pas depuis le web)
-    K.ui.toast('⏱ Repos terminé, série suivante !', 3500);
+    K.ui.toast('Repos terminé, série suivante !', 3500);
   },
 
   /* Sur iPhone, le son n'est autorisé qu'après un appui : on prépare le son au démarrage. */

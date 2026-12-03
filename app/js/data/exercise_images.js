@@ -37,15 +37,27 @@ if (typeof window !== 'undefined') {
         + '<img class="ex-anim-b" src="' + this.src(id, 1) + '" alt="" loading="lazy">'
         + '</div><p class="note" style="margin:4px 0 0;">Photos : free-exercise-db (domaine public). Seul le mouvement compte : le matériel peut différer légèrement.</p>';
     },
+    /* Miniature (1re photo, sinon schéma des muscles). tap = false : simple image (dans une liste à choix). */
+    thumb(id, size, tap, badge) {
+      const ex = K.exById[id];
+      if (!ex) return '';
+      const inner = this.has(id) ? '<img src="' + this.src(id, 0) + '" alt="" loading="lazy">' : K.bodymap.mini(ex.m, ex.m2);
+      const b = badge != null ? '<span class="ex-thumb-badge">' + badge + '</span>' : '';
+      const st = 'width:' + size + 'px;height:' + size + 'px;';
+      return tap === false
+        ? '<span class="ex-thumb' + (this.has(id) ? '' : ' ex-thumb-map') + '" style="' + st + '">' + inner + b + '</span>'
+        : '<button type="button" class="ex-thumb' + (this.has(id) ? '' : ' ex-thumb-map') + '" style="' + st + '" aria-label="Aperçu : ' + K.ui.esc(ex.n) + '" onclick="K.exImages.open(\'' + id + '\')">' + inner + b + '</button>';
+    },
     /* Bouton « Voir le mouvement » pour une carte d'exercice. */
     button(id) {
-      return this.has(id) ? '<button type="button" class="link-btn" onclick="K.exImages.open(\'' + id + '\')">▶ Voir le mouvement</button>' : '';
+      return K.exById[id] ? '<button type="button" class="link-btn" onclick="K.exImages.open(\'' + id + '\')">' + (this.has(id) ? '▶ Voir le mouvement et les muscles' : 'Voir les muscles travaillés') + '</button>' : '';
     },
     open(id) {
       const ex = K.exById[id];
       K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.ui.esc(ex ? ex.n : '') + '</div>'
         + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
         + this.html(id)
+        + '<div class="label-xs" style="margin-top:12px;">Muscles travaillés</div>' + K.bodymap.forExercise(ex)
         + (ex && ex.cue ? '<div class="pro-cue-box" style="margin-top:12px;"><div class="label-xs" style="color:var(--accent);">Technique</div><div style="font-size:14px;">' + K.ui.esc(ex.cue) + '</div></div>' : ''));
     }
   };

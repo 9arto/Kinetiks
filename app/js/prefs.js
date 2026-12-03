@@ -27,10 +27,10 @@ K.prefs = {
       const st = d.like.includes(id) ? 'like' : d.avoid.includes(id) ? 'avoid' : '';
       return '<div class="list-row"><span style="min-width:0;' + (st === 'avoid' ? 'text-decoration:line-through;color:var(--text-3);' : '') + '">' + esc(ex.n) + '</span>'
         + '<span style="display:flex;gap:4px;flex-shrink:0;">'
-        + '<button type="button" class="chip' + (st === 'like' ? ' active' : '') + '" aria-label="J\'aime" onclick="K.prefs.mark(\'' + id + '\',\'like\')">👍</button>'
-        + '<button type="button" class="chip' + (st === 'avoid' ? ' active' : '') + '" aria-label="À éviter" onclick="K.prefs.mark(\'' + id + '\',\'avoid\')">🚫</button></span></div>';
+        + '<button type="button" class="chip' + (st === 'like' ? ' active' : '') + '" aria-label="J\'aime" onclick="K.prefs.mark(\'' + id + '\',\'like\')">Aimé</button>'
+        + '<button type="button" class="chip' + (st === 'avoid' ? ' active' : '') + '" aria-label="À éviter" onclick="K.prefs.mark(\'' + id + '\',\'avoid\')">Éviter</button></span></div>';
     }).join('');
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">✨ Mes préférences</div>'
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mes préférences</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="label-xs">Temps habituel par séance</div><div class="chip-row">'
       + [null].concat(K.program.MINUTES).map((m) => chip(d.minutes === m, m ? m + ' min' : 'Pas de limite', 'K.prefs.set(\'minutes\',' + (m || 0) + ')')).join('') + '</div>'
@@ -40,11 +40,11 @@ K.prefs = {
       + Object.keys(K.program.PAINS).map((k) => chip(d.pains.includes(k), K.program.PAINS[k].label, 'K.prefs.togglePain(\'' + k + '\')')).join('') + '</div>'
       + (d.pains.length ? '<div class="rationale-box" style="margin-top:0;">' + d.pains.map((k) => '<b>' + esc(K.program.PAINS[k].label) + '</b> : ' + esc(K.program.PAINS[k].tip)).join('<br>')
         + '<br><span class="note" style="margin:0;">Les exercices à risque pour ces zones sont remplacés. Une douleur qui dure plus de 2 semaines, qui réveille la nuit ou qui augmente : médecin ou kiné.</span></div>' : '')
-      + '<div class="label-xs" style="margin-top:10px;">Exercices aimés 👍 ou à éviter 🚫</div>'
+      + '<div class="label-xs" style="margin-top:10px;">Exercices aimés ou à éviter</div>'
       + '<div class="card" style="padding:4px 12px;">' + (rows || '<p class="note">Pas encore de programme.</p>') + '</div>'
-      + '<p class="note" style="margin-top:0;">👍 = proposé en priorité. 🚫 = jamais proposé (un équivalent le remplace).</p>'
-      + '<div class="btn-row" style="margin-bottom:8px;"><button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.food.openGoals()">🎯 Objectif nutrition</button>'
-      + '<button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.health.openImport()">❤️ Données Santé</button></div>'
+      + '<p class="note" style="margin-top:0;">Aimé = proposé en priorité. Éviter = jamais proposé (un équivalent le remplace).</p>'
+      + '<div class="btn-row" style="margin-bottom:8px;"><button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.food.openGoals()">Objectif nutrition</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.health.openImport()">Données Santé</button></div>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.prefs.save()">Enregistrer</button>');
   },
   set(k, v) {
@@ -122,6 +122,6 @@ K.prefs = {
     if (sync) p.program.basis = K.program.basis(p);
     K.db.save();
     K.ui.haptic();
-    K.ui.toast(on ? 'Retiré des favoris.' : '👍 Noté : proposé en priorité.');
+    K.ui.toast(on ? 'Retiré des favoris.' : 'Noté : proposé en priorité.');
   }
 };

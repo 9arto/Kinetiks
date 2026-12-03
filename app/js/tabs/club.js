@@ -16,10 +16,10 @@ K.tabs.club = {
     const c = K.club;
     const head = '<h1 class="section-title">Club</h1><p class="section-sub">S\'entraîner entre potes.</p>';
     if (!K.cloud.configured()) return head + this.notConfigured();
-    if (!K.cloud.online()) return head + this.box('🌐', 'Club disponible en ligne', 'Le Club fonctionne quand l\'appli est ouverte depuis son adresse internet (ou installée sur l\'écran d\'accueil), pas depuis un fichier ouvert en double-clic.');
+    if (!K.cloud.online()) return head + this.box('', 'Club disponible en ligne', 'Le Club fonctionne quand l\'appli est ouverte depuis son adresse internet (ou installée sur l\'écran d\'accueil), pas depuis un fichier ouvert en double-clic.');
     c.boot();
-    if (c.status === 'loading') return head + this.box('⏳', 'Connexion au Club…', '');
-    if (c.status === 'error') return head + this.box('⚠️', 'Le Club ne répond pas', K.ui.esc(c.error))
+    if (c.status === 'loading') return head + this.box('', 'Connexion au Club…', '');
+    if (c.status === 'error') return head + this.box('', 'Le Club ne répond pas', K.ui.esc(c.error))
       + '<button type="button" class="btn-secondary" style="width:100%;" onclick="K.tabs.club.retry()">Réessayer</button>';
     if (c.status === 'signedOut') return head + this.authForm();
     if (c.status === 'noClub') return head + this.noClub();
@@ -28,11 +28,11 @@ K.tabs.club = {
   },
 
   box(icon, title, text) {
-    return '<div class="card empty-state"><div class="big">' + icon + '</div><div style="font-weight:700;">' + title + '</div>' + (text ? '<p>' + text + '</p>' : '') + '</div>';
+    return '<div class="card empty-state">' + (icon ? '<div class="big">' + icon + '</div>' : '') + '<div style="font-weight:700;">' + title + '</div>' + (text ? '<p>' + text + '</p>' : '') + '</div>';
   },
 
   notConfigured() {
-    return this.box('🤝', 'Le Club n\'est pas encore activé',
+    return this.box('', 'Le Club n\'est pas encore activé',
       'Fil d\'activité, planning de la semaine, classement et « en séance » en direct. Il faut d\'abord créer le serveur gratuit (Firebase) une seule fois : voir le guide <b>docs/CLUB_FIREBASE.md</b>. Ensuite, chaque ami crée son compte ici.');
   },
 
@@ -95,7 +95,7 @@ K.tabs.club = {
   /* ---------- Créer / rejoindre ---------- */
   noClub() {
     const pseudo = K.club.me && K.club.me.pseudo ? K.ui.esc(K.club.me.pseudo) : '';
-    return '<div class="card"><div class="label-xs">Bienvenue ' + pseudo + ' 👋</div>'
+    return '<div class="card"><div class="label-xs">Bienvenue ' + pseudo + ' </div>'
       + '<div id="clubErr" class="error-box" style="display:none;"></div>'
       + '<label class="label-xs" style="margin-top:6px;">Rejoindre avec un code</label>'
       + '<div class="coach-input"><input id="cCode" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" placeholder="Ex. K7PX3QMA" style="text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono);">'
@@ -182,14 +182,14 @@ K.tabs.club = {
     const uid = K.cloud.user.uid;
     let html = '<div class="card"><div class="coach-input"><textarea id="clubPost" rows="1" maxlength="280" placeholder="Un message pour le club…">' + esc(c.draft) + '</textarea>'
       + '<button type="button" class="btn-primary" onclick="K.tabs.club.postText()">Publier</button></div></div>';
-    if (!c.feed.length) return html + this.box('📣', 'Rien pour l\'instant', 'Les séances terminées des membres apparaîtront ici automatiquement.');
+    if (!c.feed.length) return html + this.box('', 'Rien pour l\'instant', 'Les séances terminées des membres apparaîtront ici automatiquement.');
     html += c.feed.map((f) => {
       const d = f.data || {};
       let body = '';
       if (f.type === 'session') {
         body = '<div>a terminé <b>' + esc(d.dayName) + '</b></div>'
           + '<div class="mono note" style="margin:3px 0 0;">' + esc(d.minutes) + ' min · ' + esc(d.sets) + ' séries · ' + K.ui.fmtNum((Number(d.volume) || 0) / 1000, 1) + ' t</div>'
-          + (Array.isArray(d.prs) && d.prs.length ? '<div class="feed-prs">' + d.prs.map((r) => '🏆 ' + esc(r.name) + ' <b class="mono">' + K.ui.fmtNum(Number(r.kg) || 0) + ' × ' + esc(r.reps) + '</b>').join('<br>') + '</div>' : '');
+          + (Array.isArray(d.prs) && d.prs.length ? '<div class="feed-prs">' + d.prs.map((r) => '' + esc(r.name) + ' <b class="mono">' + K.ui.fmtNum(Number(r.kg) || 0) + ' × ' + esc(r.reps) + '</b>').join('<br>') + '</div>' : '');
       } else {
         body = '<div style="white-space:pre-wrap;">' + esc(f.text) + '</div>';
       }
@@ -247,7 +247,7 @@ K.tabs.club = {
         const key = d + '-' + si;
         const who = plans.filter((m) => m.uid !== uid && (m.plan.slots || []).includes(key));
         grid += '<button type="button" class="club-slot-btn' + (mine.has(key) ? ' active' : '') + '" onclick="K.tabs.club.toggleSlot(\'' + key + '\')">' + s
-          + (who.length ? '<div class="club-friend-pill">' + who.length + ' 👤</div>' : '') + '</button>';
+          + (who.length ? '<div class="club-friend-pill">' + who.length + ' </div>' : '') + '</button>';
       });
       grid += '</div>';
     }
@@ -286,12 +286,12 @@ K.tabs.club = {
       const st = m.week === wk && m.stats ? m.stats : { sessions: 0, volume: 0, sets: 0, streak: m.stats ? m.stats.streak : 0, freq: m.stats ? m.stats.freq : 0 };
       return { m, st };
     }).sort((a, b) => (b.st.sessions - a.st.sessions) || (b.st.volume - a.st.volume));
-    const medal = ['🥇', '🥈', '🥉'];
+    const medal = [];
     return '<div class="card"><div class="label-xs">Semaine du ' + K.ui.fmtDate(wk).slice(0, 5) + '</div>'
       + rows.map((r, i) => '<div class="list-row rank-row' + (r.m.uid === uid ? ' me' : '') + '">'
         + '<span class="mono rank-num">' + (r.st.sessions ? (medal[i] || (i + 1)) : '–') + '</span>'
         + '<span style="flex:1;min-width:0;"><b>' + esc(r.m.pseudo || '…') + '</b>' + (r.m.live && now - r.m.live < 3 * 3600000 ? ' <span class="live-dot"></span>' : '')
-        + '<br><span class="note" style="margin:0;">🔥 ' + (Number(r.st.streak) || 0) + ' sem. d\'affilée</span></span>'
+        + '<br><span class="note" style="margin:0;">' + (Number(r.st.streak) || 0) + ' sem. d\'affilée</span></span>'
         + '<span class="mono" style="text-align:right;white-space:nowrap;"><b>' + (Number(r.st.sessions) || 0) + (r.st.freq ? '/' + r.st.freq : '') + '</b> séances<br><span class="note" style="margin:0;">' + K.ui.fmtNum((Number(r.st.volume) || 0) / 1000, 1) + ' t · ' + (Number(r.st.sets) || 0) + ' séries</span></span>'
         + '</div>').join('')
       + '<p class="note">Classé par séances puis par volume. Chacun progresse à son niveau : la régularité compte plus que les tonnes.</p></div>';
@@ -333,7 +333,7 @@ K.tabs.club = {
 
   async invite() {
     const c = K.club.club;
-    const text = 'Rejoins mon club « ' + c.name + ' » sur Kinetiks 💪\nCode : ' + c.id + '\n' + location.origin + location.pathname;
+    const text = 'Rejoins mon club « ' + c.name + ' » sur Kinetiks \nCode : ' + c.id + '\n' + location.origin + location.pathname;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     let copied = false;
     try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}

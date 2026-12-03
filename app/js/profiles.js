@@ -99,6 +99,9 @@ K.profiles = {
       deloadDismissedWeek: /^\d{4}-\d{2}-\d{2}$/.test(raw.deloadDismissedWeek || '') ? raw.deloadDismissedWeek : null,
       // Journal alimentaire (food.js).
       food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),
+      // Objectifs nutrition (engine/nutrition.js) et données de l'appli Santé (health.js).
+      nutri: K.nutrition ? K.nutrition.normalize(raw.nutri) : (raw.nutri || {}),
+      health: K.health ? K.health.normalize(raw.health) : (raw.health || null),
       // Historique des échanges avec le coach IA (les derniers seulement).
       coachLog: Array.isArray(raw.coachLog) ? raw.coachLog
         .filter((m) => m && (m.role === 'user' || m.role === 'model') && typeof m.text === 'string')

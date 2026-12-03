@@ -148,7 +148,7 @@ K.club = {
   /* ---------- Sauvegarde en ligne ---------- */
   backupJSON() {
     const data = JSON.parse(JSON.stringify(K.db.data));
-    Object.values(data.profiles).forEach((p) => { delete p.geminiKey; delete p.coachLog; });
+    Object.values(data.profiles).forEach((p) => { delete p.geminiKey; delete p.coachLog; delete p.health; }); // Santé : jamais en ligne
     data.exportedAt = new Date().toISOString();
     return JSON.stringify(data);
   },

@@ -52,8 +52,11 @@ K.tabs.profil = {
       +   '</div>'
       +   '<div id="gmTest" class="note"></div>'
       +   '<p class="note">Clé gratuite sur aistudio.google.com (« Get API key »). Elle reste sur ce téléphone et n\'est jamais incluse dans les sauvegardes exportées.</p>'
-      +   '<p class="note">⚠️ Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme et tes séances, rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
+      +   '<p class="note">⚠️ Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme, tes séances, tes repères nutrition et des moyennes Santé (pas, sommeil, FC au repos), rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
       + '</div>'
+
+      + this.nutriCard(p)
+      + K.health.card(p)
 
       + this.gymfitCard()
 
@@ -78,7 +81,22 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.7</p>';
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.8</p>';
+  },
+
+  nutriCard(p) {
+    const N = K.nutrition;
+    const n = N.settings(p);
+    const t = N.targets(p);
+    const esc = K.ui.esc;
+    return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Mes objectifs nutrition</div>'
+      + (n.set ? '<span class="tag tag-accent">' + esc(N.GOALS[n.goalKey].label) + '</span>' : '<span class="tag">à régler</span>') + '</div>'
+      + '<p class="note" style="margin-top:0;">' + t.kcal + ' kcal · ' + t.protein + ' g de protéines / jour · ' + n.meals + ' prises'
+      + (n.targetWeight ? ' · poids visé ' + K.ui.fmtNum(n.targetWeight) + ' kg' : '') + (n.diet !== 'omni' ? ' · ' + esc(N.DIETS[n.diet].split(' (')[0].toLowerCase()) : '')
+      + (n.avoid.length ? ' · sans ' + esc(n.avoid.map((a) => N.AVOID[a].toLowerCase()).join(', ')) : '') + '</p>'
+      + '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.food.openGoals()">Régler</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.food.openPlan()">Mon plan</button></div>'
+      + '<p class="note">Calculés à partir de ton sexe, âge, taille, poids, % de gras, entraînement et (si importés) tes pas. Mis à jour automatiquement.</p></div>';
   },
 
   gymfitCard() {

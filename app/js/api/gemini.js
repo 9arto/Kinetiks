@@ -100,7 +100,19 @@ K.gemini = {
     }
     try {
       const t = K.nutrition.targets(p);
-      lines.push('REPÈRES NUTRITION DE L\'APPLI : ' + t.kcal + ' kcal, ' + t.protein + ' g protéines, ' + t.fat + ' g lipides, ' + t.carbs + ' g glucides.');
+      const n = K.nutrition.settings(p);
+      lines.push('OBJECTIF NUTRITION : ' + K.nutrition.GOALS[n.goalKey].label + (n.rate ? ', ' + n.rate + ' kg/semaine' : '') + (n.targetWeight ? ', poids visé ' + n.targetWeight + ' kg' : '')
+        + ', ' + n.meals + ' prises/jour, régime : ' + K.nutrition.DIETS[n.diet] + (n.avoid.length ? ', évite : ' + n.avoid.map((a) => K.nutrition.AVOID[a]).join(', ') : '') + '.');
+      lines.push('REPÈRES NUTRITION DE L\'APPLI : ' + t.kcal + ' kcal, ' + t.protein + ' g protéines, ' + t.fat + ' g lipides, ' + t.carbs + ' g glucides, ' + t.fiber + ' g fibres (dépense estimée ' + t.tdee + ' kcal).');
+      const days = [];
+      for (let i = 1; i <= 7; i++) { const d = K.nutrition.addDays(K.ui.today(), -i); const l = K.food.entries(p, d); if (l.length) days.push(K.food.totals(l)); }
+      if (days.length) lines.push('JOURNAL ALIMENTAIRE : ' + days.length + ' jour(s) notés sur 7, moyenne ' + Math.round(days.reduce((a, x) => a + x.kcal, 0) / days.length) + ' kcal et ' + Math.round(days.reduce((a, x) => a + x.prot, 0) / days.length) + ' g protéines.');
+      const tr = K.nutrition.trend(p);
+      if (tr) lines.push('TENDANCE DU POIDS : ' + tr.perWeek + ' kg/semaine sur 28 jours.');
+      const hs = K.health.summary(p);
+      if (hs) lines.push(hs);
+      const r = K.health.readiness(p);
+      if (r) lines.push('FORME DU JOUR : ' + { go: 'bonne', moderate: 'moyenne', easy: 'basse, récupération conseillée' }[r.level] + ' (' + r.reasons.join(', ') + ').');
     } catch (e) {}
     if (p.program && p.program.days) {
       lines.push('PROGRAMME :');

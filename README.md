@@ -12,12 +12,13 @@ Appli web de musculation, pensée pour l'iPhone : programme personnalisé, saisi
 ## Organisation
 - `app/` : l'appli (HTML, CSS, JavaScript sans compilation).
 - `docs/` : audit, plan, suivi, décisions, règles techniques.
-- `tests/` : `node tests/engine_test.js` (générateur de programme, 360 profils) et `node tests/sessions_test.js` (séances, records), `node tests/extras_test.js`.
+- `tests/` : `node tests/engine_test.js` (générateur de programme, 360 profils) et `node tests/sessions_test.js` (séances, records), `node tests/extras_test.js`, `node tests/nutrition_test.js`.
 - `firebase/` : règles de sécurité de la base du Club.
 
 ## Sources libres utilisées (gratuites, sans clé)
 - Photos des mouvements : free-exercise-db (The Unlicense, domaine public), dans `app/img/ex/`.
-- Aliments : Open Food Facts (base ouverte ODbL).
+- Aliments de base : table de composition Ciqual 2025, ANSES (Licence Ouverte Etalab 2.0), intégrée dans `app/js/data/ciqual.js`.
+- Produits du commerce : Open Food Facts (base ouverte ODbL).
 - Lecteur de code-barres : barcode-detector (MIT), chargé à la demande.
 - Détection de posture : MediaPipe Pose Landmarker de Google (Apache 2.0), chargé à la demande ; tout est calculé dans le téléphone.
 - `original/` : fichier d'origine reçu (tronqué), conservé pour référence.

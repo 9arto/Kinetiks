@@ -24,4 +24,26 @@
   - cache 30 jours, ≤ 30 requêtes/min, messages clairs (clé refusée, quota atteint, réseau).
   - Testé avec une **fausse API** reproduisant la doc : tout OK, SVG piégé neutralisé, sans clé l'appli reste identique.
   - **Non testé avec une vraie clé** : formats réels des réponses et autorisation navigateur (CORS). Premier test à faire par l'ami (coller la clé, « Tester », ouvrir le programme).
-- Prochaine : étape 3b, coach IA Gemini (vérifier les noms de modèles d'abord).
+- **Version 0.5** (copie `sauvegardes/app_2026-12-03_v0.5`, avant : `app_2026-12-03_avant-etape4`) :
+  - **Étape 4 Séance** : démarrer depuis Programme ou Séance, une ligne par série (charge −/+, reps, ✓), minuteur lancé à chaque série validée, chrono et progression, charge recopiée sur les séries suivantes, charges proposées (double progression, ↑), notes, bilan de fin (durée, séries, tonnage, records), historique avec détail et suppression. Séance en cours conservée si l'appli se ferme.
+  - **Étape 5 Stats** : séances de la semaine, régularité (semaines d'affilée), volume hebdo (graphique 8 semaines), séries par muscle sur 7 jours vs zone 10-20, courbe de 1RM estimé par exercice, records, tendance et courbe de poids.
+  - **Étape 3b Coach IA Gemini** : bouton dans Programme et dans le bilan de séance, 4 questions rapides, discussion libre, bouton « Tester » la clé (affiche le modèle retenu).
+  - **Étape 6 (partielle)** : bibliothèque des 90 exercices (recherche, filtre muscle, fiche + record perso). Pas d'animations (GymFit v2 n'en fournit pas).
+  - Mode démo : 6 semaines de séances simulées pour voir les stats.
+  - Correctif : le mode hors-ligne pouvait resservir d'anciens fichiers après une mise à jour.
+  - Testé : `node tests/sessions_test.js` (OK), `node tests/engine_test.js` (0 problème), parcours complets dans le navigateur au format iPhone, aucune erreur console. Coach IA testé avec une **fausse API Google** (choix du modèle, prénom non envoyé, réponse piégée neutralisée, erreurs).
+  - **Non testé** : vraie clé Gemini, vraie clé GymFit, vrai iPhone.
+- **Version 0.6** (copie `sauvegardes/app_2026-12-03_v0.6`, avant : `app_2026-12-03_avant-club`) :
+  - **Club (étape 8)** : comptes email, créer/rejoindre un club par code, inviter (partage ou code affiché), fil d'activité automatique (séance, records) avec réactions, planning de la semaine, classement (séances, séries, tonnage, régularité), « en séance » en direct, sauvegarde/restauration en ligne. Règles de sécurité `firebase/firestore.rules`, guide `docs/CLUB_FIREBASE.md`.
+  - **Extras** : écran allumé pendant la séance, calcul des disques (barre 20/15/10), séries d'échauffement, mensurations + courbe, photos de progression (sur le téléphone, comparaison avant/après), semaine allégée conseillée, rappel de sauvegarde.
+  - Correctif : 1,25 kg s'affichait 1,3.
+  - Testé : 3 tests node OK ; parcours complets au format iPhone avec un **faux serveur** Club, aucune erreur console.
+  - **Non testé** : vrai Firebase et règles, écran allumé, vrai iPhone, vraies clés Gemini/GymFit.
+- **Version 0.7** (copie `sauvegardes/app_2026-12-03_v0.7`, avant : `app_2026-12-03_avant-v0.7`) :
+  - % de gras estimé (US Navy) dans Mensurations, courbe, bouton « Utiliser dans mon profil ».
+  - Photos des mouvements (79 exercices sur 90) dans la bibliothèque, le programme (« ▶ Voir le mouvement ») et la séance.
+  - Journal alimentaire (Programme → « Mon assiette aujourd'hui ») : scan de code-barres, recherche, récents, saisie manuelle, total vs repères, 7 jours.
+  - Compteur de reps par caméra (« 📹 Compter mes reps » en séance) : compte, signale les reps incomplètes, annonce à voix haute, remplit et valide la série.
+  - Testé : tests node OK (dont compteur simulé et journal) ; vrai Open Food Facts (Nutella par code, recherche « skyr ») ; lecture d'un code-barres dessiné par le lecteur iPhone ; détection de posture réelle sur les photos d'exercices (Chromium sans écran) ; écran caméra complet avec caméra simulée.
+  - **Non testé** : vraie caméra (iPhone), vraie personne devant la caméra, WebKit/Safari.
+- Prochaine : créer le projet Firebase (guide), envoi sur GitHub (après accord), mise en ligne GitHub Pages, test iPhone + Club réel.

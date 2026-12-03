@@ -48,7 +48,27 @@ K.tabs.programme = {
       +   '<span class="tag">' + esc(K.OPTIONS.equip[p.equip].split(' (')[0]) + '</span>'
       +   (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '')
       +   (prog.customized ? '<span class="tag">modifié</span>' : '')
-      + '</div>';
+      + '</div>'
+      + '<button type="button" class="btn-secondary coach-btn" onclick="K.coach.open()">🤖 Demander au coach IA' + (K.gemini.enabled() ? '' : ' <span class="note" style="margin:0;">(clé à ajouter)</span>') + '</button>';
+
+    const due = K.reminder.due(p);
+    if (due) {
+      html += '<div class="rationale-box"><strong>💾 Pense à sauvegarder.</strong> '
+        + (due.days == null ? 'Tu n\'as encore jamais exporté tes données.' : 'Dernière sauvegarde il y a ' + due.days + ' jours.')
+        + ' Si Safari efface ses données, tout serait perdu.'
+        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.backup.exportJSON();K.app.render()">Exporter maintenant</button>'
+        + '<button type="button" class="btn-ghost" onclick="K.reminder.later()">Plus tard</button></div></div>';
+    }
+    const dl = K.deload.advice(p);
+    if (K.deload.active(p)) {
+      html += '<div class="rationale-box"><strong>😮‍💨 Semaine allégée en cours :</strong> moitié des séries, mêmes charges, 2 répétitions de plus en réserve.'
+        + '<div style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.deload.stop(K.profiles.active());K.app.render()">Arrêter la semaine allégée</button></div></div>';
+    } else if (dl) {
+      html += '<div class="rationale-box"><strong>😮‍💨 Semaine allégée conseillée.</strong> ' + esc(dl.why)
+        + ' Concrètement : moitié des séries, mêmes charges, sans aller près de l\'échec.'
+        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.deload.start(K.profiles.active());K.app.render()">Activer cette semaine</button>'
+        + '<button type="button" class="btn-ghost" onclick="K.deload.dismiss(K.profiles.active());K.app.render()">Pas maintenant</button></div></div>';
+    }
 
     if (outdated) {
       html += '<div class="rationale-box"><strong>Ton profil a changé</strong> (objectif, niveau, fréquence ou matériel). '
@@ -68,16 +88,20 @@ K.tabs.programme = {
       +     '« RIR 0 » = jusqu\'à l\'échec.</p>'
       +     '<p>Toutes les 5 à 6 semaines, ou si la fatigue s\'accumule : une semaine allégée (moitié des séries, mêmes charges).</p>'
       +   '</details>'
+      +   (day.exercises.length
+        ? '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="' + (p.activeSession ? 'switchTab(\'seance\')' : 'K.tabs.seance.start(' + di + ')') + '">'
+          + (p.activeSession ? '▶ Reprendre la séance en cours' : '▶ Démarrer cette séance') + '</button>'
+        : '')
       + '</div>';
 
     html += day.exercises.map((it, i) => this.exerciseCard(p, di, it, i, day.exercises.length)).join('');
 
     html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">＋ Ajouter un exercice</button>';
 
-    html += this.volumeCard(p, prog) + this.nutritionCard(p);
+    html += this.volumeCard(p, prog) + K.food.card(p) + this.nutritionCard(p);
 
     html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
-      + '<p class="note" style="text-align:center;">Saisie des séries et charges pendant la séance : étape 4.</p>';
+      + '';
     return html;
   },
 
@@ -120,6 +144,7 @@ K.tabs.programme = {
       +   '</div>'
       +   '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Technique</div>'
       +     (ex.cue ? '<div style="font-size:13px;">' + esc(ex.cue) + '</div>' : '')
+      +     K.exImages.button(it.exId)
       +     (gfOn ? '<button type="button" class="link-btn" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">📖 Fiche détaillée GymFit</button>' : '')
       +     (it.role === 'M' ? '<div class="note" style="color:var(--text-2);">Échauffement : 2-3 séries montantes (~50 %, 70 %, 85 % de la charge) avant les séries de travail.</div>' : '')
       +   '</div>'

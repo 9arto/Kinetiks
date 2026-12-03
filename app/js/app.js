@@ -83,10 +83,23 @@ window.openSpotify = () => {
   }
 
   // Demande au navigateur de ne pas effacer les données (pris en compte surtout si l'appli est installée).
+  // Club déjà utilisé sur ce téléphone : on se reconnecte en arrière-plan (pour « en séance » et le partage).
+  if (K.club.settings().used) K.club.boot();
+
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
   // Mode hors-ligne : uniquement quand l'appli est servie depuis un site (pas en double-clic sur le fichier).
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Nouvelle version installée : on recharge une fois pour l'utiliser tout de suite
+    // (sauf pendant une séance, pour ne pas couper la saisie : ce sera au prochain lancement).
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      const p = K.profiles.active();
+      if (!hadController || reloaded || (p && p.activeSession)) return;
+      reloaded = true;
+      location.reload();
+    });
   }
 })();

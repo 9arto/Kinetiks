@@ -1,0 +1,72 @@
+// Kinetiks — règles de sécurité Firestore.
+// À coller dans console.firebase.google.com → Firestore Database → Règles → Publier.
+// Principe : on ne voit un club que si on en est membre ; on ne modifie que ses propres données.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isMember(clubId) {
+      return signedIn() && me() in get(/databases/$(database)/documents/clubs/$(clubId)).data.members;
+    }
+
+    // Profil du compte et sauvegarde en ligne : seulement soi-même.
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+      match /private/{doc} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+    }
+
+    match /clubs/{clubId} {
+      // Lire un club en connaissant son code (8 caractères aléatoires) : nécessaire pour le rejoindre.
+      allow get: if signedIn();
+      // Impossible de lister tous les clubs.
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.members == [me()]
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40;
+      allow update: if signedIn() && (
+        // Rejoindre : on ne peut ajouter que soi-même.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()) == [me()].toSet()
+          && resource.data.members.toSet().difference(request.resource.data.members.toSet()).size() == 0
+          && request.resource.data.members.size() <= 50)
+        // Partir : on ne peut retirer que soi-même.
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && resource.data.members.toSet().difference(request.resource.data.members.toSet()) == [me()].toSet()
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0)
+        // Renommer : seulement le créateur.
+        || (me() == resource.data.ownerUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 40)
+      );
+      allow delete: if false;
+
+      // Fiche de chaque membre (en séance, stats de la semaine, planning) : visible par le club, modifiable par soi.
+      match /members/{uid} {
+        allow read: if isMember(clubId);
+        allow write: if isMember(clubId) && me() == uid;
+      }
+
+      // Fil d'activité.
+      match /feed/{postId} {
+        allow read: if isMember(clubId);
+        allow create: if isMember(clubId)
+          && request.resource.data.uid == me()
+          && request.resource.data.keys().hasOnly(['uid', 'pseudo', 'type', 'at', 'data', 'text', 'reactions'])
+          && (!('text' in request.resource.data) || request.resource.data.text.size() <= 280);
+        // Réagir : on ne change que sa propre réaction.
+        allow update: if isMember(clubId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+          && request.resource.data.reactions.diff(resource.data.reactions).affectedKeys().hasOnly([me()]);
+        allow delete: if signedIn() && resource.data.uid == me();
+      }
+    }
+  }
+}

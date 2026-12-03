@@ -1,7 +1,7 @@
 /* ============================================================================
    Kinetiks — ONGLET EXOS & PROFIL
    Étape 2 : modifier son profil, clé IA, sauvegarde, gestion des profils.
-   Bibliothèque d'exercices : étape 6.
+   Bibliothèque d'exercices : js/library.js.
    ============================================================================ */
 window.K = window.K || {};
 K.tabs = K.tabs || {};
@@ -47,9 +47,12 @@ K.tabs.profil = {
       +   '<input id="pf_key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle ta clé API Gemini" value="' + esc(p.geminiKey) + '">'
       +   '<div class="btn-row" style="margin-top:10px;">'
       +     '<button type="button" class="btn-secondary" onclick="K.tabs.profil.saveKey()">Enregistrer la clé</button>'
+      +     (p.geminiKey ? '<button type="button" class="btn-secondary" onclick="K.tabs.profil.testGemini()">Tester</button>' : '')
       +     (p.geminiKey ? '<button type="button" class="btn-danger" onclick="K.tabs.profil.clearKey()">Effacer</button>' : '')
       +   '</div>'
-      +   '<p class="note">La clé reste sur ce téléphone et n\'est jamais incluse dans les sauvegardes exportées. Elle servira au coach IA (étape 3b). Clé gratuite sur aistudio.google.com.</p>'
+      +   '<div id="gmTest" class="note"></div>'
+      +   '<p class="note">Clé gratuite sur aistudio.google.com (« Get API key »). Elle reste sur ce téléphone et n\'est jamais incluse dans les sauvegardes exportées.</p>'
+      +   '<p class="note">⚠️ Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme et tes séances, rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
       + '</div>'
 
       + this.gymfitCard()
@@ -60,7 +63,8 @@ K.tabs.profil = {
       +     '<button type="button" class="btn-secondary" onclick="K.backup.exportJSON()">⬇︎ Exporter</button>'
       +     '<label class="btn-secondary" style="cursor:pointer;">⬆︎ Importer<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label>'
       +   '</div>'
-      +   '<p class="note">Exporte régulièrement : si les données du navigateur sont effacées, c\'est ta seule copie. Garde le fichier dans Fichiers / iCloud Drive.</p>'
+      +   '<p class="note">Exporte régulièrement : si les données du navigateur sont effacées, c\'est ta seule copie. Garde le fichier dans Fichiers / iCloud Drive. '
+      +   'Dernier export : ' + (K.db.data.lastExportAt ? K.ui.fmtDate(K.db.data.lastExportAt.slice(0, 10)) : 'jamais') + '. Les photos ne sont pas dans l\'export.</p>'
       + '</div>'
 
       + '<div class="card">'
@@ -71,9 +75,10 @@ K.tabs.profil = {
       +   '</div>'
       + '</div>'
 
-      + '<div class="card empty-state"><div class="big">📚</div><div style="font-weight:700;">Bibliothèque d\'exercices</div>'
-      +   '<p>Fiches animées et muscles ciblés arrivent à l\'étape 6.</p><div style="margin-top:10px;"><span class="step-badge">ÉTAPE 6</span></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version reconstruite 0.4</p>';
+      + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
+      +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
+      +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.7</p>';
   },
 
   gymfitCard() {
@@ -167,6 +172,17 @@ K.tabs.profil = {
     K.app.render();
   },
 
+  async testGemini() {
+    const box = document.getElementById('gmTest');
+    box.textContent = 'Test en cours…';
+    try {
+      const model = await K.gemini.check();
+      box.innerHTML = '<span style="color:var(--green);">✓ Clé valide.</span> Modèle utilisé : <span class="mono">' + K.ui.esc(model) + '</span>';
+    } catch (e) {
+      box.innerHTML = '<span style="color:var(--red);">' + K.ui.esc(e.message) + '</span>';
+    }
+  },
+
   clearKey() {
     K.profiles.update(K.profiles.active().id, { geminiKey: '' });
     K.ui.toast('Clé effacée.');
@@ -176,6 +192,7 @@ K.tabs.profil = {
   remove() {
     const p = K.profiles.active();
     if (!window.confirm('Supprimer définitivement le profil « ' + p.name + ' » et toutes ses données ?\n\nExporte une sauvegarde avant si tu veux pouvoir le récupérer.')) return;
+    K.photos.removeProfile(p.id).catch(() => {});
     K.profiles.remove(p.id);
     K.ui.toast('Profil supprimé.');
     if (!K.profiles.active()) window.openOnboarding(false);

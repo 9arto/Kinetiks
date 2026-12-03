@@ -19,7 +19,9 @@ K.backup = {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    K.ui.toast('Sauvegarde exportée (sans la clé IA).');
+    K.db.data.lastExportAt = new Date().toISOString();
+    K.db.save();
+    K.ui.toast('Sauvegarde exportée (sans la clé IA ni les photos).');
   },
 
   /* Ajoute les profils du fichier. Un profil déjà présent (même identifiant) est remplacé,

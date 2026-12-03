@@ -19,11 +19,13 @@ Obtenir une appli de musculation **qui marche sur téléphone**, installable sur
 | 1 | Structure du projet : découper en `index.html` + `css/` + `js/` (un fichier par onglet), PWA (icône, hors-ligne) | appli vide qui s'ouvre, onglets cliquables | ✅ 03/12 |
 | 2 | Socle : onboarding, profils, sauvegarde locale, import/export JSON, mode démo | on crée un profil et il reste après fermeture | ✅ 03/12 |
 | 3 | **Moteur de programme déterministe** (règles par style × niveau × fréquence × équipement, base d'exercices gratuite free-exercise-db) | programme de la semaine généré | ✅ 03/12 |
-| 3b | IA Gemini (décision du 03/12) : conseils et ajustements du programme, clé saisie dans le profil, noms de modèles vérifiés | bouton « demander au coach » | Opus |
-| 4 | Onglet Séance : saisie des séries, minuteur de repos, historique, progression de charge | une séance complète enregistrée | Sonnet |
-| 5 | Stats : volume, records, courbe de poids, graphiques | onglet Stats rempli | Sonnet |
-| 6 | Planche anatomique SVG (muscles ciblés surlignés) + fiches exercices animées | visuels dans les cartes | Sonnet + relecture design |
-| 8 | Club entre potes **(reporté, en dernier)** : petit serveur gratuit (Supabase) + comptes | planning et fil partagés | Fable (conception) puis Sonnet |
+| 3b | IA Gemini (décision du 03/12) : conseils et ajustements du programme, clé saisie dans le profil, noms de modèles vérifiés | bouton « demander au coach » | ✅ 03/12 |
+| 4 | Onglet Séance : saisie des séries, minuteur de repos, historique, progression de charge | une séance complète enregistrée | ✅ 03/12 |
+| 5 | Stats : volume, records, courbe de poids, graphiques | onglet Stats rempli | ✅ 03/12 |
+| 6 | Planche anatomique SVG (muscles ciblés surlignés) + fiches exercices animées | visuels dans les cartes | ◐ bibliothèque faite ; schémas muscles via GymFit |
+| 8 | Club entre potes : serveur gratuit **Firebase** + comptes email | fil, planning, classement, en séance | ✅ 03/12 (code + faux serveur) ; reste : vrai projet Firebase |
+| 8b | Extras : disques, échauffement, écran allumé, mensurations/photos, semaine allégée, rappel de sauvegarde | — | ✅ 03/12 |
+| 8c | % de gras (US Navy), photos des mouvements, journal alimentaire + scan, compteur de reps caméra | — | ✅ 03/12 (v0.7) |
 | 9 | Tests sur iPhone en priorité (Safari, installé sur l'écran d'accueil), mise en ligne (GitHub Pages ou Netlify, gratuit) | lien à envoyer à l'ami | Sonnet |
 
 Chaque étape se termine par : test dans le navigateur, copie datée dans `sauvegardes/`, mise à jour de `docs/SUIVI.md`.

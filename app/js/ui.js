@@ -20,11 +20,16 @@ K.ui = {
     this._toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
   },
 
+  /* Action à faire quand la fenêtre se ferme ou change de contenu (ex. couper la caméra). */
+  onSheetClose(fn) { this._sheetHook = fn; },
+  _runSheetHook() { const f = this._sheetHook; this._sheetHook = null; if (f) try { f(); } catch (e) {} },
   openSheet(html) {
+    this._runSheetHook();
     document.getElementById('sheetContent').innerHTML = html;
     document.getElementById('sheetBackdrop').classList.add('open');
   },
   closeSheet() {
+    this._runSheetHook();
     document.getElementById('sheetBackdrop').classList.remove('open');
     document.getElementById('sheetContent').innerHTML = '';
   },
@@ -40,8 +45,10 @@ K.ui = {
     return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
   },
   /* Nombre avec virgule, sans zéro inutile : 76.4 → « 76,4 », 80 → « 80 ». */
-  fmtNum(n) {
-    return String(Math.round(n * 10) / 10).replace('.', ',');
+  /* digits : décimales max (2 par défaut : 61,25 kg reste 61,25 ; 1 pour les tonnes). */
+  fmtNum(n, digits) {
+    const f = Math.pow(10, digits == null ? 2 : digits);
+    return String(Math.round(n * f) / f).replace('.', ',');
   },
   fmtKg(n) {
     return (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');

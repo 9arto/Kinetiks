@@ -1,0 +1,208 @@
+/* ============================================================================
+   Kinetiks — CONNEXION AU SERVEUR DU CLUB (Firebase : comptes + base Firestore)
+   Le reste de l'appli ne parle qu'à K.cloud (jamais à Firebase directement) :
+   si un jour on change de serveur, seul ce fichier change.
+   Firebase est chargé seulement quand on ouvre le Club (pas de poids inutile).
+
+   Base de données :
+   users/{uid}                     pseudo, clubs [ids], activeClub
+   users/{uid}/private/backup      sauvegarde en ligne (texte JSON, sans clés)
+   clubs/{id}                      name, ownerUid, members [uids], createdAt
+   clubs/{id}/members/{uid}        pseudo, live, liveDay, week, stats, plan
+   clubs/{id}/feed/{postId}        uid, pseudo, type, at, data, text, reactions
+   ============================================================================ */
+window.K = window.K || {};
+
+(() => {
+
+const V = '13.4.0';
+const CDN = 'https://www.gstatic.com/firebasejs/' + V + '/';
+let fb = null;      // fonctions Firebase chargées
+let loading = null;
+
+const ERR = {
+  'auth/invalid-email': 'Adresse email invalide.',
+  'auth/missing-password': 'Indique un mot de passe.',
+  'auth/weak-password': 'Mot de passe trop court (6 caractères minimum).',
+  'auth/email-already-in-use': 'Un compte existe déjà avec cet email : connecte-toi.',
+  'auth/invalid-credential': 'Email ou mot de passe incorrect.',
+  'auth/wrong-password': 'Email ou mot de passe incorrect.',
+  'auth/user-not-found': 'Aucun compte avec cet email.',
+  'auth/too-many-requests': 'Trop d\'essais : attends quelques minutes.',
+  'auth/network-request-failed': 'Pas de connexion internet.',
+  'auth/unauthorized-domain': 'Ce site n\'est pas autorisé dans Firebase (Authentication → Paramètres → Domaines autorisés).',
+  'permission-denied': 'Accès refusé (tu n\'es pas membre de ce club, ou les règles Firebase ne sont pas installées).',
+  'unavailable': 'Serveur injoignable : vérifie ta connexion.',
+  'not-found': 'Introuvable.'
+};
+const nice = (e) => {
+  const code = e && (e.code || '').replace(/^firestore\//, '');
+  const err = new Error(ERR[code] || (e && e.message) || 'Erreur du Club.');
+  err.code = code;
+  return err;
+};
+
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O, 1/I/L : lisible à voix haute
+const newCode = () => {
+  const a = new Uint32Array(8);
+  crypto.getRandomValues(a);
+  return Array.from(a, (n) => ALPHA[n % ALPHA.length]).join('');
+};
+
+K.cloud = {
+  user: null,     // { uid, email }
+  _authCbs: [],
+
+  configured() { return !!(K.CLOUD_CONFIG && K.CLOUD_CONFIG.apiKey && K.CLOUD_CONFIG.projectId); },
+  online() { return /^https?:$/.test(location.protocol); },
+
+  /* Charge Firebase (une seule fois). */
+  async init() {
+    if (fb) return fb;
+    if (!this.configured()) throw new Error('Club non configuré.');
+    if (!loading) {
+      loading = (async () => {
+        const [app, auth, fs] = await Promise.all([
+          import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')
+        ]);
+        const a = app.initializeApp(K.CLOUD_CONFIG);
+        fb = { app: a, auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
+        auth.onAuthStateChanged(fb.auth, (u) => {
+          this.user = u ? { uid: u.uid, email: u.email } : null;
+          this._authCbs.forEach((cb) => { try { cb(this.user); } catch (e) { console.error(e); } });
+        });
+        // Attend le premier état de connexion (session mémorisée ou non).
+        await new Promise((res) => { const off = auth.onAuthStateChanged(fb.auth, () => { off(); res(); }); });
+        return fb;
+      })().catch((e) => { loading = null; throw new Error('Impossible de charger le Club (connexion internet ?).'); });
+    }
+    return loading;
+  },
+
+  onAuth(cb) { this._authCbs.push(cb); },
+
+  /* ---------- Comptes ---------- */
+  async signUp(email, password, pseudo) {
+    await this.init();
+    try {
+      const cred = await fb.A.createUserWithEmailAndPassword(fb.auth, email, password);
+      await fb.F.setDoc(fb.F.doc(fb.db, 'users', cred.user.uid), { pseudo, clubs: [], activeClub: null, createdAt: fb.F.serverTimestamp() });
+    } catch (e) { throw nice(e); }
+  },
+  async signIn(email, password) {
+    await this.init();
+    try { await fb.A.signInWithEmailAndPassword(fb.auth, email, password); } catch (e) { throw nice(e); }
+  },
+  async resetPassword(email) {
+    await this.init();
+    try { await fb.A.sendPasswordResetEmail(fb.auth, email); } catch (e) { throw nice(e); }
+  },
+  async signOut() { await this.init(); await fb.A.signOut(fb.auth); },
+
+  async me() {
+    await this.init();
+    try {
+      const s = await fb.F.getDoc(fb.F.doc(fb.db, 'users', this.user.uid));
+      return s.exists() ? s.data() : { pseudo: '', clubs: [], activeClub: null };
+    } catch (e) { throw nice(e); }
+  },
+  async updateMe(patch) {
+    await this.init();
+    try { await fb.F.setDoc(fb.F.doc(fb.db, 'users', this.user.uid), patch, { merge: true }); } catch (e) { throw nice(e); }
+  },
+
+  /* ---------- Clubs ---------- */
+  async createClub(name) {
+    await this.init();
+    const id = newCode();
+    const uid = this.user.uid;
+    try {
+      await fb.F.setDoc(fb.F.doc(fb.db, 'clubs', id), { name, ownerUid: uid, members: [uid], createdAt: fb.F.serverTimestamp() });
+      await fb.F.setDoc(fb.F.doc(fb.db, 'users', uid), { clubs: fb.F.arrayUnion(id), activeClub: id }, { merge: true });
+    } catch (e) { throw nice(e); }
+    return id;
+  },
+  async joinClub(code) {
+    await this.init();
+    const id = String(code).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const uid = this.user.uid;
+    let snap;
+    try { snap = await fb.F.getDoc(fb.F.doc(fb.db, 'clubs', id)); } catch (e) { throw nice(e); }
+    if (!snap.exists()) throw new Error('Aucun club avec ce code. Vérifie les 8 caractères.');
+    try {
+      if (!snap.data().members.includes(uid)) await fb.F.updateDoc(fb.F.doc(fb.db, 'clubs', id), { members: fb.F.arrayUnion(uid) });
+      await fb.F.setDoc(fb.F.doc(fb.db, 'users', uid), { clubs: fb.F.arrayUnion(id), activeClub: id }, { merge: true });
+    } catch (e) { throw nice(e); }
+    return id;
+  },
+  async leaveClub(id) {
+    await this.init();
+    const uid = this.user.uid;
+    try {
+      await fb.F.deleteDoc(fb.F.doc(fb.db, 'clubs', id, 'members', uid)); // tant qu'on est encore membre
+      await fb.F.updateDoc(fb.F.doc(fb.db, 'clubs', id), { members: fb.F.arrayRemove(uid) });
+      await fb.F.setDoc(fb.F.doc(fb.db, 'users', uid), { clubs: fb.F.arrayRemove(id), activeClub: null }, { merge: true });
+    } catch (e) { throw nice(e); }
+  },
+  async getClub(id) {
+    await this.init();
+    try {
+      const s = await fb.F.getDoc(fb.F.doc(fb.db, 'clubs', id));
+      return s.exists() ? Object.assign({ id }, s.data()) : null;
+    } catch (e) { throw nice(e); }
+  },
+
+  /* Écoute en direct les membres et le fil d'un club. Renvoie une fonction pour arrêter. */
+  watch(id, onMembers, onFeed, onError) {
+    const offs = [];
+    this.init().then(() => {
+      const fail = (e) => onError && onError(nice(e));
+      offs.push(fb.F.onSnapshot(fb.F.collection(fb.db, 'clubs', id, 'members'),
+        (qs) => onMembers(qs.docs.map((d) => Object.assign({ uid: d.id }, d.data()))), fail));
+      offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'feed'), fb.F.orderBy('at', 'desc'), fb.F.limit(30)),
+        (qs) => onFeed(qs.docs.map((d) => Object.assign({ id: d.id }, d.data(), { at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
+    });
+    return () => offs.forEach((off) => off());
+  },
+
+  async setMember(id, patch) {
+    await this.init();
+    try { await fb.F.setDoc(fb.F.doc(fb.db, 'clubs', id, 'members', this.user.uid), patch, { merge: true }); } catch (e) { throw nice(e); }
+  },
+
+  async post(id, post) {
+    await this.init();
+    try {
+      await fb.F.addDoc(fb.F.collection(fb.db, 'clubs', id, 'feed'),
+        Object.assign({ reactions: {} }, post, { uid: this.user.uid, at: fb.F.serverTimestamp() }));
+    } catch (e) { throw nice(e); }
+  },
+  async react(id, postId, emoji) {
+    await this.init();
+    const field = 'reactions.' + this.user.uid;
+    try {
+      await fb.F.updateDoc(fb.F.doc(fb.db, 'clubs', id, 'feed', postId), { [field]: emoji || fb.F.deleteField() });
+    } catch (e) { throw nice(e); }
+  },
+  async deletePost(id, postId) {
+    await this.init();
+    try { await fb.F.deleteDoc(fb.F.doc(fb.db, 'clubs', id, 'feed', postId)); } catch (e) { throw nice(e); }
+  },
+
+  /* ---------- Sauvegarde en ligne (1 Mo max par document Firestore) ---------- */
+  async backupSave(json) {
+    await this.init();
+    if (json.length > 900000) throw new Error('Sauvegarde trop grosse pour le serveur (> 900 Ko) : utilise l\'export fichier.');
+    try { await fb.F.setDoc(fb.F.doc(fb.db, 'users', this.user.uid, 'private', 'backup'), { json, at: fb.F.serverTimestamp(), size: json.length }); } catch (e) { throw nice(e); }
+  },
+  async backupLoad() {
+    await this.init();
+    try {
+      const s = await fb.F.getDoc(fb.F.doc(fb.db, 'users', this.user.uid, 'private', 'backup'));
+      if (!s.exists()) return null;
+      const d = s.data();
+      return { json: d.json, at: d.at && d.at.toMillis ? d.at.toMillis() : null, size: d.size };
+    } catch (e) { throw nice(e); }
+  }
+};
+})();

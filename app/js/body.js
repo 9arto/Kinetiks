@@ -188,9 +188,9 @@ K.body = {
   /* ---------- Photos ---------- */
   photosCard() {
     return '<div class="card"><div class="card-header" style="margin-bottom:6px;"><div class="label-xs" style="margin:0;">Photos de progression</div>'
-      + '<label class="btn-secondary" style="cursor:pointer;">📷 Ajouter<input type="file" accept="image/*" style="display:none;" onchange="K.body.addPhoto(event)"></label></div>'
+      + '<label class="btn-secondary" style="cursor:pointer;">Ajouter<input type="file" accept="image/*" style="display:none;" onchange="K.body.addPhoto(event)"></label></div>'
       + '<div id="photoGrid" class="photo-grid"><p class="note">Chargement…</p></div>'
-      + '<p class="note">🔒 Les photos restent dans ce téléphone : elles ne sont ni exportées, ni partagées au Club, ni envoyées au coach. Conseil : même endroit, même lumière, toutes les 4 semaines.</p></div>';
+      + '<p class="note">Les photos restent dans ce téléphone : elles ne sont ni exportées, ni partagées au Club, ni envoyées au coach. Conseil : même endroit, même lumière, toutes les 4 semaines.</p></div>';
   },
 
   /* Appelé après l'affichage de l'onglet Stats. */

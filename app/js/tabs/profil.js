@@ -52,7 +52,7 @@ K.tabs.profil = {
       +   '</div>'
       +   '<div id="gmTest" class="note"></div>'
       +   '<p class="note">Clé gratuite sur aistudio.google.com (« Get API key »). Elle reste sur ce téléphone et n\'est jamais incluse dans les sauvegardes exportées.</p>'
-      +   '<p class="note">⚠️ Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme, tes séances, tes repères nutrition et des moyennes Santé (pas, sommeil, FC au repos), rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
+      +   '<p class="note">Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme, tes séances, tes repères nutrition et des moyennes Santé (pas, sommeil, FC au repos), rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
       + '</div>'
 
       + this.prefsCard(p)
@@ -64,8 +64,8 @@ K.tabs.profil = {
       + '<div class="card">'
       +   '<div class="label-xs">Sauvegarde</div>'
       +   '<div class="btn-row">'
-      +     '<button type="button" class="btn-secondary" onclick="K.backup.exportJSON()">⬇︎ Exporter</button>'
-      +     '<label class="btn-secondary" style="cursor:pointer;">⬆︎ Importer<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label>'
+      +     '<button type="button" class="btn-secondary" onclick="K.backup.exportJSON()">︎ Exporter</button>'
+      +     '<label class="btn-secondary" style="cursor:pointer;">︎ Importer<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label>'
       +   '</div>'
       +   '<p class="note">Exporte régulièrement : si les données du navigateur sont effacées, c\'est ta seule copie. Garde le fichier dans Fichiers / iCloud Drive. '
       +   'Dernier export : ' + (K.db.data.lastExportAt ? K.ui.fmtDate(K.db.data.lastExportAt.slice(0, 10)) : 'jamais') + '. Les photos ne sont pas dans l\'export.</p>'
@@ -82,7 +82,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.9</p>';
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.9.1</p>';
   },
 
   prefsCard(p) {
@@ -157,7 +157,7 @@ K.tabs.profil = {
         });
       })(r, '');
       const lines = Object.keys(flat).slice(0, 8).map((k) => K.ui.esc(k) + ' : <b>' + K.ui.esc(flat[k]) + '</b>').join('<br>');
-      box.innerHTML = '<div class="rationale-box" style="margin:10px 0 0;"><strong>✅ Clé valide.</strong>' + (lines ? '<br>' + lines : '') + '</div>';
+      box.innerHTML = '<div class="rationale-box" style="margin:10px 0 0;"><strong>Clé valide.</strong>' + (lines ? '<br>' + lines : '') + '</div>';
     } catch (e) {
       box.innerHTML = '<div class="error-box" style="margin:10px 0 0;">' + K.ui.esc(e.message) + '</div>';
     }

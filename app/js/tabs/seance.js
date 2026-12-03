@@ -115,10 +115,10 @@ K.tabs.seance = {
       + '</div>';
 
     const notes = [];
-    if (s.phase && K.cycle) notes.push('🔁 Cycle, semaine « ' + K.cycle.LABEL[s.phase] + ' » : ' + K.cycle.WHAT[s.phase]);
-    if (s.adapted === 'moderate') notes.push('🟠 Version adaptée à ta forme : 1 répétition de plus en réserve, 1 série de moins sur les exercices secondaires.');
-    if (s.adapted === 'easy') notes.push('🔴 Version allégée : moitié des séries, charges habituelles.');
-    if (s.fit) notes.push('⏱ Séance compressée pour ' + s.fit.minutes + ' min (~' + s.fit.after + ' min au lieu de ~' + s.fit.before + ')'
+    if (s.phase && K.cycle) notes.push('Cycle, semaine « ' + K.cycle.LABEL[s.phase] + ' » : ' + K.cycle.WHAT[s.phase]);
+    if (s.adapted === 'moderate') notes.push('Version adaptée à ta forme : 1 répétition de plus en réserve, 1 série de moins sur les exercices secondaires.');
+    if (s.adapted === 'easy') notes.push('Version allégée : moitié des séries, charges habituelles.');
+    if (s.fit) notes.push('Séance compressée pour ' + s.fit.minutes + ' min (~' + s.fit.after + ' min au lieu de ~' + s.fit.before + ')'
       + (s.items.some((it) => it.ss) ? ' : supersets = 2 exercices enchaînés, repos après le 2e' : '')
       + (s.fit.removed.length ? ' ; retiré : ' + esc(s.fit.removed.join(', ')) : '') + '.');
     if (notes.length) html += '<div class="rationale-box">' + notes.join('<br>') + '</div>';
@@ -159,22 +159,23 @@ K.tabs.seance = {
     return ''
       + '<div class="exo-card' + (allDone ? ' exo-done' : '') + '">'
       +   '<div class="card-header" style="margin-bottom:4px;align-items:flex-start;">'
-      +     '<div style="min-width:0;"><div class="exo-name" style="margin:0 0 4px;">' + (i + 1) + '. ' + esc(it.name)
+      +     K.exImages.thumb(it.exId, 60, true)
+      +     '<div style="min-width:0;flex:1;"><div class="exo-name" style="margin:0 0 4px;">' + (i + 1) + '. ' + esc(it.name)
       +       (it.ss ? ' <span class="tag tag-accent">Superset ' + it.ss + it.ssPos + '</span>' : '') + '</div>'
       +     '<div class="scheme-line mono" style="margin:0;"><b>' + it.sets + ' × ' + reps + '</b>' + (timed ? ' s' : ' reps') + ' · repos ' + K.tabs.programme.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div></div>'
       +     (it.up ? '<span class="tag tag-green" style="flex-shrink:0;">↑ charge</span>' : '')
       +   '</div>'
       +   '<div class="note" style="margin:4px 0 8px;">' + esc(lastTxt) + '</div>'
       +   K.exImages.button(it.exId)
-      +   (K.repcam.supports(it.exId) && !timed && !allDone ? ' <button type="button" class="link-btn" style="margin-left:12px;" onclick="K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')">📹 Compter mes reps</button>' : '')
+      +   (K.repcam.supports(it.exId) && !timed && !allDone ? ' <button type="button" class="link-btn" style="margin-left:12px;" onclick="K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')">Compter mes reps</button>' : '')
       +   (warm ? '<div class="warmup-line"><b>Échauffement</b> ' + warm.map((w) => K.ui.fmtNum(w.kg) + '×' + w.reps).join(' · ') + '</div>' : '')
       +   '<div class="set-row set-head"><span>#</span><span>' + (bw ? 'Lest (kg)' : 'Charge (kg)') + '</span><span>' + (timed ? 'Secondes' : 'Reps') + '</span><span></span></div>'
       +   rows
       +   '<div class="btn-row" style="margin-top:8px;">'
       +     '<button type="button" class="btn-ghost" onclick="K.tabs.seance.addSet(' + i + ')">＋ Série</button>'
       +     '<button type="button" class="btn-ghost" onclick="K.tabs.seance.removeSet(' + i + ')">− Série</button>'
-      +     '<button type="button" class="btn-ghost" onclick="K.timer.start(' + it.rest + ')">⏱ ' + K.tabs.programme.fmtRest(it.rest) + '</button>'
-      +     (it.k === 'barre' ? '<button type="button" class="btn-ghost" onclick="K.tabs.seance.plates(' + i + ')">🏋 Disques</button>' : '')
+      +     '<button type="button" class="btn-ghost" onclick="K.timer.start(' + it.rest + ')">' + K.tabs.programme.fmtRest(it.rest) + '</button>'
+      +     (it.k === 'barre' ? '<button type="button" class="btn-ghost" onclick="K.tabs.seance.plates(' + i + ')">Disques</button>' : '')
       +   '</div>'
       + '</div>';
   },
@@ -331,14 +332,14 @@ K.tabs.seance = {
     const prs = K.sessions.newRecords(p, s);
     const box = (v, l) => '<div class="macro-box"><div class="macro-val">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
     K.ui.openSheet(''
-      + '<div style="text-align:center;font-size:34px;">' + (prs.length ? '🏆' : '💪') + '</div>'
+      + ''
       + '<div class="section-title" style="text-align:center;">Séance enregistrée</div>'
       + '<div class="grid-3" style="margin:12px 0;">' + box(sm.minutes + ' min', 'durée') + box(sm.sets, 'séries') + box(K.ui.fmtNum(sm.volume / 1000, 1) + ' t', 'volume') + '</div>'
       + (prs.length
         ? '<div class="card"><div class="label-xs" style="color:var(--green);">Nouveaux records (1RM estimé)</div>'
           + prs.map((r) => '<div class="list-row"><span>' + K.ui.esc(r.name) + '</span><span class="mono"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b> <span class="note">(' + K.ui.fmtNum(r.prev) + ')</span></span></div>').join('') + '</div>'
         : '<p class="note" style="text-align:center;">La prochaine séance proposera les charges à partir de celle-ci.</p>')
-      + (K.gemini.enabled() ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.coach.open(K.coach.QUICK[0][1], true)">🤖 Analyser avec le coach IA</button>' : '')
+      + (K.gemini.enabled() ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.coach.open(K.coach.QUICK[0][1], true)">Analyser avec le coach IA</button>' : '')
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet()">Fermer</button>');
   },
 

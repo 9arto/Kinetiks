@@ -1,12 +1,12 @@
 /* Kinetiks — mode hors-ligne.
    À chaque mise à jour, augmenter VERSION (nettoie l'ancien cache)
    et ajouter tout nouveau fichier à la liste FILES. */
-const VERSION = 'kinetiks-v0.9';
+const VERSION = 'kinetiks-v0.9.1';
 importScripts('js/data/exercise_images.js'); // liste des photos des mouvements (self.K_EX_IMG)
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/backup.js', 'js/timer.js', 'js/charts.js', 'js/gym_tools.js',
-  'js/data/exercises.js', 'js/data/exercise_images.js', 'js/engine/program.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/engine/cycle.js', 'js/engine/review.js', 'js/api/gymfit.js', 'js/api/gemini.js', 'js/coach.js', 'js/library.js', 'js/body.js', 'js/food.js', 'js/health.js', 'js/calendar.js', 'js/repcam.js', 'js/club/config.js', 'js/club/firebase.js', 'js/club/club.js',
+  'js/data/exercises.js', 'js/data/exercise_images.js', 'js/data/body_shapes.js', 'js/bodymap.js', 'js/engine/program.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/engine/cycle.js', 'js/engine/review.js', 'js/api/gymfit.js', 'js/api/gemini.js', 'js/coach.js', 'js/library.js', 'js/body.js', 'js/food.js', 'js/health.js', 'js/calendar.js', 'js/repcam.js', 'js/club/config.js', 'js/club/firebase.js', 'js/club/club.js',
   'js/tabs/programme.js', 'js/tabs/seance.js', 'js/tabs/club.js', 'js/tabs/stats.js', 'js/tabs/profil.js',
   'js/prefs.js', 'js/tabs/today.js', 'js/onboarding.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'

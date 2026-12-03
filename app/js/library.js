@@ -26,7 +26,7 @@ K.library = {
       '<button type="button" class="day-pill' + (m === this.muscle ? ' active' : '') + '" style="flex:0 0 auto;padding:6px 12px;" onclick="K.library.setMuscle(\'' + m + '\')">'
       + esc(m ? K.MUSCLES[m] : 'Tous') + '</button>').join('');
     K.ui.openSheet(''
-      + '<div class="card-header"><div class="section-title" style="margin:0;">📚 Exercices</div>'
+      + '<div class="card-header"><div class="section-title" style="margin:0;">Exercices</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<input id="libQ" type="search" autocomplete="off" placeholder="Rechercher (ex. squat, curl…)" value="' + esc(this.q) + '" oninput="K.library.search(this.value)">'
       + '<div class="coach-quick-row" style="margin-top:10px;">' + chips + '</div>'
@@ -41,7 +41,7 @@ K.library = {
     if (!el) return;
     el.innerHTML = '<p class="note" style="margin:0 0 6px;">' + items.length + ' exercice(s)</p>'
       + items.map((ex) => '<button type="button" class="list-row hist-row" onclick="K.library.detail(\'' + ex.id + '\')">'
-        + '<span style="min-width:0;"><b>' + esc(ex.n) + '</b><br><span class="note" style="margin:0;">' + esc(ex.m.map((m) => K.MUSCLES[m]).join(', ')) + '</span></span>'
+        + K.exImages.thumb(ex.id, 48, false) + '<span style="min-width:0;flex:1;"><b>' + esc(ex.n) + '</b><br><span class="note" style="margin:0;">' + esc(ex.m.map((m) => K.MUSCLES[m]).join(', ')) + '</span></span>'
         + '<span class="tag" style="flex-shrink:0;">' + esc(this.KIND[ex.k] || '') + '</span></button>').join('');
   },
 
@@ -60,6 +60,7 @@ K.library = {
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="section-title">' + esc(ex.n) + '</div>'
       + (K.exImages.has(id) ? '<div style="margin-bottom:12px;">' + K.exImages.html(id) + '</div>' : '')
+      + K.bodymap.forExercise(ex)
       + '<div class="tag-row" style="margin-bottom:12px;">'
       +   ex.m.map((m) => '<span class="tag tag-accent">' + esc(K.MUSCLES[m]) + '</span>').join('')
       +   ex.m2.map((m) => '<span class="tag">' + esc(K.MUSCLES[m]) + '</span>').join('')

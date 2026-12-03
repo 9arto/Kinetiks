@@ -49,7 +49,7 @@ K.tabs.programme = {
       +   '<span class="tag">' + esc(K.OPTIONS.equip[p.equip].split(' (')[0]) + '</span>'
       +   (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '')
       +   (prog.customized ? '<span class="tag">modifié</span>' : '')
-      +   K.program.prefs(p).pains.map((k) => '<span class="tag">⚠️ ' + esc(K.program.PAINS[k].label) + '</span>').join('')
+      +   K.program.prefs(p).pains.map((k) => '<span class="tag">' + esc(K.program.PAINS[k].label) + '</span>').join('')
       + '</div>';
 
     if (outdated) {
@@ -64,7 +64,7 @@ K.tabs.programme = {
       +   '<div class="note" style="margin:2px 0 0;">' + esc(day.focus) + '</div></div>'
       +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + K.program.duration(day) + ' min</div>'
       +   '<div class="note" style="margin:0;">' + day.exercises.length + ' exercices</div></div></div>'
-      +   (day.adapted ? '<p class="note" style="margin:6px 0 0;">⚠️ Séance complétée avec des exercices sans risque pour tes douleurs (Exos & Profil → Mes préférences).</p>' : '')
+      +   (day.adapted ? '<p class="note" style="margin:6px 0 0;">Séance complétée avec des exercices sans risque pour tes douleurs (Exos & Profil → Mes préférences).</p>' : '')
       +   '<details class="why"><summary>Pourquoi ce programme ?</summary>'
       +     '<p>' + esc(prog.why) + '</p><p>' + esc(K.program.STYLE_WHY[p.style]) + '</p>'
       +     '<p><b>RIR</b> = répétitions en réserve : avec « RIR 1-2 », arrête la série quand tu pourrais encore en faire 1 ou 2. '
@@ -83,7 +83,7 @@ K.tabs.programme = {
 
     html += this.volumeCard(p, prog);
 
-    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.calendar.open()">📅 Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
+    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
       + '';
     return html;
   },
@@ -106,10 +106,10 @@ K.tabs.programme = {
     const lead = gfOn
       ? '<div class="anatomy-plate" style="width:84px;height:84px;" data-gf-day="' + di + '" data-gf-idx="' + i + '" role="button" aria-label="Fiche détaillée" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">'
         + '<span class="plate-num">' + (i + 1) + '</span><span class="plate-msg">…</span></div>'
-      : '<div class="exo-num">' + (i + 1) + '</div>';
+      : (K.exById[it.exId] ? K.exImages.thumb(it.exId, 84, true, i + 1) : '<div class="exo-num">' + (i + 1) + '</div>');
     return ''
       + '<div class="exo-card">'
-      +   '<div class="exo-header-grid' + (gfOn ? '' : ' exo-header-num') + '">'
+      +   '<div class="exo-header-grid">'
       +     lead
       +     '<div class="exo-title-block"><div class="exo-name">' + esc(ex.n) + '</div>'
       +       '<div class="tag-row"><span class="tag ' + roleClass + '">' + roleLabel + '</span>' + muscles + '</div></div>'
@@ -118,7 +118,7 @@ K.tabs.programme = {
       +   '<div class="scheme-line mono"><b>' + it.sets + ' × ' + reps + '</b>' + unit
       +     ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div>'
       +   '<div class="exo-toolbar-3">'
-      +     '<button type="button" class="btn-secondary" onclick="K.timer.start(' + it.rest + ')">⏱ Repos ' + this.fmtRest(it.rest) + '</button>'
+      +     '<button type="button" class="btn-secondary" onclick="K.timer.start(' + it.rest + ')">Repos ' + this.fmtRest(it.rest) + '</button>'
       +     '<div class="order-pair">'
       +       '<button type="button" class="btn-secondary" aria-label="Monter"' + (i === 0 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',-1)">↑</button>'
       +       '<button type="button" class="btn-secondary" aria-label="Descendre"' + (i === count - 1 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',1)">↓</button>'
@@ -128,7 +128,7 @@ K.tabs.programme = {
       +   '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Technique</div>'
       +     (ex.cue ? '<div style="font-size:13px;">' + esc(ex.cue) + '</div>' : '')
       +     K.exImages.button(it.exId)
-      +     (gfOn ? '<button type="button" class="link-btn" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">📖 Fiche détaillée GymFit</button>' : '')
+      +     (gfOn ? '<button type="button" class="link-btn" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">Fiche détaillée GymFit</button>' : '')
       +     (it.role === 'M' ? '<div class="note" style="color:var(--text-2);">Échauffement : 2-3 séries montantes (~50 %, 70 %, 85 % de la charge) avant les séries de travail.</div>' : '')
       +   '</div>'
       +   '<details class="why"><summary>Comment progresser</summary><p>' + esc(K.program.progressionText(p, it)) + '</p></details>'
@@ -335,7 +335,7 @@ K.tabs.programme = {
     const alts = K.program.alternatives(p, day, i);
     const esc = K.ui.esc;
     const rows = alts.map((e) =>
-      '<div class="list-row"><div style="min-width:0;"><div style="font-weight:600;">' + esc(e.n) + '</div>'
+      '<div class="list-row">' + K.exImages.thumb(e.id, 48, false) + '<div style="min-width:0;flex:1;"><div style="font-weight:600;">' + esc(e.n) + '</div>'
       + '<div class="note" style="margin:0;">' + e.m.map((m) => esc(K.MUSCLES[m])).join(', ') + ' · ' + '●'.repeat(e.s) + '○'.repeat(3 - e.s) + '</div></div>'
       + '<button type="button" class="btn-secondary" onclick="K.tabs.programme.swap(' + di + ',' + i + ',\'' + e.id + '\')">Choisir</button></div>'
     ).join('');
@@ -345,8 +345,8 @@ K.tabs.programme = {
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="card" style="padding:4px 14px;">' + (rows || '<p class="note">' + (cur ? 'Aucune autre option avec ton matériel.' : 'Exercice ajouté depuis GymFit : retire-le puis ajoute-en un autre.') + '</p>') + '</div>'
       + '<p class="note">●●● = difficulté technique. Les plus adaptés à ton profil sont en haut.</p>'
-      + (cur ? '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.prefs.likeEx(\'' + cur.id + '\')">👍 J\'aime cet exercice</button>'
-        + '<button type="button" class="btn-danger" onclick="K.prefs.avoidEx(\'' + cur.id + '\')">🚫 Ne plus me le proposer</button></div>' : ''));
+      + (cur ? '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.prefs.likeEx(\'' + cur.id + '\')">J\'aime cet exercice</button>'
+        + '<button type="button" class="btn-danger" onclick="K.prefs.avoidEx(\'' + cur.id + '\')">Ne plus me le proposer</button></div>' : ''));
   },
 
   swap(di, i, exId) {

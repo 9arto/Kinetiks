@@ -45,7 +45,7 @@ K.calendar = {
       const desc = (day.focus ? day.focus + '\n' : '') + day.exercises.map((it) => '• ' + K.sessions.info(it).name + ' ' + it.sets + '×' + (it.min === it.max ? it.min : it.min + '-' + it.max) + (it.unit === 's' ? ' s' : '')).join('\n');
       L.push('BEGIN:VEVENT', 'UID:kinetiks-' + p.id + '-' + i + '-' + day.weekday + '@kinetiks', 'DTSTAMP:' + stamp, 'DTSTART:' + start,
         'DURATION:PT' + Math.max(20, K.program.duration(day)) + 'M', 'RRULE:FREQ=WEEKLY;BYDAY=' + this.BYDAY[day.weekday],
-        'SUMMARY:' + this.esc('🏋️ ' + day.name), 'DESCRIPTION:' + this.esc(desc));
+        'SUMMARY:' + this.esc('' + day.name), 'DESCRIPTION:' + this.esc(desc));
       if (remind) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + this.esc('Séance ' + day.name), 'TRIGGER:-PT' + remind + 'M', 'END:VALARM');
       L.push('END:VEVENT');
     });
@@ -56,7 +56,7 @@ K.calendar = {
     const p = K.profiles.active();
     if (!p.program || !p.program.days.length) { K.ui.toast('Pas encore de programme.'); return; }
     const esc = K.ui.esc;
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">📅 Ajouter à mon agenda</div>'
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Ajouter à mon agenda</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<p class="note" style="margin-top:0;">Une séance chaque semaine : ' + esc(p.program.days.filter((d) => d.exercises.length).map((d) => K.program.WEEKDAYS[d.weekday].toLowerCase() + ' (' + d.name + ')').join(', ')) + '.</p>'
       + '<div class="grid-2 form-row"><div><label class="label-xs">Heure</label><input id="icsTime" type="time" value="18:00"></div>'

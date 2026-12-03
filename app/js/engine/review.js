@@ -64,7 +64,7 @@ K.review = {
     if (r.planned && r.sessions < r.planned) {
       a.push(r.sessions === 0
         ? 'Reprendre en douceur : vise ' + Math.min(2, r.planned) + ' séances cette semaine. Si le temps manque, utilise « J\'ai X minutes ».'
-        : 'Caler les séances manquées : bloque-les dans ton agenda (bouton 📅 du programme), même en version courte.');
+        : 'Caler les séances manquées : bloque-les dans ton agenda (bouton du programme), même en version courte.');
     }
     if (r.nutri && r.nutri.prot < r.nutri.tProt * 0.85) a.push('Protéines : ' + r.nutri.prot + ' g/jour pour un repère de ' + r.nutri.tProt + ' g. Ajoute une source par repas (skyr, œufs, poulet, tofu, lentilles).');
     if (r.weight && r.weight.delta != null) {

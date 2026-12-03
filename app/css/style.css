@@ -1,5 +1,7 @@
 :root {
   --bg: #090A0C;
+  --body: #2B303A;
+  --body-2: #20242C;
   --surface: #111317;
   --surface-2: #171A20;
   --surface-3: #1E222A;
@@ -583,6 +585,8 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
 /* ===== Mode clair : suit le réglage du téléphone ===== */
 @media (prefers-color-scheme: light) {
   :root {
+    --body: #CDD2DA;
+    --body-2: #E1E4E9;
     --bg: #F4F5F7;
     --surface: #FFFFFF;
     --surface-2: #F0F1F4;
@@ -616,3 +620,27 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
 .sheet-backdrop.open .sheet-panel { animation: kSheet 0.22s ease; }
 @media (prefers-reduced-motion: reduce) { .sheet-backdrop.open .sheet-panel { animation: none; } }
 .ob-nav .btn-secondary { flex: 0 0 auto; padding: 13px 16px; }
+
+/* ---------- Schéma des muscles (js/bodymap.js) ---------- */
+.bm-wrap { margin: 6px 0 10px; }
+.bodymap { display: block; width: 100%; }
+.bodymap polygon { stroke: var(--surface); stroke-width: 0.5; }
+.bodymap .bm-n { fill: var(--body); }
+.bodymap .bm-o { fill: var(--body-2); }
+.bodymap .bm-p, .bm-dot.bm-p { fill: var(--accent); background: var(--accent); }
+.bodymap .bm-s, .bm-dot.bm-s { fill: var(--accent); fill-opacity: 0.4; background: var(--accent); opacity: 0.45; }
+.bm-dot.bm-s { opacity: 0.45; }
+.bodymap text { fill: var(--text-3); font-size: 9px; font-family: var(--sans); }
+.bm-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+.bm-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.lvl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.lvl-go { background: var(--green); } .lvl-mid { background: var(--accent); } .lvl-low { background: var(--red); }
+
+/* ---------- Miniatures des exercices ---------- */
+.ex-thumb { position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0; overflow: hidden; border-radius: 12px; background: #fff; border: 1px solid var(--border); }
+.ex-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex-thumb-map { background: var(--inset); }
+.ex-thumb-map .bodymap text { display: none; }
+.ex-thumb-badge { position: absolute; left: 4px; top: 4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: rgba(9, 10, 12, 0.82); color: var(--accent); font: 800 11px/20px var(--mono); text-align: center; }
+.card-header .ex-thumb { margin-right: 10px; }
+.list-row .ex-thumb { margin-right: 10px; }

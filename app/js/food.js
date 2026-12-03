@@ -184,18 +184,18 @@ K.food = {
     const f = this.data(p);
     const y = this.yesterdayMeal(p);
     const quick = (y ? '<button type="button" class="chip" onclick="K.food.likeYesterday()">↺ ' + esc(y.name) + ' comme hier</button>' : '')
-      + f.fav.map((x, i) => '<button type="button" class="chip" onclick="K.food.addFav(' + i + ')">⭐ ' + esc(x.name.length > 22 ? x.name.slice(0, 21) + '…' : x.name) + '</button>').join('');
+      + f.fav.map((x, i) => '<button type="button" class="chip" onclick="K.food.addFav(' + i + ')">★ ' + esc(x.name.length > 22 ? x.name.slice(0, 21) + '…' : x.name) + '</button>').join('');
     return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Mon assiette aujourd\'hui</div>'
       + '<button type="button" class="btn-secondary" onclick="K.food.openAdd()">＋ Repas</button></div>'
-      + (n.set ? '' : '<div class="rationale-box" style="margin:0 0 10px;"><strong>🎯 Règle ton objectif nutrition</strong> (perdre, maintenir, prendre, poids visé, régime, allergies) pour des repères vraiment adaptés.'
+      + (n.set ? '' : '<div class="rationale-box" style="margin:0 0 10px;"><strong>Règle ton objectif nutrition</strong> (perdre, maintenir, prendre, poids visé, régime, allergies) pour des repères vraiment adaptés.'
         + '<div style="margin-top:8px;"><button type="button" class="btn-primary" onclick="K.food.openGoals()">Régler maintenant</button></div></div>')
       + bar(s.kcal, t.kcal, 'Calories' + (t.training ? ' · jour d\'entraînement' : ''), 'kcal') + bar(s.prot, t.protein, 'Protéines', 'g')
       + (quick ? '<div class="chip-row">' + quick + '</div>' : (today.length ? '' : '<p class="note" style="margin:6px 0;">Astuce : touche ☆ dans le journal pour créer tes favoris, ajoutés ensuite en 1 touche.</p>'))
       + (this._undo && this._undo.date === d ? '<button type="button" class="link-btn" onclick="K.food.undo()">↶ Annuler le dernier ajout</button>' : '')
       + (today.length ? '<p class="note" style="margin:6px 0;">' + esc(a.tips[0].text) + '</p>' : '')
       + '<div class="btn-row" style="margin-top:6px;">'
-      + '<button type="button" class="btn-secondary" onclick="K.food.openDay(\'' + d + '\')">📋 Journal' + (today.length ? ' (' + today.length + ')' : '') + '</button>'
-      + '<button type="button" class="btn-secondary" onclick="K.food.openPlan()">🍽 Journée type</button></div>'
+      + '<button type="button" class="btn-secondary" onclick="K.food.openDay(\'' + d + '\')">Journal' + (today.length ? ' (' + today.length + ')' : '') + '</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.food.openPlan()">Journée type</button></div>'
       + '</div>';
   },
 
@@ -218,7 +218,7 @@ K.food = {
     const avgK = logged.length ? logged.reduce((acc, x) => acc + this.totals(this.entries(p, x)).kcal, 0) / logged.length : 0;
     const avgP = logged.length ? logged.reduce((acc, x) => acc + this.totals(this.entries(p, x)).prot, 0) / logged.length : 0;
     const row = (e) => '<div class="list-row"><span style="min-width:0;"><b>' + esc(e.name) + '</b><br><span class="note" style="margin:0;">' + ui.fmtNum(e.g) + ' g · ' + Math.round(e.kcal) + ' kcal · ' + ui.fmtNum(e.prot, 1) + ' g prot.</span></span>'
-      + '<span style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="btn-ghost" title="Favori" aria-label="Favori" onclick="K.food.toggleFav(\'' + e.id + '\')">' + (this.isFav(p, e) ? '⭐' : '☆') + '</button>' + (e.kcal >= 120 ? '<button type="button" class="btn-ghost" title="Alternatives" onclick="K.food.openSwaps(\'' + e.id + '\')">⇄</button>' : '')
+      + '<span style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="btn-ghost" title="Favori" aria-label="Favori" onclick="K.food.toggleFav(\'' + e.id + '\')">' + (this.isFav(p, e) ? '★' : '☆') + '</button>' + (e.kcal >= 120 ? '<button type="button" class="btn-ghost" title="Alternatives" onclick="K.food.openSwaps(\'' + e.id + '\')">⇄</button>' : '')
       + '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.food.remove(\'' + e.id + '\')">✕</button></span></div>';
     const byMeal = meals.map((m, i) => {
       const l = list.filter((e) => Math.min(e.meal || 0, meals.length - 1) === i);
@@ -226,7 +226,7 @@ K.food = {
       return '<div class="label-xs" style="margin-top:12px;display:flex;justify-content:space-between;"><span>' + esc(m.name) + '</span><span class="mono">' + tt.kcal + ' / ' + m.kcal + ' kcal</span></div>'
         + (l.length ? l.map(row).join('') : '<p class="note" style="margin:2px 0;">—</p>');
     }).join('');
-    const icon = { ok: '✅', info: 'ℹ️', warn: '⚠️' };
+    const icon = { ok: '', info: '', warn: '' };
     ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Journal du ' + esc(ui.fmtDate(d)) + '</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="btn-row" style="margin-bottom:10px;"><button type="button" class="btn-secondary" onclick="K.food.shiftDay(-1)">← Veille</button>'
@@ -241,7 +241,7 @@ K.food = {
       + '</div>'
       + byMeal
       + '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="K.food.openAdd()">＋ Ajouter un aliment</button>'
-      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:6px;" onclick="K.food.openPlan()">🍽 Mon plan et ma journée type</button>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:6px;" onclick="K.food.openPlan()">Mon plan et ma journée type</button>'
       + '<div class="label-xs" style="margin-top:16px;">Calories sur 7 jours</div>'
       + K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) })
       + (logged.length ? '<p class="note">Moyenne des jours notés : ' + Math.round(avgK) + ' kcal et ' + Math.round(avgP) + ' g de protéines (repères : ' + t.kcal + ' kcal, ' + t.protein + ' g). C\'est cette moyenne qui compte, pas un jour isolé.</p>' : '')
@@ -280,7 +280,7 @@ K.food = {
     else {
       if (f.fav.length >= 15) { K.ui.toast('15 favoris maximum : retire-en un d\'abord.'); return; }
       f.fav.push(Object.assign({}, this._prodOf(e), { lastG: e.g }));
-      K.ui.toast('⭐ Ajouté aux favoris : 1 touche depuis l\'écran Aujourd\'hui.');
+      K.ui.toast('★ Ajouté aux favoris : 1 touche depuis l\'écran Aujourd\'hui.');
     }
     K.db.save();
     K.ui.haptic();
@@ -312,7 +312,7 @@ K.food = {
     const p = K.profiles.active();
     const x = this.data(p).fav[i];
     if (!x) return;
-    this._addMany([{ prod: x, g: x.lastG || x.serving || 100, meal: this.mealNow(p) }], '⭐ ' + x.name + ' (' + K.ui.fmtNum(x.lastG || x.serving || 100) + ' g)');
+    this._addMany([{ prod: x, g: x.lastG || x.serving || 100, meal: this.mealNow(p) }], '★ ' + x.name + ' (' + K.ui.fmtNum(x.lastG || x.serving || 100) + ' g)');
   },
   /* Repas « comme hier » : le même repas noté la veille (repas en cours selon l'heure). */
   yesterdayMeal(p) {
@@ -356,7 +356,7 @@ K.food = {
     const head = '<div class="card-header"><div class="section-title" style="margin:0;">Alternatives</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<p class="note" style="margin-top:0;">Pour : <b>' + esc(e.name) + '</b> (' + Math.round(e.kcal) + ' kcal, ' + Math.round(per.kcal) + ' kcal/100 g)</p>';
-    const base = head + (sw.why ? '<div class="rationale-box">💡 ' + esc(sw.why) + '</div>' : '')
+    const base = head + (sw.why ? '<div class="rationale-box">' + esc(sw.why) + '</div>' : '')
       + (sw.items.length ? '<div class="label-xs">Aliments de base (Ciqual)</div>' + sw.items.map(item).join('') : '')
       + '<p class="note">Autre option toujours valable : garder l\'aliment et réduire la portion de moitié (−' + Math.round(e.kcal / 2) + ' kcal).</p>';
     K.ui.openSheet(base + (e.cat ? '<div id="offAlt"><p class="note">Recherche de produits mieux notés…</p></div>' : '')
@@ -377,14 +377,14 @@ K.food = {
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Ajouter un aliment</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + (this.day() !== K.ui.today() ? '<p class="note">Ajout au ' + esc(K.ui.fmtDate(this.day())) + '.</p>' : '')
-      + '<button type="button" class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="K.food.openScan()">📷 Scanner un code-barres</button>'
+      + '<button type="button" class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="K.food.openScan()">Scanner un code-barres</button>'
       + '<div class="btn-row" style="margin-bottom:10px;"><input id="foodQ" type="search" placeholder="Rechercher (ex. poulet, riz, skyr)" autocomplete="off" oninput="K.food.localSearch()" onkeydown="if(event.key===\'Enter\')K.food.localSearch()">'
       + '</div>'
       + '<div id="foodResults"></div>'
       + (rec.length ? '<div class="label-xs" style="margin-top:12px;">Récents</div>' + rec.map((r, i) =>
         '<button type="button" class="list-row hist-row" onclick="K.food.pickRecent(' + i + ')"><span style="min-width:0;"><b>' + esc(r.name) + '</b>'
         + (r.brand ? '<br><span class="note" style="margin:0;">' + esc(r.brand) + '</span>' : '') + '</span><span class="note" style="margin:0;flex-shrink:0;">' + Math.round(r.per.kcal) + ' kcal/100 g</span></button>').join('') : '')
-      + '<button type="button" class="link-btn" style="margin-top:12px;" onclick="K.food.openManual()">✏️ Saisie manuelle (plat maison, restaurant)</button>');
+      + '<button type="button" class="link-btn" style="margin-top:12px;" onclick="K.food.openManual()">Saisie manuelle (plat maison, restaurant)</button>');
   },
   pickRecent(i) { const r = this.data(K.profiles.active()).recent[i]; if (r) this.openQty(r); },
   pickCiqual(code) { const prod = K.foods.product(code); if (prod) this.openQty(prod); },
@@ -400,7 +400,7 @@ K.food = {
     const l = K.foods.search(q, 12);
     el.innerHTML = (l.length ? '<div class="label-xs">Aliments de base (Ciqual)</div>' + l.map((r) => '<button type="button" class="list-row hist-row" onclick="K.food.pickCiqual(' + r.code.slice(1) + ')"><span style="min-width:0;">' + esc(r.name) + '</span>'
       + '<span class="note" style="margin:0;flex-shrink:0;">' + Math.round(r.per.kcal) + ' kcal</span></button>').join('') : '<p class="note">Rien dans la table Ciqual.</p>')
-      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="K.food.doSearch()">🔎 Produits du commerce (Open Food Facts)</button><div id="offResults"></div>';
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="K.food.doSearch()">Produits du commerce (Open Food Facts)</button><div id="offResults"></div>';
   },
 
   async doSearch() {
@@ -512,7 +512,7 @@ K.food = {
     const auto = N.settings(Object.assign({}, p, { nutri: Object.assign({}, n, { goal: 'auto' }) })).goalKey;
     const goals = Object.assign({ auto: 'Automatique d\'après mon programme (' + N.GOALS[auto].label.toLowerCase() + ')' }, Object.fromEntries(Object.keys(N.GOALS).map((k) => [k, N.GOALS[k].label])));
     const rates = { '': 'Recommandé', 0.25: '0,25 kg / semaine (doux)', 0.5: '0,5 kg / semaine', 0.75: '0,75 kg / semaine', 1: '1 kg / semaine (rapide)' };
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">🎯 Mes objectifs nutrition</div>'
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mes objectifs nutrition</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="form-row"><label class="label-xs">Objectif</label><select id="ng_goal">' + o(goals, n.goal) + '</select></div>'
       + '<div class="grid-2 form-row"><div><label class="label-xs">Rythme</label><select id="ng_rate">' + o(rates, n.rate == null ? '' : n.rate) + '</select></div>'
@@ -575,17 +575,17 @@ K.food = {
     const box = (v, l) => '<div class="macro-box"><div class="macro-val">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
     const dayTot = plan.reduce((a, m) => ({ kcal: a.kcal + m.total.kcal, prot: a.prot + m.total.prot }), { kcal: 0, prot: 0 });
     let etaTxt = '';
-    if (eta && eta.reached) etaTxt = 'Poids visé atteint 🎉 Passe en « maintenir » pour stabiliser.';
+    if (eta && eta.reached) etaTxt = 'Poids visé atteint Passe en « maintenir » pour stabiliser.';
     else if (eta && eta.wrongWay) etaTxt = 'Ton poids visé (' + ui.fmtNum(n.targetWeight) + ' kg) ne va pas dans le sens de l\'objectif choisi : vérifie tes réglages.';
     else if (eta) etaTxt = 'Poids visé ' + ui.fmtNum(n.targetWeight) + ' kg : vers le ' + ui.fmtDate(eta.date) + ' (≈ ' + eta.weeks + ' semaines, d\'après ta ' + eta.src + '). Estimation : ça ralentit souvent en fin de parcours.';
     let adTxt = '';
     if (ad) {
       adTxt = 'Ta balance (28 derniers jours) : ' + (ad.trend > 0 ? '+' : '') + ui.fmtNum(ad.trend) + ' kg/semaine, prévu ' + (ad.expected > 0 ? '+' : '') + ui.fmtNum(ad.expected) + '. '
-        + (ad.ok ? 'C\'est dans les clous ✅' : ad.suggest ? 'Écart significatif : je propose d\'ajuster de ' + (ad.suggest > 0 ? '+' : '') + ad.suggest + ' kcal/jour.'
+        + (ad.ok ? 'C\'est dans les clous ' : ad.suggest ? 'Écart significatif : je propose d\'ajuster de ' + (ad.suggest > 0 ? '+' : '') + ad.suggest + ' kcal/jour.'
           + '<div style="margin-top:8px;"><button type="button" class="btn-primary" onclick="K.food.applyAdjust(' + ad.suggest + ')">Appliquer ' + (ad.suggest > 0 ? '+' : '') + ad.suggest + ' kcal</button></div>'
           : 'Écart, mais le dernier ajustement date de moins de 14 jours : attends encore un peu.');
     } else adTxt = 'Pèse-toi 3-4 fois par semaine (le matin, à jeun) pendant 2 semaines : l\'appli ajustera ensuite tes calories d\'après la tendance réelle.';
-    ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">🍽 Mon plan nutrition</div>'
+    ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mon plan nutrition</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="card-header" style="margin-bottom:8px;"><span class="tag tag-accent">' + esc(t.goal) + '</span><button type="button" class="btn-secondary" onclick="K.food.openGoals()">Modifier</button></div>'
       + '<div class="grid-4">' + box(t.kcal, 'kcal / jour') + box(t.protein + ' g', 'protéines') + box(t.carbs + ' g', 'glucides') + box(t.fat + ' g', 'lipides') + '</div>'
@@ -596,16 +596,16 @@ K.food = {
       + '<p>3. Objectif : ' + (t.delta ? (t.delta > 0 ? '+' : '') + t.delta + ' kcal/jour (1 kg de gras ≈ 7 700 kcal)' : 'pas d\'écart') + (t.adjust ? ', ajustement d\'après ta balance ' + (t.adjust > 0 ? '+' : '') + t.adjust + ' kcal' : '') + '.</p>'
       + '<p>4. Protéines : ' + esc(N.GOALS[t.goalKey].prot.toString().replace('.', ',')) + ' g/kg. Lipides : au moins 0,8 g/kg et 25 % des calories. Glucides : le reste (carburant de l\'entraînement).</p>'
       + '<p>Jours d\'entraînement : +150 kcal en glucides ; jours de repos un peu moins, même moyenne sur la semaine.</p>'
-      + t.notes.map((x) => '<p>⚠️ ' + esc(x) + '</p>').join('')
+      + t.notes.map((x) => '<p>' + esc(x) + '</p>').join('')
       + '<p>Estimation à ±10-15 % : c\'est la balance qui tranche. Ce n\'est pas un avis médical (grossesse, diabète, troubles alimentaires : voir un professionnel).</p></details>'
-      + '<div class="rationale-box"><strong>⚖️ Suivi</strong><br>' + adTxt + (etaTxt ? '<br><br>' + etaTxt : '') + '</div>'
+      + '<div class="rationale-box"><strong>Suivi</strong><br>' + adTxt + (etaTxt ? '<br><br>' + etaTxt : '') + '</div>'
       + '<div class="label-xs" style="margin-top:14px;">Journée type pour aujourd\'hui' + (tTrain.training ? ' (entraînement)' : ' (repos)') + ' · ' + dayTot.kcal + ' kcal · ' + dayTot.prot + ' g prot.</div>'
       + plan.map((m, i) => '<div class="card" style="padding:10px 12px;margin-bottom:8px;"><div class="card-header" style="margin-bottom:4px;"><b>' + esc(m.name) + '</b><span class="note mono" style="margin:0;">' + m.total.kcal + ' kcal · ' + m.total.prot + ' g prot.</span></div>'
         + m.items.map((it) => '<div class="note" style="margin:2px 0;">• ' + esc(it.name) + ' : <b>' + esc(it.text) + '</b></div>').join('')
         + '<button type="button" class="link-btn" style="margin-top:4px;" onclick="K.food.copyPlan(' + i + ')">✓ J\'ai mangé ça (noter dans mon journal)</button></div>').join('')
       + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.food.copyPlan()">✓ Noter toute la journée type</button>'
       + '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.food.openPlan(true)">↻ Autre proposition</button>'
-      + '<button type="button" class="btn-secondary" onclick="closeSheet();K.coach.open(K.food.coachQuestion(), true)">🤖 Menu par le coach</button></div>'
+      + '<button type="button" class="btn-secondary" onclick="closeSheet();K.coach.open(K.food.coachQuestion(), true)">Menu par le coach</button></div>'
       + '<p class="note">Aliments de base de la table Ciqual (ANSES), filtrés selon ton régime et ce que tu évites. Poids des aliments cuits, sauf flocons d\'avoine. Assaisonnement : herbes, épices, citron à volonté.</p>');
   },
   coachQuestion() {
@@ -636,7 +636,7 @@ K.food = {
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
       + '<div class="scan-box"><video id="scanVideo" playsinline muted></video><div class="scan-aim"></div></div>'
       + '<p id="scanMsg" class="note">Démarrage de la caméra…</p>'
-      + '<label class="btn-secondary" style="display:block;text-align:center;margin-top:8px;">📸 Prendre une photo du code à la place<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="K.food.scanPhoto(this)"></label>'
+      + '<label class="btn-secondary" style="display:block;text-align:center;margin-top:8px;">Prendre une photo du code à la place<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="K.food.scanPhoto(this)"></label>'
       + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;" onclick="K.food.openAdd()">← Retour</button>');
     K.ui.onSheetClose(() => this.stopCam());
     const msg = (t) => { const el = document.getElementById('scanMsg'); if (el) el.textContent = t; };

@@ -88,7 +88,7 @@ window.openSpotify = () => {
   if (!K.profiles.active()) window.openOnboarding(false);
 
   if (!K.SafeStorage.persistent) {
-    setTimeout(() => K.ui.toast('⚠️ Navigation privée : rien ne sera gardé après fermeture.', 6000), 600);
+    setTimeout(() => K.ui.toast('Navigation privée : rien ne sera gardé après fermeture.', 6000), 600);
   }
 
   // Demande au navigateur de ne pas effacer les données (pris en compte surtout si l'appli est installée).

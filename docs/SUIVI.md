@@ -1,5 +1,11 @@
 # Suivi
 
+## 03/12/2026 — v0.9.1 (aperçu des exercices)
+- Miniature photo sur chaque carte (programme, séance, bibliothèque, choix d'un remplaçant). Toucher = fiche avec photos animées + schéma des muscles.
+- Schéma du corps face/dos (`js/bodymap.js`) : principaux en orange, soutien en orange pâle. Aussi dans la fiche bibliothèque et « Muscles travaillés » de la séance du jour. Exercices sans photo (11) : vignette du schéma recadrée.
+- Emojis décoratifs retirés partout (forme du jour = pastille de couleur, Club = rang 1-2-3, favoris = ★, préférences = « Aimé / Éviter »). Gardés : réactions du Club.
+- Vérifié : 5 suites node OK, navigateur taille iPhone en sombre et clair.
+
 ## 03/12/2026
 - Fait : sauvegarde de l'original, audit (`AUDIT.md`), plan (`PLAN.md`), décisions (option B, club reporté, iPhone, Gemini, maintenance via Claude).
 - **Étapes 1-2 faites** (version 0.2, `app/`, copie `sauvegardes/app_2026-12-03_etape2`) :

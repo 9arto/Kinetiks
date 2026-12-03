@@ -10,8 +10,8 @@ K.ob = {
   STEPS: 7,
   DEFAULTS: { name: '', sex: 'M', age: '28', height: '178', weight: '80', bf: '', level: 'intermediaire', freq: '4', style: 'hypertrophie', equip: 'salle_complete',
     goal: 'auto', targetWeight: '', diet: 'omni', avoid: [], meals: 4, minutes: null, pains: [], health: false },
-  STYLE_ICON: { hypertrophie: '💪', powerbuilding: '🏋️', force: '🦍', heavyduty: '🔥', perte_gras: '⚡', calisthenie: '🤸', athletique: '🏃', longevite: '🧘' },
-  EQUIP_ICON: { salle_complete: '🏢', halteres_banc: '🏠', poids_corps: '🌳' },
+  STYLE_ICON: { hypertrophie: '', powerbuilding: '', force: '', heavyduty: '', perte_gras: '', calisthenie: '', athletique: '', longevite: '' },
+  EQUIP_ICON: { salle_complete: '', halteres_banc: '', poids_corps: '' },
   step: 1,
   v: null,
   canCancel: false,
@@ -69,7 +69,7 @@ K.ob = {
     const esc = K.ui.esc;
     const N = K.nutrition;
     const chip = (on, label, js) => '<button type="button" class="chip' + (on ? ' active' : '') + '" onclick="' + js + '">' + label + '</button>';
-    const opt = (on, icon, title, sub, js) => '<button type="button" class="ob-option' + (on ? ' active' : '') + '" onclick="' + js + '"><span class="ob-icon">' + icon + '</span><span><b>' + esc(title) + '</b>' + (sub ? '<br><span class="note" style="margin:0;">' + esc(sub) + '</span>' : '') + '</span></button>';
+    const opt = (on, icon, title, sub, js) => '<button type="button" class="ob-option' + (on ? ' active' : '') + '" onclick="' + js + '">' + (icon ? '<span class="ob-icon">' + icon + '</span>' : '') + '<span><b>' + esc(title) + '</b>' + (sub ? '<br><span class="note" style="margin:0;">' + esc(sub) + '</span>' : '') + '</span></button>';
     const field = (k, label, mode, ph) => '<div><label class="label-xs" for="ob_' + k + '">' + label + '</label><input id="ob_' + k + '" type="text" inputmode="' + mode + '" autocomplete="off" value="' + esc(v[k]) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (this.errors.some((e) => e.field === k) ? ' class="field-error"' : '') + '></div>';
     let title = '', sub = '', body = '';
     switch (this.step) {
@@ -99,8 +99,8 @@ K.ob = {
       case 4: {
         title = 'Où veux-tu aller ?';
         const auto = { hypertrophie: 'prise', powerbuilding: 'prise', heavyduty: 'prise', force: 'maintien', perte_gras: 'perte', calisthenie: 'recompo', athletique: 'maintien', longevite: 'maintien' }[v.style] || 'maintien';
-        body = opt(v.goal === 'auto', '🤖', 'Selon mon objectif sportif', N.GOALS[auto].label, 'K.ob.set(\'goal\',\'auto\')')
-          + Object.keys(N.GOALS).map((k) => opt(v.goal === k, { perte: '📉', recompo: '🔄', maintien: '⚖️', prise: '📈' }[k], N.GOALS[k].label, '', 'K.ob.set(\'goal\',\'' + k + '\')')).join('')
+        body = opt(v.goal === 'auto', '', 'Selon mon objectif sportif', N.GOALS[auto].label, 'K.ob.set(\'goal\',\'auto\')')
+          + Object.keys(N.GOALS).map((k) => opt(v.goal === k, { perte: '', recompo: '', maintien: '', prise: '' }[k], N.GOALS[k].label, '', 'K.ob.set(\'goal\',\'' + k + '\')')).join('')
           + '<div class="form-row" style="margin-top:10px;">' + field('targetWeight', 'Poids visé (kg, facultatif)', 'decimal', 'ex. 75') + '</div>'
           + '<p class="note">Rythme conseillé : perte ~0,5 kg/semaine, prise ~0,25 kg/semaine. Plus vite, on perd du muscle ou on prend surtout du gras.</p>';
         break;
@@ -139,7 +139,7 @@ K.ob = {
       + body + '</div>'
       + '<div class="btn-row ob-nav">' + (this.step > 1 ? '<button type="button" class="btn-secondary" onclick="K.ob.back()">← Retour</button>' : '')
       + '<button type="button" class="btn-primary" onclick="K.ob.next()">' + (this.step === this.STEPS ? 'Créer mon profil ✓' : 'Continuer →') + '</button></div>'
-      + (this.step === 1 ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:14px;" onclick="startQuickDemo()">⚡ Essayer avec un profil démo</button>'
+      + (this.step === 1 ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:14px;" onclick="startQuickDemo()">Essayer avec un profil démo</button>'
         + '<div style="text-align:center;margin-top:8px;"><label class="btn-ghost" style="display:inline-block;cursor:pointer;">Importer une sauvegarde JSON'
         + '<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label></div>' : '')
       + (this.canCancel ? '<div style="text-align:center;margin-top:12px;"><button type="button" class="btn-ghost" onclick="closeOnboarding()">Annuler</button></div>' : '');

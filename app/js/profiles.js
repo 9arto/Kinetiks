@@ -80,6 +80,8 @@ K.profiles = {
       createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
       weightLog,
       program: raw.program && typeof raw.program === 'object' ? raw.program : null,
+      dayNames: raw.dayNames && typeof raw.dayNames === 'object' ? Object.fromEntries(Object.entries(raw.dayNames)
+        .filter(([k, v]) => /^[\w-]{1,20}$/.test(k) && typeof v === 'string' && v.trim()).slice(0, 20).map(([k, v]) => [k, v.trim().slice(0, 30)])) : {},
       // Séances terminées (vérifiées une par une) et séance en cours éventuelle.
       sessions: Array.isArray(raw.sessions)
         ? raw.sessions.map((s) => K.sessions.normalize(s, false)).filter(Boolean)
@@ -122,6 +124,7 @@ K.profiles = {
           m.prop && typeof m.prop === 'object' ? { prop: m.prop, propState: ['pending', 'applied', 'refused', 'undone'].includes(m.propState) ? m.propState : 'pending' } : {})) : []
     };
     this._sortLog(p);
+    if (K.program && K.program.migrateNames) K.program.migrateNames(p); // noms de séance v0.13.7
     return p;
   },
 

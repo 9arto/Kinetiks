@@ -25,27 +25,30 @@ K.ENGINE_VERSION = 1;
 /* ---------- Modèles de séances : liste d'emplacements {mouvement, rôle, variante}
    Rôles : M = principal, S = secondaire, A = accessoire, power = explosif. */
 const DAY_TEMPLATES = {
-  full_a: { name: 'Full body A', focus: 'Squat, poussée horizontale, tirage', slots: [
+  full_a: { name: 'Cuisses & pecs', focus: 'Squat, poussée horizontale, tirage', slots: [
     ['squat', 'M', 0], ['h_push', 'M', 0], ['h_pull', 'S', 0], ['hinge', 'S', 1], ['lat_delt', 'A', 0], ['core', 'A', 0]] },
-  full_b: { name: 'Full body B', focus: 'Charnière, tirage vertical, poussée', slots: [
+  full_b: { name: 'Fessiers & dos', focus: 'Charnière, tirage vertical, poussée', slots: [
     ['hinge', 'M', 0], ['v_pull', 'M', 0], ['h_push', 'S', 1], ['lunge', 'S', 0], ['biceps', 'A', 0], ['triceps', 'A', 0]] },
-  full_c: { name: 'Full body C', focus: 'Jambes, tirage, épaules', slots: [
+  full_c: { name: 'Jambes & épaules', focus: 'Jambes, tirage, épaules', slots: [
     ['squat', 'M', 1], ['h_pull', 'M', 1], ['v_push', 'S', 0], ['knee_flexion', 'A', 0], ['rear_delt', 'A', 0], ['core', 'A', 1]] },
-  upper_a: { name: 'Haut du corps A', focus: 'Pecs, dos, épaules, bras', slots: [
+  upper_a: { name: 'Pecs & dos', focus: 'Pecs, dos, épaules, bras', slots: [
     ['h_push', 'M', 0], ['h_pull', 'M', 0], ['v_push', 'S', 0], ['v_pull', 'S', 0], ['lat_delt', 'A', 0], ['biceps', 'A', 0], ['triceps', 'A', 0]] },
-  upper_b: { name: 'Haut du corps B', focus: 'Dos, pecs inclinés, épaules, bras', slots: [
+  upper_b: { name: 'Dos & épaules', focus: 'Dos, pecs inclinés, épaules, bras', slots: [
     ['v_pull', 'M', 0], ['h_push', 'S', 1], ['h_pull', 'S', 1], ['chest_iso', 'A', 0], ['lat_delt', 'A', 1], ['rear_delt', 'A', 0], ['triceps', 'A', 1], ['biceps', 'A', 1]] },
-  lower_a: { name: 'Bas du corps A', focus: 'Quadriceps dominant', slots: [
+  lower_a: { name: 'Quadriceps', focus: 'Quadriceps dominant', slots: [
     ['squat', 'M', 0], ['hinge', 'S', 1], ['knee_ext', 'A', 0], ['knee_flexion', 'A', 0], ['calves', 'A', 0], ['core', 'A', 0]] },
-  lower_b: { name: 'Bas du corps B', focus: 'Ischios et fessiers dominant', slots: [
+  lower_b: { name: 'Fessiers & ischios', focus: 'Ischios et fessiers dominant', slots: [
     ['hinge', 'M', 0], ['squat', 'S', 1], ['lunge', 'S', 0], ['knee_flexion', 'A', 1], ['hip_iso', 'A', 0], ['calves', 'A', 1], ['core', 'A', 1]] },
-  push: { name: 'Poussée', focus: 'Pecs, épaules, triceps', slots: [
+  push: { name: 'Pecs & épaules', focus: 'Pecs, épaules, triceps', slots: [
     ['h_push', 'M', 0], ['v_push', 'S', 0], ['h_push', 'S', 1], ['chest_iso', 'A', 0], ['lat_delt', 'A', 0], ['triceps', 'A', 0]] },
-  pull: { name: 'Tirage', focus: 'Dos, arrière d\'épaule, biceps', slots: [
+  pull: { name: 'Dos & biceps', focus: 'Dos, arrière d\'épaule, biceps', slots: [
     ['v_pull', 'M', 0], ['h_pull', 'S', 0], ['h_pull', 'S', 1], ['rear_delt', 'A', 0], ['biceps', 'A', 0], ['biceps', 'A', 1]] },
-  legs: { name: 'Jambes', focus: 'Quadriceps, ischios, fessiers, mollets', slots: [
+  legs: { name: 'Jambes complètes', focus: 'Quadriceps, ischios, fessiers, mollets', slots: [
     ['squat', 'M', 0], ['hinge', 'S', 1], ['lunge', 'S', 0], ['knee_flexion', 'A', 0], ['calves', 'A', 0], ['core', 'A', 0]] }
 };
+
+/* Anciens noms (avant v0.13.7) → modèle : pour renommer les programmes déjà créés. */
+const OLD_NAMES = {"Full body A": "full_a", "Full body B": "full_b", "Full body C": "full_c", "Haut du corps A": "upper_a", "Haut du corps B": "upper_b", "Bas du corps A": "lower_a", "Bas du corps B": "lower_b", "Poussée": "push", "Tirage": "pull", "Jambes": "legs"};
 
 /* Organisation de la semaine selon la fréquence. */
 const SPLITS = {
@@ -316,7 +319,8 @@ K.program = {
         id: 'd' + dayIdx,
         template: templateId,
         adapted: adapted || undefined,
-        name: tpl.name + (repeat ? ' (bis)' : ''),
+        name: (p.dayNames && p.dayNames[templateId + (repeat ? '2' : '')]) || tpl.name + (repeat ? ' (bis)' : ''),
+        nameKey: templateId + (repeat ? '2' : ''),
         focus: tpl.focus,
         weekday: DAY_PLACEMENT[p.freq][dayIdx],
         exercises
@@ -330,6 +334,53 @@ K.program = {
       why: split.why,
       days
     };
+  },
+
+  /* Noms de séance : renomme les anciens noms (« Haut du corps B »…) et applique
+     les noms choisis par l'utilisateur. Ne touche pas un nom personnalisé. */
+  migrateNames(p) {
+    const names = p.dayNames || {};
+    const fix = (name) => {
+      const m = /^(.*?)( \(bis\))?$/.exec(name || '');
+      const tpl = OLD_NAMES[m[1]];
+      return tpl ? DAY_TEMPLATES[tpl].name + (m[2] || '') : null;
+    };
+    // Programmes anciens sans « template » : on le retrouve d'après le nom (ancien ou nouveau).
+    const tplOf = (name) => {
+      const base = String(name || '').replace(/ \(bis\)$/, '');
+      return OLD_NAMES[base] || Object.keys(DAY_TEMPLATES).find((k) => DAY_TEMPLATES[k].name === base) || null;
+    };
+    if (p.program && Array.isArray(p.program.days)) {
+      p.program.days.forEach((d) => {
+        if (!d.template) { const t = tplOf(d.name); if (t) d.template = t; }
+        if (!d.nameKey && d.template) d.nameKey = d.template + (/ \(bis\)$/.test(d.name || '') ? '2' : '');
+        if (d.nameKey && names[d.nameKey]) d.name = names[d.nameKey];
+        else { const n = fix(d.name); if (n) d.name = n; }
+        if (d.template && DAY_TEMPLATES[d.template]) d.focus = DAY_TEMPLATES[d.template].focus;
+      });
+    }
+    (p.sessions || []).forEach((s) => { const n = fix(s.dayName); if (n) s.dayName = n; });
+    if (p.activeSession) { const n = fix(p.activeSession.dayName); if (n) p.activeSession.dayName = n; }
+  },
+
+  /* Renomme une séance du programme (gardé même si le programme est régénéré). */
+  rename(p, dayIndex, name) {
+    const d = p.program && p.program.days[dayIndex];
+    if (!d) return false;
+    const key = d.nameKey || d.id;
+    name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    p.dayNames = Object.assign({}, p.dayNames);
+    if (name) p.dayNames[key] = name; else delete p.dayNames[key];
+    d.name = name || (d.template && DAY_TEMPLATES[d.template] ? DAY_TEMPLATES[d.template].name + (/2$/.test(key) ? ' (bis)' : '') : 'Séance');
+    return true;
+  },
+
+  /* Deux lettres pour la pastille d'un jour : « Pecs & dos » → « PD ». */
+  abbr(name) {
+    const w = String(name || '').split(/[\s&,·/+-]+/).filter((x) => x && !/^(et|du|de|des|la|le|les|\(bis\))$/i.test(x));
+    if (!w.length) return '';
+    if (w.length > 1) return (w[0].charAt(0) + w[1].charAt(0)).toUpperCase();
+    return w[0].charAt(0).toUpperCase() + w[0].charAt(1).toLowerCase();
   },
 
   /* Remplaçants possibles pour un exercice d'une séance. */

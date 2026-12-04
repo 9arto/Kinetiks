@@ -166,14 +166,14 @@ K.tabs.today = {
     const lvl = this.adaptLevel(p);
     const cyc = K.cycle.current(p);
     const wish = K.tweaks.activeWish(p);
-    const tag = day.edited ? 'Modifiée' : cyc ? cyc.label : K.deload.active(p) ? 'Allégée' : wish ? K.tweaks.wish(wish).label : '';
+    const tag = day.edited ? (day.editedBy === 'coach' ? '' : 'Modifiée') : cyc ? cyc.label : K.deload.active(p) ? 'Allégée' : wish ? K.tweaks.wish(wish).label : '';
     const pills = String(day.focus || '').split(/\s*[,·+]\s*/).filter(Boolean).slice(0, 4).map((x) => '<span class="pill">' + esc(x.replace(/^./, (c) => c.toUpperCase())) + '</span>').join('');
     const opts = JSON.stringify({ minutes: m || 0, adapt: lvl || '' }).replace(/"/g, '&quot;');
     return '<div class="hero">' + this.figure(pv.items.map((it) => it.exId))
       + '<div class="hero-kicker"><span>Séance du jour</span>' + demo + '</div>'
       + '<div class="hero-title">' + esc(day.name) + '</div>'
       + '<div class="hero-meta"><b class="num">~' + pv.est + ' min</b>, ' + pv.items.length + ' exercices' + (pv.fit ? ' <span class="note">(au lieu de ~' + pv.full + ')</span>' : '') + '</div>'
-      + '<div class="hero-muscles">' + (tag ? '<span class="pill pill-on">' + esc(tag) + '</span>' : '') + pills + '</div>'
+      + '<div class="hero-muscles">' + (day.editedBy === 'coach' ? '<span class="pill pill-ai">' + K.icon('sparkles') + 'Coach IA</span>' : '') + (tag ? '<span class="pill pill-on">' + esc(tag) + '</span>' : '') + pills + '</div>'
       + (lvl ? '<p class="hero-note">' + K.icon('battery-medium') + (lvl === 'easy' ? 'Forme basse : version allégée (moitié des séries).' : 'Forme moyenne : version adaptée (1 rép. de plus en réserve).') + '</p>' : '')
       + '<div class="hero-actions"><button type="button" class="btn-go" onclick="K.tabs.seance.start(' + di + ', JSON.parse(this.dataset.o))" data-o="' + opts + '">' + K.icon('play') + 'Démarrer</button>'
       + '<button type="button" class="btn-soft" onclick="K.tabs.today.openAdjust()">' + K.icon('sliders-horizontal') + 'Ajuster</button></div></div>';
@@ -304,8 +304,8 @@ K.tabs.today = {
       const plan = prog.days.find((d) => d.weekday === i && d.exercises.length);
       const done = doneDays.has(date);
       const cls = done ? 'done' : plan ? (i < wd ? 'missed' : 'planned') : 'off';
-      return '<div class="wd ' + cls + (i === wd ? ' today' : '') + '" title="' + esc(plan ? plan.name : 'Repos') + '">' + K.program.WEEKDAYS[i].slice(0, 1)
-        + '<i>' + (done ? K.icon('check') : plan ? esc(plan.name.replace(/^(\S)\S*\s*(?:du\s+corps\s+|body\s+)?/i, '$1').slice(0, 2)) : '') + '</i></div>';
+      return '<div class="wd ' + cls + (i === wd ? ' today' : '') + (plan && plan.editedBy === 'coach' && !done ? ' ai' : '') + '" title="' + esc(plan ? plan.name + (plan.editedBy === 'coach' ? ' (modifiée par le coach IA)' : '') : 'Repos') + '">' + K.program.WEEKDAYS[i].slice(0, 1)
+        + '<i>' + (done ? K.icon('check') : plan ? esc(K.program.abbr(plan.name)) : '') + '</i></div>';
     }).join('');
     const nDone = p.sessions.filter((s) => s.date >= monday).length;
     const nPlan = prog.days.filter((d) => d.exercises.length).length;

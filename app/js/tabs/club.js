@@ -409,7 +409,9 @@ K.tabs.club = {
     const linked = K.club.linkedProfile();
     const last = K.db.data.lastCloudBackupAt;
     const sw = (on, fn) => '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" onclick="' + fn + '"><span></span></button>';
-    return '<div class="card"><div class="label-xs">Réglages du Club</div>'
+    // Replié par défaut ; reste ouvert si on l'a ouvert (le fil se redessine souvent).
+    return '<details class="card club-settings"' + (this._setOpen ? ' open' : '') + ' ontoggle="K.tabs.club._setOpen=this.open">'
+      + '<summary><span>' + K.icon('sliders-horizontal') + 'Mes réglages du Club</span>' + K.icon('chevron-right', 'fold-chev') + '</summary>'
       + '<div class="list-row"><span>Mon pseudo</span><span>' + esc((K.club.me && K.club.me.pseudo) || '—')
       +   ' <button type="button" class="link-btn" style="padding:0 0 0 6px;" onclick="K.tabs.club.rename()">changer</button></span></div>'
       + '<div class="list-row"><span>Partager mes séances dans le fil</span>' + sw(s.share, 'K.tabs.club.toggle(\'share\')') + '</div>'
@@ -426,7 +428,7 @@ K.tabs.club = {
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.another()">' + K.icon('plus') + 'Autre club</button>'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.leave()">Quitter ce club</button>'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.signOut()">Déconnexion</button>'
-      + '</div></div>';
+      + '</div></details>';
   },
 
   async rename() {

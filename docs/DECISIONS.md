@@ -54,3 +54,6 @@
 - **04/12/2026 — Style retenu : Fonte (sombre)**, choix de Jérémy. Le mode clair automatique existant est gardé (aucune fonction retirée), recoloré avec les teintes « Craie » des maquettes.
 - **04/12/2026 — v0.13, choix faits pendant la réalisation** : Nutrition devient un onglet à part (le journal quitte Aujourd'hui, qui ne garde que l'anneau protéines). L'ancienne liste de séries reste disponible (« Vue liste ») en secours. La forme moyenne/basse lance d'office la version adaptée ; « Séance normale » se choisit dans Ajuster. Le cycle et la semaine allégée en cours s'affichent dans Ajuster (étiquette sur la carte séance), plus en bandeau.
 - **05/12/2026 — Dessins : pose du milieu retirée** (demande de Jérémy) : trait plus épais que les poses 1 et 3. Animation début ↔ fin.
+
+## 05/12/2026 — Noms de séance par muscles
+Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») au lieu de « Haut du corps B », avec possibilité de renommer. Raison : plus parlant dans la semaine ; les noms à thème étaient plus fun mais moins clairs, le nom + exercice phare trop long sur téléphone.

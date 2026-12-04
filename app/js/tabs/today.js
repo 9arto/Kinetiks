@@ -49,8 +49,10 @@ K.tabs.today = {
   preview(p, day, minutes) {
     const items = day.exercises.map((it) => ({ exId: it.exId, name: K.sessions.info(it).name, role: it.role, unit: it.unit, sets: it.sets, min: it.min, max: it.max, rest: it.rest, rir: it.rir, log: [] }));
     const s = { items };
-    if (minutes) K.sessions.fit(s, minutes);
-    return { full: K.program.duration(day), est: s.fit ? s.fit.after : K.program.duration(day), fit: s.fit || null, items: s.items };
+    const ss = K.program.prefs(p).supersets;
+    if (minutes) K.sessions.fit(s, minutes, ss === 'non', K.learn ? K.learn.pace(p) : 1);
+    if (ss === 'oui') K.sessions.pairSupersets(s);
+    return { full: K.program.duration(day), est: s.fit ? s.fit.after : ss === 'oui' ? K.program.duration(s) : K.program.duration(day), fit: s.fit || null, items: s.items };
   },
 
   render(p) {
@@ -93,6 +95,7 @@ K.tabs.today = {
           [['Activer cette semaine', 'K.deload.start(K.profiles.active());K.app.render()', 1], ['Pas maintenant', 'K.deload.dismiss(K.profiles.active());K.app.render()']], true);
       }
     }
+    if (K.learn) K.learn.suggestions(p).forEach((sg) => add(sg.key, sg.ico, sg.title, sg.text, sg.actions, true));
     add('tip', 'lightbulb', 'Conseil du jour', esc(this.tip(p)), [['Demander au coach IA', 'K.coach.open()', 1]]);
     return list;
   },

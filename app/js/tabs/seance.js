@@ -498,9 +498,19 @@ K.tabs.seance = {
         ? '<div class="card"><div class="label-xs" style="color:var(--green);">Nouveaux records (1RM estimé)</div>'
           + prs.map((r) => '<div class="list-row"><span>' + K.ui.esc(r.name) + '</span><span class="mono"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b> <span class="note">(' + K.ui.fmtNum(r.prev) + ')</span></span></div>').join('') + '</div>'
         : '<p class="note" style="text-align:center;">La prochaine séance proposera les charges à partir de celle-ci.</p>')
+      + '<div class="label-xs" style="text-align:center;margin-top:4px;">Cette séance était…</div>'
+      + '<div class="segmented seg-3 rate-row" role="group" aria-label="Difficulté de la séance">' + K.learn.RATINGS.map(([v, l]) => '<button type="button" class="' + (s.rating === v ? 'active' : '') + '" aria-pressed="' + (s.rating === v) + '" onclick="K.tabs.seance.rate(\'' + s.id + '\',\'' + v + '\')">' + l + '</button>').join('') + '</div>'
+      + '<p class="note" style="text-align:center;margin:4px 0 12px;">Après 3 séances dures ou faciles de suite, je te propose d\'ajuster.</p>'
       + (K.gemini.enabled() ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.coach.open(K.coach.QUICK[0][1], true)">Analyser avec le coach IA</button>' : '')
       + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.story.share(\'' + s.id + '\')">' + K.icon('share') + 'Partager l\'image (story)</button>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet()">Fermer</button>');
+  },
+  rate(id, v) {
+    const p = K.profiles.active();
+    if (!K.learn.rate(p, id, v)) return;
+    K.ui.haptic();
+    const s = p.sessions.find((x) => x.id === id);
+    document.querySelectorAll('.rate-row button').forEach((b, i) => { const on = s.rating === K.learn.RATINGS[i][0]; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
   },
 
   openDetail(id) {

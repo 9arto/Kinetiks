@@ -9,7 +9,7 @@ window.K = window.K || {};
 K.ob = {
   STEPS: 7,
   DEFAULTS: { name: '', sex: 'M', age: '28', height: '178', weight: '80', bf: '', level: 'intermediaire', freq: '4', style: 'hypertrophie', equip: 'salle_complete',
-    goal: 'auto', targetWeight: '', diet: 'omni', avoid: [], meals: 4, minutes: null, pains: [], health: false },
+    goal: 'auto', targetWeight: '', diet: 'omni', avoid: [], meals: 4, minutes: null, pains: [], health: false, days: [0, 1, 3, 4] },
   STYLE_ICON: { hypertrophie: 'biceps-flexed', powerbuilding: 'dumbbell', force: 'weight', heavyduty: 'flame', perte_gras: 'zap', calisthenie: 'person-standing', athletique: 'footprints', longevite: 'leaf' },
   EQUIP_ICON: { salle_complete: 'building-2', halteres_banc: 'house', poids_corps: 'trees' },
   step: 1,
@@ -25,6 +25,16 @@ K.ob = {
   set(k, val) {
     this.collect();
     this.v[k] = val;
+    K.ui.haptic();
+    this.render();
+  },
+  /* Mes jours : le nombre de jours choisis donne le nombre de séances (2 à 6). */
+  toggleDay(i) {
+    this.collect();
+    const l = this.v.days;
+    if (!l.includes(i) && l.length >= 6) { K.ui.toast('6 jours au maximum : garde au moins un jour de repos.'); return; }
+    this.v.days = (l.includes(i) ? l.filter((x) => x !== i) : l.concat(i)).sort((a, b) => a - b);
+    if (this.v.days.length >= 2) this.v.freq = String(this.v.days.length);
     K.ui.haptic();
     this.render();
   },
@@ -46,6 +56,7 @@ K.ob = {
       const n = K.profiles._num(v.targetWeight);
       if (!isFinite(n) || n < 35 || n > 250) errs.push({ field: 'targetWeight', msg: 'Poids visé : entre 35 et 250 kg, ou laisse vide.' });
     }
+    if (this.step === 6 && v.days.length < 2) errs.push({ field: 'days', msg: 'Choisis au moins 2 jours d\'entraînement.' });
     return errs;
   },
   next() {
@@ -118,7 +129,8 @@ K.ob = {
           const [t, s] = K.OPTIONS.equip[k].split(' (');
           return opt(v.equip === k, this.EQUIP_ICON[k], t, s ? s.replace(/\)$/, '') : '', 'K.ob.set(\'equip\',\'' + k + '\')');
         }).join('')
-          + '<div class="label-xs" style="margin-top:12px;">Séances par semaine</div><div class="chip-row">' + [2, 3, 4, 5, 6].map((n) => chip(String(v.freq) === String(n), n + ' jours', 'K.ob.set(\'freq\',\'' + n + '\')')).join('') + '</div>'
+          + '<div class="label-xs" style="margin-top:12px;">Mes jours d\'entraînement</div><div class="chip-row day-row">' + K.program.WEEKDAYS.map((w, i) => chip(v.days.includes(i), w.charAt(0) + w.slice(1).toLowerCase(), 'K.ob.toggleDay(' + i + ')')).join('') + '</div>'
+          + '<p class="note" style="margin:0;">' + (v.days.length >= 2 ? v.days.length + ' séances par semaine. Modifiable ensuite dans Mes préférences.' : 'Choisis au moins 2 jours.') + '</p>'
           + '<div class="label-xs" style="margin-top:10px;">Temps par séance</div><div class="chip-row">' + [null].concat(K.program.MINUTES).map((m) => chip(v.minutes === m, m ? m + ' min' : 'Pas de limite', 'K.ob.set(\'minutes\',' + (m || null) + ')')).join('') + '</div>'
           + '<p class="note">Si une séance dépasse ton temps, elle est compressée : exercices principaux gardés, les autres enchaînés en supersets.</p>';
         break;
@@ -153,7 +165,7 @@ K.ob = {
     if (!res.ok) { this.errors = res.errors; this.step = res.errors.some((e) => e.field === 'name') ? 1 : 3; this.render(true); return; }
     const p = K.profiles.create(res.values);
     p.nutri = K.nutrition.normalize({ set: true, goal: v.goal, targetWeight: v.targetWeight, diet: v.diet, avoid: v.avoid, meals: v.meals });
-    p.prefs = K.program.normalizePrefs({ minutes: v.minutes, pains: v.pains, done: true });
+    p.prefs = K.program.normalizePrefs({ minutes: v.minutes, pains: v.pains, days: v.days, done: true });
     p.program = K.program.generate(p);
     K.db.save();
     window.closeOnboarding(true);

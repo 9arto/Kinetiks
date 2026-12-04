@@ -25,6 +25,7 @@ K.app = {
     const av = document.getElementById('avatarBtn');
     av.textContent = p ? p.name.charAt(0).toUpperCase() : 'K';
     av.classList.toggle('on', t === 'profil');
+    av.setAttribute('aria-label', t === 'profil' ? 'Fermer mon profil' : 'Mon profil et réglages');
   },
   render() {
     const p = K.profiles.active();
@@ -59,6 +60,17 @@ K.app = {
   selectDay(i) {
     K.state.selectedDay = i;
     this.render();
+  }
+};
+
+/* Rond du profil : ouvre le profil ; un 2e appui le ferme et revient à l'onglet d'avant. */
+window.toggleProfile = () => {
+  if (K.state.tab === 'profil') {
+    const back = K.app._beforeProfile;
+    switchTab(back && back !== 'profil' && K.tabs[back] ? back : 'today');
+  } else {
+    K.app._beforeProfile = K.state.tab;
+    switchTab('profil');
   }
 };
 

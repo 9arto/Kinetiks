@@ -1,5 +1,31 @@
 # Suivi
 
+## 04/12/2026 — v0.15.1 : l'appli apprend des séances, lot B (local, avec v0.15.0 et v0.14.7)
+- Nouveau module `app/js/engine/learn.js` (`K.learn`). Tout est **proposé** dans Aujourd'hui (bouton d'action, « Non », flèche « suivant »), rien n'est appliqué seul.
+- **Note de fin de séance** (Facile / Correcte / Dure, dans « Séance enregistrée », `s.rating`) : 3 « dure » de suite → 1 série de moins sur secondaires et accessoires **cette semaine** (retouches de semaine `dayEdits`, programme de fond intact) ; 3 « facile » → 1 série de plus sur les accessoires.
+- **Stagnation par exercice** (1RM estimé qui ne monte plus sur 3 séances, hors séances allégées/adaptées ; pas affiché si semaine allégée ou cycle) → autre fourchette (8-12 → 5-8 ou l'inverse) ou variante.
+- **Exercices sautés ou remplacés** (`s.skipped`, noté à la fin de séance ; pas pendant une envie de la semaine, ni pour les exercices retirés pour tenir dans le temps) : 3 fois sur les 5 dernières séances du même jour → remplacer pour de bon (par celui choisi dans « Modifier cette séance » s'il y en a un, `p.learn.swaps`) ou retirer.
+- **Séances trop longues** (`s.planned` vs durée réelle, 4 de suite à +15 % et +10 min, séances > 4 h ignorées) → temps par séance réglé + rythme réel (`p.learn.pace`) utilisé pour compresser.
+- Données : anciennes séances relues à l'identique (aucun champ ajouté) ; rien n'est proposé à partir de l'historique d'avant (il manque les nouvelles infos), sauf la stagnation qui utilise les charges déjà notées. 720 profils : programme toujours identique à l'ancien moteur.
+- Tests : `tests/learn_test.js` ajouté (9 suites OK, ajoutée à la publication). Navigateur : séance faite → durée prévue et exercice non fait notés, note « Dure » enregistrée, carte « 3 séances dures » → semaine allégée (24 séries en moins, principaux intacts).
+- Audit 4 passes : 0 problème hors exception connue. Corrigé : étiquette verte « Charge en hausse » en clair (4,3 → 6,5). Audit : fenêtre « fin de séance » ajoutée. Profil Démo du navigateur remis comme avant le test.
+- **Non testé** : sur iPhone ; propositions « stagnation », « sautés », « trop longues » vues seulement en tests automatiques (pas assez d'historique dans la démo).
+
+## 04/12/2026 — v0.15.0 : programme sur mesure, lot A (local, avec v0.14.7)
+- **Mes jours** (préférences + accueil écran 6) : 2 à 6 jours de la semaine ; leur nombre donne les séances/semaine. Les séances de jambes sont espacées au maximum (`placeDays`).
+- **Type de programme** : auto, corps entier (2-4 j), haut/bas (2, 4, 6 j), poussée/tirage/jambes (3 ou 6 j). Choix impossible grisé, raison écrite (`splitOptions`).
+- **Muscles prioritaires** (2 max) : +1 série sur leurs secondaires/accessoires, placés juste après les principaux, accessoire ajouté si < 2 jours/semaine ou < +30 % de séries (2 max par muscle).
+- **Style** : supersets (si je manque de temps / toujours / jamais, appliqué à la séance), repos courts −25 % / longs +25 %, matériel préféré (bonus de choix).
+- Profil : changer « séances/semaine » retire les jours fixes (message pour les rechoisir).
+- Données : nouveaux réglages à « auto » par défaut. **720 profils comparés ancien/nouveau moteur : 0 différence** de programme ni de signature → aucun programme existant ne bouge, pas de carte « profil a changé » sans raison.
+- Tests : `tests/v015_test.js` (120 combinaisons jours × type × matériel × niveau, priorités, repos, matériel, supersets), ajouté à la publication automatique. 8 suites OK.
+- Audit 4 passes (sombre/clair, 390×844 et 375×667) : 0 problème hors exception connue. Corrigé au passage : texte gris d'une option choisie de l'accueil en clair (4,2 → OK), pastilles de séries 38 → 44 px sur petit écran (séance toujours sans défilement). Outil d'audit : attente 800 ms (mesures faussées pendant l'animation), zone `::after` des étiquettes à case, écran 6 de l'accueil ajouté.
+- **Non testé** : sur iPhone (appli installée) ; création complète d'un profil par l'accueil (testé : écran 6 et enregistrement des préférences).
+
+## 04/12/2026 — v0.14.7 : le rond du profil ouvre et ferme le profil (local)
+- 2e appui sur le rond en haut à droite : referme le profil et revient à l'onglet d'avant (Aujourd'hui par défaut). Libellé lu par VoiceOver : « Fermer mon profil » quand il est ouvert.
+- Testé : 7 suites node OK ; navigateur 390×844, vrais appuis (Progrès → profil → Progrès), depuis Nutrition, depuis Club, sans onglet mémorisé. Rien de modifié dans les données.
+
 ## 04/12/2026 — v0.14.6 : audit contraste et tailles de boutons (en ligne)
 - Audit automatique (`app/_apercu/audit.js`, non publié) sur 6 onglets, la séance en cours, le repos et 23 fenêtres, en sombre et en clair (390×844 et 375×667).
 - Avant : mode clair, ~70 textes sous 4,5:1 (gris des notes à 3,3:1) ; sombre, 4 ; ~200 zones à toucher sous 44 px ; 4 textes en 10 px.

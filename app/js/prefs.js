@@ -30,8 +30,31 @@ K.prefs = {
         + '<button type="button" class="chip' + (st === 'like' ? ' active' : '') + '" aria-label="J\'aime" onclick="K.prefs.mark(\'' + id + '\',\'like\')">Aimé</button>'
         + '<button type="button" class="chip' + (st === 'avoid' ? ' active' : '') + '" aria-label="À éviter" onclick="K.prefs.mark(\'' + id + '\',\'avoid\')">Éviter</button></span></div>';
     }).join('');
+    // v0.15 : jours, type de programme, muscles prioritaires, style.
+    const W = K.program.WEEKDAYS;
+    const n = d.days.length || p.freq;
+    const opts = K.program.splitOptions(n);
+    const cur = opts.find((o) => o.id === d.split) || opts[0];
+    const seg = (key, list) => '<div class="chip-row">' + list.map(([v, l]) => chip(d[key] === v, l, 'K.prefs.set(\'' + key + '\',\'' + v + '\')')).join('') + '</div>';
+    const prog = '<div class="label-xs">Mes jours d\'entraînement</div><div class="chip-row day-row">'
+      + W.map((w, i) => '<button type="button" class="chip day-chip' + (d.days.includes(i) ? ' active' : '') + '" aria-pressed="' + d.days.includes(i) + '" onclick="K.prefs.toggleDay(' + i + ')">' + w.charAt(0) + w.slice(1).toLowerCase() + '</button>').join('') + '</div>'
+      + '<p class="note" style="margin:0 0 12px;">' + (d.days.length === 1 ? 'Choisis au moins 2 jours.'
+        : d.days.length ? d.days.length + ' séances par semaine, aux jours choisis. Les séances de jambes sont espacées au maximum.'
+        : 'Aucun jour fixe : ' + p.freq + ' séances par semaine aux jours conseillés.') + '</p>'
+      + '<div class="label-xs">Type de programme</div><div class="chip-row">'
+      + opts.map((o) => '<button type="button" class="chip' + (cur.id === o.id ? ' active' : '') + '"' + (o.ok ? ' onclick="K.prefs.set(\'split\',\'' + o.id + '\')"' : ' disabled aria-disabled="true"') + '>' + esc(o.label) + '</button>').join('') + '</div>'
+      + '<p class="note" style="margin:0 0 4px;">' + esc(cur.why) + '</p>'
+      + (opts.some((o) => !o.ok) ? '<p class="note" style="margin:0 0 12px;">Pas possible avec ' + n + ' jours :<br>' + opts.filter((o) => !o.ok).map((o) => esc(o.why)).join('<br>') + '</p>' : '<div style="height:8px;"></div>')
+      + '<div class="label-xs">Muscles prioritaires (2 au maximum)</div><div class="chip-row">'
+      + Object.keys(K.MUSCLES).map((m) => chip(d.priority.includes(m), esc(K.MUSCLES[m]), 'K.prefs.togglePriority(\'' + m + '\')')).join('') + '</div>'
+      + '<p class="note" style="margin:0 0 12px;">' + (d.priority.length ? 'Une série de plus sur leurs exercices, placés tôt dans la séance, et au moins 2 jours par semaine.' : 'Aucun : volume équilibré entre les muscles.') + '</p>'
+      + '<div class="label-xs">Supersets (2 exercices enchaînés)</div>' + seg('supersets', [['auto', 'Si je manque de temps'], ['oui', 'Toujours'], ['non', 'Jamais']])
+      + '<div class="label-xs" style="margin-top:10px;">Temps de repos</div>' + seg('rest', [['court', 'Courts'], ['normal', 'Normaux'], ['long', 'Longs']])
+      + '<div class="label-xs" style="margin-top:10px;">Matériel préféré</div>' + seg('tools', [['auto', 'Selon l\'objectif'], ['libre', 'Poids libres'], ['machines', 'Machines']])
+      + '<p class="note" style="margin:0 0 12px;">Repos courts : −25 %, longs : +25 %. Le matériel préféré est proposé en priorité quand c\'est possible.</p>';
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mes préférences</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + prog
       + '<div class="label-xs">Temps habituel par séance</div><div class="chip-row">'
       + [null].concat(K.program.MINUTES).map((m) => chip(d.minutes === m, m ? m + ' min' : 'Pas de limite', 'K.prefs.set(\'minutes\',' + (m || 0) + ')')).join('') + '</div>'
       + '<p class="note" style="margin:0 0 12px;">Si une séance dure plus longtemps, elle est compressée : principaux gardés, secondaires en supersets. Modifiable chaque jour.</p>'
@@ -49,6 +72,25 @@ K.prefs = {
   set(k, v) {
     if (k === 'minutes') this._draft.minutes = v || null;
     if (k === 'pains') this._draft.pains = [];
+    if (k === 'split' || k === 'supersets' || k === 'rest' || k === 'tools') this._draft[k] = v;
+    K.ui.haptic();
+    this.render();
+  },
+  toggleDay(i) {
+    const l = this._draft.days;
+    if (!l.includes(i) && l.length >= 6) { K.ui.toast('6 jours au maximum : garde au moins un jour de repos.'); return; }
+    this._draft.days = (l.includes(i) ? l.filter((x) => x !== i) : l.concat(i)).sort((a, b) => a - b);
+    // Type de programme impossible avec ce nombre de jours : retour à « Auto ».
+    const n = this._draft.days.length || K.profiles.active().freq;
+    const o = K.program.splitOptions(n).find((x) => x.id === this._draft.split);
+    if (!o || !o.ok) this._draft.split = 'auto';
+    K.ui.haptic();
+    this.render();
+  },
+  togglePriority(m) {
+    const l = this._draft.priority;
+    if (!l.includes(m) && l.length >= 2) { K.ui.toast('2 muscles au maximum : retire-en un d\'abord.'); return; }
+    this._draft.priority = l.includes(m) ? l.filter((x) => x !== m) : l.concat(m);
     K.ui.haptic();
     this.render();
   },
@@ -72,6 +114,7 @@ K.prefs = {
     const p = K.profiles.active();
     const before = K.program.basis(p);
     p.prefs = K.program.normalizePrefs(Object.assign({}, this._draft, { done: true }));
+    if (p.prefs.days.length) p.freq = p.prefs.days.length; // les jours choisis donnent le nombre de séances
     K.state.minutes = undefined;
     K.db.save();
     if (quiet) return;

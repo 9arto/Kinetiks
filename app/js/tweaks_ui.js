@@ -120,6 +120,7 @@ K.tweaksUI = {
     if (!ex) return;
     const it = this._d.list[i];
     this._d.list[i] = Object.assign({ exId, role: it.role }, K.program.scheme(this._p(), it.role, ex), { sets: it.sets });
+    (this._d.swaps = this._d.swaps || []).push([it.exId, exId]);
     this._d.dirty = true;
     this.renderEdit();
   },
@@ -146,6 +147,7 @@ K.tweaksUI = {
   save() {
     const p = K.profiles.active();
     if (!K.tweaks.setEdit(p, this._d.id, this._d.list, 'once', 'user')) { K.ui.toast('Séance vide : rien n\'a été changé.'); return; }
+    if (K.learn) (this._d.swaps || []).forEach(([a, b]) => { if (this._d.list.some((x) => x.exId === b)) K.learn.noteSwap(p, a, b); });
     this._d = null;
     K.ui.closeSheet();
     K.ui.haptic();

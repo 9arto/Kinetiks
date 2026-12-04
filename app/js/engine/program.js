@@ -59,9 +59,33 @@ const SPLITS = {
   6: { days: ['push', 'pull', 'legs', 'push', 'pull', 'legs'], why: 'Poussée / Tirage / Jambes × 2 : gros volume. Demande un bon sommeil et une alimentation suffisante pour récupérer.' }
 };
 
+/* Type de programme choisi (prefs.split) : séances possibles selon le nombre de jours.
+   « auto » = SPLITS ci-dessus. Une combinaison absente est grisée, avec la raison. */
+const SPLIT_TYPES = {
+  full: { label: 'Corps entier', days: {
+    2: ['full_a', 'full_b'], 3: ['full_a', 'full_b', 'full_c'], 4: ['full_a', 'full_b', 'full_c', 'full_a'] },
+    why: 'Corps entier : chaque séance travaille tout le corps, chaque muscle revient plusieurs fois par semaine.',
+    no: 'Au-delà de 4 jours, le corps entier chaque jour laisse trop peu de récupération.' },
+  haut_bas: { label: 'Haut / bas', days: {
+    2: ['upper_a', 'lower_a'], 4: ['upper_a', 'lower_a', 'upper_b', 'lower_b'], 6: ['upper_a', 'lower_a', 'upper_b', 'lower_b', 'upper_a', 'lower_a'] },
+    why: 'Haut / bas du corps en alternance : bonne récupération entre deux séances du même muscle.',
+    no: 'Haut / bas demande un nombre pair de jours (2, 4 ou 6).' },
+  ppl: { label: 'Poussée / tirage / jambes', days: {
+    3: ['push', 'pull', 'legs'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
+    why: 'Poussée / tirage / jambes : séances ciblées et volume élevé par muscle.',
+    no: 'Poussée / tirage / jambes se fait sur 3 ou 6 jours.' }
+};
+const SPLIT_NOTE = { 'haut_bas|2': ' Avec 2 jours, chaque muscle n\'est travaillé qu\'une fois par semaine : moins efficace que le corps entier.',
+  'ppl|3': ' Avec 3 jours, chaque muscle n\'est travaillé qu\'une fois par semaine : moins efficace que le corps entier.' };
+
 /* Jours conseillés dans la semaine (0 = lundi). */
 const WEEKDAYS = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
 const DAY_PLACEMENT = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
+const LEG_TPL = /^(full|lower|legs)/;
+
+/* Repos : multiplicateur selon la préférence. Matériel préféré : bonus de score. */
+const REST_MULT = { court: 0.75, normal: 1, long: 1.25 };
+const PREF_VALUES = { split: ['auto', 'full', 'haut_bas', 'ppl'], supersets: ['auto', 'oui', 'non'], rest: ['court', 'normal', 'long'], tools: ['auto', 'libre', 'machines'] };
 
 /* Si aucun exercice n'existe pour un mouvement avec ce matériel, on se rabat sur un mouvement proche. */
 const FALLBACK = {
@@ -146,13 +170,76 @@ K.program = {
     const r = raw && typeof raw === 'object' ? raw : {};
     const ids = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && /^[\w-]{1,40}$/.test(x)) : []).filter((x, i, l) => l.indexOf(x) === i).slice(0, 40);
     const like = ids(r.like);
+    const muscles = (K.MUSCLES && typeof K.MUSCLES === 'object') ? K.MUSCLES : {};
+    const days = (Array.isArray(r.days) ? r.days : []).map(Number).filter((d, i, l) => Number.isInteger(d) && d >= 0 && d <= 6 && l.indexOf(d) === i).sort((a, b) => a - b);
+    const pick = (k) => (PREF_VALUES[k].includes(r[k]) ? r[k] : PREF_VALUES[k][k === 'rest' ? 1 : 0]);
     return {
       minutes: MINUTES.includes(Number(r.minutes)) ? Number(r.minutes) : null,
       pains: (Array.isArray(r.pains) ? r.pains : []).filter((x, i, l) => PAINS[x] && l.indexOf(x) === i),
       like,
       avoid: ids(r.avoid).filter((x) => !like.includes(x)),
+      // v0.15 : muscles prioritaires (2 max), jours fixes (2 à 6), type de programme, style.
+      priority: (Array.isArray(r.priority) ? r.priority : []).filter((x, i, l) => Object.prototype.hasOwnProperty.call(muscles, x) && l.indexOf(x) === i).slice(0, 2),
+      days: days.length >= 2 && days.length <= 6 ? days : [],
+      split: pick('split'),
+      supersets: pick('supersets'),
+      rest: pick('rest'),
+      tools: pick('tools'),
       done: !!r.done
     };
+  },
+
+  /* Types de programme possibles pour un nombre de jours : [{id, label, ok, why}]. */
+  splitOptions(freq) {
+    freq = Number(freq);
+    return [{ id: 'auto', label: 'Auto', ok: true, why: (SPLITS[freq] || SPLITS[4]).why }].concat(Object.keys(SPLIT_TYPES).map((id) => {
+      const t = SPLIT_TYPES[id];
+      const ok = !!t.days[freq];
+      return { id, label: t.label, ok, why: ok ? t.why + (SPLIT_NOTE[id + '|' + freq] || '') : t.no };
+    }));
+  },
+  /* Modèles de séance et explication pour ce profil (type choisi s'il est possible, sinon auto). */
+  splitFor(p) {
+    const pr = this.prefs(p);
+    const t = SPLIT_TYPES[pr.split];
+    if (t && t.days[p.freq]) return { days: t.days[p.freq], why: t.why + (SPLIT_NOTE[pr.split + '|' + p.freq] || '') };
+    return SPLITS[p.freq] || SPLITS[4];
+  },
+
+  /* Jours de la semaine des séances. Jours fixes choisis : on répartit les séances
+     pour espacer au maximum les séances de jambes (et éviter deux fois le même
+     modèle à la suite). Sinon : placement conseillé habituel. */
+  placeDays(templates, chosen) {
+    const n = templates.length;
+    if (!Array.isArray(chosen) || chosen.length !== n) return { order: templates.map((_, i) => i), weekdays: (DAY_PLACEMENT[n] || DAY_PLACEMENT[4]).slice(0, n) };
+    const fam = (t) => (LEG_TPL.test(t) ? 'legs' : t.replace(/_[ab]$/, ''));
+    const cost = (perm) => {
+      let c = 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const gap = (chosen[j] - chosen[i] + 7) % 7 || 7;
+        const a = templates[perm[i]], b = templates[perm[j]];
+        if (gap === 1) {
+          if (LEG_TPL.test(a) && LEG_TPL.test(b)) c += 10;
+          else if (fam(a) === fam(b)) c += 4;
+          else if (!LEG_TPL.test(a) && !LEG_TPL.test(b)) c += 1;
+        } else if (gap === 2 && LEG_TPL.test(a) && LEG_TPL.test(b)) c += 2;
+      }
+      return c;
+    };
+    let best = null, bestCost = Infinity;
+    const perm = [], usedIdx = new Array(n).fill(false);
+    const walk = () => {
+      if (perm.length === n) { const c = cost(perm); if (c < bestCost) { bestCost = c; best = perm.slice(); } return; }
+      for (let i = 0; i < n; i++) {
+        if (usedIdx[i]) continue;
+        // Deux modèles identiques : un seul ordre suffit (le 1er avant le 2e).
+        if (templates.slice(0, i).some((t, k) => t === templates[i] && !usedIdx[k])) continue;
+        usedIdx[i] = true; perm.push(i); walk(); perm.pop(); usedIdx[i] = false;
+      }
+    };
+    walk();
+    return { order: best, weekdays: chosen.slice() };
   },
   prefs(p) { return this.normalizePrefs(p && p.prefs); },
   /* Exercices écartés pour ce profil (douleurs + évités). */
@@ -170,7 +257,12 @@ K.program = {
     const b = [p.style, p.level, p.freq, p.equip].join('|');
     const pr = this.prefs(p);
     const extra = [pr.pains.slice().sort().join(','), pr.avoid.slice().sort().join(','), pr.like.slice().sort().join(',')];
-    return extra.some(Boolean) ? b + '|' + extra.join('|') : b;
+    let out = extra.some(Boolean) ? b + '|' + extra.join('|') : b;
+    // v0.15 : seulement les réglages qui ne sont pas « auto » (signature inchangée sinon).
+    const v15 = [pr.priority.slice().sort().join(','), pr.days.length === Number(p.freq) ? pr.days.join(',') : '',
+      pr.split !== 'auto' ? pr.split : '', pr.rest !== 'normal' ? pr.rest : '', pr.tools !== 'auto' ? pr.tools : ''];
+    if (v15.some(Boolean)) out += '|v15:' + v15.join('|');
+    return out;
   },
 
   allowedEq(p) {
@@ -223,6 +315,10 @@ K.program = {
     if (p.level === 'intermediaire' && ex.s === 3) s -= 1;
     if (p.level === 'avance' && main && ex.s >= 2) s += 0.5;
     if (p.prefs && Array.isArray(p.prefs.like) && p.prefs.like.includes(ex.id)) s += 3;
+    // Matériel préféré (réglage) : léger bonus, le style garde la main.
+    const tools = p.prefs && p.prefs.tools;
+    if (tools === 'libre' && free) s += main ? 1 : 1.5;
+    if (tools === 'machines' && machine) s += main ? 1 : 1.5;
     return s;
   },
 
@@ -249,6 +345,8 @@ K.program = {
     if (p.level === 'debutant' && rir !== '0' && rir !== '3+') rir = rir.split('-').map((n) => Number(n) + 1).join('-');
     const unit = ex.u === 's' ? 's' : 'reps';
     if (unit === 's') { [min, max] = TIMED[role]; }
+    const mult = REST_MULT[p.prefs && p.prefs.rest] || 1;
+    if (mult !== 1) rest = Math.max(30, Math.round(rest * mult / 15) * 15);
     return { sets, min, max, rest, rir, unit };
   },
 
@@ -270,10 +368,13 @@ K.program = {
   },
 
   generate(p) {
-    const split = SPLITS[p.freq] || SPLITS[4];
+    const split = this.splitFor(p);
+    const pr = this.prefs(p);
+    const place = this.placeDays(split.days, pr.days);
+    const templates = place.order.map((i) => split.days[i]);
     const seen = {}; // combien de fois chaque modèle de séance est déjà apparu (pour varier la 2e occurrence)
     const weekUsed = new Set(); // exercices déjà placés dans la semaine (pour varier les secondaires/accessoires)
-    const days = split.days.map((templateId, dayIdx) => {
+    const days = templates.map((templateId, dayIdx) => {
       const repeat = seen[templateId] || 0;
       seen[templateId] = repeat + 1;
       const tpl = DAY_TEMPLATES[templateId];
@@ -322,18 +423,65 @@ K.program = {
         name: (p.dayNames && p.dayNames[templateId + (repeat ? '2' : '')]) || tpl.name + (repeat ? ' (bis)' : ''),
         nameKey: templateId + (repeat ? '2' : ''),
         focus: tpl.focus,
-        weekday: DAY_PLACEMENT[p.freq][dayIdx],
+        weekday: place.weekdays[dayIdx],
         exercises
       };
     });
+    if (pr.priority.length) this.applyPriority(p, days, pr.priority, weekUsed);
     return {
       engine: K.ENGINE_VERSION,
       basis: this.basis(p),
       generatedAt: new Date().toISOString(),
       customized: false,
-      why: split.why,
+      why: split.why + (pr.priority.length ? ' Priorité : ' + pr.priority.map((m) => K.MUSCLES[m].toLowerCase()).join(' et ') + ' (séries en plus, placés tôt dans la séance).' : ''),
       days
     };
+  },
+
+  /* Muscles prioritaires : +1 série sur leurs exercices secondaires et accessoires,
+     placés juste après les principaux. Puis, si le muscle est travaillé moins de
+     2 jours par semaine ou si ses séries n'ont pas augmenté d'environ 30 %, un
+     accessoire est ajouté (2 au maximum par muscle), de préférence un autre jour. */
+  applyPriority(p, days, priority, weekUsed) {
+    const hits = (it, m) => { const ex = K.exById[it.exId]; return !!ex && ex.m.includes(m); };
+    const isMain = (it) => it.role === 'M' || it.role === 'power';
+    const vol = (m) => this.weeklyVolume({ days })[m] || 0;
+    const base = {};
+    priority.forEach((m) => { base[m] = vol(m); });
+    days.forEach((d) => d.exercises.forEach((it) => {
+      if (!isMain(it) && priority.some((m) => hits(it, m))) { it.sets += 1; it.priority = true; }
+    }));
+    const eq = this.allowedEq(p);
+    const no = this.blocked(p);
+    priority.forEach((m) => {
+      const added = [];
+      const goal = Math.max(base[m] * 1.3, base[m] + 3);
+      while (added.length < 2 && (days.filter((d) => d.exercises.some((it) => hits(it, m))).length < Math.min(2, days.length) || vol(m) < goal)) {
+        // Jour d'ajout : sans ce muscle d'abord, puis sans ajout déjà fait, puis le moins chargé.
+        const target = days.slice().sort((a, b) => (a.exercises.some((it) => hits(it, m)) - b.exercises.some((it) => hits(it, m)))
+          || (added.includes(a) - added.includes(b)) || (a.exercises.length - b.exercises.length))[0];
+        if (!target) break;
+        const inDay = new Set(target.exercises.map((it) => it.exId));
+        const pool = K.EXERCISES.filter((ex) => ex.m.includes(m) && eq.includes(ex.eq) && !no.has(ex.id) && !inDay.has(ex.id)
+          && ex.p !== 'power' && (p.level !== 'debutant' || ex.s < 3));
+        if (!pool.length) break;
+        // Isolation d'abord (peu de muscles), puis le score du profil, puis un exercice pas encore dans la semaine.
+        const rank = (ex) => this.score(ex, p, 'A') - (ex.m.length + ex.m2.length) * 0.5 - (weekUsed.has(ex.id) ? 1 : 0);
+        pool.sort((a, b) => rank(b) - rank(a));
+        const ex = pool[0];
+        weekUsed.add(ex.id);
+        const sc = this.scheme(p, 'A', ex);
+        sc.sets += 1;
+        target.exercises.push(Object.assign({ exId: ex.id, role: 'A', priority: true }, sc));
+        added.push(target);
+      }
+    });
+    days.forEach((d) => {
+      const mains = d.exercises.filter(isMain);
+      const rest = d.exercises.filter((it) => !isMain(it));
+      const pri = rest.filter((it) => it.priority);
+      d.exercises = mains.concat(pri, rest.filter((it) => !it.priority));
+    });
   },
 
   /* Noms de séance : renomme les anciens noms (« Haut du corps B »…) et applique

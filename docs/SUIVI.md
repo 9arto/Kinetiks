@@ -1,6 +1,6 @@
 # Suivi
 
-## 04/12/2026 — v0.15.1 : l'appli apprend des séances, lot B (local, avec v0.15.0 et v0.14.7)
+## 04/12/2026 — v0.15.1 : l'appli apprend des séances, lot B (en ligne le 04/12, publié avec v0.15.0 et v0.14.7, tests GitHub OK)
 - Nouveau module `app/js/engine/learn.js` (`K.learn`). Tout est **proposé** dans Aujourd'hui (bouton d'action, « Non », flèche « suivant »), rien n'est appliqué seul.
 - **Note de fin de séance** (Facile / Correcte / Dure, dans « Séance enregistrée », `s.rating`) : 3 « dure » de suite → 1 série de moins sur secondaires et accessoires **cette semaine** (retouches de semaine `dayEdits`, programme de fond intact) ; 3 « facile » → 1 série de plus sur les accessoires.
 - **Stagnation par exercice** (1RM estimé qui ne monte plus sur 3 séances, hors séances allégées/adaptées ; pas affiché si semaine allégée ou cycle) → autre fourchette (8-12 → 5-8 ou l'inverse) ou variante.
@@ -11,7 +11,7 @@
 - Audit 4 passes : 0 problème hors exception connue. Corrigé : étiquette verte « Charge en hausse » en clair (4,3 → 6,5). Audit : fenêtre « fin de séance » ajoutée. Profil Démo du navigateur remis comme avant le test.
 - **Non testé** : sur iPhone ; propositions « stagnation », « sautés », « trop longues » vues seulement en tests automatiques (pas assez d'historique dans la démo).
 
-## 04/12/2026 — v0.15.0 : programme sur mesure, lot A (local, avec v0.14.7)
+## 04/12/2026 — v0.15.0 : programme sur mesure, lot A (en ligne)
 - **Mes jours** (préférences + accueil écran 6) : 2 à 6 jours de la semaine ; leur nombre donne les séances/semaine. Les séances de jambes sont espacées au maximum (`placeDays`).
 - **Type de programme** : auto, corps entier (2-4 j), haut/bas (2, 4, 6 j), poussée/tirage/jambes (3 ou 6 j). Choix impossible grisé, raison écrite (`splitOptions`).
 - **Muscles prioritaires** (2 max) : +1 série sur leurs secondaires/accessoires, placés juste après les principaux, accessoire ajouté si < 2 jours/semaine ou < +30 % de séries (2 max par muscle).
@@ -22,7 +22,7 @@
 - Audit 4 passes (sombre/clair, 390×844 et 375×667) : 0 problème hors exception connue. Corrigé au passage : texte gris d'une option choisie de l'accueil en clair (4,2 → OK), pastilles de séries 38 → 44 px sur petit écran (séance toujours sans défilement). Outil d'audit : attente 800 ms (mesures faussées pendant l'animation), zone `::after` des étiquettes à case, écran 6 de l'accueil ajouté.
 - **Non testé** : sur iPhone (appli installée) ; création complète d'un profil par l'accueil (testé : écran 6 et enregistrement des préférences).
 
-## 04/12/2026 — v0.14.7 : le rond du profil ouvre et ferme le profil (local)
+## 04/12/2026 — v0.14.7 : le rond du profil ouvre et ferme le profil (en ligne)
 - 2e appui sur le rond en haut à droite : referme le profil et revient à l'onglet d'avant (Aujourd'hui par défaut). Libellé lu par VoiceOver : « Fermer mon profil » quand il est ouvert.
 - Testé : 7 suites node OK ; navigateur 390×844, vrais appuis (Progrès → profil → Progrès), depuis Nutrition, depuis Club, sans onglet mémorisé. Rien de modifié dans les données.
 

@@ -1,5 +1,19 @@
 # Suivi
 
+## 05/12/2026 — v0.13.9 : réglages du Club repliés
+- « Mes réglages du Club » (pseudo, partage, sauvegarde, profil, autres clubs, déconnexion) replié par défaut, s'ouvre d'un geste et reste ouvert quand le fil se met à jour. Sauvegarde `sauvegardes/club_tab_2026-12-05_avant_reglages.js`.
+
+## 05/12/2026 — v0.13.8 : numéro des miniatures d'exercice
+- La pastille du numéro (1, 2…) sur les miniatures était presque noire : maintenant pastille ronde orange (couleur d'accent) avec le chiffre contrasté, en clair comme en sombre. Sauvegarde `sauvegardes/style_2026-12-05_avant_badge.css`.
+
+## 05/12/2026 — v0.13.7 : coach qui réfléchit, séances du coach, noms de séance par muscles
+- Coach IA : pendant l'attente, icône qui pulse + 3 points animés + étapes qui défilent (« Je relis tes dernières séances… »). Animation coupée si « réduire les animations » est activé.
+- Séances modifiées par le coach : pastille « Coach IA » sur la séance du jour, point orange dans « Ma semaine », mention dans Entraînement → Séance, et repère « coach » dans l'historique et la séance en cours (`session.byCoach`, désormais conservé au chargement).
+- Noms de séance par muscles (choix de Jérémy) : Pecs & dos, Dos & épaules, Quadriceps, Fessiers & ischios, Cuisses & pecs, Fessiers & dos, Jambes & épaules, Pecs & épaules, Dos & biceps, Jambes complètes. Programmes et historiques existants convertis au chargement (`K.program.migrateNames`), y compris les anciens programmes sans type de séance.
+- Bouton crayon pour renommer une séance (Entraînement) ; le nom choisi survit à la mise à jour du programme (`p.dayNames`, par type de séance). Nom vide = nom proposé.
+- Pastilles de la semaine : 2 lettres tirées du nom (« PD », « FI »).
+- Sauvegardes `*_2026-12-05_avant_coachmark.*`, `*_avant_noms.*`, `icons_2026-12-05_avant_pencil.js`. Testé : suites node, faux coach (attente), renommage et conversion dans le navigateur (390 px).
+
 ## 05/12/2026 — v0.13.6 : pastilles des membres du Club (retour de Jérémy : « ? » à la place de l'image)
 - Cause du « ? » : à l'inscription, le Club lisait le profil avant que le pseudo soit enregistré → pseudo vide envoyé au club. Corrigé (`K.cloud._pendingPseudo`).
 - Pastilles rondes avec initiales (2 lettres) sur une couleur par membre (ordre d'arrivée dans le club, 10 couleurs). Sans pseudo : icône personne. Le fil affiche le pseudo actuel du membre (suit les changements).

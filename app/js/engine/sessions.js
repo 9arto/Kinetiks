@@ -85,6 +85,7 @@ K.sessions = {
       endedAt: null,
       dayId: day.id,
       dayName: day.name,
+      byCoach: day.editedBy === 'coach' || undefined, // séance modifiée par le coach IA
       note: '',
       items: day.exercises.map((it) => {
         const inf = this.info(it);
@@ -296,6 +297,7 @@ K.sessions = {
       endedAt: typeof raw.endedAt === 'string' && !isNaN(Date.parse(raw.endedAt)) ? raw.endedAt : null,
       dayId: str(raw.dayId, 20),
       dayName: str(raw.dayName, 60) || 'Séance',
+      byCoach: raw.byCoach ? true : undefined,
       note: str(raw.note, 500),
       deload: !!raw.deload,
       adapted: raw.adapted === 'moderate' || raw.adapted === 'easy' ? raw.adapted : undefined,

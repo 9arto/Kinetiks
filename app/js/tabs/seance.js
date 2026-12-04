@@ -39,7 +39,7 @@ K.tabs.seance = {
     const di = this._pickDay != null && this._pickDay < prog.days.length ? this._pickDay : K.tabs.programme.dayIndex(prog);
     const day = prog.days[di];
     const opts = prog.days.map((d, i) => '<option value="' + i + '"' + (i === di ? ' selected' : '') + '>'
-      + esc(K.program.WEEKDAYS[d.weekday] + ' · ' + d.name) + '</option>').join('');
+      + esc(K.program.WEEKDAYS[d.weekday] + ' · ' + d.name + (d.editedBy === 'coach' ? ' (coach IA)' : '')) + '</option>').join('');
     const preview = day.exercises.map((it) => {
       const sug = K.sessions.suggest(p, it);
       const name = K.sessions.info(it).name;
@@ -54,6 +54,7 @@ K.tabs.seance = {
       + '<div class="card">'
       +   '<label class="label-xs">Séance à faire</label>'
       +   '<select onchange="K.tabs.seance.pick(this.value)">' + opts + '</select>'
+      +   (day.editedBy === 'coach' ? '<p class="note ai-note">' + K.icon('sparkles') + 'Séance modifiée par le coach IA' + (day.edited === 'once' ? ', pour cette fois.' : ', pour cette semaine.') + '</p>' : '')
       +   '<div style="margin:10px 0 12px;">' + (preview || '<p class="note">Aucun exercice ce jour-là.</p>') + '</div>'
       +   '<button type="button" class="btn-primary" style="width:100%;font-size:16px;padding:14px;"' + (day.exercises.length ? '' : ' disabled')
       +     ' onclick="K.tabs.seance.start(' + di + ')">' + K.icon('play') + 'Démarrer la séance (~' + K.program.duration(day) + ' min)</button>'
@@ -73,7 +74,7 @@ K.tabs.seance = {
     const rows = list.map((s) => {
       const sm = K.sessions.summary(s);
       return '<button type="button" class="list-row hist-row" onclick="K.tabs.seance.openDetail(\'' + s.id + '\')">'
-        + '<span style="min-width:0;text-align:left;"><b>' + esc(s.dayName) + '</b><br><span class="note mono" style="margin:0;">' + K.ui.fmtDate(s.date) + ' · ' + sm.minutes + ' min</span></span>'
+        + '<span style="min-width:0;text-align:left;"><b>' + esc(s.dayName) + '</b>' + (s.byCoach ? ' <span class="ai-mark" title="Modifiée par le coach IA">' + K.icon('sparkles') + 'coach</span>' : '') + '<br><span class="note mono" style="margin:0;">' + K.ui.fmtDate(s.date) + ' · ' + sm.minutes + ' min</span></span>'
         + '<span class="mono" style="text-align:right;white-space:nowrap;">' + sm.sets + ' séries<br><span class="note" style="margin:0;">' + K.ui.fmtNum(sm.volume / 1000, 1) + ' t</span></span></button>';
     }).join('');
     return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Historique</div>'
@@ -264,7 +265,7 @@ K.tabs.seance = {
       + '<button type="button" onclick="K.tabs.seance.setView(false)">Un par un</button></div>'
       + '<div class="card live-head">'
       +   '<div class="card-header" style="margin-bottom:8px;"><div><div class="label-xs" style="margin:0;"><span class="live-dot"></span> En cours</div>'
-      +   '<div style="font-weight:700;font-size:17px;margin-top:4px;">' + esc(s.dayName) + '</div></div>'
+      +   '<div style="font-weight:700;font-size:17px;margin-top:4px;">' + esc(s.dayName) + (s.byCoach ? ' <span class="ai-mark">' + K.icon('sparkles') + 'coach</span>' : '') + '</div></div>'
       +   '<div class="note num" style="margin:0;">' + done + '/' + total + ' séries</div></div>'
       +   '<div class="vol-track" style="height:6px;"><span class="vol-bar" style="top:0;bottom:0;width:' + pct + '%;"></span></div>'
       + '</div>';

@@ -10,6 +10,22 @@ window.K = window.K || {};
 
 K.coach = {
   busy: false,
+  // Étapes affichées pendant l'attente (le coach lit réellement ces données).
+  THINK: ['Je relis tes dernières séances…', 'Je regarde ton programme…', 'Je tiens compte de ta forme…', 'Je prépare ma réponse…'],
+  _thinkI: 0,
+  _thinkT: null,
+  thinkStart() {
+    this.thinkStop();
+    this._thinkI = 0;
+    this._thinkT = setInterval(() => {
+      const el = document.getElementById('coachThinkTxt');
+      if (!el) return;
+      this._thinkI = Math.min(this._thinkI + 1, this.THINK.length - 1);
+      el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+      el.textContent = this.THINK[this._thinkI];
+    }, 2200);
+  },
+  thinkStop() { if (this._thinkT) { clearInterval(this._thinkT); this._thinkT = null; } },
 
   QUICK: [
     ['Analyse ma dernière séance', 'Analyse ma dernière séance : ce qui va bien, ce qui coince, et quoi viser la prochaine fois (charges / reps).'],
@@ -70,7 +86,8 @@ K.coach = {
     K.ui.openSheet(head
       + '<div id="coachLog" class="coach-log">'
       +   (msgs || '<p class="note" style="text-align:center;margin:10px 0;">Pose une question sur ton entraînement, ou choisis une idée ci-dessous. Le coach voit ton profil (sans ton prénom), ton programme et tes 6 dernières séances.</p>')
-      +   (this.busy ? '<div class="coach-msg ai"><span class="coach-dots">Le coach réfléchit…</span></div>' : '')
+      +   (this.busy ? '<div class="coach-msg ai coach-thinking" role="status" aria-live="polite">' + K.icon('sparkles', 'think-ico')
+        + '<span class="think-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="coachThinkTxt" class="think-txt">' + this.THINK[this._thinkI || 0] + '</span></div>' : '')
       + '</div>'
       + '<div class="coach-quick-row">' + quick + '</div>'
       + '<div class="coach-input">'
@@ -165,6 +182,7 @@ K.coach = {
     p.coachLog.push({ role: 'user', text: String(text).slice(0, 1000), at: new Date().toISOString() });
     K.db.save();
     this.busy = true;
+    this.thinkStart();
     this.render();
     try {
       const answer = await K.gemini.ask(p, p.coachLog);
@@ -185,6 +203,7 @@ K.coach = {
     if (p.coachLog.length > 30) p.coachLog = p.coachLog.slice(-30);
     K.db.save();
     this.busy = false;
+    this.thinkStop();
     if (document.getElementById('coachLog')) this.render(); // seulement si la fenêtre est encore ouverte
   },
 

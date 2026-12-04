@@ -7,6 +7,18 @@ window.K = window.K || {};
 K.tabs = K.tabs || {};
 
 K.tabs.programme = {
+  rename(di) {
+    const p = K.profiles.active();
+    const d = p.program && p.program.days[di];
+    if (!d) return;
+    const v = window.prompt('Nom de cette séance (vide = nom proposé) :', d.name);
+    if (v === null) return;
+    K.program.rename(p, di, v);
+    K.db.save();
+    K.ui.toast('Séance renommée.');
+    K.app.render();
+  },
+
   /* Crée le programme s'il n'existe pas encore. */
   ensure(p) {
     if (!p.program || !Array.isArray(p.program.days) || !p.program.days.length) {
@@ -60,7 +72,8 @@ K.tabs.programme = {
 
     html += '<div class="day-pills-row">' + pills + '</div>'
       + '<div class="card" style="padding:14px 16px;">'
-      +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name) + '</div>'
+      +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name)
+      +   ' <button type="button" class="link-btn rename-btn" aria-label="Renommer cette séance" onclick="K.tabs.programme.rename(' + di + ')">' + K.icon('pencil') + '</button></div>'
       +   '<div class="note" style="margin:2px 0 0;">' + esc(day.focus) + '</div></div>'
       +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + K.program.duration(day) + ' min</div>'
       +   '<div class="note" style="margin:0;">' + day.exercises.length + ' exercices</div></div></div>'

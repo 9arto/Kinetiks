@@ -95,7 +95,7 @@ K.repcam = {
     this._voice = this._voice == null ? true : this._voice;
     const esc = K.ui.esc;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + esc(it.name) + ' · série ' + (j + 1) + '</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="cam-box"><video id="camVideo" playsinline muted></video><canvas id="camCanvas"></canvas>'
       + '<div class="cam-count" id="camCount">0</div><div class="cam-hint" id="camHint">Chargement du détecteur (~6 Mo la 1ʳᵉ fois)…</div></div>'
       + '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-secondary" onclick="K.repcam.flip()">Caméra</button>'

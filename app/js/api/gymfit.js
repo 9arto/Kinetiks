@@ -129,7 +129,7 @@ K.gymfit = {
   async request(path, params, opts) {
     opts = opts || {};
     const key = this.getKey();
-    if (!key) throw new GymFitError('no_key', 'Ajoute ta clé GymFit dans Exos & Profil.');
+    if (!key) throw new GymFitError('no_key', 'Ajoute ta clé GymFit dans ton profil (rond en haut à droite).');
     const qs = params ? '?' + new URLSearchParams(params).toString() : '';
     const url = BASE + path + qs;
 
@@ -151,7 +151,7 @@ K.gymfit = {
         throw new GymFitError('network', 'GymFit injoignable (pas de réseau, ou appel bloqué par le navigateur).');
       } finally { clearTimeout(timer); }
 
-      if (res.status === 401 || res.status === 403) throw new GymFitError('invalid_key', 'Clé GymFit refusée. Vérifie-la dans Exos & Profil.');
+      if (res.status === 401 || res.status === 403) throw new GymFitError('invalid_key', 'Clé GymFit refusée. Vérifie-la dans ton profil (rond en haut à droite).');
       if (res.status === 429) {
         const retry = Number(res.headers.get('Retry-After')) || 60;
         blockedUntil = Date.now() + retry * 1000;

@@ -77,7 +77,7 @@ K.mobility = {
   open(preferred) {
     const esc = K.ui.esc;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('stretch-horizontal', 'ico-accent') + 'Mobilité</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin:0 0 10px;">Guidé avec minuteur : laisse le téléphone posé, il passe au mouvement suivant tout seul.</p>'
       + Object.keys(this.ROUTINES).map((k) => {
         const r = this.ROUTINES[k];
@@ -116,7 +116,7 @@ K.mobility = {
     K.ui._sheetHook = null; // on remplace la fenêtre sans arrêter le lecteur
     const photo = shown.ex && K.exImages.has(shown.ex) ? K.exImages.html(shown.ex).replace(/<p class="note"[\s\S]*<\/p>$/, '') : '';
     K.ui.openSheet('<div class="card-header"><div class="label-xs" style="margin:0;">' + esc(r.name) + '</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Arrêter" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Arrêter" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="mob-progress"><i style="width:' + Math.round(s.i / s.list.length * 100) + '%"></i></div>'
       + '<div class="note" style="margin:6px 0 0;">' + (s.i + 1) + ' / ' + s.list.length + '</div>'
       + '<div class="mob-stage">'
@@ -228,7 +228,7 @@ K.sleep = {
     const p = K.profiles.active();
     const st = this.shortStreak(p);
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('moon', 'ico-accent') + 'Mieux dormir</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + (st ? '<p class="note">' + st.n + ' nuit(s) sous 7 h, moyenne ' + K.ui.fmtNum(st.avg, 1) + ' h (données Santé).</p>' : '')
       + '<div class="card" style="padding:4px 14px;">' + this.TIPS.map((t) => '<div class="list-row" style="display:block;"><b>' + K.ui.esc(t[0]) + '</b><br><span class="note" style="margin:0;">' + K.ui.esc(t[1]) + '</span></div>').join('') + '</div>'
       + '<div class="rationale-box"><b>À l\'entraînement</b> : garde les charges mais fais 1 série de moins sur les secondaires tant que les nuits restent courtes. La forme du jour s\'adapte toute seule.</div>'
@@ -285,7 +285,7 @@ K.cardio = {
       + (st
         ? '<div class="step-row"><span class="mono"><b>' + st.avg.toLocaleString('fr-FR') + '</b> / ' + goal.toLocaleString('fr-FR') + '</span><span class="note" style="margin:0;">moyenne ' + st.days + ' j · objectif atteint ' + st.hit + ' j</span></div>'
           + '<div class="mob-progress"><i style="width:' + pct + '%"></i></div>'
-        : '<p class="note" style="margin:0 0 6px;">Importe tes pas depuis Santé (Exos & Profil → Données Santé) pour suivre ton objectif.</p>')
+        : '<p class="note" style="margin:0 0 6px;">Importe tes pas depuis Santé (ton profil → Données Santé) pour suivre ton objectif.</p>')
       + '<div class="chip-row" style="margin-top:8px;">' + this.STEP_GOALS.map((n) => '<button type="button" class="chip' + (n === goal ? ' active' : '') + '" onclick="K.cardio.setGoal(' + n + ')">' + (n / 1000) + ' 000</button>').join('') + '</div>'
       + '<p class="note">Autour de 7 000 pas par jour, le risque de mortalité baisse d\'environ moitié par rapport à 2 000 (méta-analyse de 57 études, Lancet Public Health 2025). Au-delà, le gain continue mais plus lentement.</p>'
       + '</div>';

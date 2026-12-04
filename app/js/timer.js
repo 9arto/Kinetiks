@@ -10,10 +10,17 @@ K.timer = {
   tick: null,
   audio: null,
 
+  total: 0,
+
+  /* Pendant la séance plein écran : grand écran de repos (anneau, +30 s, Passer, série suivante).
+     Ailleurs (vue liste, minuteur libre) : petit bandeau en bas. */
+  big() { return document.body.classList.contains('live') && !K.state.liveList; },
+
   start(seconds) {
     this.endAt = Date.now() + seconds * 1000;
+    this.total = seconds;
     this._unlockSound();
-    document.getElementById('timerPill').classList.add('visible');
+    if (this.big()) this._showRest(); else document.getElementById('timerPill').classList.add('visible');
     clearInterval(this.tick);
     this.tick = setInterval(() => this.update(), 250);
     this.update();
@@ -22,6 +29,7 @@ K.timer = {
   adjust(delta) {
     if (!this.endAt) return;
     this.endAt = Math.max(Date.now() + 1000, this.endAt + delta * 1000);
+    this.total = Math.max(this.total, Math.ceil((this.endAt - Date.now()) / 1000));
     this.update();
   },
 
@@ -30,6 +38,40 @@ K.timer = {
     this.tick = null;
     this.endAt = 0;
     document.getElementById('timerPill').classList.remove('visible');
+    const ov = document.getElementById('restOverlay');
+    if (ov) ov.hidden = true;
+  },
+
+  _showRest() {
+    let ov = document.getElementById('restOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'restOverlay';
+      ov.className = 'rest-ov';
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-label', 'Repos');
+      document.body.appendChild(ov);
+    }
+    const n = K.tabs.seance.nextInfo();
+    const slug = n && K.exImages.drawing(n.exId);
+    const C = 2 * Math.PI * 112;
+    ov.innerHTML = '<div class="rest-label">Repos</div>'
+      + '<div class="rest-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="112" fill="none" stroke="var(--surface-3)" stroke-width="12"/>'
+      + '<circle id="restArc" cx="125" cy="125" r="112" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0" transform="rotate(-90 125 125)"/></svg>'
+      + '<div class="t num" id="restT" aria-live="off">0:00</div></div>'
+      + '<div class="rest-actions"><button type="button" onclick="K.timer.adjust(-15)">−15 s</button><button type="button" onclick="K.timer.adjust(30)">+30 s</button><button type="button" class="primary" onclick="K.timer.skip()">Passer</button></div>'
+      + (n ? '<div class="rest-next">' + (slug ? '<span class="ex-thumb wg" style="width:52px;height:52px;"><i style="' + K.exImages.mask(slug, 1) + '"></i></span>' : '')
+        + '<div><small>Ensuite · ' + K.ui.esc(n.name) + '</small><b class="num">' + K.ui.esc(n.txt) + '</b></div></div>' : '');
+    ov.hidden = false;
+  },
+  skip() { this.stop(); K.ui.haptic(); },
+  /* Après un changement d'écran : grand écran de repos ou petit bandeau selon le contexte. */
+  sync() {
+    if (!this.endAt) return;
+    const ov = document.getElementById('restOverlay');
+    if (this.big()) { document.getElementById('timerPill').classList.remove('visible'); if (!ov || ov.hidden) this._showRest(); }
+    else { if (ov) ov.hidden = true; document.getElementById('timerPill').classList.add('visible'); }
+    this.update();
   },
 
   update() {
@@ -37,6 +79,13 @@ K.timer = {
     const mm = String(Math.floor(left / 60)).padStart(2, '0');
     const ss = String(left % 60).padStart(2, '0');
     document.getElementById('timerDisplay').textContent = mm + ':' + ss;
+    const t = document.getElementById('restT');
+    if (t && !document.getElementById('restOverlay').hidden) {
+      t.textContent = Math.floor(left / 60) + ':' + ss;
+      const arc = document.getElementById('restArc');
+      const C = 2 * Math.PI * 112;
+      if (arc) arc.setAttribute('stroke-dashoffset', (C * (1 - left / Math.max(1, this.total))).toFixed(1));
+    }
     if (left === 0) this.finish();
   },
 

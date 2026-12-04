@@ -31,7 +31,7 @@ K.prefs = {
         + '<button type="button" class="chip' + (st === 'avoid' ? ' active' : '') + '" aria-label="À éviter" onclick="K.prefs.mark(\'' + id + '\',\'avoid\')">Éviter</button></span></div>';
     }).join('');
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mes préférences</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="label-xs">Temps habituel par séance</div><div class="chip-row">'
       + [null].concat(K.program.MINUTES).map((m) => chip(d.minutes === m, m ? m + ' min' : 'Pas de limite', 'K.prefs.set(\'minutes\',' + (m || 0) + ')')).join('') + '</div>'
       + '<p class="note" style="margin:0 0 12px;">Si une séance dure plus longtemps, elle est compressée : principaux gardés, secondaires en supersets. Modifiable chaque jour.</p>'
@@ -87,7 +87,7 @@ K.prefs = {
     p.prefs = K.program.normalizePrefs(Object.assign({}, p.prefs, { done: true }));
     K.db.save();
     K.app.render();
-    K.ui.toast('D\'accord. Tu les retrouves dans Exos & Profil.');
+    K.ui.toast('D\'accord. Tu les retrouves dans ton profil (rond en haut à droite).');
   },
 
   /* Depuis « Changer » dans le programme : ne plus proposer cet exercice (remplacé partout). */

@@ -70,7 +70,7 @@ if (typeof window !== 'undefined') {
     },
     /* Bouton « Voir le mouvement » pour une carte d'exercice. */
     button(id) {
-      return K.exById[id] ? '<button type="button" class="link-btn" onclick="K.exImages.open(\'' + id + '\')">' + (this.has(id) ? '▶ Voir le mouvement et les muscles' : 'Voir les muscles travaillés') + '</button>' : '';
+      return K.exById[id] ? '<button type="button" class="link-btn" onclick="K.exImages.open(\'' + id + '\')">' + (this.has(id) ? K.icon('play') + 'Voir le mouvement et les muscles' : 'Voir les muscles travaillés') + '</button>' : '';
     },
     /* Fiche : dessin animé, photos (repliées), schéma des muscles, consigne. */
     detail(id) {

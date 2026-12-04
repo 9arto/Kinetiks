@@ -137,8 +137,8 @@ K.ob = {
       + (sub ? '<p class="section-sub" style="text-transform:none;">' + sub + '</p>' : '')
       + (this.errors.length ? '<div class="error-box">' + this.errors.map((e) => esc(e.msg)).join('<br>') + '</div>' : '')
       + body + '</div>'
-      + '<div class="btn-row ob-nav">' + (this.step > 1 ? '<button type="button" class="btn-secondary" onclick="K.ob.back()">← Retour</button>' : '')
-      + '<button type="button" class="btn-primary" onclick="K.ob.next()">' + (this.step === this.STEPS ? 'Créer mon profil ✓' : 'Continuer →') + '</button></div>'
+      + '<div class="btn-row ob-nav">' + (this.step > 1 ? '<button type="button" class="btn-secondary" onclick="K.ob.back()">' + K.icon('chevron-left') + 'Retour</button>' : '')
+      + '<button type="button" class="btn-primary" onclick="K.ob.next()">' + (this.step === this.STEPS ? 'Créer mon profil' : 'Continuer') + '</button></div>'
       + (this.step === 1 ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:14px;" onclick="startQuickDemo()">Essayer avec un profil démo</button>'
         + '<div style="text-align:center;margin-top:8px;"><label class="btn-ghost" style="display:inline-block;cursor:pointer;">Importer une sauvegarde JSON'
         + '<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label></div>' : '')

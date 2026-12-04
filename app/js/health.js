@@ -423,7 +423,7 @@ K.health = {
   },
   openImport() {
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Importer depuis Santé</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="label-xs">1. Tout l\'historique (une fois)</div>'
       + '<ol class="note" style="margin-top:0;padding-left:18px;"><li>Appli <b>Santé</b> → ta photo en haut à droite.</li><li>Tout en bas : <b>Exporter toutes les données de santé</b> → Exporter (1 à 5 min).</li><li><b>Enregistrer dans Fichiers</b>.</li><li>Ici : choisis le fichier <b>export.zip</b>.</li></ol>'
       + '<label class="btn-primary" style="display:block;text-align:center;cursor:pointer;">Choisir export.zip<input type="file" accept=".zip,.xml,application/zip,text/xml" style="display:none;" onchange="K.health.importFile(this)"></label>'
@@ -464,7 +464,7 @@ K.health = {
     const esc = K.ui.esc;
     const parts = Object.keys(series).map((k) => esc(KEYS[k].label) + ' : ' + Object.keys(series[k]).length + ' jour' + (Object.keys(series[k]).length > 1 ? 's' : ''));
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Import terminé</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<p class="note">' + esc(head) + '.</p><div class="rationale-box">' + parts.join('<br>') + '</div>'
       + '<p class="note">' + res.weightAdded + ' pesée(s) ajoutée(s) à ton historique, ' + res.waistAdded + ' tour(s) de taille ajouté(s) aux mensurations'
       + (res.bfSet != null ? ', % de gras du profil réglé sur ' + K.ui.fmtNum(res.bfSet) + ' %' : '') + '. Les saisies faites dans l\'appli restent prioritaires.</p>'

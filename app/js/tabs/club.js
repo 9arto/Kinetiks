@@ -14,7 +14,7 @@ K.tabs.club = {
 
   render(p) {
     const c = K.club;
-    const head = '<h1 class="section-title">Club</h1><p class="section-sub">S\'entraîner entre potes.</p>';
+    const head = '<p class="section-sub">S\'entraîner entre potes.</p>';
     if (!K.cloud.configured()) return head + this.notConfigured();
     if (!K.cloud.online()) return head + this.box('globe', 'Club disponible en ligne', 'Le Club fonctionne quand l\'appli est ouverte depuis son adresse internet (ou installée sur l\'écran d\'accueil), pas depuis un fichier ouvert en double-clic.');
     c.boot();
@@ -141,7 +141,7 @@ K.tabs.club = {
 
     let html = '<div class="card-header" style="margin-bottom:4px;"><div style="min-width:0;"><h1 class="section-title" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(c.club.name) + '</h1>'
       + '<div class="note" style="margin:2px 0 0;">' + c.club.members.length + ' membre(s)' + (live.length ? ' · <span style="color:var(--green);">' + live.length + ' en séance</span>' : '') + '</div></div>'
-      + '<button type="button" class="btn-secondary" onclick="K.tabs.club.invite()">＋ Inviter</button></div>';
+      + '<button type="button" class="btn-secondary" onclick="K.tabs.club.invite()">' + K.icon('plus') + 'Inviter</button></div>';
 
     // Bandeau des membres (point vert = en séance)
     html += '<div class="member-strip">' + c.members.slice().sort((a, b) => (b.live || 0) - (a.live || 0)).map((m) => {
@@ -202,7 +202,7 @@ K.tabs.club = {
       return '<div class="card feed-item"><div class="card-header" style="margin-bottom:6px;align-items:flex-start;">'
         + '<div style="display:flex;gap:10px;align-items:center;min-width:0;"><div class="profile-avatar">' + esc((f.pseudo || '?').charAt(0).toUpperCase()) + '</div>'
         + '<div style="min-width:0;"><b>' + esc(f.pseudo) + '</b><div class="note" style="margin:0;">' + this.ago(f.at) + '</div></div></div>'
-        + (f.uid === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.club.delPost(\'' + esc(f.id) + '\')">✕</button>' : '')
+        + (f.uid === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.club.delPost(\'' + esc(f.id) + '\')">' + K.icon('x') + '</button>' : '')
         + '</div>' + body + '<div class="react-row">' + react + '</div></div>';
     }).join('');
     return html;
@@ -328,7 +328,7 @@ K.tabs.club = {
       return '<div class="card"><div class="card-header" style="margin-bottom:6px;align-items:flex-start;"><div style="min-width:0;"><div style="font-weight:800;">' + K.icon(ch.mode === 'team' ? 'users' : 'flag', 'ico-accent') + esc(ch.title) + '</div>'
         + '<div class="note" style="margin:2px 0 0;">' + K.ui.fmtDate(ch.start).slice(0, 5) + ' → ' + K.ui.fmtDate(ch.end).slice(0, 5) + ' · '
         + (ended ? esc(result) : left === 0 ? 'dernier jour' : left + ' jour' + (left > 1 ? 's' : '') + ' restant' + (left > 1 ? 's' : '')) + (ch.mode === 'team' ? ' · défi collectif' : '') + '</div></div>'
-        + (ch.createdBy === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer le défi" onclick="K.tabs.club.delChallenge(\'' + esc(ch.id) + '\')">✕</button>' : '') + '</div>'
+        + (ch.createdBy === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer le défi" onclick="K.tabs.club.delChallenge(\'' + esc(ch.id) + '\')">' + K.icon('x') + '</button>' : '') + '</div>'
         + body + '</div>';
     };
     const act = CH.active(c.challenges);
@@ -344,7 +344,7 @@ K.tabs.club = {
     const T = K.challenges.templates(K.club.linkedProfile() || K.profiles.active());
     this._tpl = T;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('trophy', 'ico-accent') + 'Nouveau défi</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + T.map((t, i) => '<div class="card" style="padding:12px 14px;"><div style="font-weight:700;margin-bottom:8px;" id="chT' + i + '">' + esc(t.title(t.target)) + '</div>'
         + '<div class="ch-new"><label class="label-xs" style="margin:0;" for="chV' + i + '">Objectif ' + (t.mode === 'team' ? '(tonnes, tout le club)' : '(séances, chacun)') + '</label>'
         + '<input id="chV' + i + '" type="text" inputmode="numeric" value="' + (t.metric === 'volume' ? t.target / 1000 : t.target) + '" oninput="K.tabs.club.tplTitle(' + i + ')">'
@@ -400,7 +400,7 @@ K.tabs.club = {
       + '<p class="note">Dernière sauvegarde en ligne : ' + (last ? new Date(last).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais') + '. Elle est privée (visible par toi seul) et ne contient pas les clés IA.</p>'
       + (others.length ? '<label class="label-xs" style="margin-top:10px;">Mes autres clubs</label>' + others.map((id) => '<button type="button" class="btn-ghost" style="width:100%;margin-bottom:6px;" onclick="K.club.open(\'' + esc(id) + '\')">Aller à « ' + esc(K.club.clubNames[id] || id) + ' »</button>').join('') : '')
       + '<div class="btn-row" style="margin-top:10px;">'
-      +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.another()">＋ Autre club</button>'
+      +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.another()">' + K.icon('plus') + 'Autre club</button>'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.leave()">Quitter ce club</button>'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.signOut()">Déconnexion</button>'
       + '</div></div>';
@@ -418,7 +418,7 @@ K.tabs.club = {
     try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
     // Sans partage natif : on affiche le code en grand pour le dicter ou le recopier.
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Inviter des amis</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin:0 0 6px;">Donne ce code : ils le saisissent dans l\'onglet Club, après avoir créé leur compte.</p>'
       + '<div class="invite-code mono">' + K.ui.esc(c.id) + '</div>'
       + '<p class="note" style="text-align:center;">' + (copied ? 'Invitation copiée, colle-la dans un message.' : 'Recopie le code dans un message.') + '</p>'

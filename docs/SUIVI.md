@@ -1,12 +1,37 @@
 # Suivi
 
-## 03/12/2026 — v0.11 (225 exercices, dessins animés, nouveau schéma des muscles) — local, non publié
+## 04/12/2026 — v0.13 : refonte de l'ergonomie (style « Fonte » sombre) — local, non publié
+- Sauvegarde avant : `sauvegardes/app_2026-12-04_avant_refonte/` (+ `style_…css`, `icons_…js`). Maquettes de référence : `app/_apercu/index.html`, copie privée https://claude.ai/artifact/LyXus5mwVQtf27AuQxAQDN.
+- **Fondations** : couleurs Fonte (fond #1B1C1F, orange #F0A30A gardé), mode clair auto recoloré « Craie », une seule police, chiffres alignés, cartes sans bordure, symboles ▶ ✕ ＋ ★ remplacés par des icônes Lucide (72), messages en bas.
+- **Onglets** : Aujourd'hui · Entraînement (programme + historique + minuteur libre) · Nutrition (nouvel onglet, `js/tabs/nutrition.js`) · Progrès · Club. Profil, changement de profil, sauvegarde, clés : rond avec l'initiale en haut à droite. Titre de l'écran en haut (date sur Aujourd'hui).
+- **Aujourd'hui** : grande carte séance (dessin du 1er exercice, Démarrer / Ajuster) ; feuille **Ajuster** = temps dispo, forme du jour, version adaptée ou normale, liste des exercices, modifier, échauffement, coach IA, muscles, envie de la semaine, cycle / semaine allégée en cours ; **4 anneaux** pesée (feuille avec + / − maintenus), protéines, pas, sommeil ; **un seul conseil à la fois** (sommeil, profil changé, forme, préférences, bilan, sauvegarde, cycle, semaine allégée, conseil du jour), « Plus tard » ou › pour passer au suivant ; semaine.
+- **Séance en cours plein écran** (sans en-tête ni onglets) : un exercice à la fois, barre d'avancement cliquable, séries en pastilles, dessin animé en grand (touche = fiche), gros + / − charge et reps (chiffres saisissables au clavier), bouton « Série X faite », passage auto à l'exercice suivant (supersets alternés). **Repos plein écran** : anneau, −15 s / +30 s / Passer, carte « Ensuite ». Menu « … » : vue liste (ancienne vue, de secours), mouvement, compteur caméra, disques, ± série, repos, Spotify, notes, terminer, abandonner. « Réduire » revient à Aujourd'hui (le repos devient un bandeau).
+- Testé : 7 suites node OK. Navigateur format iPhone, sombre et clair : les 6 écrans sans erreur, Démarrer → série validée → repos plein écran → Passer → série 2, menu, vue liste, réduire avec repos en cours, feuille Ajuster (forme « moyen » → version adaptée), anneaux, conseils.
+- **Non testé** : Safari/iPhone réel (hauteur d'écran, clavier sur les gros chiffres), écran de repos téléphone en veille, Club réel.
+
+## 04/12/2026 — v0.12 (envie de la semaine, modifier une séance, propositions du coach IA) — local, non publié
+- **Envie de la semaine** (écran Aujourd'hui) : plus de bras, focus fessiers/jambes, plus de haut, semaine motivée, semaine légère, nouveauté, pas ma salle (poids du corps / haltères), moins de jours. Valable jusqu'au dimanche, puis le programme habituel revient seul. Bouton « Revenir au normal ».
+- **Modifier cette séance** (Aujourd'hui) : changer, retirer, ajouter un exercice, ± séries. Vaut pour cette séance seulement, effacé une fois la séance faite. « Rétablir la séance prévue ». Dans Programme, « Changer » demande : *Cette séance seulement* (par défaut) ou *Pour toujours*.
+- **Coach IA** : quand on lui demande un changement, il ajoute une proposition vérifiée par l'appli (exercices connus, matériel, douleurs, séance jamais vide) → carte **Appliquer / Refuser**, puis **Annuler** possible. Nouveau raccourci « Modifier ma semaine ». Le coach voit la semaine réellement suivie et la liste des exercices autorisés.
+- Moteur : `app/js/engine/tweaks.js` ; écrans : `app/js/tweaks_ui.js`. Le programme de fond (`p.program`) n'est jamais modifié par ces retouches.
+- Testé : 7 suites node OK (`tests/v012_test.js` : 2 061 semaines avec envie, tous profils, aucune séance vide ni exercice interdit). Navigateur format iPhone clair + sombre : envie, modification de séance, choix de portée dans Programme, coach avec réponse simulée (proposition valide, partielle, invalide ; appliquer, annuler).
+- **Non testé** : vraie réponse de Gemini (pas de clé de mon côté) → à essayer avec la clé de l'ami : « Modifier ma semaine », puis vérifier que la carte Appliquer/Refuser apparaît.
+- Sauvegarde : `sauvegardes/app_2026-12-04_avant_envies_coach/`.
+
+## 04/12/2026 — v0.11.1 (retours iPhone) — local, non publié
+- Icône : K orange sur fond sombre (l'ancienne, K noir sur orange, devenait noir sur noir avec les icônes sombres d'iOS 26). Source : `tools/icon.svg`. Il faut supprimer et rajouter l'appli sur l'écran d'accueil pour voir la nouvelle icône.
+- Haut de l'écran flou : l'en-tête ne restait pas collé (overflow-x: hidden sur html/body) → le contenu passait sous l'heure, flouté par iOS. Corrigé (overflow-x: clip) + en-tête opaque. Vérifié dans le navigateur ; à confirmer sur iPhone.
+- Sauvegardes : `sauvegardes/icons_2026-12-04_avant_icone_sombre/`, `sauvegardes/style_2026-12-04_avant_entete.css`.
+
+## 04/12/2026 — v0.10.2 + v0.11 en ligne, testées sur iPhone par Jérémy : fonctionnent.
+
+## 03/12/2026 — v0.11 (225 exercices, dessins animés, nouveau schéma des muscles)
 - **225 exercices** (90 + 135, liste validée : `docs/EXERCICES_V011.md`) : Smith, kettlebell, landmine, belt squat, machines d'abduction/adduction, chaise romaine, élastiques. Muscle **adducteurs** et groupe **isolation hanche** ajoutés (1 emplacement en « Bas du corps B »).
 - Moteur : kettlebell (pas de 4 kg), matériel peu courant (`rare`) proposé en dernier, débutant = jamais d'exercice de difficulté 3, leg curl swiss ball réservé à la salle. Douleurs/problèmes de santé : nouveaux exercices à risque ajoutés à chaque liste.
 - **Dessins animés** (Workout Guide, CC BY-SA 4.0) : 221 exercices, 3 poses (1-2-3-2), silhouette orange, fond clair/sombre selon le thème ; 4 sans dessin → mini schéma des muscles. Photos réelles repliées sous « Voir en photos ». Dessins simplifiés : 18 → 8 Mo (`tools/build_drawings.js`), miniatures gardées hors-ligne, autres poses au fil des fiches.
 - **Schéma des muscles MuscleMap** (MIT) remplace l'ancien (`tools/build_bodymap.js`). Crédits dans Exos & Profil.
 - Testé : 6 suites node OK (360 programmes « problèmes : 0 », 5 040 avec douleurs). Navigateur format iPhone clair + sombre : liste (221 dessins + 4 schémas), fiche animée, schéma face/dos, séance du jour, bandeau de mise à jour ; aucune erreur.
-- **Non testé** : iPhone réel ; consignes des 135 nouveaux exercices et listes « à risque » rédigées par Claude (à relire par un coach/kiné).
+- **Non testé** : consignes des 135 nouveaux exercices et listes « à risque » rédigées par Claude (à relire par un coach/kiné).
 
 ## 03/12/2026 — v0.10.2 (aliments à l'unité, douleurs et problèmes de santé)
 - Aliments comptés à l'unité : boutons − / + et ½ 1 2 3 4 (« 2 œufs »), lien « peser en grammes » si besoin. 455 aliments Ciqual ont une unité (règles `UNITS` dans `js/engine/foods.js`), produits du commerce = « portion » de l'étiquette. Le journal affiche « 2 œufs » au lieu de « 100 g ».

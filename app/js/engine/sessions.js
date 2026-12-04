@@ -77,7 +77,7 @@ K.sessions = {
      opts.adapt : 'moderate' ou 'easy' (forme du jour). */
   start(p, dayIndex, opts) {
     opts = opts || {};
-    const day = p.program.days[dayIndex];
+    const day = (K.tweaks ? K.tweaks.effective(p) : p.program).days[dayIndex]; // retouches de la semaine comprises
     const s = {
       id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       date: K.ui.today(),
@@ -222,6 +222,7 @@ K.sessions = {
     s.items = s.items.filter((it) => it.log.length);
     p.activeSession = null;
     if (!s.items.length) { K.db.save(); return null; }
+    if (K.tweaks) K.tweaks.consume(p, s.dayId); // « cette séance seulement » : retouche utilisée
     p.sessions.push(s);
     p.sessions.sort((a, b) => (a.date + a.startedAt).localeCompare(b.date + b.startedAt));
     K.db.save();

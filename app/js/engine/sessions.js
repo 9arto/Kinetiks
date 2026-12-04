@@ -103,7 +103,13 @@ K.sessions = {
     if (K.cycle) K.cycle.apply(p, s);
     if (K.deload && K.deload.active(p)) K.deload.apply(s);
     else if (opts.adapt) this.adapt(s, opts.adapt);
-    if (opts.minutes) this.fit(s, opts.minutes);
+    const ssPref = K.program && K.program.prefs ? K.program.prefs(p).supersets : 'auto';
+    if (opts.minutes) this.fit(s, opts.minutes, ssPref === 'non', K.learn ? K.learn.pace(p) : 1);
+    if (ssPref === 'oui') this.pairSupersets(s);
+    // v0.15.1 : durée prévue (à son rythme) et exercices prévus, pour apprendre des séances.
+    s.planned = Math.round(K.program.duration(s, true) * (K.learn ? K.learn.pace(p) : 1));
+    const plan = !(K.tweaks && K.tweaks.activeWish(p)) && day.editedBy !== 'coach' && p.program && p.program.days[dayIndex];
+    if (plan && plan.id === day.id) s.plannedIds = plan.exercises.map((it) => it.exId);
     p.activeSession = s;
     K.db.save();
     return s;
@@ -132,34 +138,39 @@ K.sessions = {
      les secondaires/accessoires, puis supersets (2 exercices enchaînés, repos
      après le 2e), puis on retire des accessoires en partant de la fin, et en
      dernier recours 1 série de moins sur les principaux. Les principaux restent. */
-  fit(s, minutes) {
-    const est = () => K.program.duration(s, true);
+  /* Supersets : exercices non principaux voisins, deux par deux (repos après le 2e).
+     stop() : arrête dès que la séance tient dans le temps. */
+  pairSupersets(s, stop) {
+    let n = s.items.filter((it) => it.ss).length / 2;
+    for (let i = 0; i < s.items.length - 1; i++) {
+      const a = s.items[i], b = s.items[i + 1];
+      if (a.ss || b.ss || a.role === 'M' || b.role === 'M' || a.role === 'power' || b.role === 'power') continue;
+      const tag = String.fromCharCode(65 + n++);
+      a.ss = b.ss = tag; a.ssPos = 1; b.ssPos = 2;
+      a.rest = b.rest = Math.max(a.rest, b.rest);
+      i++;
+      if (stop && stop()) break;
+    }
+  },
+
+  fit(s, minutes, noSupersets, pace) {
+    const est = () => K.program.duration(s, true) * (pace > 1 ? pace : 1);
     const before = est();
     if (before <= minutes) return;
-    const removed = [];
+    const removed = [], removedIds = [];
     const secondary = () => s.items.filter((it) => it.role !== 'M' && it.role !== 'power');
     const trim = (it, min) => { if (it.sets > min) { it.sets--; it.log = it.log.slice(0, it.sets); return true; } return false; };
     // 1. Une série de moins sur les secondaires/accessoires (en partant de la fin).
     for (const it of secondary().reverse()) { if (est() <= minutes) break; trim(it, 2); }
     // 2. Supersets : exercices non principaux voisins, deux par deux.
-    if (est() > minutes) {
-      let n = 0;
-      for (let i = 0; i < s.items.length - 1; i++) {
-        const a = s.items[i], b = s.items[i + 1];
-        if (a.ss || b.ss || a.role === 'M' || b.role === 'M' || a.role === 'power' || b.role === 'power') continue;
-        const tag = String.fromCharCode(65 + n++);
-        a.ss = b.ss = tag; a.ssPos = 1; b.ssPos = 2;
-        a.rest = b.rest = Math.max(a.rest, b.rest);
-        i++;
-        if (est() <= minutes) break;
-      }
-    }
+    if (est() > minutes && !noSupersets) this.pairSupersets(s, () => est() <= minutes);
     // 3. On retire des accessoires (puis secondaires) depuis la fin, en gardant au moins 3 exercices.
     for (const role of ['A', 'S']) {
       for (let i = s.items.length - 1; i >= 0 && est() > minutes && s.items.length > 3; i--) {
         const it = s.items[i];
         if (it.role !== role) continue;
         removed.push(it.name);
+        removedIds.push(it.exId);
         const partner = it.ss ? s.items.find((x) => x !== it && x.ss === it.ss) : null;
         if (partner) { delete partner.ss; delete partner.ssPos; }
         s.items.splice(i, 1);
@@ -167,7 +178,7 @@ K.sessions = {
     }
     // 4. Dernier recours : une série de moins sur les principaux (minimum 2).
     s.items.filter((it) => it.role === 'M').forEach((it) => { if (est() > minutes) trim(it, 2); });
-    s.fit = { minutes, before, after: est(), removed };
+    s.fit = { minutes, before: Math.round(before), after: Math.round(est()), removed, removedIds };
   },
 
   /* Résumé d'une séance : séries faites, volume (kg × reps), durée. */
@@ -219,6 +230,8 @@ K.sessions = {
     const s = p.activeSession;
     if (!s) return null;
     s.endedAt = new Date().toISOString();
+    if (Array.isArray(s.plannedIds) && K.learn) s.skipped = K.learn.skippedOf(s, s.plannedIds);
+    delete s.plannedIds;
     s.items.forEach((it) => { it.log = it.log.filter((l) => l.done); delete it.up; });
     s.items = s.items.filter((it) => it.log.length);
     p.activeSession = null;
@@ -302,7 +315,13 @@ K.sessions = {
       deload: !!raw.deload,
       adapted: raw.adapted === 'moderate' || raw.adapted === 'easy' ? raw.adapted : undefined,
       phase: /^[VID]$/.test(raw.phase || '') ? raw.phase : undefined,
-      fit: raw.fit && isFinite(raw.fit.minutes) ? { minutes: num(raw.fit.minutes, 10, 200), before: num(raw.fit.before, 0, 600), after: num(raw.fit.after, 0, 600), removed: (Array.isArray(raw.fit.removed) ? raw.fit.removed : []).slice(0, 10).map((x) => str(x, 80)) } : undefined,
+      fit: raw.fit && isFinite(raw.fit.minutes) ? { minutes: num(raw.fit.minutes, 10, 200), before: num(raw.fit.before, 0, 600), after: num(raw.fit.after, 0, 600), removed: (Array.isArray(raw.fit.removed) ? raw.fit.removed : []).slice(0, 10).map((x) => str(x, 80)),
+        removedIds: (Array.isArray(raw.fit.removedIds) ? raw.fit.removedIds : []).filter((x) => typeof x === 'string').slice(0, 10).map((x) => str(x, 80)) } : undefined,
+      // v0.15.1 : note de fin, exercices prévus non faits, durée prévue.
+      rating: ['facile', 'correct', 'dur'].includes(raw.rating) ? raw.rating : undefined,
+      skipped: Array.isArray(raw.skipped) ? raw.skipped.filter((x) => typeof x === 'string').slice(0, 30).map((x) => str(x, 80)) : undefined,
+      planned: num(raw.planned, 5, 300) || undefined,
+      plannedIds: active && Array.isArray(raw.plannedIds) ? raw.plannedIds.filter((x) => typeof x === 'string').slice(0, 30).map((x) => str(x, 80)) : undefined,
       items
     };
   }

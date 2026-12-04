@@ -985,7 +985,7 @@ body.live .run .run-nav { margin-top: 2px; }
   .dial-val input.n[type="text"] { font-size: 58px !important; }
   .dial-row.small .dial-val input.n[type="text"] { font-size: 42px !important; }
   .done-btn { min-height: 58px; font-size: 18px; }
-  .set-chip { height: 38px; }
+  .set-chip { height: 44px; }
   .ex-name { font-size: 22px; }
 }
 body.live .run .stage { max-height: 340px; max-width: 340px; width: 100%; }
@@ -1113,3 +1113,13 @@ select { min-height: 44px; }
 .steps button { height: 36px; padding: 16px 0; }
 .steps { margin: 0 0 6px; }
 body.live .run .steps { margin: 0 0 2px; }
+
+/* v0.15 : type de programme impossible (grisé, raison écrite en dessous). */
+.chip:disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
+/* Les 7 jours sur une ligne (≥ 44 px chacun dès 360 px de large). */
+.chip-row.day-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.chip-row.day-row .chip { padding-left: 0; padding-right: 0; text-align: center; min-width: 0; }
+/* Texte gris sur une option choisie (fond orange léger) : assez contrasté en clair. */
+.ob-option.active .note { color: var(--text-2); }
+/* Étiquette verte (« Charge en hausse ») sur fond vert léger : vert plus foncé en clair. */
+@media (prefers-color-scheme: light) { .tag-green { color: #075C40; } }

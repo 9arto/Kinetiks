@@ -59,3 +59,21 @@
 Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») au lieu de « Haut du corps B », avec possibilité de renommer. Raison : plus parlant dans la semaine ; les noms à thème étaient plus fun mais moins clairs, le nom + exercice phare trop long sur téléphone.
 
 - **04/12/2026 — Les données des utilisateurs sont intouchables** (demande de Jérémy). Une mise à jour ne supprime ni ne remplace rien : profils, programmes, exercices, historique, nutrition, photos restent tels quels. Les changements de format passent par une conversion au chargement (`normalize`) qui garde tout, testée avant publication. Les imports ajoutent sans écraser (ex. import GymDay).
+
+## 04/12/2026 — Personnalisation v0.15 (plan `docs/PLAN_V015.md` validé)
+- Ce que l'appli apprend des séances est **proposé** (carte dans Aujourd'hui, 1 appui), jamais appliqué seul. Raison : comme le coach IA, la personne garde la main.
+- Veille de match ou de sport « jambes » : allègement **automatique et visible**, avec un bouton « séance normale ».
+- Cardio : finisher de 10 min ou 1-2 séances simples (durée + fait), sans suivi détaillé.
+- Publication un lot à la fois (A : réglages du programme, B : apprentissage, C : matériel, charges de départ, sport, cardio), test sur iPhone entre chaque lot.
+
+## 04/12/2026 — v0.15.0, choix faits pendant le lot A
+- Types de programme possibles : corps entier 2-4 jours, haut/bas 2-4-6, poussée/tirage/jambes 3 ou 6. 5 jours = auto (haut/bas + PPL). Raison : au-delà, récupération insuffisante ou semaine déséquilibrée ; 2 j haut/bas et 3 j PPL autorisés mais signalés (1 fois/semaine par muscle).
+- Muscles prioritaires : objectif +30 % de séries/semaine (ou +3 séries), au plus 2 accessoires ajoutés par muscle. Raison : effet net sans allonger trop les séances (la compression `fit` reste là).
+- Supersets « Toujours » appliqués à la séance, pas au programme. Raison : le programme et sa signature ne changent pas, réglage réversible à tout moment.
+- Jours fixes enregistrés dès l'accueil pour les nouveaux profils (défaut lun-mar-jeu-ven). Les profils existants gardent les jours conseillés tant qu'ils n'en choisissent pas.
+
+## 04/12/2026 — v0.15.1, choix faits pendant le lot B
+- « 3 séances dures » allège la **semaine en cours** seulement (retouches de semaine) : le programme de fond ne change pas. Raison : une fatigue passagère ne doit pas réduire le plan pour toujours.
+- Exercice « sauté » = prévu au programme mais aucune série validée, y compris remplacé via « Modifier cette séance ». Pas compté pendant une envie de la semaine, une séance retouchée par le coach, ou s'il a été retiré pour tenir dans le temps.
+- Séances trop longues : on retient le rythme réel (durée réelle / estimée, au plus ×1,6) pour la compression, au lieu de changer l'estimation affichée partout.
+- Le lot A n'est pas publié : Jérémy a demandé d'enchaîner le lot B. Publication groupée possible (v0.14.7 + v0.15.0 + v0.15.1) quand il dit « publie ».

@@ -9,12 +9,12 @@
 
 ## 2. Tests automatiques
 ```bash
-for t in engine sessions extras nutrition v09 v010 v012; do node tests/${t}_test.js; done
+for t in engine sessions extras nutrition v09 v010 v012 v015 learn; do node tests/${t}_test.js; done
 ```
 ```bash
 for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
 ```
-- Les 7 suites doivent passer (la publication sur GitHub les relance et bloque si l'une échoue).
+- Les 9 suites doivent passer (la publication sur GitHub les relance et bloque si l'une échoue).
 - Code qui touche la page (`document`, `window`) : protégé par `typeof document === 'undefined'` pour les tests node.
 
 ## 3. Audit d'interface (contraste, tailles, débordements)

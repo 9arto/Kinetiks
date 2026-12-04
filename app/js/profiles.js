@@ -111,6 +111,8 @@ K.profiles = {
       // Retouches temporaires du programme (engine/tweaks.js) : envie de la semaine, séances retouchées.
       weekWish: raw.weekWish && typeof raw.weekWish.key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.weekWish.monday || '') ? { key: raw.weekWish.key.slice(0, 20), monday: raw.weekWish.monday } : null,
       dayEdits: raw.dayEdits && typeof raw.dayEdits === 'object' && !Array.isArray(raw.dayEdits) ? Object.fromEntries(Object.entries(raw.dayEdits).slice(0, 12).filter(([k, e]) => /^[\w-]{1,40}$/.test(k) && e && Array.isArray(e.exercises) && /^\d{4}-\d{2}-\d{2}$/.test(e.monday || '')).map(([k, e]) => [k, { monday: e.monday, wish: String(e.wish || '').slice(0, 20), scope: e.scope === 'week' ? 'week' : 'once', source: e.source === 'coach' ? 'coach' : 'user', exercises: e.exercises.slice(0, 14).filter((x) => x && typeof x.exId === 'string') }])) : {},
+      // Ce que l'appli apprend des séances (engine/learn.js) : propositions refusées, remplacements, rythme.
+      learn: K.learn ? K.learn.normalize(raw.learn) : (raw.learn || null),
       // Journal alimentaire (food.js).
       food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),
       // Objectifs nutrition (engine/nutrition.js) et données de l'appli Santé (health.js).

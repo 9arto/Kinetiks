@@ -92,6 +92,7 @@ K.cloud = {
   /* ---------- Comptes ---------- */
   async signUp(email, password, pseudo) {
     await this.init();
+    this._pendingPseudo = pseudo; // lu par K.club.onUser, qui passe avant l'écriture ci-dessous
     try {
       const cred = await fb.A.createUserWithEmailAndPassword(fb.auth, email, password);
       await fb.F.setDoc(fb.F.doc(fb.db, 'users', cred.user.uid), { pseudo, clubs: [], activeClub: null, createdAt: fb.F.serverTimestamp() });

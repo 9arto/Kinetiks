@@ -27,6 +27,27 @@ K.tabs.club = {
     return head;
   },
 
+  /* Pastille d'un membre : initiales sur une couleur propre à chacun (stable, tirée de son identifiant). */
+  avatar(uid, pseudo, extra) {
+    const name = (pseudo || '').trim();
+    const words = name.split(/\s+/).filter(Boolean);
+    const ini = words.length > 1 ? words[0].charAt(0) + words[1].charAt(0) : name.slice(0, 2);
+    // Couleur selon l'ordre d'arrivée dans le club : 10 premiers membres tous différents.
+    const HUES = [12, 210, 150, 280, 330, 100, 240, 40, 180, 0];
+    let i = ((K.club.club && K.club.club.members) || []).indexOf(uid);
+    if (i < 0) { i = 0; for (const ch of String(uid || name)) i = (i * 31 + ch.charCodeAt(0)) >>> 0; }
+    const hue = HUES[i % HUES.length];
+    return '<div class="club-av" style="background:hsl(' + hue + ' 50% 42%);">'
+      + (ini ? K.ui.esc(ini.charAt(0).toUpperCase() + ini.slice(1).toLowerCase()) : K.icon('user'))
+      + (extra || '') + '</div>';
+  },
+  /* Nom à afficher : le pseudo actuel du membre (suit les changements), sinon celui du message. */
+  nameOf(uid, pseudo) { return this.realName(uid, pseudo) || 'Membre'; },
+  realName(uid, pseudo) {
+    const m = (K.club.members || []).find((x) => x.uid === uid);
+    return (m && m.pseudo) || pseudo || (uid === (K.cloud.user || {}).uid && K.club.me && K.club.me.pseudo) || '';
+  },
+
   box(icon, title, text) {
     return '<div class="card empty-state">' + (icon ? '<div class="big">' + K.icon(icon) + '</div>' : '') + '<div style="font-weight:700;">' + title + '</div>' + (text ? '<p>' + text + '</p>' : '') + '</div>';
   },
@@ -146,9 +167,9 @@ K.tabs.club = {
     // Bandeau des membres (point vert = en séance)
     html += '<div class="member-strip">' + c.members.slice().sort((a, b) => (b.live || 0) - (a.live || 0)).map((m) => {
       const isLive = m.live && now - m.live < 3 * 3600000;
-      return '<div class="member-chip' + (m.uid === uid ? ' me' : '') + '" title="' + esc(m.pseudo) + '">'
-        + '<div class="profile-avatar">' + esc((m.pseudo || '?').charAt(0).toUpperCase()) + (isLive ? '<span class="live-dot member-live"></span>' : '') + '</div>'
-        + '<div class="member-name">' + esc(m.pseudo || '…') + '</div>'
+      return '<div class="member-chip' + (m.uid === uid ? ' me' : '') + '" title="' + esc(this.nameOf(m.uid, m.pseudo)) + '">'
+        + this.avatar(m.uid, this.realName(m.uid, m.pseudo), isLive ? '<span class="live-dot member-live"></span>' : '')
+        + '<div class="member-name">' + esc(this.nameOf(m.uid, m.pseudo)) + '</div>'
         + (isLive ? '<div class="member-sub">' + esc(m.liveDay || 'en séance') + '</div>' : '') + '</div>';
     }).join('') + '</div>';
 
@@ -200,8 +221,8 @@ K.tabs.club = {
       const mine = reactions[uid];
       const react = this.EMOJIS.map((e) => '<button type="button" class="react-btn' + (mine === e ? ' on' : '') + '" onclick="K.tabs.club.react(\'' + esc(f.id) + '\',\'' + e + '\')">' + e + (counts[e] ? ' <span class="mono">' + counts[e] + '</span>' : '') + '</button>').join('');
       return '<div class="card feed-item"><div class="card-header" style="margin-bottom:6px;align-items:flex-start;">'
-        + '<div style="display:flex;gap:10px;align-items:center;min-width:0;"><div class="profile-avatar">' + esc((f.pseudo || '?').charAt(0).toUpperCase()) + '</div>'
-        + '<div style="min-width:0;"><b>' + esc(f.pseudo) + '</b><div class="note" style="margin:0;">' + this.ago(f.at) + '</div></div></div>'
+        + '<div style="display:flex;gap:10px;align-items:center;min-width:0;">' + this.avatar(f.uid, this.realName(f.uid, f.pseudo))
+        + '<div style="min-width:0;"><b>' + esc(this.nameOf(f.uid, f.pseudo)) + '</b><div class="note" style="margin:0;">' + this.ago(f.at) + '</div></div></div>'
         + (f.uid === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.club.delPost(\'' + esc(f.id) + '\')">' + K.icon('x') + '</button>' : '')
         + '</div>' + body + '<div class="react-row">' + react + '</div></div>';
     }).join('');
@@ -389,6 +410,8 @@ K.tabs.club = {
     const last = K.db.data.lastCloudBackupAt;
     const sw = (on, fn) => '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" onclick="' + fn + '"><span></span></button>';
     return '<div class="card"><div class="label-xs">Réglages du Club</div>'
+      + '<div class="list-row"><span>Mon pseudo</span><span>' + esc((K.club.me && K.club.me.pseudo) || '—')
+      +   ' <button type="button" class="link-btn" style="padding:0 0 0 6px;" onclick="K.tabs.club.rename()">changer</button></span></div>'
       + '<div class="list-row"><span>Partager mes séances dans le fil</span>' + sw(s.share, 'K.tabs.club.toggle(\'share\')') + '</div>'
       + '<div class="list-row"><span>Sauvegarde en ligne après chaque séance</span>' + sw(s.autoBackup, 'K.tabs.club.toggle(\'autoBackup\')') + '</div>'
       + '<div class="list-row"><span>Profil partagé</span><span>' + (linked ? esc(linked.name) : '—')
@@ -404,6 +427,22 @@ K.tabs.club = {
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.leave()">Quitter ce club</button>'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.signOut()">Déconnexion</button>'
       + '</div></div>';
+  },
+
+  async rename() {
+    const cur = (K.club.me && K.club.me.pseudo) || '';
+    const v = window.prompt('Ton pseudo (visible par le club) :', cur);
+    if (v === null) return;
+    const pseudo = v.trim().slice(0, 20);
+    if (!pseudo) { K.ui.toast('Le pseudo ne peut pas être vide.'); return; }
+    if (pseudo === cur) return;
+    try {
+      await K.cloud.updateMe({ pseudo });
+      K.club.me.pseudo = pseudo;
+      await K.club.pushStats();
+      K.ui.toast('Pseudo changé.');
+      K.app.render();
+    } catch (e) { K.ui.toast(e.message, 4000); }
   },
 
   toggle(k) { const s = K.club.settings(); K.club.saveSettings({ [k]: !s[k] }); K.app.render(); },

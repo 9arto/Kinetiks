@@ -73,6 +73,7 @@ K.club = {
     if (!this.settings().linkedProfileId && K.profiles.active()) this.saveSettings({ linkedProfileId: K.profiles.active().id });
     try {
       this.me = await K.cloud.me();
+      if (!this.me.pseudo && K.cloud._pendingPseudo) this.me.pseudo = K.cloud._pendingPseudo;
       const ids = this.me.clubs || [];
       const id = ids.includes(this.me.activeClub) ? this.me.activeClub : ids[0];
       if (!id) { this.set('noClub'); return; }

@@ -1,9 +1,11 @@
 /* ============================================================================
    Kinetiks — COACH IA (Google Gemini, appel direct depuis le téléphone)
    - Les noms de modèles Google changent souvent (gemini-3.x-flash…). Plutôt que
-     d'écrire un nom en dur, on demande à Google la liste des modèles de la clé
-     et on prend le « Flash » le plus récent (rapide, gratuit). Choix gardé 7 jours,
-     refait automatiquement si le modèle disparaît.
+     d'écrire un nom en dur, on demande à Google la liste des modèles de la clé,
+     on les classe (Flash récent d'abord, puis Flash-Lite) et on ESSAIE dans cet
+     ordre : en offre gratuite, certains modèles ont un quota de 0 ou de 20/jour.
+     Le premier qui répond vraiment est retenu (7 jours) ; s'il échoue plus tard
+     (quota du jour épuisé, modèle retiré), on passe au suivant tout seul.
    - La clé part dans un en-tête (x-goog-api-key), jamais dans l'adresse.
    - Données envoyées : profil sportif SANS le prénom, programme, dernières séances.
    ============================================================================ */
@@ -13,7 +15,8 @@ window.K = window.K || {};
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 const MODEL_KEY = 'kinetiks_gemini_model';
-const FALLBACK = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest'];
+const FALLBACK = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const MAX_TRIES = 6;
 
 const SYSTEM = [
   'Tu es le coach de musculation de l\'appli Kinetiks. Réponds en français, tutoiement, ton direct et motivant, sans flatterie.',
@@ -53,10 +56,16 @@ K.gemini = {
     try { body = await res.json(); } catch (e) {}
     if (res.ok) return body;
     const reason = body && body.error ? (body.error.status || '') + ' ' + (body.error.message || '') : '';
-    if (res.status === 400 && /API_KEY|api key/i.test(reason)) throw err('invalid_key', 'Clé Gemini refusée : vérifie-la dans ton profil (rond en haut à droite).');
-    if (res.status === 401 || res.status === 403) throw err('invalid_key', 'Clé Gemini refusée ou API non activée pour cette clé.');
+    if (/API_KEY_INVALID|API key not valid|API key expired/i.test(reason) || (res.status === 400 && /API_KEY|api key/i.test(reason))) throw err('invalid_key', 'Clé Gemini refusée : vérifie-la dans ton profil (rond en haut à droite).');
+    if (/SERVICE_DISABLED|has not been used|is disabled|API_KEY_SERVICE_BLOCKED/i.test(reason)) throw err('invalid_key', 'L\'API Gemini n\'est pas activée pour cette clé. Crée la clé sur aistudio.google.com (bouton « Get API key »), c\'est le plus simple.');
+    if (/location is not supported|FAILED_PRECONDITION/i.test(reason)) throw err('region', 'Google refuse l\'offre gratuite depuis ce pays pour cette clé.');
+    if (res.status === 401) throw err('invalid_key', 'Clé Gemini refusée.');
+    if (res.status === 403) throw err('model_denied', 'Ce modèle n\'est pas accessible avec cette clé.');
     if (res.status === 404) throw err('not_found', 'Modèle introuvable.');
-    if (res.status === 429) throw err('rate_limited', 'Limite gratuite atteinte : attends une minute (ou demain si c\'est la limite du jour).');
+    if (res.status === 429 && /limit: ?0\b|free_tier.*limit: ?0/i.test(reason)) throw err('no_free', 'Ce modèle n\'est pas gratuit avec cette clé.');
+    if (res.status === 429 && /per ?day|PerDay|daily/i.test(reason)) throw err('day_limit', 'Limite gratuite du jour atteinte (elle repart à 9 h, heure de Paris).');
+    if (res.status === 429) throw err('rate_limited', 'Trop de questions d\'un coup : attends une minute.');
+    if (res.status === 400 && /model|not supported|unsupported/i.test(reason)) throw err('model_denied', 'Modèle non utilisable.');
     if (res.status >= 500) throw err('server', 'Google ne répond pas correctement pour l\'instant, réessaie plus tard.');
     throw err('other', 'Erreur Gemini (' + res.status + ').');
   },
@@ -73,32 +82,72 @@ K.gemini = {
     return score;
   },
 
-  async pickModel(force) {
-    if (!force) {
-      try {
-        const c = JSON.parse(K.SafeStorage.getItem(MODEL_KEY) || 'null');
-        if (c && c.id && Date.now() - c.at < 7 * 86400000) return c.id;
-      } catch (e) {}
-    }
-    let id = null;
+  /* Liste des modèles candidats, du meilleur au moins bon. */
+  async candidates() {
+    let ids = [];
     try {
       const list = await this._fetch('models?pageSize=1000', { method: 'GET' });
-      const ok = ((list && list.models) || [])
+      ids = ((list && list.models) || [])
         .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
         .map((m) => String(m.name || '').replace(/^models\//, ''))
         .filter((n) => this._rank(n) >= 0)
         .sort((a, b) => this._rank(b) - this._rank(a));
-      id = ok[0] || null;
     } catch (e) {
       if (e.code === 'invalid_key' || e.code === 'network') throw e;
     }
-    id = id || FALLBACK[0];
-    K.SafeStorage.setItem(MODEL_KEY, JSON.stringify({ id, at: Date.now() }));
-    return id;
+    // Les alias « -latest » en secours : Google les fait pointer vers le Flash du moment.
+    FALLBACK.forEach((f) => { if (!ids.includes(f)) ids.push(f); });
+    return ids;
   },
 
-  /* Vérifie la clé (gratuit : liste des modèles). Renvoie le modèle retenu. */
-  async check() { return this.pickModel(true); },
+  saved() {
+    try {
+      const c = JSON.parse(K.SafeStorage.getItem(MODEL_KEY) || 'null');
+      if (c && c.id && Date.now() - c.at < 7 * 86400000) return c.id;
+    } catch (e) {}
+    return null;
+  },
+
+  /* Essaie les modèles dans l'ordre jusqu'à une vraie réponse. Erreurs « de modèle »
+     (pas gratuit, quota du jour, introuvable, refusé) → on passe au suivant ;
+     erreurs « de clé » ou réseau → on s'arrête tout de suite. */
+  async run(body, force) {
+    const first = force ? null : this.saved();
+    let list = first ? [first] : [];
+    let listed = false;
+    let last = null;
+    const tried = new Set();
+    for (let n = 0; n < MAX_TRIES + 1; n++) {
+      if (!list.length) {
+        if (listed) break;
+        listed = true;
+        list = (await this.candidates()).filter((m) => !tried.has(m));
+        if (!list.length) break;
+      }
+      const model = list.shift();
+      if (tried.has(model)) continue;
+      tried.add(model);
+      try {
+        const data = await this._fetch('models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', body });
+        K.SafeStorage.setItem(MODEL_KEY, JSON.stringify({ id: model, at: Date.now() }));
+        return { model, data };
+      } catch (e) {
+        if (!['not_found', 'model_denied', 'no_free', 'day_limit', 'server'].includes(e.code)) throw e;
+        last = e;
+      }
+      if (tried.size >= MAX_TRIES) break;
+    }
+    K.SafeStorage.removeItem(MODEL_KEY);
+    if (last && last.code === 'day_limit') throw last;
+    throw err(last ? last.code : 'other', 'Aucun modèle Gemini n\'a répondu avec cette clé'
+      + (last ? ' (dernier essai : ' + last.message.replace(/\.$/, '') + ')' : '') + '. Vérifie que la clé vient bien de aistudio.google.com.');
+  },
+
+  /* Vérifie la clé avec une vraie petite question. Renvoie le modèle retenu. */
+  async check() {
+    const body = JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Réponds juste : OK' }] }], generationConfig: { maxOutputTokens: 256 } });
+    return (await this.run(body, true)).model;
+  },
 
   /* Contexte envoyé avec chaque question (sans prénom ni clé). */
   context(p) {
@@ -163,15 +212,7 @@ K.gemini = {
       contents,
       generationConfig: { temperature: 0.5, maxOutputTokens: 3072 }
     });
-    let model = await this.pickModel(false);
-    let data;
-    try {
-      data = await this._fetch('models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', body });
-    } catch (e) {
-      if (e.code !== 'not_found') throw e;
-      model = await this.pickModel(true); // le modèle a disparu : on en choisit un autre
-      data = await this._fetch('models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', body });
-    }
+    const { data } = await this.run(body, false);
     const cand = data && data.candidates && data.candidates[0];
     const text = cand && cand.content && (cand.content.parts || []).map((x) => x.text || '').join('').trim();
     if (!text) {

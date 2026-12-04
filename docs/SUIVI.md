@@ -1,5 +1,9 @@
 # Suivi
 
+## 05/12/2026 — v0.13.1 : séance plein écran sur iPhone (retour de Jérémy)
+- Corrigé : en séance, la page glissait et le haut de l'écran (sous l'heure) était flou. La vue « un par un » occupe maintenant exactement l'écran, sans défilement (le dessin s'agrandit ou se réduit selon la taille du téléphone) ; bande opaque sous l'heure. La vue « liste » défile toujours.
+- Testé navigateur : iPhone SE (375×667) et grand iPhone (430×932), tout visible ; 7 suites node OK. Sauvegardes : `sauvegardes/*_2026-12-05_avant_pleinecran.*`.
+
 ## 04/12/2026 — v0.13 : refonte de l'ergonomie (style « Fonte » sombre) — local, non publié
 - Sauvegarde avant : `sauvegardes/app_2026-12-04_avant_refonte/` (+ `style_…css`, `icons_…js`). Maquettes de référence : `app/_apercu/index.html`, copie privée https://claude.ai/artifact/LyXus5mwVQtf27AuQxAQDN.
 - **Fondations** : couleurs Fonte (fond #1B1C1F, orange #F0A30A gardé), mode clair auto recoloré « Craie », une seule police, chiffres alignés, cartes sans bordure, symboles ▶ ✕ ＋ ★ remplacés par des icônes Lucide (72), messages en bas.

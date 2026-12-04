@@ -136,7 +136,7 @@ K.tabs.today = {
   },
   figure(ids) {
     const id = ids.find((x) => K.exImages.drawing(x));
-    return id ? '<i class="hero-figure" aria-hidden="true" style="' + K.exImages.mask(K.exImages.drawing(id), 2) + '"></i>' : '';
+    return id ? '<i class="hero-figure" aria-hidden="true" style="' + K.exImages.mask(K.exImages.drawing(id), 1) + '"></i>' : '';
   },
   hero(p, prog) {
     const esc = K.ui.esc;

@@ -1,5 +1,10 @@
 # Suivi
 
+## 05/12/2026 — v0.13.2 : dessins et haut d'écran (retour de Jérémy)
+- Dessins animés : seulement le début et la fin du mouvement (pose du milieu retirée partout : son trait était plus épais). Images fixes (accueil, miniatures) : 1re pose.
+- Séance : l'en-tête opaque reste affiché sous l'heure (c'est lui qui supprime le flou d'iOS sur les autres écrans) ; chrono centré.
+- Testé navigateur (390×844) ; 7 suites node OK. **Flou à confirmer sur iPhone** (impossible à reproduire hors iPhone). Sauvegardes : `sauvegardes/*_2026-12-05_avant_poses.*`.
+
 ## 05/12/2026 — v0.13.1 : séance plein écran sur iPhone (retour de Jérémy)
 - Corrigé : en séance, la page glissait et le haut de l'écran (sous l'heure) était flou. La vue « un par un » occupe maintenant exactement l'écran, sans défilement (le dessin s'agrandit ou se réduit selon la taille du téléphone) ; bande opaque sous l'heure. La vue « liste » défile toujours.
 - Testé navigateur : iPhone SE (375×667) et grand iPhone (430×932), tout visible ; 7 suites node OK. Sauvegardes : `sauvegardes/*_2026-12-05_avant_pleinecran.*`.

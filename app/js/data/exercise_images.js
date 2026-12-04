@@ -47,12 +47,12 @@ if (typeof window !== 'undefined') {
         + '<img class="ex-anim-b" src="' + this.src(id, 1) + '" alt="" loading="lazy">'
         + '</div><p class="note" style="margin:4px 0 0;">Photos : free-exercise-db (domaine public). Le matériel peut différer légèrement.</p>';
     },
-    /* Démonstration : dessin en 3 poses (1 → 2 → 3 → 2…), sinon les photos. */
+    /* Démonstration : début et fin du mouvement en alternance (la pose du milieu, au trait différent, n'est pas utilisée), sinon les photos. */
     html(id) {
       const slug = this.drawing(id);
       if (!slug) return this.photos(id);
       return '<div class="wg wg-big" role="img" aria-label="Démonstration du mouvement">'
-        + [1, 2, 3].map((n) => '<i class="wg-a' + n + '" style="' + this.mask(slug, n) + '"></i>').join('')
+        + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + this.mask(slug, n) + '"></i>').join('')
         + '</div><p class="note" style="margin:4px 0 0;">' + this.CREDIT + '</p>';
     },
     /* Miniature (dessin, sinon schéma des muscles). tap = false : simple image (dans une liste à choix). */
@@ -60,7 +60,7 @@ if (typeof window !== 'undefined') {
       const ex = K.exById[id];
       if (!ex) return '';
       const slug = this.drawing(id);
-      const inner = slug ? '<i style="' + this.mask(slug, 2) + '"></i>' : K.bodymap.mini(ex.m, ex.m2);
+      const inner = slug ? '<i style="' + this.mask(slug, 1) + '"></i>' : K.bodymap.mini(ex.m, ex.m2);
       const cls = 'ex-thumb ' + (slug ? 'wg' : 'ex-thumb-map');
       const b = badge != null ? '<span class="ex-thumb-badge">' + badge + '</span>' : '';
       const st = 'width:' + size + 'px;height:' + size + 'px;';

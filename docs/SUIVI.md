@@ -1,5 +1,10 @@
 # Suivi
 
+## 05/12/2026 — v0.13.4 : Club branché sur Firebase (projet `kinetiks-b7c8d`)
+- `app/js/club/config.js` rempli avec la configuration Web (non secrète). Sauvegarde : `sauvegardes/config_2026-12-05_avant_firebase.js`.
+- Testé en local : l'onglet Club affiche « Créer un compte », le SDK Firebase s'initialise sans erreur. Aucun compte de test créé.
+- Reste à faire dans la console Firebase (Jérémy) : vérifier Email/Mot de passe activé (étape 3), base Firestore + règles `firebase/firestore.rules` publiées (étape 4), domaine `9arto.github.io` autorisé (étape 5). Puis créer le 1er compte sur le site en ligne.
+
 ## 05/12/2026 — v0.13.3 : clé Gemini refusée (retour de Jérémy)
 - « Cette clé ne ressemble pas à une clé Gemini » : la vérification refusait tout espace, retour à la ligne, guillemet, tiret typographique de l'iPhone ou point. La clé collée est maintenant nettoyée (et extraite si elle commence par AIza), points acceptés ; message d'aide si elle reste incomplète. Même nettoyage pour GymFit.
 - Testé : 7 cas de collage abîmé avec une fausse clé (node + appli locale). Non testé avec la vraie clé (je ne la tape jamais) : à vérifier avec « Tester ».

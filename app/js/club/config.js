@@ -8,12 +8,11 @@
    ============================================================================ */
 window.K = window.K || {};
 
-K.CLOUD_CONFIG = null;
-/* Exemple :
 K.CLOUD_CONFIG = {
-  apiKey: 'AIza…',
-  authDomain: 'kinetiks-xxxx.firebaseapp.com',
-  projectId: 'kinetiks-xxxx',
-  appId: '1:123:web:abc'
+  apiKey: 'AIzaSyAn0R6niOyv9n6UY2EmCIGDUDFkIByVslc',
+  authDomain: 'kinetiks-b7c8d.firebaseapp.com',
+  projectId: 'kinetiks-b7c8d',
+  storageBucket: 'kinetiks-b7c8d.firebasestorage.app',
+  messagingSenderId: '548069792947',
+  appId: '1:548069792947:web:568d89af1cd871bd94e4c6'
 };
-*/

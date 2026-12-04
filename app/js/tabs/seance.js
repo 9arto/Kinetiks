@@ -186,7 +186,6 @@ K.tabs.seance = {
       + '<button type="button" class="dial-btn" aria-label="' + (timed ? 'Plus 5 secondes' : 'Une répétition de plus') + '" onclick="K.tabs.seance.stepReps(' + i + ',' + j + ',1)">' + K.icon('plus') + '</button></div>'
       + mainBtn
       + '<div class="run-nav"><button type="button" onclick="K.tabs.seance.go(' + (i - 1) + ')"' + (i ? '' : ' disabled') + '>' + K.icon('chevron-left') + 'Précédent</button>'
-      + '<span class="note" style="margin:0;">Le repos démarre tout seul</span>'
       + '<button type="button" onclick="K.tabs.seance.go(' + (i + 1) + ')"' + (i < s.items.length - 1 ? '' : ' disabled') + '>Suivant' + K.icon('chevron-right') + '</button></div>'
       + '</div></div>';
   },

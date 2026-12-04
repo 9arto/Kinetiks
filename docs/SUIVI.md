@@ -1,5 +1,12 @@
 # Suivi
 
+## 04/12/2026 — v0.14.5 : fiche exercice et bilan sur un seul écran, haut net partout (local)
+- Retiré « Le repos démarre tout seul » de la séance en cours.
+- Fiche d'un mouvement (dessin ou photos + muscles + technique) sur un seul écran, sans défiler ; lien « Voir en photos / Voir le dessin ».
+- Bilan de la semaine compact : 2 ou 3 records selon la taille d'écran, seulement les mesures notées, actions resserrées.
+- Haut d'écran : variable `--safe-top` appliquée à tous les écrans et fenêtres (bande floutée d'iOS 26).
+- Testé : 7 suites node OK ; navigateur 390×844 sombre et 375×667 clair : fiche et bilan sans défilement, phrase absente. **À confirmer sur l'iPhone** : plus aucun flou en haut.
+
 ## 04/12/2026 — v0.14.4 : nom d'exercice touchable, schéma des muscles plus contrasté
 - Toucher le nom d'un exercice ouvre sa fiche (comme la miniature) : Entraînement, séance en cours (un par un et liste).
 - Schéma des muscles : en sombre, silhouette et muscles non travaillés éclaircis (ils avaient presque la couleur de la carte). Les muscles « en soutien » étaient quasi invisibles dans les deux modes (deux transparences cumulées, ~18 %) : maintenant 62 % en sombre, 40 % en clair. Variables `--bm-n`, `--bm-o`, `--bm-s-op`. Sauvegarde `sauvegardes/v0143_avant_noms_muscles/`.

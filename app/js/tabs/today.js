@@ -335,23 +335,26 @@ K.tabs.today = {
     K.db.save();
     const box = (v, l) => '<div class="macro-box"><div class="macro-val">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
     const sign = (v, u) => (v > 0 ? '+' : '') + ui.fmtNum(v, 1) + (u || '');
+    // Petit écran : 2 records au lieu de 3 pour que tout tienne sans défiler.
+    const nRec = window.innerHeight < 740 ? 2 : 3;
+    // Seulement les mesures notées cette semaine (pas de cases vides « — »).
+    const meas = [];
+    if (r.weight) meas.push(box(ui.fmtKg(r.weight.avg) + ' kg', 'poids moyen' + (r.weight.delta != null ? ' (' + sign(r.weight.delta, ' kg') + ')' : ' · ' + r.weight.n + ' pesée' + (r.weight.n > 1 ? 's' : ''))));
+    if (r.waist) meas.push(box(ui.fmtNum(r.waist.v) + ' cm', 'tour de taille' + (r.waist.delta != null ? ' (' + sign(r.waist.delta, ' cm') + ')' : '')));
+    if (r.nutri) meas.push(box(r.nutri.kcal + ' / ' + r.nutri.tKcal, 'kcal / jour (' + r.nutri.days + ' j notés)'), box(r.nutri.prot + ' / ' + r.nutri.tProt + ' g', 'protéines / jour'));
+    const missing = [!r.weight && 'poids', !r.waist && 'tour de taille', !r.nutri && 'repas'].filter(Boolean);
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Bilan de la semaine</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet();K.app.render()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin-top:0;">Du ' + ui.fmtDate(r.monday).slice(0, 5) + ' au ' + ui.fmtDate(r.end).slice(0, 5)
       + (r.cycle ? ' · cycle ' + r.cycle.n + ', semaine ' + r.cycle.week + ' (' + esc(r.cycle.label) + ')' : '') + '</p>'
       + '<div class="grid-3">' + box(r.sessions + '/' + r.planned, 'séances') + box(r.sets, 'séries') + box(r.minutes + ' min', 'entraînement') + '</div>'
-      + (r.records.length ? '<div class="label-xs" style="margin-top:12px;color:var(--green);">Records (1RM estimé)</div>'
-        + r.records.slice(0, 5).map((x) => '<div class="list-row"><span>' + esc(x.name) + '</span><span class="mono"><b>' + ui.fmtNum(x.e1rm) + ' kg</b> <span class="note">(' + ui.fmtNum(x.prev) + ')</span></span></div>').join('') : '')
-      + '<div class="label-xs" style="margin-top:12px;">Corps</div>'
-      + '<div class="list-row"><span>Poids moyen</span><span class="mono">' + (r.weight ? ui.fmtKg(r.weight.avg) + ' kg' + (r.weight.delta != null ? ' (' + sign(r.weight.delta, ' kg') + ')' : '') + ' · ' + r.weight.n + ' pesée' + (r.weight.n > 1 ? 's' : '') : '—') + '</span></div>'
-      + '<div class="list-row"><span>Tour de taille</span><span class="mono">' + (r.waist ? ui.fmtNum(r.waist.v) + ' cm' + (r.waist.delta != null ? ' (' + sign(r.waist.delta, ' cm') + ' en ~1 mois)' : '') : 'pas mesuré') + '</span></div>'
-      + '<div class="label-xs" style="margin-top:12px;">Nutrition</div>'
-      + (r.nutri ? '<div class="list-row"><span>Calories / jour</span><span class="mono">' + r.nutri.kcal + ' / ' + r.nutri.tKcal + '</span></div>'
-        + '<div class="list-row"><span>Protéines / jour</span><span class="mono">' + r.nutri.prot + ' / ' + r.nutri.tProt + ' g</span></div>'
-        + '<p class="note">Moyenne des ' + r.nutri.days + ' jour' + (r.nutri.days > 1 ? 's' : '') + ' notés.</p>'
-        : '<p class="note">Aucun repas noté cette semaine.</p>')
-      + '<div class="rationale-box" style="margin-top:12px;"><strong>3 actions pour la semaine</strong><br>' + r.actions.map((a, i) => (i + 1) + '. ' + esc(a)).join('<br>') + '</div>'
-      + '<button type="button" class="btn-ghost" style="width:100%;" onclick="K.tabs.today.openReview(\'' + K.nutrition.addDays(m, -7) + '\')">← Semaine précédente</button>'
-      + '<button type="button" class="btn-primary" style="width:100%;margin-top:6px;" onclick="closeSheet();K.app.render()">Fermer</button>');
+      + (r.records.length ? '<div class="label-xs" style="margin:10px 0 2px;color:var(--green);">Records (1RM estimé)</div>'
+        + r.records.slice(0, nRec).map((x) => '<div class="rv-rec"><span>' + esc(x.name) + '</span><span class="mono"><b>' + ui.fmtNum(x.e1rm) + ' kg</b> <span class="note" style="margin:0;">(' + ui.fmtNum(x.prev) + ')</span></span></div>').join('')
+        + (r.records.length > nRec ? '<div class="note" style="margin:2px 0 0;">+ ' + (r.records.length - nRec) + ' autre' + (r.records.length > nRec + 1 ? 's' : '') + ' (onglet Progrès)</div>' : '') : '')
+      + (meas.length ? '<div class="rv-grid" style="margin-top:10px;">' + meas.join('') + '</div>' : '')
+      + (missing.length ? '<div class="note" style="margin:6px 0 0;">Non noté cette semaine : ' + missing.join(', ') + '.</div>' : '')
+      + '<div class="rationale-box rv-actions"><strong>3 actions pour la semaine</strong>' + r.actions.map((a, i) => '<div>' + (i + 1) + '. ' + esc(a) + '</div>').join('') + '</div>'
+      + '<div class="rv-btns"><button type="button" class="btn-secondary" onclick="K.tabs.today.openReview(\'' + K.nutrition.addDays(m, -7) + '\')">' + K.icon('chevron-left') + 'Semaine préc.</button>'
+      + '<button type="button" class="btn-primary" onclick="closeSheet();K.app.render()">Fermer</button></div>', { tall: true });
   }
 };

@@ -41,7 +41,8 @@
 - Couleurs : uniquement des variables CSS (`:root`) ; le mode clair redéfinit ces variables dans `@media (prefers-color-scheme: light)`. Ne pas écrire de couleur en dur. Texte gris sur carte : contraste ≥ 4,5:1 (vérifier en sombre et en clair).
 - Thème forcé (`js/theme.js`, `K.theme`) : active/désactive les blocs `@media (prefers-color-scheme…)` de style.css. Toujours écrire les variantes clair/sombre dans ces blocs (pas de classe `.light`), sinon le choix du profil ne les voit pas.
 - Import d'une autre appli : fichier `{ app: 'kinetiks-sessions', source, sessions: [...] }` → `K.backup.mergeSessions` (ajout seulement, dédoublonné par `id`, nom Kinetiks pour les exercices reliés). GymDay : `python3 -I tools/gymday_to_kinetiks.py <export.zip> import_gymday/<fichier>.json` ; correspondances dans `MAP`.
-- Haut d'écran sur iPhone (appli installée) : marge supplémentaire dans `@media (display-mode: standalone)` (fin de style.css) à cause de la bande floutée d'iOS 26.
+- Haut d'écran sur iPhone : toujours `var(--safe-top)` (jamais `env(safe-area-inset-top)` directement). Elle vaut la zone sûre + 16 px quand l'appli est installée (bande floutée d'iOS 26, bug WebKit 301994).
+- Fenêtres du bas : `K.ui.openSheet(html, { fit: true })` = hauteur fixe, sans défilement (le contenu s'adapte) ; `{ tall: true }` = peut monter jusque sous la bande du haut.
 - Fenêtre du bas : glisser pour fermer (fin de `ui.js`). Ajouter la classe `no-swipe` à une zone qui doit garder le geste vers le bas (curseurs, caméra et canvas déjà exclus).
 - Test v0.9 : `node tests/v09_test.js`.
 

@@ -81,11 +81,25 @@ if (typeof window !== 'undefined') {
         + '<div class="label-xs" style="margin-top:12px;">Muscles travaillés</div>' + K.bodymap.forExercise(ex, 260)
         + (ex && ex.cue ? '<div class="pro-cue-box" style="margin-top:12px;"><div class="label-xs" style="color:var(--accent);">Technique</div><div style="font-size:14px;">' + K.ui.esc(ex.cue) + '</div></div>' : '');
     },
-    open(id) {
+    /* Fiche exercice : tout sur un écran, sans défilement (dessin + schéma se partagent la hauteur). */
+    open(id, photos) {
       const ex = K.exById[id];
-      K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.ui.esc(ex ? ex.n : '') + '</div>'
-        + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
-        + this.detail(id));
+      if (!ex) return;
+      const esc = K.ui.esc;
+      const slug = this.drawing(id);
+      const showPhotos = (photos || !slug) && this._set.has(id);
+      const demo = showPhotos
+        ? '<div class="ex-anim" role="img" aria-label="Photos du mouvement"><img src="' + this.src(id, 0) + '" alt=""><img class="ex-anim-b" src="' + this.src(id, 1) + '" alt=""></div>'
+        : slug ? '<div class="wg wg-big" role="img" aria-label="Démonstration du mouvement">' + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + this.mask(slug, n) + '"></i>').join('') + '</div>' : '';
+      const credit = showPhotos ? 'Photos : free-exercise-db (domaine public)' : slug ? 'Dessin : Workout Guide (CC BY-SA 4.0)' : '';
+      const toggle = slug && this._set.has(id)
+        ? '<button type="button" class="link-btn" onclick="K.exImages.open(\'' + id + '\',' + (showPhotos ? 'false' : 'true') + ')">' + (showPhotos ? 'Voir le dessin' : 'Voir en photos') + '</button>' : '';
+      K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + esc(ex.n) + '</div>'
+        + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+        + (demo ? '<div class="exd-demo">' + demo + '</div><div class="exd-bar"><span>' + credit + '</span>' + toggle + '</div>' : '')
+        + '<div class="exd-map">' + K.bodymap.svg(ex.m, ex.m2, 200) + '</div>' + K.bodymap.legend(ex.m, ex.m2)
+        + (ex.cue ? '<div class="pro-cue-box exd-cue"><div class="label-xs" style="color:var(--accent);margin-bottom:2px;">Technique</div><div>' + esc(ex.cue) + '</div></div>' : ''),
+        { fit: true });
     }
   };
 }

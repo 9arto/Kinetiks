@@ -7,6 +7,23 @@ window.K = window.K || {};
 K.tabs = K.tabs || {};
 
 K.tabs.programme = {
+  /* Récap du profil sur une seule ligne (touche = ouvrir le profil). Précautions et
+     modifications à part, en petit, seulement s'il y en a. */
+  summary(p, prog) {
+    const esc = K.ui.esc;
+    const short = (s) => String(s || '').split(' (')[0];
+    const EQ = { salle_complete: 'Salle', halteres_banc: 'Haltères & banc', poids_corps: 'Poids du corps' };
+    const parts = [short(K.OPTIONS.style[p.style]), p.freq + '×/sem', short(K.OPTIONS.level[p.level]), EQ[p.equip] || short(K.OPTIONS.equip[p.equip])];
+    const extra = [];
+    const pains = K.program.prefs(p).pains.map((k) => K.program.PAINS[k].label.toLowerCase());
+    if (pains.length) extra.push('Précautions : ' + pains.join(', '));
+    if (prog.customized) extra.push('modifié par toi');
+    return '<button type="button" class="prog-sum" aria-label="Mes réglages : ' + esc(parts.join(', ')) + '. Modifier dans le profil" onclick="switchTab(\'profil\')">'
+      + '<span class="prog-sum-txt"><b>' + esc(parts[0]) + '</b><span>' + parts.slice(1).map(esc).join('<i> · </i>') + '</span></span>'
+      + K.icon('chevron-right') + '</button>'
+      + (extra.length ? '<p class="note prog-sum-extra">' + esc(extra.join(' · ')) + '</p>' : '');
+  },
+
   rename(di) {
     const p = K.profiles.active();
     const d = p.program && p.program.days[di];
@@ -53,16 +70,8 @@ K.tabs.programme = {
 
     let html = ''
       + '<h1 class="section-title">Programme de la semaine</h1>'
-      + '<p class="section-sub">' + esc(K.OPTIONS.style[p.style]) + '</p>'
-      + K.tweaksUI.programmeBanner(p)
-      + '<div class="tag-row" style="margin-bottom:14px;">'
-      +   '<span class="tag tag-accent">' + p.freq + ' séances / sem</span>'
-      +   '<span class="tag">' + esc(K.OPTIONS.level[p.level].split(' (')[0]) + '</span>'
-      +   '<span class="tag">' + esc(K.OPTIONS.equip[p.equip].split(' (')[0]) + '</span>'
-      +   (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '')
-      +   (prog.customized ? '<span class="tag">modifié</span>' : '')
-      +   K.program.prefs(p).pains.map((k) => '<span class="tag">' + esc(K.program.PAINS[k].label) + '</span>').join('')
-      + '</div>';
+      + this.summary(p, prog)
+      + K.tweaksUI.programmeBanner(p);
 
     if (outdated) {
       html += '<div class="rationale-box"><strong>Ton profil a changé</strong> (objectif, niveau, fréquence ou matériel). '

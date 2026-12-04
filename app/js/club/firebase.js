@@ -60,23 +60,31 @@ K.cloud = {
   async init() {
     if (fb) return fb;
     if (!this.configured()) throw new Error('Club non configuré.');
+    // Le chargement n'est lancé qu'une fois ; « Réessayer » attend le même (pas de double démarrage).
     if (!loading) {
       loading = (async () => {
         const [app, auth, fs] = await Promise.all([
           import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')
         ]);
-        const a = app.initializeApp(K.CLOUD_CONFIG);
-        fb = { app: a, auth: auth.getAuth(a), db: fs.getFirestore(a), A: auth, F: fs };
-        auth.onAuthStateChanged(fb.auth, (u) => {
+        const a = app.getApps().length ? app.getApp() : app.initializeApp(K.CLOUD_CONFIG);
+        // Pas getAuth() : il charge une fenêtre cachée (connexion Google) qui fige
+        // l'appli installée sur iPhone. On n'utilise que email + mot de passe.
+        const au = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence, auth.inMemoryPersistence] });
+        const ready = { app: a, auth: au, db: fs.getFirestore(a), A: auth, F: fs };
+        auth.onAuthStateChanged(au, (u) => {
           this.user = u ? { uid: u.uid, email: u.email } : null;
           this._authCbs.forEach((cb) => { try { cb(this.user); } catch (e) { console.error(e); } });
         });
         // Attend le premier état de connexion (session mémorisée ou non).
-        await new Promise((res) => { const off = auth.onAuthStateChanged(fb.auth, () => { off(); res(); }); });
+        await new Promise((res) => { const off = auth.onAuthStateChanged(au, () => { off(); res(); }); });
+        fb = ready;
         return fb;
-      })().catch((e) => { loading = null; throw new Error('Impossible de charger le Club (connexion internet ?).'); });
+      })().catch(() => { loading = null; throw new Error('Impossible de charger le Club (connexion internet ?).'); });
     }
-    return loading;
+    // Jamais bloqué indéfiniment sur « Connexion au Club… » : 20 s max, puis « Réessayer ».
+    let t;
+    const limit = new Promise((_, rej) => { t = setTimeout(() => rej(new Error('Le serveur du Club met trop de temps à répondre. Vérifie ta connexion puis touche Réessayer.')), 20000); });
+    try { return await Promise.race([loading, limit]); } finally { clearTimeout(t); }
   },
 
   onAuth(cb) { this._authCbs.push(cb); },

@@ -1,7 +1,7 @@
 /* Kinetiks — mode hors-ligne.
    À chaque mise à jour, augmenter VERSION (nettoie l'ancien cache)
    et ajouter tout nouveau fichier à la liste FILES. */
-const VERSION = 'kinetiks-v0.13.4';
+const VERSION = 'kinetiks-v0.13.5';
 importScripts('js/data/exercise_images.js', 'js/data/exercise_drawings.js'); // photos (self.K_EX_IMG) et dessins (self.K.DRAWINGS)
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',

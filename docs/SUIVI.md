@@ -1,5 +1,10 @@
 # Suivi
 
+## 05/12/2026 — v0.13.5 : Club bloqué sur « Connexion au Club… » sur iPhone
+- Cause probable (non reproductible sur ordinateur, où le site en ligne marche) : `getAuth()` de Firebase charge une fenêtre cachée de connexion Google qui peut figer l'appli installée sur iPhone. Remplacé par `initializeAuth` sans cette fenêtre (on n'utilise que email + mot de passe).
+- Délai maximum de 20 s, puis message clair et bouton « Réessayer ». « Réessayer » restait bloqué (défaut ancien) : corrigé.
+- Sauvegardes : `sauvegardes/firebase_2026-12-05_avant_ios.js`, `sauvegardes/club_2026-12-05_avant_ios.js`. À confirmer sur l'iPhone.
+
 ## 05/12/2026 — v0.13.4 : Club branché sur Firebase (projet `kinetiks-b7c8d`)
 - `app/js/club/config.js` rempli avec la configuration Web (non secrète). Sauvegarde : `sauvegardes/config_2026-12-05_avant_firebase.js`.
 - Testé en local : l'onglet Club affiche « Créer un compte », le SDK Firebase s'initialise sans erreur. Aucun compte de test créé.

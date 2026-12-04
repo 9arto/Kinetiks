@@ -16,7 +16,7 @@
   --green-soft: rgba(91, 196, 138, 0.14);
   --spotify: #1DB954;
   --spotify-soft: rgba(29, 185, 84, 0.14);
-  --red: #F87171;
+  --red: #FC8B8B;
   --red-soft: rgba(248, 113, 113, 0.14);
   --cyan: #38BDF8;
   --inset: #202225;
@@ -240,7 +240,7 @@ button:active { transform: scale(0.98); }
 /* Macro Pills */
 .macro-box { background: var(--inset); border: 1px solid var(--border); border-radius: 10px; padding: 9px 6px; text-align: center; }
 .macro-val { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text); }
-.macro-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2); margin-top: 2px; }
+.macro-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2); margin-top: 2px; }
 
 /* Live Set Row */
 .set-row {
@@ -500,7 +500,7 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
 .warmup-line b { font-family: var(--font, inherit); color: var(--accent); margin-right: 4px; }
 .bar-visual { display: flex; align-items: center; gap: 3px; min-height: 76px; padding: 6px 10px; background: var(--inset); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
 .bar-sleeve { width: 46px; height: 10px; background: #8A8F99; border-radius: 3px; flex-shrink: 0; }
-.plate { width: 26px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-family: var(--mono); font-size: 10px; font-weight: 700; color: #fff; }
+.plate { width: 26px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; }
 .plate-25 { background: #C0392B; } .plate-20 { background: #2E6FD8; } .plate-15 { background: #D4A017; color: #111; }
 .plate-10 { background: #2E9E5B; } .plate-5 { background: #ECEFF3; color: #111; } .plate-2_5 { background: #5A5F6A; } .plate-1_25 { background: #9AA0AA; color: #111; }
 
@@ -601,11 +601,11 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
     --border: rgba(20, 22, 26, 0.08);
     --border-strong: rgba(20, 22, 26, 0.14);
     --text: #1C1D20;
-    --text-2: #63666D;
-    --text-3: #8A8D93;
-    --accent: #A05E00;
+    --text-2: #55585E;
+    --text-3: #66696F;
+    --accent: #8F5300;
     --accent-soft: rgba(240, 163, 10, 0.16);
-    --green: #0F8A5F;
+    --green: #0A7350;
     --green-soft: rgba(15, 138, 95, 0.12);
     --red: #C62828;
     --red-soft: rgba(198, 40, 40, 0.10);
@@ -1048,7 +1048,7 @@ details.club-settings[open] > summary { margin-bottom: 8px; }
 /* v0.14 : place pour le bandeau « Nouvelle version » */
 body.has-update .container { padding-bottom: calc(184px + env(safe-area-inset-bottom)); }
 body.live.has-update .container { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-.ring-off { opacity: .55; }
+.ring-off .ring-svg { opacity: .45; }
 .ring-off .v small { margin-left: 1px; }
 
 /* v0.14.2 — iOS 26 floute une bande sous l'heure dans les applis installées sur l'écran d'accueil
@@ -1094,3 +1094,22 @@ body.live.has-update .container { padding-bottom: calc(24px + env(safe-area-inse
 .rv-actions { margin-top:10px; font-size:13px; line-height:1.35; padding:10px 12px; } .rv-actions div { margin-top:3px; }
 .sheet-panel.sheet-tall { max-height: calc(100dvh - var(--safe-top) - 10px); }
 .sheet-tall .grid-3 .macro-box { padding-top:8px; padding-bottom:8px; } .sheet-tall .rv-rec { padding:4px 0; }
+
+/* v0.14.6 — Accessibilité (audit du 04/12/2026, voir docs/REGLES.md) */
+/* Chiffres des zones cardio : texte foncé sur les pastilles de couleur (lisible en clair comme en sombre). */
+.hr-tag { color: #16171A; }
+/* Zones à toucher d'au moins 44 × 44 px (recommandation Apple) sans changer le dessin :
+   une zone invisible centrée sur le bouton. Ne pas mettre overflow:hidden sur ces éléments. */
+.btn-icon-close, .avatar-btn, .nudge-row button, .link-btn, .rename-btn, .name-link, .day-pill, .chip, .chip-btn, .segmented button, label.tag, .btn-secondary, .prog-sum { position: relative; }
+select { min-height: 44px; }
+.btn-icon-close::after, .avatar-btn::after, .nudge-row button::after, .link-btn::after, .rename-btn::after, .name-link::after, .day-pill::after, .chip::after, .chip-btn::after, .segmented button::after, label.tag::after, .btn-secondary::after, .prog-sum::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+}
+/* Onglets du Club sur 4 colonnes : « Classement » tient et reste centré. */
+.seg-4 button { padding-left: 2px; padding-right: 2px; font-size: 12.5px; white-space: nowrap; }
+/* Séance en cours : boutons du haut et du bas à 44 px, tirets des exercices plus faciles à toucher. */
+.run-top button, .run-nav button { min-height: 44px; }
+.run-top > :last-child { min-width: 44px; justify-content: flex-end; }
+.steps button { height: 36px; padding: 16px 0; }
+.steps { margin: 0 0 6px; }
+body.live .run .steps { margin: 0 0 2px; }

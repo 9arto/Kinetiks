@@ -47,3 +47,4 @@
 - Test v0.9 : `node tests/v09_test.js`.
 
 - Pas d'emoji décoratif dans l'interface (titres, boutons, bandeaux). Utiliser texte, pastilles CSS ou symboles typographiques (★ ✓ ✕ → ↻). Seule exception : réactions du Club.
+- Accessibilité et vérifications avant publication : voir `docs/VERIFS.md` (seuils et outil d'audit).

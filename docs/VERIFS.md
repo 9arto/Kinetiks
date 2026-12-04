@@ -1,0 +1,54 @@
+# Vérifications avant chaque publication
+
+À faire **à chaque version**, avant de dire « fini » et avant `git push`. Noter le résultat dans `docs/SUIVI.md` (ce qui est testé, ce qui ne l'est pas).
+
+## 1. Données des personnes (règle n° 1)
+- Aucune mise à jour ne modifie ni ne supprime profil, programme, exercices, historique, nutrition, photos : on ajoute ou on convertit sans perte.
+- Toute conversion de données est testée sur des données existantes (profil de test avec historique) avant publication.
+- Sauvegarde datée dans `sauvegardes/` des fichiers modifiés, avant de les modifier.
+
+## 2. Tests automatiques
+```bash
+for t in engine sessions extras nutrition v09 v010 v012; do node tests/${t}_test.js; done
+```
+```bash
+for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
+```
+- Les 7 suites doivent passer (la publication sur GitHub les relance et bloque si l'une échoue).
+- Code qui touche la page (`document`, `window`) : protégé par `typeof document === 'undefined'` pour les tests node.
+
+## 3. Audit d'interface (contraste, tailles, débordements)
+Dans le navigateur (aperçu « kinetiks », port 8765), console de la page :
+```js
+await new Promise((ok) => { const s = document.createElement('script'); s.src = '/_apercu/audit.js?' + Date.now(); s.onload = ok; document.head.appendChild(s); });
+window._R = null; kRunAll().then((r) => (window._R = r));
+```
+Puis lire `window._R` (environ 30 s). À passer **4 fois** : sombre et clair, en 390 × 844 et 375 × 667.
+Seuils (tous à 0 problème, sauf exception notée) :
+- **Contraste** du texte ≥ 4,5:1 sur son fond (≥ 3:1 si texte ≥ 24 px ou gras ≥ 19 px), dans les **2 thèmes**.
+- **Texte** ≥ 11 px.
+- **Champs de saisie** ≥ 16 px (sinon l'iPhone zoome quand on touche le champ).
+- **Zones à toucher** ≥ 44 × 44 px. Petit bouton : ajouter sa classe à la liste `::after` en fin de `style.css` (zone invisible), sans `overflow:hidden` sur lui.
+  Exception acceptée : tirets des exercices de la séance (56 × 36 px).
+- **Rien ne dépasse** à droite de l'écran.
+- **Boutons à icône seule** : ont un `aria-label`.
+- Après un ajout de zone `::after` : vérifier qu'elle ne recouvre pas un bouton voisin (toucher le centre de chaque bouton tombe sur lui).
+- Nouvel écran ou nouvelle fenêtre : l'ajouter à la liste de `kRunAll()` dans `app/_apercu/audit.js`.
+
+## 4. Vérification à l'œil (captures)
+- Écrans modifiés, en sombre et en clair, en 390 × 844 et 375 × 667.
+- Fenêtres qui doivent tenir **sans défilement** (fiche d'un mouvement, bilan, séance en cours) : `scrollHeight <= clientHeight`.
+- Textes alignés et centrés, rien de coupé (ex. onglets du Club à 4 colonnes).
+- Pas d'emoji décoratif ; icônes Lucide.
+
+## 5. iPhone (appli installée sur l'écran d'accueil)
+- Haut d'écran : toujours `var(--safe-top)`, jamais `env(safe-area-inset-top)` directement (bande floutée d'iOS 26).
+- Fenêtres du bas : hauteur max sous la bande (`openSheet(html, { fit: true })` ou `{ tall: true }`).
+- Ce que le navigateur de l'ordinateur ne montre pas (flou du haut, vibrations, Club connecté, export Santé) : le dire à Jérémy et lui demander de vérifier sur son iPhone.
+
+## 6. Mise à jour et publication
+- Version augmentée à 2 endroits : `VERSION` dans `app/sw.js` et le libellé en bas du profil (`app/js/tabs/profil.js`).
+- Nouveau fichier JS ou CSS : ajouté à la liste `FILES` de `app/sw.js`.
+- Docs : `docs/SUIVI.md` (daté), `docs/REGLES.md` / `docs/DECISIONS.md` si besoin, index de `CLAUDE.md`.
+- Ne jamais publier `original/`, `import_gymday/`, `app/_apercu/`, `sauvegardes/`, ni de clé API.
+- Publier seulement si Jérémy dit « publie ». Après `git push` : attendre que `https://9arto.github.io/Kinetiks/sw.js` affiche la nouvelle version.

@@ -1,5 +1,9 @@
 # Suivi
 
+## 04/12/2026 — v0.14.3 : textes plus lisibles en mode sombre, récap du profil propre
+- Entraînement : les étiquettes du profil (qui passaient sur plusieurs lignes) sont remplacées par un récap sur 2 lignes fixes (style, puis « 4×/sem · Intermédiaire · Salle »), touchable pour ouvrir le profil. Précautions et « modifié par toi » en petit dessous, seulement s'il y en a. Étiquette « Démo » retirée ici (visible dans le profil). Vérifié sans coupure pour les 72 combinaisons style × niveau × matériel à 390 px. Sauvegardes `sauvegardes/*_2026-12-04_avant_recap.*`.
+- Retour de Jérémy (capture Progrès) : gris trop pâles. Gris secondaire #A3A6AD → #C2C5CB (contraste 6,2 → 8,8 sur carte), gris des notes #6D7078 → #9A9DA4 (3,1 → 5,6, au-dessus du minimum 4,5). Mode clair inchangé. Sauvegarde `sauvegardes/style_2026-12-04_avant_contraste.css`.
+
 ## 04/12/2026 — v0.14.2 : haut d'écran, import GymDay
 - Flou en haut de l'écran (capture iPhone de Jérémy, tous thèmes) : effet d'iOS 26 dans les applis installées sur l'écran d'accueil (bande floutée sous l'heure, non désactivable ; bug WebKit 301994). Contournement : dans l'appli installée seulement, le titre, l'écran de séance et le repos descendent sous cette bande. **À confirmer sur l'iPhone.**
 - Règle ajoutée (CLAUDE.md, DECISIONS) : les données des utilisateurs ne sont jamais modifiées ni perdues par une mise à jour. Cette version n'y touche pas (thème = réglage à part, import = ajout volontaire).

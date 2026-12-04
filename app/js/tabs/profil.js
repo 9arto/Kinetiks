@@ -46,6 +46,12 @@ K.tabs.profil = {
       + '</div>'
 
       + '<div class="card">'
+      +   '<div class="label-xs">Apparence</div>'
+      +   '<div class="segmented seg-3" id="pf_theme">' + ['auto', 'dark', 'light'].map((m) => '<button type="button" class="' + (K.theme.get() === m ? 'active' : '') + '" onclick="K.tabs.profil.setTheme(\'' + m + '\')">' + K.theme.LABELS[m] + '</button>').join('') + '</div>'
+      +   '<p class="note">Auto suit le réglage du téléphone (clair le jour, sombre le soir si l\'iPhone est réglé ainsi).</p>'
+      + '</div>'
+
+      + '<div class="card">'
       +   '<div class="card-header"><div class="label-xs" style="margin:0;">Coach IA (Google Gemini)</div>' + keyState + '</div>'
       +   '<input id="pf_key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle ta clé API Gemini" value="' + esc(p.geminiKey) + '">'
       +   '<div class="btn-row" style="margin-top:10px;">'
@@ -85,8 +91,13 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.14.0</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.14.2</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
+  },
+
+  setTheme(m) {
+    K.theme.set(m);
+    document.querySelectorAll('#pf_theme button').forEach((b, i) => b.classList.toggle('active', ['auto', 'dark', 'light'][i] === m));
   },
 
   prefsCard(p) {

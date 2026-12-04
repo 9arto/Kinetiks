@@ -39,6 +39,10 @@
 - Cycles : `engine/cycle.js` (`p.cycle = { start (lundi), weeks, n }`). La semaine allégée du cycle passe par `K.deload.active()`. Bilan : `engine/review.js`, vu = `p.reviewSeen`.
 - Favoris repas : `p.food.fav` (15 max, même format que `recent`).
 - Couleurs : uniquement des variables CSS (`:root`) ; le mode clair redéfinit ces variables dans `@media (prefers-color-scheme: light)`. Ne pas écrire de couleur en dur.
+- Thème forcé (`js/theme.js`, `K.theme`) : active/désactive les blocs `@media (prefers-color-scheme…)` de style.css. Toujours écrire les variantes clair/sombre dans ces blocs (pas de classe `.light`), sinon le choix du profil ne les voit pas.
+- Import d'une autre appli : fichier `{ app: 'kinetiks-sessions', source, sessions: [...] }` → `K.backup.mergeSessions` (ajout seulement, dédoublonné par `id`, nom Kinetiks pour les exercices reliés). GymDay : `python3 -I tools/gymday_to_kinetiks.py <export.zip> import_gymday/<fichier>.json` ; correspondances dans `MAP`.
+- Haut d'écran sur iPhone (appli installée) : marge supplémentaire dans `@media (display-mode: standalone)` (fin de style.css) à cause de la bande floutée d'iOS 26.
+- Fenêtre du bas : glisser pour fermer (fin de `ui.js`). Ajouter la classe `no-swipe` à une zone qui doit garder le geste vers le bas (curseurs, caméra et canvas déjà exclus).
 - Test v0.9 : `node tests/v09_test.js`.
 
 - Pas d'emoji décoratif dans l'interface (titres, boutons, bandeaux). Utiliser texte, pastilles CSS ou symboles typographiques (★ ✓ ✕ → ↻). Seule exception : réactions du Club.

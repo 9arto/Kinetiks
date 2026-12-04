@@ -1,5 +1,16 @@
 # Suivi
 
+## 04/12/2026 — v0.14.2 : haut d'écran, import GymDay
+- Flou en haut de l'écran (capture iPhone de Jérémy, tous thèmes) : effet d'iOS 26 dans les applis installées sur l'écran d'accueil (bande floutée sous l'heure, non désactivable ; bug WebKit 301994). Contournement : dans l'appli installée seulement, le titre, l'écran de séance et le repos descendent sous cette bande. **À confirmer sur l'iPhone.**
+- Règle ajoutée (CLAUDE.md, DECISIONS) : les données des utilisateurs ne sont jamais modifiées ni perdues par une mise à jour. Cette version n'y touche pas (thème = réglage à part, import = ajout volontaire).
+- Import GymDay : `tools/gymday_to_kinetiks.py` convertit l'export zip en fichier de séances ; Profil → Sauvegarde → Importer **ajoute** ces séances au profil ouvert (rien remplacé, pas de doublon si on réimporte). Export du 04/12 : 51 séances, 794 séries validées (21/07 → 03/12), 38 exercices reliés à Kinetiks, 10 gardés avec leur nom GymDay, cardio et gainage ignorés. Fichier : `import_gymday/` (non publié).
+- Sauvegarde `sauvegardes/v0141_avant_gymday/`. Testé : 7 suites node, import dans le navigateur (profil démo : 21 → 72 séances, programme et nutrition intacts, 2e import = 0, records et écrans OK).
+
+## 05/12/2026 — v0.14.1 : thème au choix, fenêtres à glisser
+- Profil → Apparence : Auto (suit le téléphone) · Sombre · Clair. Gardé sur le téléphone (`kinetiks_theme`), appliqué avant l'affichage (`js/theme.js`, chargé juste après le CSS).
+- Fenêtres du bas (Ajuster, aliments…) : glisser vers le bas pour fermer, depuis la barre du haut ou n'importe où si la fenêtre est en haut de son défilement. Petit glissement = la fenêtre revient.
+- Sauvegarde `sauvegardes/v0140_avant_theme_glisser/`. Testé : 7 suites node, navigateur 390 px (3 modes avec téléphone clair et sombre, glissements simulés). À confirmer au doigt sur l'iPhone.
+
 ## 05/12/2026 — v0.14.0 : suite de l'audit (points 1 à 10, sauf notifications)
 - Mises à jour légères : photos des mouvements et dessins (pose 1) rangés dans un cache d'images séparé (`kinetiks-img-v1`) qui survit aux versions. Plus de 7,6 Mo retéléchargés à chaque version, seulement ~100 Ko de code. La première mise à jour vers 0.14 télécharge encore les images une fois.
 - Publication : la mise en ligne GitHub lance d'abord les 7 suites de tests + vérification de syntaxe ; si un test échoue, rien n'est publié.

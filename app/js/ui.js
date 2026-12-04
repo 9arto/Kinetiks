@@ -90,3 +90,59 @@ K.ui = {
 };
 
 window.closeSheet = () => K.ui.closeSheet();
+
+/* ---------- Fenêtre du bas : glisser vers le bas pour fermer ----------
+   Depuis la petite barre du haut, ou n'importe où si la fenêtre est déjà
+   tout en haut de son défilement. Les curseurs (range) et la carte de
+   saisie ne déclenchent rien. */
+(() => {
+  const setup = () => {
+    const back = document.getElementById('sheetBackdrop');
+    const panel = back && back.querySelector('.sheet-panel');
+    if (!panel) return;
+    let y0 = 0, t0 = 0, dy = 0, armed = false, drag = false, fromHandle = false;
+    const reset = (anim) => {
+      panel.style.transition = anim ? 'transform .2s ease' : '';
+      panel.style.transform = '';
+      back.style.backgroundColor = '';
+      if (anim) setTimeout(() => { panel.style.transition = ''; }, 220);
+    };
+    panel.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { armed = false; return; }
+      const t = e.target;
+      if (t.closest && t.closest('input[type=range], canvas, video, .no-swipe')) { armed = false; return; }
+      y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; drag = false; armed = true;
+      fromHandle = y0 - panel.getBoundingClientRect().top < 36;
+    }, { passive: true });
+    panel.addEventListener('touchmove', (e) => {
+      if (!armed) return;
+      dy = e.touches[0].clientY - y0;
+      if (!drag) {
+        if (dy < -4) { armed = false; return; }        // on remonte : défilement normal
+        if (dy < 8) return;
+        if (!fromHandle && panel.scrollTop > 0) { armed = false; return; } // la fenêtre défile d'abord
+        drag = true;
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // range le clavier
+      }
+      e.preventDefault();
+      const d = Math.max(0, dy);
+      panel.style.transform = 'translateY(' + d + 'px)';
+      back.style.backgroundColor = 'rgba(0,0,0,' + Math.max(0.15, 0.6 - d / 800).toFixed(2) + ')';
+    }, { passive: false });
+    const end = () => {
+      if (!armed) return;
+      armed = false;
+      if (!drag) return;
+      const speed = dy / Math.max(1, Date.now() - t0); // px/ms
+      if (dy > Math.min(140, panel.offsetHeight * 0.3) || (dy > 50 && speed > 0.6)) {
+        panel.style.transition = 'transform .18s ease-in';
+        panel.style.transform = 'translateY(100%)';
+        setTimeout(() => { K.ui.closeSheet(); reset(false); }, 170);
+      } else reset(true);
+    };
+    panel.addEventListener('touchend', end);
+    panel.addEventListener('touchcancel', end);
+  };
+  if (typeof document === 'undefined') return; // tests node
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+})();

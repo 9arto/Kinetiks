@@ -57,3 +57,5 @@
 
 ## 05/12/2026 — Noms de séance par muscles
 Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») au lieu de « Haut du corps B », avec possibilité de renommer. Raison : plus parlant dans la semaine ; les noms à thème étaient plus fun mais moins clairs, le nom + exercice phare trop long sur téléphone.
+
+- **04/12/2026 — Les données des utilisateurs sont intouchables** (demande de Jérémy). Une mise à jour ne supprime ni ne remplace rien : profils, programmes, exercices, historique, nutrition, photos restent tels quels. Les changements de format passent par une conversion au chargement (`normalize`) qui garde tout, testée avant publication. Les imports ajoutent sans écraser (ex. import GymDay).

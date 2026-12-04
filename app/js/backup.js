@@ -26,6 +26,26 @@ K.backup = {
 
   /* Ajoute les profils du fichier. Un profil déjà présent (même identifiant) est remplacé,
      mais garde sa clé IA. Renvoie le nombre de profils importés. */
+  /* Séances venant d'une autre appli (ex. GymDay, via tools/gymday_to_kinetiks.py) :
+     AJOUTÉES à l'historique du profil ouvert. Rien n'est remplacé ni supprimé ;
+     une séance déjà présente (même identifiant) n'est pas ajoutée deux fois. */
+  mergeSessions(parsed) {
+    const p = K.profiles.active();
+    if (!p) throw new Error('Crée ou ouvre d\'abord ton profil, puis importe le fichier.');
+    const list = (Array.isArray(parsed.sessions) ? parsed.sessions : []).slice(0, 2000)
+      .map((s) => K.sessions.normalize(s, false)).filter(Boolean);
+    const have = new Set(p.sessions.map((s) => s.id));
+    const add = list.filter((s) => !have.has(s.id));
+    add.forEach((s) => s.items.forEach((it) => { if (K.exById[it.exId]) it.name = K.exById[it.exId].n; })); // nom Kinetiks pour les exercices reliés
+    const src = String(parsed.source || 'une autre appli').slice(0, 30);
+    if (!add.length) { K.ui.toast(list.length ? 'Ces séances ' + src + ' sont déjà dans ton historique.' : 'Aucune séance trouvée dans ce fichier.', 4000); return 0; }
+    const dates = add.map((s) => s.date).sort();
+    if (!window.confirm('Ajouter ' + add.length + ' séances ' + src + ' (du ' + K.ui.fmtDate(dates[0]) + ' au ' + K.ui.fmtDate(dates[dates.length - 1]) + ') à l\'historique de « ' + p.name + ' » ?\nTes séances, ton programme et tes réglages ne changent pas.')) return 0;
+    p.sessions = p.sessions.concat(add).sort((a, b) => (a.date + a.startedAt).localeCompare(b.date + b.startedAt));
+    K.db.save();
+    return add.length;
+  },
+
   importText(text) {
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { throw new Error('Ce fichier n\'est pas une sauvegarde lisible.'); }
@@ -60,6 +80,13 @@ window.importBackupJSON = (event) => {
   const reader = new FileReader();
   reader.onload = () => {
     try {
+      let parsed = null;
+      try { parsed = JSON.parse(String(reader.result)); } catch (e) {}
+      if (parsed && parsed.app === 'kinetiks-sessions') {
+        const added = K.backup.mergeSessions(parsed);
+        if (added) { K.ui.toast(added + ' séances ajoutées à ton historique.', 4000); K.app.render(); }
+        return;
+      }
       const n = K.backup.importText(String(reader.result));
       if (!n) return;
       K.ui.toast(n + ' profil(s) importé(s).');

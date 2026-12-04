@@ -467,6 +467,10 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
 .member-chip { flex: 0 0 auto; width: 58px; text-align: center; }
 .member-chip .profile-avatar { position: relative; margin: 0 auto 4px; width: 42px; height: 42px; font-size: 16px; }
 .member-chip.me .profile-avatar { background: var(--accent); color: var(--on-accent); }
+.club-av { position: relative; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; letter-spacing: .02em; }
+.club-av svg { width: 18px; height: 18px; }
+.member-chip .club-av { margin: 0 auto 4px; width: 44px; height: 44px; font-size: 16px; }
+.member-chip.me .club-av { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 .member-live { position: absolute; right: -2px; bottom: -2px; border: 2px solid var(--bg); width: 12px; height: 12px; }
 .member-name { font-size: 11px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .member-sub { font-size: 9px; color: var(--green); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

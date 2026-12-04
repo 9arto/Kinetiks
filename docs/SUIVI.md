@@ -1,5 +1,13 @@
 # Suivi
 
+## 05/12/2026 — v0.13.6 : pastilles des membres du Club (retour de Jérémy : « ? » à la place de l'image)
+- Cause du « ? » : à l'inscription, le Club lisait le profil avant que le pseudo soit enregistré → pseudo vide envoyé au club. Corrigé (`K.cloud._pendingPseudo`).
+- Pastilles rondes avec initiales (2 lettres) sur une couleur par membre (ordre d'arrivée dans le club, 10 couleurs). Sans pseudo : icône personne. Le fil affiche le pseudo actuel du membre (suit les changements).
+- Nouveau : Réglages du Club → « Mon pseudo · changer ».
+- Pas de photo de profil : Firebase Storage exige désormais la formule payante (Blaze) ; à rediscuter si besoin.
+- Sauvegardes `*_2026-12-05_avant_avatars.*`. Testé en local avec un faux club (clair, 390 px).
+- **Coach Gemini** (retour : la clé gratuite d'un ami ne marche pas) : l'appli prenait le Flash le plus récent de la liste sans vérifier qu'il est gratuit. En offre gratuite certains modèles ont un quota de 0 ou de 20/jour. Désormais `K.gemini.run` essaie les modèles dans l'ordre (6 max) et garde le premier qui répond ; bascule seul si le quota du jour est épuisé. « Tester » pose une vraie mini-question. Messages d'erreur précis (API non activée, pays, quota du jour, par minute). Sauvegarde `sauvegardes/gemini_2026-12-05_avant_modeles.js`. Testé avec un faux Google (7 cas), pas avec la vraie clé.
+
 ## 05/12/2026 — v0.13.5 : Club bloqué sur « Connexion au Club… » sur iPhone
 - Cause probable (non reproductible sur ordinateur, où le site en ligne marche) : `getAuth()` de Firebase charge une fenêtre cachée de connexion Google qui peut figer l'appli installée sur iPhone. Remplacé par `initializeAuth` sans cette fenêtre (on n'utilise que email + mot de passe).
 - Délai maximum de 20 s, puis message clair et bouton « Réessayer ». « Réessayer » restait bloqué (défaut ancien) : corrigé.

@@ -153,6 +153,15 @@ K.cloud = {
       await fb.F.setDoc(fb.F.doc(fb.db, 'users', uid), { clubs: fb.F.arrayRemove(id), activeClub: null }, { merge: true });
     } catch (e) { throw nice(e); }
   },
+  /* Retirer un membre (créateur seulement, vérifié par les règles) : il ne pourra pas revenir avec le code. */
+  async removeMember(id, uid) {
+    await this.init();
+    try {
+      await fb.F.deleteDoc(fb.F.doc(fb.db, 'clubs', id, 'members', uid));
+      await fb.F.updateDoc(fb.F.doc(fb.db, 'clubs', id), { members: fb.F.arrayRemove(uid), banned: fb.F.arrayUnion(uid) });
+    } catch (e) { throw nice(e); }
+  },
+
   async getClub(id) {
     await this.init();
     try {

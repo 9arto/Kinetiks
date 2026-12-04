@@ -40,6 +40,26 @@ K.club = {
 
   usable() { return K.cloud.configured() && K.cloud.online(); },
 
+  /* ---------- Lien d'invitation : …/Kinetiks/#club=CODE ----------
+     Le code est gardé jusqu'à ce qu'on ait rejoint le club (création du profil
+     puis du compte Club entre les deux). */
+  INVITE_KEY: 'kinetiks_club_invite',
+  inviteLink(id) { return location.origin + location.pathname + '#club=' + id; },
+  pendingInvite() { const c = K.SafeStorage.getItem(this.INVITE_KEY); return /^[A-Z0-9]{8}$/.test(c || '') ? c : null; },
+  clearInvite() { K.SafeStorage.removeItem(this.INVITE_KEY); },
+  checkInvite() {
+    const m = /^#club=([A-Za-z0-9]{8})$/.exec(location.hash || '');
+    if (m) {
+      K.SafeStorage.setItem(this.INVITE_KEY, m[1].toUpperCase());
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    const code = this.pendingInvite();
+    if (!code || !K.profiles.active() || !this.usable()) return;
+    if (this.me && (this.me.clubs || []).includes(code)) { this.clearInvite(); return; }
+    if (K.state.tab !== 'club') { switchTab('club'); K.ui.toast('Invitation à un club : il ne reste qu\'à le rejoindre.', 4000); }
+    else this.refresh();
+  },
+
   /* Démarre le Club (à l'ouverture de l'onglet, ou au lancement si déjà utilisé). */
   boot() {
     if (this._booted || !this.usable()) return;
@@ -101,7 +121,10 @@ K.club = {
     this._unwatch = K.cloud.watch(id,
       (m) => { this.members = m; this.refresh(); },
       (f) => { this.feed = f; this.refresh(); },
-      (e) => this.set('error', e.message),
+      (e) => {
+        if (e.code === 'permission-denied' && !this._reopening) { this._reopening = true; this.onUser(K.cloud.user).finally(() => { this._reopening = false; }); return; }
+        this.set('error', e.message);
+      },
       (list) => {
         const before = this.challenges.map((c) => c.id).join();
         this.challenges = list.map((c) => K.challenges.normalize(c)).filter(Boolean);

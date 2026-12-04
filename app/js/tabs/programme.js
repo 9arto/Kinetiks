@@ -48,8 +48,8 @@ K.tabs.programme = {
     const outdated = prog.basis !== K.program.basis(p);
 
     const pills = prog.days.map((d, i) =>
-      '<button type="button" class="day-pill' + (i === di ? ' active' : '') + '" onclick="K.app.selectDay(' + i + ')">'
-      + K.program.WEEKDAYS[d.weekday] + '</button>').join('');
+      '<button type="button" class="day-pill day-pill-2' + (i === di ? ' active' : '') + '" onclick="K.app.selectDay(' + i + ')">'
+      + '<b>' + K.program.WEEKDAYS[d.weekday] + '</b><small>' + esc(d.name) + '</small></button>').join('');
 
     let html = ''
       + '<h1 class="section-title">Programme de la semaine</h1>'

@@ -24,6 +24,8 @@
 - Semaine allégée : `engine/deload.js` ; les séances `deload` ne servent jamais de base aux charges proposées.
 - Ordre des scripts (suite v0.7) : data/exercises → data/exercise_images ; body → food → repcam → club/…
 - Photos des mouvements : `img/ex/<id>_0.jpg` et `_1.jpg` (420 px) + id ajouté dans `data/exercise_images.js` (lu aussi par `sw.js`, mis en cache hors-ligne).
+- Images (`img/ex/`, `img/wg/`) : cache séparé `IMG` dans `sw.js`, conservé d'une version à l'autre. Une image modifiée sans changer de nom = augmenter `IMG` (sinon les téléphones gardent l'ancienne).
+- Publication : `.github/workflows/pages.yml` lance les tests avant de publier. Une nouvelle suite de tests doit y être ajoutée et finir par `process.exitCode = 1` en cas d'échec.
 - Fenêtre du bas : `K.ui.onSheetClose(fn)` pour libérer une ressource (caméra) quand elle se ferme ou change de contenu.
 - Journal alimentaire : `food.js` (`K.food`), données `p.food` (60 jours, 20 récents), nettoyées par `K.food.normalize`. Recherche → nom + code, puis fiche produit pour les valeurs.
 - Compteur caméra : `repcam.js` (`K.repcam`). Exercices pris en charge : table `EX` ; seuils d'angle : `MOVES`. Sans WebGL, message clair et saisie manuelle.

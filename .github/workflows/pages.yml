@@ -1,10 +1,11 @@
-# Publie le dossier app/ sur GitHub Pages à chaque envoi sur main.
+# Publie le dossier app/ sur GitHub Pages à chaque envoi sur main,
+# SEULEMENT si tous les tests passent (sinon rien n'est publié, l'ancienne version reste en ligne).
 name: Publier l'appli
 
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'tests/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -17,7 +18,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests de l'appli
+        run: |
+          set -e
+          for t in engine sessions extras nutrition v09 v010 v012; do
+            echo "== $t"
+            node tests/${t}_test.js
+          done
+          for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
+
   deploy:
+    needs: tests
     runs-on: ubuntu-latest
     environment:
       name: github-pages

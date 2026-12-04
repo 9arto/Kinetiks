@@ -145,6 +145,7 @@ K.update = {
       + '<button type="button" class="btn-primary update-btn" onclick="K.update.apply()">Installer</button>'
       + '<button type="button" class="btn-icon-close" aria-label="Plus tard" onclick="K.update.later()">' + K.icon('x') + '</button>';
     document.body.appendChild(bar);
+    document.body.classList.add('has-update'); // marge en bas : le bandeau ne cache plus la fin des pages
     requestAnimationFrame(() => bar.classList.add('show'));
   },
   apply() {
@@ -158,6 +159,7 @@ K.update = {
   later() {
     const bar = document.getElementById('updateBar');
     if (bar) bar.remove(); // reviendra au prochain retour dans l'appli
+    document.body.classList.remove('has-update');
   }
 };
 
@@ -167,7 +169,8 @@ K.update = {
   K.app.render();
   if (!K.profiles.active()) window.openOnboarding(false);
   setTimeout(() => K.progShare.check(), 300); // lien « programme partagé » ouvert
-  window.addEventListener('hashchange', () => K.progShare.check());
+  setTimeout(() => K.club.checkInvite(), 350); // lien d'invitation au Club
+  window.addEventListener('hashchange', () => { K.progShare.check(); K.club.checkInvite(); });
 
   if (!K.SafeStorage.persistent) {
     setTimeout(() => K.ui.toast('Navigation privée : rien ne sera gardé après fermeture.', 6000), 600);

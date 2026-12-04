@@ -52,6 +52,21 @@ Il faut une vraie adresse web, par exemple GitHub Pages (`https://9arto.github.i
 2. **Créer un club** → **Inviter** : le code à 8 caractères s'affiche ; l'envoyer aux amis.
 3. Chaque ami : Club → Créer un compte → **Rejoindre** avec le code.
 
+## 7. (Conseillé) Limiter la clé au site de l'appli — 2 minutes
+La clé de `config.js` n'est pas secrète, mais sans limite n'importe quel site peut s'en servir pour parler à votre projet. On la réserve à l'adresse de l'appli.
+1. Aller sur **https://console.cloud.google.com/apis/credentials** (même compte Google que Firebase).
+2. En haut, choisir le projet **kinetiks-b7c8d**.
+3. Dans « Clés API », cliquer sur la clé nommée **Browser key (auto created by Firebase)** (celle qui commence par `AIzaSyAn0R…`).
+4. **Restrictions relatives aux applications** → cocher **Sites Web**.
+5. **Ajouter** ces 3 adresses, une par une :
+   - `https://9arto.github.io/*`
+   - `https://kinetiks-b7c8d.firebaseapp.com/*`
+   - `http://localhost:8765/*` (pour les essais de Claude sur l'ordinateur)
+6. Ne rien changer dans « Restrictions relatives aux API ». **Enregistrer**.
+7. Attendre ~5 minutes, puis ouvrir l'onglet Club de l'appli : il doit marcher comme avant.
+   - S'il affiche une erreur « API key… referer blocked » : une adresse est mal tapée (vérifier le `/*` à la fin).
+   - Pour annuler : revenir sur la clé et cocher **Aucune**.
+
 ---
 
 ## En cas de problème

@@ -140,9 +140,13 @@ K.tabs.scanstats = {
           + (gain != null ? '<p class="note"><b style="color:var(--text);">' + (gain >= 0 ? '+' : '') + ui.fmtNum(gain) + ' %</b> depuis le ' + esc(first.label) + '. ' : '<p class="note">')
           + '1RM estimé = charge que tu pourrais soulever une seule fois, calculée depuis tes séries (formule d\'Epley). Ne cherche pas à le tester réellement.</p></div>';
 
-        html += '<div class="card"><div class="label-xs">Records (meilleure série)</div>'
-          + recList.slice(0, 10).map((r) => '<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.name) + '</span>'
+        const nRec = this._allRec ? 30 : 5;
+        html += '<div class="card"><div class="card-header" style="margin-bottom:4px;"><div class="label-xs" style="margin:0;">Records (meilleure série)</div>'
+          + '<span class="tag">' + recList.length + '</span></div>'
+          + recList.slice(0, nRec).map((r) => '<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.name) + '</span>'
             + '<span class="mono" style="white-space:nowrap;text-align:right;"><b>' + ui.fmtNum(r.kg) + ' × ' + r.reps + '</b><br><span class="note" style="margin:0;">≈ ' + ui.fmtNum(r.e1rm) + ' kg · ' + ui.fmtDate(r.date).slice(0, 5) + '</span></span></div>').join('')
+          + (recList.length > 5 ? '<button type="button" class="link-btn" style="width:100%;margin-top:6px;" onclick="K.tabs.scanstats._allRec=!K.tabs.scanstats._allRec;K.app.render()">'
+            + (this._allRec ? 'Voir moins' : 'Voir tout (' + recList.length + ')') + '</button>' : '')
           + '</div>';
       }
     }

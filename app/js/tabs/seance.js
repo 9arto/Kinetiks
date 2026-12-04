@@ -172,7 +172,7 @@ K.tabs.seance = {
       + '<div class="steps" style="grid-template-columns:repeat(' + s.items.length + ',1fr)">' + steps + '</div>'
       + '<div class="ex-kicker">Exercice ' + (i + 1) + '/' + s.items.length
       + (it.ss ? ' · <span class="tag tag-accent">Superset ' + it.ss + it.ssPos + '</span>' : '') + (it.up ? ' · <span class="tag tag-green">Charge en hausse</span>' : '') + '</div>'
-      + '<div class="ex-name">' + esc(it.name) + '</div>'
+      + '<div class="ex-name">' + (K.exById[it.exId] ? '<button type="button" class="name-link" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + esc(it.name) + '</button>' : esc(it.name)) + '</div>'
       + '<div class="ex-target">' + it.log.length + ' séries de ' + reps + (timed ? ' s' : ' rép.') + ', repos ' + K.tabs.programme.fmtRest(it.rest) + ', ' + esc(it.rir) + ' en réserve</div>'
       + '<div class="set-chips">' + sets + '</div>'
       + '<div class="last">' + lastTxt + (warm ? '<br>Échauffement : <b class="num">' + warm.map((w) => K.ui.fmtNum(w.kg) + '×' + w.reps).join(' · ') + '</b>' : '') + '</div>'
@@ -317,7 +317,7 @@ K.tabs.seance = {
       + '<div class="exo-card' + (allDone ? ' exo-done' : '') + '">'
       +   '<div class="card-header" style="margin-bottom:4px;align-items:flex-start;">'
       +     K.exImages.thumb(it.exId, 60, true)
-      +     '<div style="min-width:0;flex:1;"><div class="exo-name" style="margin:0 0 4px;">' + (i + 1) + '. ' + esc(it.name)
+      +     '<div style="min-width:0;flex:1;"><div class="exo-name" style="margin:0 0 4px;">' + (K.exById[it.exId] ? '<button type="button" class="name-link" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + (i + 1) + '. ' + esc(it.name) + '</button>' : (i + 1) + '. ' + esc(it.name))
       +       (it.ss ? ' <span class="tag tag-accent">Superset ' + it.ss + it.ssPos + '</span>' : '') + '</div>'
       +     '<div class="scheme-line mono" style="margin:0;"><b>' + it.sets + ' × ' + reps + '</b>' + (timed ? ' s' : ' reps') + ' · repos ' + K.tabs.programme.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div></div>'
       +     (it.up ? '<span class="tag tag-green" style="flex-shrink:0;">↑ charge</span>' : '')

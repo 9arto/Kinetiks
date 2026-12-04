@@ -1,5 +1,9 @@
 # Suivi
 
+## 04/12/2026 — v0.14.4 : nom d'exercice touchable, schéma des muscles plus contrasté
+- Toucher le nom d'un exercice ouvre sa fiche (comme la miniature) : Entraînement, séance en cours (un par un et liste).
+- Schéma des muscles : en sombre, silhouette et muscles non travaillés éclaircis (ils avaient presque la couleur de la carte). Les muscles « en soutien » étaient quasi invisibles dans les deux modes (deux transparences cumulées, ~18 %) : maintenant 62 % en sombre, 40 % en clair. Variables `--bm-n`, `--bm-o`, `--bm-s-op`. Sauvegarde `sauvegardes/v0143_avant_noms_muscles/`.
+
 ## 04/12/2026 — v0.14.3 : textes plus lisibles en mode sombre, récap du profil propre
 - Entraînement : les étiquettes du profil (qui passaient sur plusieurs lignes) sont remplacées par un récap sur 2 lignes fixes (style, puis « 4×/sem · Intermédiaire · Salle »), touchable pour ouvrir le profil. Précautions et « modifié par toi » en petit dessous, seulement s'il y en a. Étiquette « Démo » retirée ici (visible dans le profil). Vérifié sans coupure pour les 72 combinaisons style × niveau × matériel à 390 px. Sauvegardes `sauvegardes/*_2026-12-04_avant_recap.*`.
 - Retour de Jérémy (capture Progrès) : gris trop pâles. Gris secondaire #A3A6AD → #C2C5CB (contraste 6,2 → 8,8 sur carte), gris des notes #6D7078 → #9A9DA4 (3,1 → 5,6, au-dessus du minimum 4,5). Mode clair inchangé. Sauvegarde `sauvegardes/style_2026-12-04_avant_contraste.css`.

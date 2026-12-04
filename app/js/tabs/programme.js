@@ -135,7 +135,9 @@ K.tabs.programme = {
       + '<div class="exo-card">'
       +   '<div class="exo-header-grid">'
       +     lead
-      +     '<div class="exo-title-block"><div class="exo-name">' + esc(ex.n) + '</div>'
+      +     '<div class="exo-title-block"><div class="exo-name">' + (gfOn || K.exById[it.exId]
+        ? '<button type="button" class="name-link" aria-label="Voir le mouvement : ' + esc(ex.n) + '" onclick="' + (gfOn ? 'K.tabs.programme.openFiche(' + di + ',' + i + ')' : 'K.exImages.open(\'' + it.exId + '\')') + '">' + esc(ex.n) + '</button>'
+        : esc(ex.n)) + '</div>'
       +       '<div class="tag-row"><span class="tag ' + roleClass + '">' + roleLabel + '</span>' + muscles + '</div></div>'
       +     '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">' + K.icon('x') + '</button>'
       +   '</div>'

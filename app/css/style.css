@@ -956,3 +956,30 @@ body.live .timer-pill { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .pro-cue-box { border: none; background: var(--surface-2); border-radius: 14px; }
 .link-btn .ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
 .kpi-box { border: none; background: var(--surface); border-radius: 18px; }
+
+/* v0.13.1 — Séance plein écran : tout tient sur l'écran, rien ne défile.
+   Bande opaque sous l'heure de l'iPhone (sinon iOS floute ce qui passe dessous). */
+body.live::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--bg); z-index: 60; }
+body.live-focus { overflow: hidden; overscroll-behavior: none; }
+body.live .run { position: fixed; inset: 0; z-index: 10; background: var(--bg); min-height: 0; overflow: hidden;
+  padding: calc(4px + env(safe-area-inset-top)) 16px calc(8px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+body.live .run > * { flex-shrink: 0; }
+body.live .run .stage { flex: 1 1 0; min-height: 0; max-height: 230px; height: auto; aspect-ratio: auto; margin: 4px auto; }
+body.live .run .stage.wg-big i { -webkit-mask-size: contain; mask-size: contain; }
+body.live .run .steps { margin: 2px 0 10px; }
+body.live .run .set-chips { margin: 12px 0 2px; }
+body.live .run .last { margin-top: 8px; }
+body.live .run .dial { margin-top: 0; }
+body.live .run .done-btn { margin-top: 6px; }
+body.live .run .run-nav { margin-top: 2px; }
+@media (max-height: 760px) {
+  body.live .run .dial-btn { width: 54px; height: 54px; }
+  .dial-row { grid-template-columns: 54px 1fr 54px; margin-bottom: 4px; }
+  .dial-val input.n[type="text"] { font-size: 58px !important; }
+  .dial-row.small .dial-val input.n[type="text"] { font-size: 42px !important; }
+  .done-btn { min-height: 58px; font-size: 18px; }
+  .set-chip { height: 38px; }
+  .ex-name { font-size: 22px; }
+}
+body.live .run .stage { max-height: 340px; max-width: 340px; width: 100%; }
+body.live .run .dial { margin-top: auto; }

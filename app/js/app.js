@@ -34,6 +34,7 @@ K.app = {
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === navTab));
     // Séance en cours : plein écran, sans en-tête ni onglets.
     document.body.classList.toggle('live', !!(p && p.activeSession && K.state.tab === 'seance'));
+    document.body.classList.toggle('live-focus', document.body.classList.contains('live') && !K.state.liveList);
     const app = document.getElementById('app');
     if (!p) { app.innerHTML = ''; return; }
     const tab = K.tabs[K.state.tab] || K.tabs.today;

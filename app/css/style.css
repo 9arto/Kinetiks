@@ -72,7 +72,7 @@ button:active { transform: scale(0.98); }
   position: sticky; top: 0; z-index: 40;
   background: var(--bar-bg);
   border-bottom: 1px solid var(--border);
-  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  padding: calc(10px + var(--safe-top)) 16px 10px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; min-width: 0; }
@@ -326,7 +326,7 @@ button:active { transform: scale(0.98); }
 .sheet-backdrop.open { display: flex; }
 .sheet-panel {
   background: var(--surface); border-top: 1px solid var(--border-strong);
-  border-radius: 18px 18px 0 0; width: 100%; max-width: 720px; max-height: 90dvh;
+  border-radius: 18px 18px 0 0; width: 100%; max-width: 720px; max-height: min(90dvh, calc(100dvh - var(--safe-top) - 10px));
   overflow-y: auto; padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
   -webkit-overflow-scrolling: touch;
 }
@@ -365,13 +365,13 @@ button:active { transform: scale(0.98); }
 /* Onboarding */
 .onboarding {
   position: fixed; inset: 0; background: var(--bg); z-index: 100; overflow-y: auto;
-  padding: calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+  padding: calc(20px + var(--safe-top)) 16px calc(32px + env(safe-area-inset-bottom));
   display: none;
 }
 .onboarding.open { display: block; }
 
 .toast {
-  position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 16px; right: 16px;
+  position: fixed; top: calc(64px + var(--safe-top)); left: 16px; right: 16px;
   max-width: 480px; margin: 0 auto; background: var(--surface-3); border: 1px solid var(--accent);
   color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 13px;
   z-index: 120; display: none; text-align: center;
@@ -428,7 +428,7 @@ details.why p { margin: 8px 0 0; }
 .set-head { padding: 0 0 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); font-weight: 700; }
 .set-head span:nth-child(3) { text-align: center; }
 .exo-done { border-color: rgba(52, 211, 153, 0.35); }
-.live-head { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 30; background: var(--surface); }
+.live-head { position: sticky; top: calc(56px + var(--safe-top)); z-index: 30; background: var(--surface); }
 .hist-row { width: 100%; background: transparent; color: var(--text); border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 9px 0; font-size: 13px; text-align: left; }
 .hist-row:last-child { border-bottom: none; }
 textarea { resize: vertical; font-size: 16px; }
@@ -797,7 +797,7 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 2px var(--accent) 
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* En-tête : titre de l'écran + rond du profil */
-.topbar { border-bottom: 0; padding: calc(8px + env(safe-area-inset-top)) 18px 8px; }
+.topbar { border-bottom: 0; padding: calc(8px + var(--safe-top)) 18px 8px; }
 .top-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-title small { display: block; font-size: 13px; font-weight: 500; color: var(--text-2); }
 .avatar-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); color: var(--text); font-size: 15px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
@@ -833,7 +833,7 @@ button.ring-tile { width: 100%; color: inherit; font-weight: inherit; }
 .day-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 16px; }
 .chip .ico { width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; }
 body.live .topbar, body.live .bottom-nav { display: none; }
-body.live .container { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+body.live .container { padding-top: calc(10px + var(--safe-top)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 
 /* v0.13 — Écran Aujourd'hui */
 .num { font-variant-numeric: tabular-nums; }
@@ -891,7 +891,7 @@ body.live .container { padding-top: calc(10px + env(safe-area-inset-top)); paddi
 .nudge-row .nudge-next .ico { width: 20px; height: 20px; }
 
 /* v0.13 — Séance en cours plein écran */
-.run { display: flex; flex-direction: column; min-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.run { display: flex; flex-direction: column; min-height: calc(100dvh - 40px - var(--safe-top) - env(safe-area-inset-bottom)); }
 .run-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; color: var(--text-2); margin-bottom: 4px; }
 .run-top button { color: var(--text-2); font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 2px; min-height: 40px; background: none; border: none; padding: 0; }
 .run-top button .ico { width: 20px; height: 20px; }
@@ -935,7 +935,7 @@ body.live .container { padding-top: calc(10px + env(safe-area-inset-top)); paddi
 .menu-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; background: none; border: none; color: var(--text); font-size: 16px; min-height: 52px; }
 .menu-row + .menu-row { border-top: 1px solid var(--border); }
 .menu-row .ico { width: 20px; height: 20px; color: var(--text-2); flex: none; }
-.rest-ov { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(30px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom)); }
+.rest-ov { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(30px + var(--safe-top)) 24px calc(30px + env(safe-area-inset-bottom)); }
 .rest-ov[hidden] { display: none; }
 .rest-label { color: var(--text-2); font-size: 16px; }
 .rest-ring { position: relative; width: min(250px, 66vw); aspect-ratio: 1; margin: 22px 0 22px; }
@@ -969,7 +969,7 @@ body.live .timer-pill { bottom: calc(16px + env(safe-area-inset-bottom)); }
 body.live::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--bg); z-index: 60; }
 body.live-focus { overflow: hidden; overscroll-behavior: none; }
 body.live .run { position: fixed; inset: 0; z-index: 10; background: var(--bg); min-height: 0; overflow: hidden;
-  padding: calc(4px + env(safe-area-inset-top)) 16px calc(8px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+  padding: calc(4px + var(--safe-top)) 16px calc(8px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
 body.live .run > * { flex-shrink: 0; }
 body.live .run .stage { flex: 1 1 0; min-height: 0; max-height: 230px; height: auto; aspect-ratio: auto; margin: 4px auto; }
 body.live .run .stage.wg-big i { -webkit-mask-size: contain; mask-size: contain; }
@@ -1002,7 +1002,7 @@ body.live .run .dial { margin-top: auto; }
 body.live::before { content: none; }
 body.live .topbar { display: flex; position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding: env(safe-area-inset-top) 0 0; min-height: 0; height: env(safe-area-inset-top); background: var(--bg); }
 body.live .topbar > * { display: none; }
-body.live .run { padding-top: calc(4px + env(safe-area-inset-top)); }
+body.live .run { padding-top: calc(4px + var(--safe-top)); }
 .run-top { display: grid; grid-template-columns: 1fr auto 1fr; }
 .run-top > :last-child { justify-self: end; }
 .run-top > :first-child { justify-self: start; }
@@ -1054,11 +1054,8 @@ body.live.has-update .container { padding-bottom: calc(24px + env(safe-area-inse
 /* v0.14.2 — iOS 26 floute une bande sous l'heure dans les applis installées sur l'écran d'accueil
    (effet du système, non désactivable). On descend le haut de l'écran sous cette bande.
    Seulement dans l'appli installée : rien ne change dans Safari ni sur ordinateur. */
-@media (display-mode: standalone) {
-  .topbar { padding-top: calc(22px + env(safe-area-inset-top)); }
-  body.live .run { padding-top: calc(18px + env(safe-area-inset-top)); }
-  .rest-ov { padding-top: calc(44px + env(safe-area-inset-top)); }
-}
+:root { --safe-top: env(safe-area-inset-top); }
+@media (display-mode: standalone) { :root { --safe-top: calc(env(safe-area-inset-top) + 16px); } }
 
 /* v0.14.3 — Récap du profil dans Entraînement : une ligne, touchable */
 .prog-sum { display: flex; align-items: center; gap: 8px; width: 100%; margin: 2px 0 14px; padding: 0; background: none; border: 0; color: var(--text-2); font-size: 14px; font-weight: 500; text-align: left; min-height: 32px; }
@@ -1073,3 +1070,27 @@ body.live.has-update .container { padding-bottom: calc(24px + env(safe-area-inse
 .name-link { all: unset; cursor: pointer; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
 .name-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .name-link:active { opacity: .6; }
+
+/* v0.14.5 — Fenêtre « tout sur un écran » (fiche exercice) : hauteur fixe, le dessin et le schéma se partagent la place */
+.sheet-panel.sheet-fit { height: min(92dvh, calc(100dvh - var(--safe-top) - 10px)); max-height: none; overflow: hidden; display: flex; flex-direction: column; }
+.sheet-panel.sheet-fit > #sheetContent { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sheet-fit .card-header { margin-bottom: 6px; }
+.exd-demo { flex: 1 1 0; min-height: 90px; display: flex; justify-content: center; }
+.exd-demo .wg-big, .exd-demo .ex-anim { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; margin: 0; }
+.exd-demo .ex-anim { aspect-ratio: 3 / 2; }
+.exd-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0 6px; font-size: 11px; color: var(--text-3); }
+.exd-bar .link-btn { font-size: 13px; flex-shrink: 0; }
+.exd-map { flex: 1 1 0; min-height: 90px; }
+.exd-map .bodymap { height: 100% !important; width: 100%; }
+.exd-cue { margin-top: 8px; padding: 10px 12px; }
+.exd-cue div:last-child { font-size: 14px; }
+/* Bilan compact */
+.rv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rv-grid .macro-box { text-align: left; padding: 9px 11px; }
+.rv-grid .macro-val { font-size: 16px; }
+.rv-rec { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.rv-rec span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.rv-actions { margin-top:10px; font-size:13px; line-height:1.35; padding:10px 12px; } .rv-actions div { margin-top:3px; }
+.sheet-panel.sheet-tall { max-height: calc(100dvh - var(--safe-top) - 10px); }
+.sheet-tall .grid-3 .macro-box { padding-top:8px; padding-bottom:8px; } .sheet-tall .rv-rec { padding:4px 0; }

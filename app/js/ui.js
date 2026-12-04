@@ -23,9 +23,11 @@ K.ui = {
   /* Action à faire quand la fenêtre se ferme ou change de contenu (ex. couper la caméra). */
   onSheetClose(fn) { this._sheetHook = fn; },
   _runSheetHook() { const f = this._sheetHook; this._sheetHook = null; if (f) try { f(); } catch (e) {} },
-  openSheet(html) {
+  openSheet(html, opts) {
     this._runSheetHook();
     document.getElementById('sheetContent').innerHTML = html;
+    const panel = document.querySelector('#sheetBackdrop .sheet-panel');
+    if (panel) { panel.classList.toggle('sheet-fit', !!(opts && opts.fit)); panel.classList.toggle('sheet-tall', !!(opts && opts.tall)); panel.scrollTop = 0; }
     document.getElementById('sheetBackdrop').classList.add('open');
   },
   closeSheet() {

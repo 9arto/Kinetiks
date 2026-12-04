@@ -45,8 +45,11 @@ K.club = {
     if (this._booted || !this.usable()) return;
     this._booted = true;
     this.set('loading');
-    K.cloud.onAuth((u) => { this.onUser(u); });
-    K.cloud.init().catch((e) => this.set('error', e.message));
+    this._gotAuth = false;
+    if (!this._listening) { this._listening = true; K.cloud.onAuth((u) => { this._gotAuth = true; this.onUser(u); }); }
+    // Si Firebase était déjà prêt (« Réessayer »), le signal de connexion ne revient pas : on relance soi-même.
+    K.cloud.init().then(() => { if (!this._gotAuth) this.onUser(K.cloud.user); })
+      .catch((e) => this.set('error', e.message));
   },
 
   set(status, error) {

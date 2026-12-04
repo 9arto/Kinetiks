@@ -283,7 +283,9 @@ K.nutrition = {
     const t = this.targets(p, date);
     const s = K.food.totals(list);
     const out = [];
-    if (!list.length) return { t, s, tips: [{ type: 'info', text: 'Rien de noté. Objectif du jour : ' + t.kcal + ' kcal dont ' + t.protein + ' g de protéines.' }], filler: null, heavy: [] };
+    if (!list.length) return { t, s, tips: [{ type: 'info', text: this.settings(p).set
+      ? 'Rien de noté. Objectif du jour : ' + t.kcal + ' kcal dont ' + t.protein + ' g de protéines.'
+      : 'Rien de noté. Règle ton objectif (perdre, maintenir, prendre) pour avoir tes repères du jour.' }], filler: null, heavy: [] };
     const remK = t.kcal - s.kcal, remP = t.protein - s.prot;
     const isToday = date === today();
     let filler = null;

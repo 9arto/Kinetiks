@@ -1,7 +1,11 @@
 /* Kinetiks — mode hors-ligne.
-   À chaque mise à jour, augmenter VERSION (nettoie l'ancien cache)
-   et ajouter tout nouveau fichier à la liste FILES. */
-const VERSION = 'kinetiks-v0.13.9';
+   À chaque mise à jour, augmenter VERSION (nettoie l'ancien cache du code)
+   et ajouter tout nouveau fichier à la liste FILES.
+   Les images (photos, dessins) ont leur propre cache IMG, gardé d'une version
+   à l'autre : une mise à jour ne retélécharge que le code (~100 Ko au lieu de ~8 Mo).
+   Si une image change SANS changer de nom, augmenter IMG. */
+const VERSION = 'kinetiks-v0.14.0';
+const IMG = 'kinetiks-img-v1';
 importScripts('js/data/exercise_images.js', 'js/data/exercise_drawings.js'); // photos (self.K_EX_IMG) et dessins (self.K.DRAWINGS)
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
@@ -12,12 +16,20 @@ const FILES = [
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 
+/* Ajoute une image au cache IMG seulement si elle n'y est pas déjà. */
+function keepImage(c, url) {
+  return c.match(url).then((hit) => hit || c.add(url).catch(() => {}));
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))
-    // Photos des mouvements (~4 Mo) : en plus, sans bloquer l'installation si l'une échoue.
-    .then(() => Promise.all((self.K_EX_IMG || []).flatMap((id) => [0, 1].map((n) => c.add('img/ex/' + id + '_' + n + '.jpg').catch(() => {})))))
-    // Miniatures dessinées (pose 2, ~2,5 Mo) ; les poses 1 et 3 se gardent au fil des fiches ouvertes.
-    .then(() => Promise.all([...new Set(Object.values((self.K && self.K.DRAWINGS) || {}))].map((s) => c.add('img/wg/' + s + '-2.svg').catch(() => {})))))
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+    // Images, sans bloquer l'installation si l'une échoue : photos des mouvements (~4 Mo)
+    // et dessins pose 1 (miniatures, ~2 Mo). La pose 3 se garde au fil des fiches ouvertes.
+    .then(() => caches.open(IMG))
+    .then((c) => Promise.all([
+      ...(self.K_EX_IMG || []).flatMap((id) => [0, 1].map((n) => keepImage(c, 'img/ex/' + id + '_' + n + '.jpg'))),
+      ...[...new Set(Object.values((self.K && self.K.DRAWINGS) || {}))].map((sl) => keepImage(c, 'img/wg/' + sl + '-1.svg'))
+    ]))
   );
   // Pas de skipWaiting ici : la nouvelle version attend que l'utilisateur touche « Mettre à jour »
   // (bandeau dans l'appli). Première installation : elle s'active toute seule (rien n'est en place).
@@ -27,7 +39,7 @@ self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.sk
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== IMG).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -37,8 +49,17 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Images : d'abord le cache (elles ne changent pas), sinon le réseau, puis on les garde.
+  if (/\/img\/(ex|wg)\//.test(url.pathname)) { e.respondWith(cacheFirst(e.request)); return; }
   e.respondWith(networkFirst(e.request));
 });
+
+function cacheFirst(request) {
+  return caches.open(IMG).then((c) => c.match(request, { ignoreSearch: true }).then((hit) => hit || fetch(request).then((res) => {
+    if (res && res.ok) c.put(request, res.clone());
+    return res;
+  })));
+}
 
 function networkFirst(request) {
   return new Promise((resolve) => {

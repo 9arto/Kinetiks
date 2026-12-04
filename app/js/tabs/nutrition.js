@@ -14,8 +14,12 @@ K.tabs.nutrition = {
     const a = K.nutrition.advice(p, d, F.entries(p, d));
     const s = a.s, t = a.t;
     const n = K.nutrition.settings(p);
-    const ring = (v, max, label, unit) => '<div class="ring-tile" role="img" aria-label="' + label + ' : ' + v + ' sur ' + max + (unit ? ' ' + unit : '') + '">' + ui.ring(max ? v / max : 0)
-      + '<div class="v num">' + v + '<small>/' + max + '</small></div><div class="l">' + label + '</div></div>';
+    // Sans objectif réglé, les repères sont une estimation par défaut : grisés, sans chiffre cible.
+    const ring = (v, max, label, unit) => n.set
+      ? '<div class="ring-tile" role="img" aria-label="' + label + ' : ' + v + ' sur ' + max + (unit ? ' ' + unit : '') + '">' + ui.ring(max ? v / max : 0)
+        + '<div class="v num">' + v + '<small>/' + max + '</small></div><div class="l">' + label + '</div></div>'
+      : '<div class="ring-tile ring-off" role="img" aria-label="' + label + ' : ' + v + (unit ? ' ' + unit : '') + ', objectif à régler">' + ui.ring(0)
+        + '<div class="v num">' + v + '<small>' + (unit || ' kcal') + '</small></div><div class="l">' + label + '</div></div>';
     const f = F.data(p);
     const y = d === ui.today() ? F.yesterdayMeal(p) : null;
     const quick = (y ? '<button type="button" class="chip" onclick="K.food.likeYesterday()">' + K.icon('repeat') + esc(y.name) + ' comme hier</button>' : '')

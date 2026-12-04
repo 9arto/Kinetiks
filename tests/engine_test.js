@@ -31,3 +31,6 @@ for (const [style, level, freq, equip] of [['hypertrophie','intermediaire',4,'sa
   const v = K.program.weeklyVolume(prog); console.log(' volume/sem :', Object.entries(v).map(([m, s]) => m + ' ' + s).join(', '));
   console.log(' nutrition :', JSON.stringify(K.nutrition.targets(p)));
 }
+
+// Un problème = échec (bloque la publication sur GitHub).
+process.exitCode = problems.length ? 1 : 0;

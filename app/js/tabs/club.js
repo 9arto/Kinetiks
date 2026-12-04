@@ -62,7 +62,9 @@ K.tabs.club = {
   /* ---------- Connexion ---------- */
   authForm() {
     const up = this.authMode === 'signup';
-    return '<div class="card">'
+    const inv = K.club.pendingInvite();
+    return (inv ? '<div class="rationale-box">' + K.icon('users', 'ico-accent') + '<strong>Tu es invité dans un club.</strong> Crée ton compte (ou connecte-toi) : il ne restera qu\'à toucher « Rejoindre ».</div>' : '')
+      + '<div class="card">'
       + '<div class="segmented" style="margin-bottom:12px;">'
       +   '<button type="button" class="' + (up ? 'active' : '') + '" onclick="K.tabs.club.mode(\'signup\')">Créer un compte</button>'
       +   '<button type="button" class="' + (up ? '' : 'active') + '" onclick="K.tabs.club.mode(\'signin\')">Se connecter</button>'
@@ -116,6 +118,16 @@ K.tabs.club = {
   /* ---------- Créer / rejoindre ---------- */
   noClub() {
     const pseudo = K.club.me && K.club.me.pseudo ? K.ui.esc(K.club.me.pseudo) : '';
+    const inv = K.club.pendingInvite();
+    if (inv) {
+      return '<div class="card invite-card"><div class="label-xs">Invitation</div>'
+        + '<div style="font-weight:700;font-size:17px;margin:2px 0 4px;">Rejoindre le club</div>'
+        + '<div class="invite-code mono" style="margin:8px 0;">' + K.ui.esc(inv) + '</div>'
+        + '<div id="clubErr" class="error-box" style="display:none;"></div>'
+        + '<button type="button" class="btn-primary btn-big" style="width:100%;" onclick="K.tabs.club.joinCode(\'' + inv + '\')">Rejoindre</button>'
+        + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;" onclick="K.club.clearInvite();K.app.render()">Ignorer cette invitation</button></div>'
+        + this.accountCard();
+    }
     return '<div class="card"><div class="label-xs">Bienvenue ' + pseudo + ' </div>'
       + '<div id="clubErr" class="error-box" style="display:none;"></div>'
       + '<label class="label-xs" style="margin-top:6px;">Rejoindre avec un code</label>'
@@ -132,12 +144,20 @@ K.tabs.club = {
   async join() {
     const code = document.getElementById('cCode').value.trim();
     if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8) { this._err('Le code fait 8 caractères.'); return; }
+    return this.joinCode(code);
+  },
+
+  async joinCode(code) {
     try {
       const id = await K.cloud.joinClub(code);
       K.club.me.clubs = Array.from(new Set((K.club.me.clubs || []).concat(id)));
+      K.club.clearInvite();
       await K.club.open(id);
       K.ui.toast('Bienvenue dans le club !');
-    } catch (e) { this._err(e.message); }
+    } catch (e) {
+      if (e.code === 'permission-denied') { K.club.clearInvite(); this._err('Impossible de rejoindre ce club : le créateur t\'en a peut-être retiré, ou il est plein (50 membres). Demande-lui directement.'); return; }
+      this._err(e.message);
+    }
   },
 
   async create() {
@@ -159,8 +179,15 @@ K.tabs.club = {
     const now = Date.now();
     const live = c.members.filter((m) => m.live && now - m.live < 3 * 3600000);
     const others = (c.me.clubs || []).filter((id) => id !== c.club.id);
+    const inv = K.club.pendingInvite();
+    if (inv && (c.me.clubs || []).includes(inv)) K.club.clearInvite();
+    const invCard = inv && !(c.me.clubs || []).includes(inv)
+      ? '<div class="rationale-box"><strong>Invitation à un autre club</strong> (code <span class="mono">' + esc(inv) + '</span>).'
+        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.club.joinCode(\'' + inv + '\')">Rejoindre</button>'
+        + '<button type="button" class="btn-ghost" onclick="K.club.clearInvite();K.app.render()">Ignorer</button></div></div>'
+      : '';
 
-    let html = '<div class="card-header" style="margin-bottom:4px;"><div style="min-width:0;"><h1 class="section-title" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(c.club.name) + '</h1>'
+    let html = invCard + '<div class="card-header" style="margin-bottom:4px;"><div style="min-width:0;"><h1 class="section-title" style="margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(c.club.name) + '</h1>'
       + '<div class="note" style="margin:2px 0 0;">' + c.club.members.length + ' membre(s)' + (live.length ? ' · <span style="color:var(--green);">' + live.length + ' en séance</span>' : '') + '</div></div>'
       + '<button type="button" class="btn-secondary" onclick="K.tabs.club.invite()">' + K.icon('plus') + 'Inviter</button></div>';
 
@@ -423,6 +450,12 @@ K.tabs.club = {
       +   '<button type="button" class="btn-secondary" onclick="K.tabs.club.restore()">Restaurer</button>'
       + '</div>'
       + '<p class="note">Dernière sauvegarde en ligne : ' + (last ? new Date(last).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais') + '. Elle est privée (visible par toi seul) et ne contient pas les clés IA.</p>'
+      + (K.club.club && K.cloud.user && K.club.club.ownerUid === K.cloud.user.uid && K.club.members.length > 1
+        ? '<label class="label-xs" style="margin-top:12px;">Membres (tu as créé ce club)</label>'
+          + K.club.members.filter((m) => m.uid !== K.cloud.user.uid).map((m) => '<div class="list-row"><span style="display:flex;align-items:center;gap:8px;min-width:0;">'
+            + this.avatar(m.uid, this.realName(m.uid, m.pseudo)) + '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(this.nameOf(m.uid, m.pseudo)) + '</span></span>'
+            + '<button type="button" class="btn-ghost" style="color:var(--red);" onclick="K.tabs.club.kick(\'' + esc(m.uid) + '\')">Retirer</button></div>').join('')
+        : '')
       + (others.length ? '<label class="label-xs" style="margin-top:10px;">Mes autres clubs</label>' + others.map((id) => '<button type="button" class="btn-ghost" style="width:100%;margin-bottom:6px;" onclick="K.club.open(\'' + esc(id) + '\')">Aller à « ' + esc(K.club.clubNames[id] || id) + ' »</button>').join('') : '')
       + '<div class="btn-row" style="margin-top:10px;">'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.another()">' + K.icon('plus') + 'Autre club</button>'
@@ -453,7 +486,7 @@ K.tabs.club = {
 
   async invite() {
     const c = K.club.club;
-    const text = 'Rejoins mon club « ' + c.name + ' » sur Kinetiks \nCode : ' + c.id + '\n' + location.origin + location.pathname;
+    const text = 'Rejoins mon club « ' + c.name + ' » sur Kinetiks : ' + K.club.inviteLink(c.id) + '\n(code si besoin : ' + c.id + ')';
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     let copied = false;
     try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
@@ -464,6 +497,18 @@ K.tabs.club = {
       + '<div class="invite-code mono">' + K.ui.esc(c.id) + '</div>'
       + '<p class="note" style="text-align:center;">' + (copied ? 'Invitation copiée, colle-la dans un message.' : 'Recopie le code dans un message.') + '</p>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet()">OK</button>');
+  },
+
+  async kick(uid) {
+    const c = K.club.club;
+    const name = this.nameOf(uid, '');
+    if (!window.confirm('Retirer ' + name + ' du club « ' + c.name + ' » ? Ses messages restent dans le fil, et il ne pourra plus revenir avec le code.')) return;
+    try {
+      await K.cloud.removeMember(c.id, uid);
+      K.club.club.members = K.club.club.members.filter((x) => x !== uid);
+      K.ui.toast(name + ' a été retiré du club.');
+      K.app.render();
+    } catch (e) { K.ui.toast(e.code === 'permission-denied' ? 'Refusé par le serveur : recolle les règles Firebase (fichier firebase/firestore.rules), puis réessaie.' : e.message, 5000); }
   },
 
   async leave() {

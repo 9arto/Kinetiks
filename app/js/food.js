@@ -218,6 +218,7 @@ K.food = {
     const a = K.nutrition.advice(p, d, list);
     const s = a.s, t = a.t;
     const meals = K.nutrition.mealTargets(p, d);
+    const goalSet = !!K.nutrition.settings(p).set; // sans objectif réglé : pas de cible par repas
     // 7 derniers jours : calories
     const days = [];
     for (let i = 6; i >= 0; i--) days.push(K.nutrition.addDays(ui.today(), -i));
@@ -231,7 +232,7 @@ K.food = {
     const byMeal = meals.map((m, i) => {
       const l = list.filter((e) => Math.min(e.meal || 0, meals.length - 1) === i);
       const tt = this.totals(l);
-      return '<div class="label-xs" style="margin-top:12px;display:flex;justify-content:space-between;"><span>' + esc(m.name) + '</span><span class="mono">' + tt.kcal + ' / ' + m.kcal + ' kcal</span></div>'
+      return '<div class="label-xs" style="margin-top:12px;display:flex;justify-content:space-between;"><span>' + esc(m.name) + '</span><span class="mono">' + tt.kcal + (goalSet ? ' / ' + m.kcal : '') + ' kcal</span></div>'
         + (l.length ? l.map(row).join('') : '<p class="note" style="margin:2px 0;">—</p>');
     }).join('');
     const icon = { ok: '', info: '', warn: '' };

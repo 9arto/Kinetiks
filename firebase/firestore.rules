@@ -31,8 +31,9 @@ service cloud.firestore {
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 40;
       allow update: if signedIn() && (
-        // Rejoindre : on ne peut ajouter que soi-même.
+        // Rejoindre : on ne peut ajouter que soi-même (et pas si le créateur nous a retiré).
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && !(me() in resource.data.get('banned', []))
           && request.resource.data.members.toSet().difference(resource.data.members.toSet()) == [me()].toSet()
           && resource.data.members.toSet().difference(request.resource.data.members.toSet()).size() == 0
           && request.resource.data.members.size() <= 50)
@@ -40,6 +41,16 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
           && resource.data.members.toSet().difference(request.resource.data.members.toSet()) == [me()].toSet()
           && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0)
+        // Retirer un membre : seulement le créateur, un membre à la fois, jamais lui-même ;
+        // le membre retiré est noté dans « banned » pour ne pas revenir avec le code.
+        || (me() == resource.data.ownerUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'banned'])
+          && resource.data.members.toSet().difference(request.resource.data.members.toSet()).size() == 1
+          && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0
+          && !(me() in resource.data.members.toSet().difference(request.resource.data.members.toSet()))
+          && request.resource.data.get('banned', []).toSet().difference(resource.data.get('banned', []).toSet())
+             == resource.data.members.toSet().difference(request.resource.data.members.toSet())
+          && request.resource.data.get('banned', []).size() <= 200)
         // Renommer : seulement le créateur.
         || (me() == resource.data.ownerUid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
@@ -51,7 +62,10 @@ service cloud.firestore {
       // Fiche de chaque membre (en séance, stats de la semaine, planning) : visible par le club, modifiable par soi.
       match /members/{uid} {
         allow read: if isMember(clubId);
-        allow write: if isMember(clubId) && me() == uid;
+        allow create, update: if isMember(clubId) && me() == uid;
+        // Supprimer sa fiche (quitter) ; le créateur peut supprimer celle d'un membre qu'il retire.
+        allow delete: if isMember(clubId)
+          && (me() == uid || get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerUid == me());
       }
 
       // Défis entre amis : visibles par le club ; créés par un membre (à son nom), supprimés seulement par leur auteur.

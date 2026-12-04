@@ -36,6 +36,7 @@
     async joinClub(code) {
       need(); await tick(); const id = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (!S.clubs[id]) throw new Error('Aucun club avec ce code. Vérifie les 8 caractères.');
+      if ((S.clubs[id].banned || []).includes(this.user.uid)) { const e = new Error('Accès refusé'); e.code = 'permission-denied'; throw e; }
       if (!S.clubs[id].members.includes(this.user.uid)) S.clubs[id].members.push(this.user.uid);
       const u = S.users[this.user.uid]; u.clubs = Array.from(new Set(u.clubs.concat(id))); u.activeClub = id; notify(); return id;
     },
@@ -43,6 +44,11 @@
       member(id); delete S.members[id][this.user.uid];
       S.clubs[id].members = S.clubs[id].members.filter((x) => x !== this.user.uid);
       const u = S.users[this.user.uid]; u.clubs = u.clubs.filter((x) => x !== id); u.activeClub = null; notify();
+    },
+    async removeMember(id, uid) {
+      member(id); if (S.clubs[id].ownerUid !== this.user.uid || uid === this.user.uid) { const e = new Error('Accès refusé'); e.code = 'permission-denied'; throw e; }
+      delete S.members[id][uid]; S.clubs[id].members = S.clubs[id].members.filter((x) => x !== uid);
+      S.clubs[id].banned = (S.clubs[id].banned || []).concat(uid); notify();
     },
     async getClub(id) { need(); return S.clubs[id] ? JSON.parse(JSON.stringify(Object.assign({ id }, S.clubs[id]))) : null; },
     watch(id, onM, onF, onE, onC) {

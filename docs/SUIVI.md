@@ -1,5 +1,18 @@
 # Suivi
 
+## 05/12/2026 — v0.14.0 : suite de l'audit (points 1 à 10, sauf notifications)
+- Mises à jour légères : photos des mouvements et dessins (pose 1) rangés dans un cache d'images séparé (`kinetiks-img-v1`) qui survit aux versions. Plus de 7,6 Mo retéléchargés à chaque version, seulement ~100 Ko de code. La première mise à jour vers 0.14 télécharge encore les images une fois.
+- Publication : la mise en ligne GitHub lance d'abord les 7 suites de tests + vérification de syntaxe ; si un test échoue, rien n'est publié.
+- Clé Firebase : guide pour la limiter au site (`docs/CLUB_FIREBASE.md` §7). **À faire par Jérémy** dans Google Cloud.
+- Profil : listes courtes (« Intermédiaire », « Salle complète ») + précision en dessous (« 1-3 ans »).
+- Entraînement : nom de la séance sous le jour (« LUN · Pecs & dos »), sur 2 lignes si besoin.
+- Progrès : 5 records puis « Voir tout (N) ».
+- Bandeau « Nouvelle version » : marge en bas, il ne cache plus les boutons.
+- Nutrition sans objectif : anneaux grisés, pas de cible, pas de cible par repas.
+- Club : lien d'invitation `…/Kinetiks/#club=CODE` (message de partage). Le code est gardé pendant la création du profil et du compte, puis carte « Rejoindre ». Sur iPhone, un lien s'ouvre dans Safari, pas dans l'appli installée : le code reste dans le message.
+- Club : le créateur peut retirer un membre (Réglages du Club → Membres → Retirer). Le membre retiré ne peut plus revenir avec le code (`banned`). **Règles Firebase à recoller** (`firebase/firestore.rules`).
+- Sauvegarde `sauvegardes/v0139_avant_audit/`. Testé : 7 suites node, navigateur 390 px clair/sombre, Club avec le faux serveur (invitation, retrait, retour refusé). Pas testé : vrai Firebase, vrai iPhone.
+
 ## 05/12/2026 — v0.13.9 : réglages du Club repliés
 - « Mes réglages du Club » (pseudo, partage, sauvegarde, profil, autres clubs, déconnexion) replié par défaut, s'ouvre d'un geste et reste ouvert quand le fil se met à jour. Sauvegarde `sauvegardes/club_tab_2026-12-05_avant_reglages.js`.
 

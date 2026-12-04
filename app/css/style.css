@@ -1031,3 +1031,15 @@ details.club-settings .fold-chev { transition: transform .2s ease; }
 details.club-settings[open] .fold-chev { transform: rotate(90deg); }
 details.club-settings[open] > summary { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { details.club-settings .fold-chev { transition: none; } }
+.select-hint { margin: 4px 2px 0; font-size: 12px; min-height: 0; }
+.select-hint:empty { display: none; }
+/* v0.14 : jour + nom de la séance dans Entraînement */
+.day-pill-2 { display: flex; flex-direction: column; align-items: center; gap: 1px; flex: 1 0 0; min-width: 74px; max-width: 120px; padding: 7px 8px; border-radius: 14px; }
+.day-pill-2 b { font-size: 12px; font-weight: 700; }
+.day-pill-2 small { font-family: var(--sans); font-size: 11px; font-weight: 600; line-height: 1.2; max-width: 100%; text-align: center; white-space: normal; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-2); }
+.day-pill-2.active small { color: var(--accent); }
+/* v0.14 : place pour le bandeau « Nouvelle version » */
+body.has-update .container { padding-bottom: calc(184px + env(safe-area-inset-bottom)); }
+body.live.has-update .container { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.ring-off { opacity: .55; }
+.ring-off .v small { margin-left: 1px; }

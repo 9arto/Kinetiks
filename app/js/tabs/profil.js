@@ -10,6 +10,10 @@ K.tabs.profil = {
   render(p) {
     const esc = K.ui.esc;
     const o = K.ui.options;
+    // Libellés courts dans les listes (sinon coupés sur iPhone) ; le détail s'affiche dessous.
+    const short = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, v.split(' (')[0]]));
+    const hint = (id, obj, v) => '<div class="note select-hint" id="' + id + '_hint">' + esc(this.detail(obj[v])) + '</div>';
+    const sel = (id, key, v) => '<select id="' + id + '" onchange="K.tabs.profil.showHint(\'' + id + '\',\'' + key + '\')">' + o(short(K.OPTIONS[key]), v) + '</select>' + hint(id, K.OPTIONS[key], v);
     const field = (label, html) => '<div><label class="label-xs">' + label + '</label>' + html + '</div>';
     const keyState = p.geminiKey
       ? '<span class="quota-badge">clé enregistrée</span>'
@@ -32,11 +36,11 @@ K.tabs.profil = {
       +     field('% Gras', '<input id="pf_bf" type="text" inputmode="decimal" autocomplete="off" placeholder="opt." value="' + (p.bf == null ? '' : K.ui.fmtNum(p.bf)) + '">')
       +   '</div>'
       +   '<div class="grid-2 form-row">'
-      +     field('Niveau', '<select id="pf_level">' + o(K.OPTIONS.level, p.level) + '</select>')
+      +     field('Niveau', sel('pf_level', 'level', p.level))
       +     field('Séances / semaine', '<select id="pf_freq">' + o(K.OPTIONS.freq, p.freq) + '</select>')
       +   '</div>'
-      +   '<div class="form-row">' + field('Objectif & style', '<select id="pf_style">' + o(K.OPTIONS.style, p.style) + '</select>') + '</div>'
-      +   '<div class="form-row">' + field('Équipement', '<select id="pf_equip">' + o(K.OPTIONS.equip, p.equip) + '</select>') + '</div>'
+      +   '<div class="form-row">' + field('Objectif & style', sel('pf_style', 'style', p.style)) + '</div>'
+      +   '<div class="form-row">' + field('Équipement', sel('pf_equip', 'equip', p.equip)) + '</div>'
       +   '<button type="button" class="btn-primary" style="width:100%;" onclick="K.tabs.profil.save()">Enregistrer</button>'
       +   '<p class="note">Changer le poids ici ajoute une pesée datée d\'aujourd\'hui.</p>'
       + '</div>'
@@ -81,7 +85,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.13.9</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.14.0</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
@@ -202,6 +206,14 @@ K.tabs.profil = {
     if (m) return m[0];
     k = k.replace(/^.*?[=:]/, (x) => (/^[A-Z_]+[=:]$/i.test(x) ? '' : x));
     return k.replace(/^["'«»“”‘’`]+|["'«»“”‘’`]+$/g, '');
+  },
+
+  /* « Salle complète (Machines / Poulies / Libres) » → « Machines / Poulies / Libres ». */
+  detail(label) { const m = /\((.*)\)\s*$/.exec(label || ''); return m ? m[1] : ''; },
+  showHint(id, key) {
+    const el = document.getElementById(id + '_hint');
+    const v = document.getElementById(id).value;
+    if (el) el.textContent = this.detail(K.OPTIONS[key][v]);
   },
 
   saveKey() {

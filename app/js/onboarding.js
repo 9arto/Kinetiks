@@ -162,6 +162,7 @@ K.ob = {
     K.state.minutes = undefined;
     K.app.render();
     setTimeout(() => K.progShare.check(), 400);
+    setTimeout(() => K.club.checkInvite(), 900);
     window.scrollTo(0, 0);
     K.ui.toast('Profil créé. Bienvenue ' + p.name + ' !');
     if (v.health) K.health.openImport();

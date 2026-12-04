@@ -1,5 +1,12 @@
 # Suivi
 
+## 04/12/2026 — v0.14.6 : audit contraste et tailles de boutons (en ligne)
+- Audit automatique (`app/_apercu/audit.js`, non publié) sur 6 onglets, la séance en cours, le repos et 23 fenêtres, en sombre et en clair (390×844 et 375×667).
+- Avant : mode clair, ~70 textes sous 4,5:1 (gris des notes à 3,3:1) ; sombre, 4 ; ~200 zones à toucher sous 44 px ; 4 textes en 10 px.
+- Corrigé : gris, orange et vert du mode clair plus foncés ; rouge du sombre plus clair ; anneaux nutrition « non réglés » (le texte n'est plus pâli) ; chiffres des zones cardio ; libellés 11 px minimum ; zone à toucher invisible de 44 × 44 px sur les petits boutons ; menus déroulants 44 px ; séance en cours (Réduire, options, Précédent/Suivant, tirets des exercices).
+- Club : « Classement » centré dans son onglet (débordait à droite).
+- Après : 0 contraste insuffisant, 0 texte < 11 px, 0 débordement ; restent les tirets d'exercice de la séance à 56 × 36 px (voulu, pour garder l'écran sans défilement).
+
 ## 04/12/2026 — v0.14.5 : fiche exercice et bilan sur un seul écran, haut net partout (en ligne)
 - Retiré « Le repos démarre tout seul » de la séance en cours.
 - Fiche d'un mouvement (dessin ou photos + muscles + technique) sur un seul écran, sans défiler ; lien « Voir en photos / Voir le dessin ».

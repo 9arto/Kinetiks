@@ -8,12 +8,32 @@ window.K = window.K || {};
 K.state = { tab: 'today', selectedDay: null, minutes: undefined }; // null = jour du programme correspondant à aujourd'hui
 
 K.app = {
+  /* Onglets (v0.13). « Entraînement » regroupe le programme et la séance ; le profil est derrière le rond en haut à droite. */
+  NAV: [['today', 'Aujourd\'hui', 'sun'], ['programme', 'Entraînement', 'dumbbell'], ['nutrition', 'Nutrition', 'utensils'], ['scanstats', 'Progrès', 'chart-line'], ['club', 'Club', 'users']],
+  TITLES: { programme: 'Entraînement', seance: 'Entraînement', nutrition: 'Nutrition', scanstats: 'Progrès', club: 'Club', profil: 'Mon profil' },
+  nav() {
+    const el = document.getElementById('bottomNav');
+    if (!el || el.childElementCount) return;
+    el.innerHTML = this.NAV.map(([id, label, ico]) => '<button type="button" class="nav-btn" data-tab="' + id + '" onclick="switchTab(\'' + id + '\')">' + K.icon(ico) + '<span>' + label + '</span></button>').join('');
+  },
+  header(p) {
+    const t = K.state.tab;
+    const title = t === 'today'
+      ? K.tabs.today.fmtLongDate(K.ui.today()).replace(/^./, (c) => c.toUpperCase())
+      : this.TITLES[t] || 'Kinetiks';
+    document.getElementById('topTitle').textContent = title;
+    const av = document.getElementById('avatarBtn');
+    av.textContent = p ? p.name.charAt(0).toUpperCase() : 'K';
+    av.classList.toggle('on', t === 'profil');
+  },
   render() {
     const p = K.profiles.active();
-    const btn = document.getElementById('headerProfileBtn');
-    btn.textContent = p ? p.name : 'Profil';
-    const navTab = K.state.tab === 'programme' ? 'today' : K.state.tab; // le programme s'ouvre depuis « Aujourd'hui »
+    this.nav();
+    this.header(p);
+    const navTab = K.state.tab === 'seance' ? 'programme' : K.state.tab;
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === navTab));
+    // Séance en cours : plein écran, sans en-tête ni onglets.
+    document.body.classList.toggle('live', !!(p && p.activeSession && K.state.tab === 'seance'));
     const app = document.getElementById('app');
     if (!p) { app.innerHTML = ''; return; }
     const tab = K.tabs[K.state.tab] || K.tabs.today;
@@ -27,6 +47,7 @@ K.app = {
       } else app.classList.remove('tab-enter');
       this._lastTab = K.state.tab;
       if (tab.mounted) tab.mounted(p);
+      if (K.timer) K.timer.sync();
     } catch (e) {
       // Un onglet en erreur ne doit pas bloquer toute l'appli.
       console.error(e);
@@ -63,9 +84,9 @@ window.openProfileSwitcher = () => {
   ).join('');
   K.ui.openSheet(''
     + '<div class="card-header"><div class="section-title" style="margin:0;">Profils</div>'
-    + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+    + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
     + '<div class="card" style="padding:4px 14px;">' + (rows || '<p class="note">Aucun profil.</p>') + '</div>'
-    + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet();openOnboarding(true);">＋ Nouveau profil</button>');
+    + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet();openOnboarding(true);">' + K.icon('plus') + 'Nouveau profil</button>');
 };
 
 K.app.switchProfile = (id) => {
@@ -121,7 +142,7 @@ K.update = {
       + '<div class="update-txt"><b>Nouvelle version</b><span>'
       + (p && p.activeSession ? 'Ta séance en cours est gardée.' : 'Un geste, quelques secondes.') + '</span></div>'
       + '<button type="button" class="btn-primary update-btn" onclick="K.update.apply()">Installer</button>'
-      + '<button type="button" class="btn-icon-close" aria-label="Plus tard" onclick="K.update.later()">✕</button>';
+      + '<button type="button" class="btn-icon-close" aria-label="Plus tard" onclick="K.update.later()">' + K.icon('x') + '</button>';
     document.body.appendChild(bar);
     requestAnimationFrame(() => bar.classList.add('show'));
   },

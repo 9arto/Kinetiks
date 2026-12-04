@@ -1,7 +1,8 @@
 /* ============================================================================
    Kinetiks — ONGLET SÉANCE
-   Avant : choix du jour et historique. Pendant : une ligne par série
-   (charge, répétitions, ✓). Valider une série lance le minuteur de repos.
+   Avant : choix du jour et historique. Pendant (v0.13) : plein écran, un
+   exercice à la fois (gros + / −, « Série faite »), repos en grand ; vue
+   « liste » de secours. Valider une série lance le repos.
    La logique (charges proposées, records) est dans engine/sessions.js.
    ============================================================================ */
 window.K = window.K || {};
@@ -34,7 +35,7 @@ K.tabs.seance = {
   /* ---------- Avant la séance ---------- */
   renderIdle(p) {
     const esc = K.ui.esc;
-    const prog = p.program;
+    const prog = K.tweaks.effective(p);
     const di = this._pickDay != null && this._pickDay < prog.days.length ? this._pickDay : K.tabs.programme.dayIndex(prog);
     const day = prog.days[di];
     const opts = prog.days.map((d, i) => '<option value="' + i + '"' + (i === di ? ' selected' : '') + '>'
@@ -55,14 +56,15 @@ K.tabs.seance = {
       +   '<select onchange="K.tabs.seance.pick(this.value)">' + opts + '</select>'
       +   '<div style="margin:10px 0 12px;">' + (preview || '<p class="note">Aucun exercice ce jour-là.</p>') + '</div>'
       +   '<button type="button" class="btn-primary" style="width:100%;font-size:16px;padding:14px;"' + (day.exercises.length ? '' : ' disabled')
-      +     ' onclick="K.tabs.seance.start(' + di + ')">▶ Démarrer la séance (~' + K.program.duration(day) + ' min)</button>'
+      +     ' onclick="K.tabs.seance.start(' + di + ')">' + K.icon('play') + 'Démarrer la séance (~' + K.program.duration(day) + ' min)</button>'
       +   '<p class="note">↑ = charge augmentée : la dernière fois, tu as atteint le haut de la fourchette sur toutes les séries.</p>'
       + '</div>'
       + this.historyCard(p)
-      + '<div class="card">'
-      +   '<div class="label-xs">Minuteur libre</div>'
-      +   '<div class="grid-4">' + [60, 90, 120, 180].map((s) => '<button type="button" class="btn-secondary" onclick="K.timer.start(' + s + ')">' + K.tabs.programme.fmtRest(s) + '</button>').join('') + '</div>'
-      + '</div>';
+      + this.timerCard();
+  },
+  timerCard() {
+    return '<div class="card"><div class="label-xs">Minuteur libre</div>'
+      + '<div class="grid-4">' + [60, 90, 120, 180].map((s) => '<button type="button" class="btn-secondary" onclick="K.timer.start(' + s + ')">' + K.tabs.programme.fmtRest(s) + '</button>').join('') + '</div></div>';
   },
 
   historyCard(p) {
@@ -90,6 +92,7 @@ K.tabs.seance = {
       if (m) opts = { minutes: m };
     }
     K.sessions.start(p, di, opts);
+    K.state.liveIdx = null; K.state.liveSet = null; K.state.liveList = false;
     K.ui.haptic();
     K.club.onSessionStart(p);
     this._pickDay = null;
@@ -98,19 +101,171 @@ K.tabs.seance = {
     window.scrollTo(0, 0);
   },
 
-  /* ---------- Pendant la séance ---------- */
+  /* ---------- Pendant la séance (v0.13) : un exercice à la fois, plein écran ----------
+     K.state.liveList = true : ancienne vue « liste » (toutes les séries). */
   renderLive(p, s) {
+    return K.state.liveList ? this.renderList(p, s) : this.renderFocus(p, s);
+  },
+  /* Exercice affiché : choisi (K.state.liveIdx), sinon le premier qui a des séries à faire. */
+  focusIdx(s) {
+    const i = K.state.liveIdx;
+    if (i != null && s.items[i]) return i;
+    const f = s.items.findIndex((it) => it.log.some((l) => !l.done));
+    return f < 0 ? s.items.length - 1 : f;
+  },
+  setIdx(s, it) {
+    const j = K.state.liveSet;
+    if (j != null && it.log[j]) return j;
+    const f = it.log.findIndex((l) => !l.done);
+    return f < 0 ? Math.max(0, it.log.length - 1) : f;
+  },
+  go(i) {
+    const { s } = this._cur();
+    if (!s || !s.items[i]) return;
+    K.state.liveIdx = i;
+    K.state.liveSet = null;
+    K.ui.haptic();
+    K.app.render();
+  },
+  pickSet(j) { K.state.liveSet = j; K.app.render(); },
+  setView(list) { K.state.liveList = !!list; K.ui.closeSheet(); K.app.render(); window.scrollTo(0, 0); },
+
+  renderFocus(p, s) {
+    const esc = K.ui.esc;
+    const i = this.focusIdx(s);
+    const it = s.items[i];
+    const j = this.setIdx(s, it);
+    const l = it.log[j] || { kg: null, reps: it.min, done: false };
+    const timed = it.unit === 's';
+    const bw = it.k === 'pdc' || it.k === 'elastique';
+    const reps = it.min === it.max ? String(it.min) : it.min + ' à ' + it.max;
+    const last = K.sessions.last(p, it.exId, s.id);
+    const allDone = s.items.every((x) => x.log.every((y) => y.done));
+    const itemDone = it.log.length && it.log.every((y) => y.done);
+    const steps = s.items.map((x, k) => {
+      const d = x.log.filter((y) => y.done).length;
+      const cls = x.log.length && d === x.log.length ? 'done' : k === i ? 'cur' : d ? 'part' : '';
+      return '<button type="button" class="' + cls + '" aria-label="Exercice ' + (k + 1) + ' : ' + esc(x.name) + '" onclick="K.tabs.seance.go(' + k + ')"></button>';
+    }).join('');
+    const sets = it.log.map((y, k) => '<button type="button" class="set-chip' + (y.done ? ' done' : '') + (k === j ? ' cur' : '') + '" onclick="K.tabs.seance.pickSet(' + k + ')">'
+      + (y.done ? K.icon('check') : '') + 'Série ' + (k + 1) + '</button>').join('');
+    const slug = K.exImages.drawing(it.exId);
+    const stage = slug
+      ? '<button type="button" class="stage wg wg-big" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + [1, 2, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(slug, n) + '"></i>').join('') + '</button>'
+      : (K.exById[it.exId] ? '<button type="button" class="stage stage-map" aria-label="Voir les muscles : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + K.bodymap.mini(K.exById[it.exId].m, K.exById[it.exId].m2) + '</button>' : '<div class="stage"></div>');
+    const workKg = (it.log.find((y) => !y.done) || it.log[0] || {}).kg;
+    const warm = !it.log.some((y) => y.done) ? K.tools.warmup(it, workKg) : null;
+    const lastTxt = last ? 'La dernière fois : <b class="num">' + last.sets.map((y) => (y.kg ? K.ui.fmtNum(y.kg) + ' kg × ' : '') + y.reps + (timed ? ' s' : '')).slice(0, 4).join(', ') + '</b>'
+      : 'Première fois : prends une charge où il te reste ' + esc(it.rir || '1-2') + ' rép. en réserve.';
+    const mainBtn = allDone
+      ? '<button type="button" class="done-btn" onclick="K.tabs.seance.finish()">' + K.icon('flag') + 'Terminer la séance</button>'
+      : l.done
+        ? (itemDone && i < s.items.length - 1
+          ? '<button type="button" class="done-btn" onclick="K.tabs.seance.go(' + this.nextIdx(s, i) + ')">Exercice suivant' + K.icon('chevron-right') + '</button>'
+          : '<button type="button" class="done-btn soft" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">Série ' + (j + 1) + ' faite · Annuler</button>')
+        : '<button type="button" class="done-btn" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">' + K.icon('check') + 'Série ' + (j + 1) + ' faite</button>';
+    return '<div class="run">'
+      + '<div class="run-top"><button type="button" onclick="switchTab(\'today\')" aria-label="Réduire la séance">' + K.icon('chevron-left') + 'Réduire</button>'
+      + '<span class="num" id="sessClock">0:00</span>'
+      + '<button type="button" onclick="K.tabs.seance.openMenu(' + i + ')" aria-label="Plus d\'options">' + K.icon('ellipsis') + '</button></div>'
+      + '<div class="steps" style="grid-template-columns:repeat(' + s.items.length + ',1fr)">' + steps + '</div>'
+      + '<div class="ex-kicker">Exercice ' + (i + 1) + '/' + s.items.length
+      + (it.ss ? ' · <span class="tag tag-accent">Superset ' + it.ss + it.ssPos + '</span>' : '') + (it.up ? ' · <span class="tag tag-green">Charge en hausse</span>' : '') + '</div>'
+      + '<div class="ex-name">' + esc(it.name) + '</div>'
+      + '<div class="ex-target">' + it.log.length + ' séries de ' + reps + (timed ? ' s' : ' rép.') + ', repos ' + K.tabs.programme.fmtRest(it.rest) + ', ' + esc(it.rir) + ' en réserve</div>'
+      + '<div class="set-chips">' + sets + '</div>'
+      + '<div class="last">' + lastTxt + (warm ? '<br>Échauffement : <b class="num">' + warm.map((w) => K.ui.fmtNum(w.kg) + '×' + w.reps).join(' · ') + '</b>' : '') + '</div>'
+      + stage
+      + '<div class="dial">'
+      + '<div class="dial-row"><button type="button" class="dial-btn" aria-label="Moins ' + K.ui.fmtNum(K.sessions.step(it)) + ' kg" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',-1)">' + K.icon('minus') + '</button>'
+      + '<label class="dial-val"><input id="kg_' + i + '_' + j + '" class="n num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (l.kg == null ? '' : K.ui.fmtNum(l.kg)) + '" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'kg\',this)"><span class="u">' + (bw ? 'kg de lest' : 'kg') + '</span></label>'
+      + '<button type="button" class="dial-btn" aria-label="Plus ' + K.ui.fmtNum(K.sessions.step(it)) + ' kg" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',1)">' + K.icon('plus') + '</button></div>'
+      + '<div class="dial-row small"><button type="button" class="dial-btn" aria-label="' + (timed ? 'Moins 5 secondes' : 'Une répétition de moins') + '" onclick="K.tabs.seance.stepReps(' + i + ',' + j + ',-1)">' + K.icon('minus') + '</button>'
+      + '<label class="dial-val"><input id="reps_' + i + '_' + j + '" class="n num" type="text" inputmode="numeric" autocomplete="off" placeholder="' + it.min + '" value="' + (l.reps == null ? '' : l.reps) + '" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'reps\',this)"><span class="u">' + (timed ? 'secondes' : 'répétitions') + '</span></label>'
+      + '<button type="button" class="dial-btn" aria-label="' + (timed ? 'Plus 5 secondes' : 'Une répétition de plus') + '" onclick="K.tabs.seance.stepReps(' + i + ',' + j + ',1)">' + K.icon('plus') + '</button></div>'
+      + mainBtn
+      + '<div class="run-nav"><button type="button" onclick="K.tabs.seance.go(' + (i - 1) + ')"' + (i ? '' : ' disabled') + '>' + K.icon('chevron-left') + 'Précédent</button>'
+      + '<span class="note" style="margin:0;">Le repos démarre tout seul</span>'
+      + '<button type="button" onclick="K.tabs.seance.go(' + (i + 1) + ')"' + (i < s.items.length - 1 ? '' : ' disabled') + '>Suivant' + K.icon('chevron-right') + '</button></div>'
+      + '</div></div>';
+  },
+
+  /* Prochain exercice à faire après i (superset : on alterne avec le partenaire). */
+  nextIdx(s, i) {
+    const it = s.items[i];
+    const todo = (x) => x && x.log.some((y) => !y.done);
+    if (it.ss) {
+      const pi = s.items.findIndex((x) => x !== it && x.ss === it.ss);
+      if (pi >= 0 && todo(s.items[pi]) && (it.ssPos === 1 || !todo(it))) return pi;
+      if (todo(it)) return i;
+    } else if (todo(it)) return i;
+    for (let k = 1; k <= s.items.length; k++) { const n = (i + k) % s.items.length; if (todo(s.items[n])) return n; }
+    return i;
+  },
+  /* Texte « Ensuite » de l'écran de repos. */
+  nextInfo() {
+    const { s } = this._cur();
+    if (!s) return null;
+    const i = this.focusIdx(s);
+    const it = s.items[i];
+    const j = it.log.findIndex((y) => !y.done);
+    if (j < 0) return null;
+    const l = it.log[j];
+    return { exId: it.exId, name: it.name, txt: 'Série ' + (j + 1) + ' : ' + (l.kg ? K.ui.fmtNum(l.kg) + ' kg × ' : '') + (l.reps == null ? it.min : l.reps) + (it.unit === 's' ? ' s' : '') };
+  },
+
+  stepReps(i, j, dir) {
+    const { s } = this._cur();
+    if (!s) return;
+    const it = s.items[i];
+    const l = it.log[j];
+    const step = it.unit === 's' ? 5 : 1;
+    l.reps = Math.max(0, Math.min(999, (l.reps == null ? it.min : l.reps) + dir * step));
+    const el = document.getElementById('reps_' + i + '_' + j);
+    if (el) el.value = l.reps;
+    K.db.save();
+  },
+
+  /* Menu « … » : vue liste, musique, disques, compteur, séries, notes, terminer, abandonner. */
+  openMenu(i) {
+    const { s } = this._cur();
+    if (!s) return;
+    const esc = K.ui.esc;
+    const it = s.items[i];
+    const row = (ico, label, js, cls) => '<button type="button" class="menu-row' + (cls ? ' ' + cls : '') + '" onclick="' + js + '">' + K.icon(ico) + '<span>' + label + '</span></button>';
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + esc(it.name) + '</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + '<div class="menu-list">'
+      + row('list', 'Voir toute la séance (liste)', 'K.tabs.seance.setView(true)')
+      + row('image', 'Voir le mouvement et les muscles', 'K.exImages.open(\'' + it.exId + '\')')
+      + (K.repcam.supports(it.exId) && it.unit !== 's' ? row('camera', 'Compter mes répétitions (caméra)', 'closeSheet();K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')') : '')
+      + (it.k === 'barre' ? row('weight', 'Disques à mettre sur la barre', 'closeSheet();K.tabs.seance.plates(' + i + ')') : '')
+      + row('plus', 'Ajouter une série', 'K.tabs.seance.addSet(' + i + ');closeSheet()')
+      + (it.log.length > 1 ? row('minus', 'Retirer la dernière série', 'closeSheet();K.tabs.seance.removeSet(' + i + ')') : '')
+      + row('timer', 'Lancer le repos (' + K.tabs.programme.fmtRest(it.rest) + ')', 'closeSheet();K.timer.start(' + it.rest + ')')
+      + row('music', 'Musique (Spotify)', 'openSpotify()')
+      + '</div>'
+      + '<label class="label-xs" for="sessNote" style="margin-top:14px;">Notes de séance</label>'
+      + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea>'
+      + '<button type="button" class="btn-primary btn-big" style="margin-top:12px;" onclick="closeSheet();K.tabs.seance.finish()">Terminer et enregistrer</button>'
+      + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;color:var(--red, #E5484D);" onclick="closeSheet();K.tabs.seance.abandon()">Abandonner la séance</button>');
+  },
+
+  /* Vue liste (toutes les séries d'un coup, comme avant). */
+  renderList(p, s) {
     const esc = K.ui.esc;
     let total = 0, done = 0;
     s.items.forEach((it) => it.log.forEach((l) => { total++; if (l.done) done++; }));
     const pct = total ? Math.round(done / total * 100) : 0;
 
     let html = ''
+      + '<div class="run-top"><button type="button" onclick="switchTab(\'today\')">' + K.icon('chevron-left') + 'Réduire</button>'
+      + '<span class="num" id="sessClock">0:00</span>'
+      + '<button type="button" onclick="K.tabs.seance.setView(false)">Un par un</button></div>'
       + '<div class="card live-head">'
       +   '<div class="card-header" style="margin-bottom:8px;"><div><div class="label-xs" style="margin:0;"><span class="live-dot"></span> En cours</div>'
       +   '<div style="font-weight:700;font-size:17px;margin-top:4px;">' + esc(s.dayName) + '</div></div>'
-      +   '<div style="text-align:right;"><div id="sessClock" class="mono" style="font-size:22px;font-weight:700;color:var(--accent);">0:00</div>'
-      +   '<div class="note mono" style="margin:0;">' + done + '/' + total + ' séries</div></div></div>'
+      +   '<div class="note num" style="margin:0;">' + done + '/' + total + ' séries</div></div>'
       +   '<div class="vol-track" style="height:6px;"><span class="vol-bar" style="top:0;bottom:0;width:' + pct + '%;"></span></div>'
       + '</div>';
 
@@ -126,7 +281,8 @@ K.tabs.seance = {
 
     html += '<div class="card"><label class="label-xs" for="sessNote">Notes de séance</label>'
       + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea></div>'
-      + '<button type="button" class="btn-primary" style="width:100%;font-size:16px;padding:14px;margin-bottom:10px;" onclick="K.tabs.seance.finish()">✓ Terminer et enregistrer</button>'
+      + '<button type="button" class="btn-primary btn-big" style="margin-bottom:10px;" onclick="K.tabs.seance.finish()">Terminer et enregistrer</button>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="openSpotify()">' + K.icon('music') + 'Musique (Spotify)</button>'
       + '<div style="text-align:center;margin-bottom:12px;"><button type="button" class="btn-ghost" onclick="K.tabs.seance.abandon()">Abandonner la séance</button></div>';
     return html;
   },
@@ -153,7 +309,7 @@ K.tabs.seance = {
       +     '<button type="button" aria-label="Plus" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',1)">+</button>'
       +   '</div>'
       +   '<input id="reps_' + i + '_' + j + '" type="text" inputmode="numeric" autocomplete="off" style="text-align:center;padding:10px 4px;" placeholder="' + reps + '" value="' + (l.reps == null ? '' : l.reps) + '" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'reps\',this)">'
-      +   '<button type="button" class="set-check' + (l.done ? ' checked' : '') + '" aria-label="Série faite" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">✓</button>'
+      +   '<button type="button" class="set-check' + (l.done ? ' checked' : '') + '" aria-label="Série faite" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">' + K.icon('check') + '</button>'
       + '</div>').join('');
 
     return ''
@@ -172,8 +328,8 @@ K.tabs.seance = {
       +   '<div class="set-row set-head"><span>#</span><span>' + (bw ? 'Lest (kg)' : 'Charge (kg)') + '</span><span>' + (timed ? 'Secondes' : 'Reps') + '</span><span></span></div>'
       +   rows
       +   '<div class="btn-row" style="margin-top:8px;">'
-      +     '<button type="button" class="btn-ghost" onclick="K.tabs.seance.addSet(' + i + ')">＋ Série</button>'
-      +     '<button type="button" class="btn-ghost" onclick="K.tabs.seance.removeSet(' + i + ')">− Série</button>'
+      +     '<button type="button" class="btn-ghost" onclick="K.tabs.seance.addSet(' + i + ')">' + K.icon('plus') + 'Série</button>'
+      +     '<button type="button" class="btn-ghost" onclick="K.tabs.seance.removeSet(' + i + ')">' + K.icon('minus') + 'Série</button>'
       +     '<button type="button" class="btn-ghost" onclick="K.timer.start(' + it.rest + ')">' + K.tabs.programme.fmtRest(it.rest) + '</button>'
       +     (it.k === 'barre' ? '<button type="button" class="btn-ghost" onclick="K.tabs.seance.plates(' + i + ')">Disques</button>' : '')
       +   '</div>'
@@ -252,6 +408,8 @@ K.tabs.seance = {
     if (!l.done && (l.reps == null || l.reps <= 0)) { K.ui.toast(it.unit === 's' ? 'Indique la durée tenue.' : 'Indique le nombre de répétitions.'); return; }
     l.done = !l.done;
     K.db.save();
+    K.state.liveSet = null;
+    if (l.done && !K.state.liveList) { K.state.liveIdx = this.nextIdx(s, i); }
     if (l.done) {
       K.ui.haptic();
       const isLast = i === s.items.length - 1 && it.log.every((x) => x.done);
@@ -298,7 +456,7 @@ K.tabs.seance = {
     if (!s) return;
     const n = s.items.reduce((a, it) => a + it.log.filter((l) => l.done).length, 0);
     if (!n) {
-      if (window.confirm('Aucune série validée (bouton ✓). Abandonner la séance sans l\'enregistrer ?')) this._drop();
+      if (window.confirm('Aucune série validée (« Série faite »). Abandonner la séance sans l\'enregistrer ?')) this._drop();
       return;
     }
     const total = s.items.reduce((a, it) => a + it.log.length, 0);
@@ -356,7 +514,7 @@ K.tabs.seance = {
     K.ui.openSheet(''
       + '<div class="card-header"><div><div class="section-title" style="margin:0;">' + esc(s.dayName) + '</div>'
       + '<div class="note" style="margin:2px 0 0;">' + K.ui.fmtDate(s.date) + ' · ' + sm.minutes + ' min · ' + sm.sets + ' séries · ' + K.ui.fmtNum(sm.volume / 1000, 1) + ' t</div></div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="card" style="padding:4px 14px;">' + items + '</div>'
       + (s.note ? '<div class="rationale-box">' + esc(s.note) + '</div>' : '')
       + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.story.share(\'' + s.id + '\')">' + K.icon('share') + 'Partager l\'image (story)</button>'

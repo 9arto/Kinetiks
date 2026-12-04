@@ -27,7 +27,7 @@ K.library = {
       + esc(m ? K.MUSCLES[m] : 'Tous') + '</button>').join('');
     K.ui.openSheet(''
       + '<div class="card-header"><div class="section-title" style="margin:0;">Exercices</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<input id="libQ" type="search" autocomplete="off" placeholder="Rechercher (ex. squat, curl…)" value="' + esc(this.q) + '" oninput="K.library.search(this.value)">'
       + '<div class="coach-quick-row" style="margin-top:10px;">' + chips + '</div>'
       + '<div id="libList"></div>');
@@ -56,8 +56,8 @@ K.library = {
     const rec = p ? K.sessions.records(p)[id] : null;
     const inProg = p && p.program ? p.program.days.filter((d) => d.exercises.some((it) => it.exId === id)).map((d) => K.program.WEEKDAYS[d.weekday]) : [];
     K.ui.openSheet(''
-      + '<div class="card-header"><button type="button" class="btn-ghost" onclick="K.library.open()">← Liste</button>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<div class="card-header"><button type="button" class="btn-ghost" onclick="K.library.open()">' + K.icon('chevron-left') + 'Liste</button>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="section-title">' + esc(ex.n) + '</div>'
       + (K.exImages.has(id) ? '<div style="margin-bottom:12px;">' + K.exImages.html(id)
         + (K.exImages.drawing(id) && K.exImages.hasPhoto(id) ? '<details class="why" style="margin-top:8px;"><summary>Voir en photos</summary>' + K.exImages.photos(id) + '</details>' : '') + '</div>' : '')
@@ -74,6 +74,6 @@ K.library = {
       +   '<div class="list-row"><span class="note" style="margin:0;">Dans ton programme</span><span>' + esc(inProg.length ? inProg.join(', ') : 'non') + '</span></div>'
       +   (rec ? '<div class="list-row"><span class="note" style="margin:0;">Ton record</span><span class="mono"><b>' + K.ui.fmtNum(rec.kg) + ' × ' + rec.reps + '</b> (≈ ' + K.ui.fmtNum(rec.e1rm) + ' kg)</span></div>' : '')
       + '</div>'
-      + '<p class="note">Légende : muscles en orange = travaillés en priorité, en gris = en soutien. Pour remplacer un exercice de ton programme, utilise « ↻ Changer » sur sa carte.</p>');
+      + '<p class="note">Légende : muscles en orange = travaillés en priorité, en gris = en soutien. Pour remplacer un exercice de ton programme, utilise « Changer » sur sa carte.</p>');
   }
 };

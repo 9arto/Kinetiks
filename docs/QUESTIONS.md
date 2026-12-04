@@ -17,3 +17,4 @@
 - Bandeau de mise à jour : à vérifier sur iPhone à la prochaine publication.
 - Unités d'aliments : poids moyens à confirmer à l'usage (ex. œuf 50 g, banane 120 g, pot 125 g). Faut-il un choix de taille (petit/moyen/gros) ?
 - Douleurs / problèmes de santé : listes à faire relire par un kiné ; autres cas à ajouter ? (grossesse, prothèse de hanche/genou, asthme…)
+- Coach IA v0.12 : vérifier avec la vraie clé que Gemini respecte le format des propositions (carte Appliquer/Refuser). S'il invente souvent des exercices, l'appli les ignore, mais il faudra peut-être resserrer la consigne.

@@ -1,8 +1,10 @@
 /* ============================================================================
-   Kinetiks — ONGLET AUJOURD'HUI (écran d'accueil)
-   Tout ce qui compte aujourd'hui, sans chercher : forme du jour, séance du
-   jour (avec « J'ai X minutes » et version adaptée à la forme), repas,
-   pesée en 1 touche, conseil du jour, semaine, bilan du dimanche.
+   Kinetiks — ONGLET AUJOURD'HUI (écran d'accueil, v0.13)
+   1. grande carte de la séance du jour (Démarrer / Ajuster : temps, forme,
+      exercices, envie de la semaine, échauffement, coach) ;
+   2. anneaux du jour : pesée, protéines, pas, sommeil ;
+   3. un seul conseil à la fois (« Plus tard » passe au suivant) ;
+   4. la semaine.
    Le programme détaillé de la semaine reste dans K.tabs.programme.
    ============================================================================ */
 window.K = window.K || {};
@@ -52,91 +54,64 @@ K.tabs.today = {
   },
 
   render(p) {
-    const esc = K.ui.esc;
-    const prog = K.tabs.programme.ensure(p);
-    const d = K.ui.today();
-    let html = '<h1 class="section-title">Salut ' + esc(p.name) + ' </h1>'
-      + '<p class="section-sub" style="text-transform:none;">' + esc(this.fmtLongDate(d).replace(/^./, (c) => c.toUpperCase())) + (p.isDemo ? ' · <span class="tag tag-green">Démo</span>' : '') + '</p>';
-
-    // L'essentiel d'abord (forme + séance), les suggestions ensuite.
-    html += K.health.readinessCard(p);
-    html += this.sessionCard(p, prog);
-    html += this.banners(p, prog);
-    html += K.food.card(p);
-    html += this.weightCard(p);
-    html += K.cardio.todayLine(p);
-    html += this.weekCard(p, prog);
-    html += this.tipCard(p);
-    return html;
+    K.tabs.programme.ensure(p);
+    const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
+    return this.hero(p, prog) + this.rings(p) + this.nudge(p, prog) + this.weekCard(p, prog);
   },
 
-  /* ---------- Bandeaux (un seul à la fois quand c'est possible) ---------- */
-  banners(p, prog) {
+  /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */
+  nudges(p, prog) {
     const esc = K.ui.esc;
-    let html = '';
-    html += K.sleep.card(p);
+    const list = [];
+    const add = (key, ico, title, text, actions, own) => list.push({ key, ico, title, text, actions, own });
+    const st = K.sleep.advice(p);
+    if (st) add('sleep', 'moon', st.n + ' nuits courtes de suite', 'Moyenne ' + K.ui.fmtNum(st.avg, 1) + ' h (repère : 7 h ou plus). Le manque de sommeil baisse la force et la récupération.',
+      [['Conseils sommeil', 'K.sleep.open()', 1], ['Compris', 'K.sleep.dismiss()']], true);
+    if (prog.basis !== K.program.basis(p)) add('basis', 'refresh-cw', 'Ton profil a changé', 'Le programme correspond encore à tes anciens réglages.', [['Mettre à jour le programme', 'K.tabs.programme.regenerate()', 1]]);
+    if (!K.health.readiness(p) && this.todayIndex(prog) >= 0 && !p.activeSession)
+      add('feel', 'activity', 'Comment tu te sens ?', 'La séance s\'adapte à ta forme du jour.', [['En forme', 'K.health.setFeel(1)', 1], ['Moyen', 'K.health.setFeel(2)', 1], ['Fatigué', 'K.health.setFeel(3)', 1]]);
     const pr = K.program.prefs(p);
-    if (!pr.done && !p.isDemo) {
-      html += '<div class="rationale-box"><strong>' + K.icon('sliders-horizontal', 'ico-accent') + 'Complète ton profil (1 min)</strong> : temps disponible, douleurs éventuelles, exercices que tu aimes ou évites, objectif nutrition. Le programme et les repères s\'adaptent.'
-        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.prefs.open()">Compléter</button>'
-        + '<button type="button" class="btn-ghost" onclick="K.prefs.skip()">Plus tard</button></div></div>';
-    }
+    if (!pr.done && !p.isDemo) add('prefs', 'sliders-horizontal', 'Complète ton profil (1 min)', 'Temps disponible, douleurs, exercices aimés ou évités, objectif nutrition : tout s\'adapte.', [['Compléter', 'K.prefs.open()', 1], ['Plus tard', 'K.prefs.skip()']], true);
     const rv = K.review.due(p);
-    if (rv) {
-      html += '<div class="rationale-box"><strong>' + K.icon('chart-column', 'ico-accent') + 'Ton bilan de la semaine est prêt.</strong> Séances, records, poids, nutrition et 3 actions pour la semaine qui vient.'
-        + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.today.openReview(\'' + rv + '\')">Voir mon bilan</button></div></div>';
-    }
+    if (rv) add('review', 'chart-column', 'Ton bilan de la semaine est prêt', 'Séances, records, poids, nutrition et 3 actions pour la semaine qui vient.', [['Voir mon bilan', 'K.tabs.today.openReview(\'' + rv + '\')', 1]]);
     const due = K.reminder.due(p);
-    if (due) {
-      html += '<div class="rationale-box"><strong>' + K.icon('save', 'ico-accent') + 'Pense à sauvegarder.</strong> '
-        + (due.days == null ? 'Tu n\'as encore jamais exporté tes données.' : 'Dernière sauvegarde il y a ' + due.days + ' jours.')
-        + ' Si Safari efface ses données, tout serait perdu.'
-        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.backup.exportJSON();K.app.render()">Exporter maintenant</button>'
-        + '<button type="button" class="btn-ghost" onclick="K.reminder.later()">Plus tard</button></div></div>';
-    }
-    // Cycle en cours / proposé, sinon semaine allégée.
-    const cyc = K.cycle.current(p);
-    const cAdv = K.cycle.advice(p);
-    if (cyc) {
-      html += '<div class="rationale-box"><strong>' + K.icon('repeat', 'ico-accent') + 'Cycle ' + cyc.n + ' · semaine ' + cyc.week + '/' + cyc.weeks + ' : ' + esc(cyc.label) + '</strong><br>' + esc(cyc.what)
-        + '<div style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.tabs.today.stopCycle()">Arrêter le cycle</button></div></div>';
-    } else if (K.deload.active(p)) {
-      html += '<div class="rationale-box"><strong>' + K.icon('battery-medium', 'ico-accent') + 'Semaine allégée en cours :</strong> moitié des séries, mêmes charges, 2 répétitions de plus en réserve.'
-        + '<div style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.deload.stop(K.profiles.active());K.app.render()">Arrêter la semaine allégée</button></div></div>';
-    } else if (cAdv) {
-      html += this.cycleOffer(p, cAdv);
-    } else {
-      const dl = K.deload.advice(p);
-      if (dl) {
-        html += '<div class="rationale-box"><strong>' + K.icon('battery-medium', 'ico-accent') + 'Semaine allégée conseillée.</strong> ' + esc(dl.why)
-          + ' Concrètement : moitié des séries, mêmes charges, sans aller près de l\'échec.'
-          + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.deload.start(K.profiles.active());K.app.render()">Activer cette semaine</button>'
-          + '<button type="button" class="btn-ghost" onclick="K.deload.dismiss(K.profiles.active());K.app.render()">Pas maintenant</button></div></div>';
+    if (due) add('backup', 'save', 'Pense à sauvegarder', (due.days == null ? 'Tu n\'as encore jamais exporté tes données.' : 'Dernière sauvegarde il y a ' + due.days + ' jours.') + ' Si Safari efface ses données, tout serait perdu.',
+      [['Exporter maintenant', 'K.backup.exportJSON();K.app.render()', 1], ['Plus tard', 'K.reminder.later()']], true);
+    if (!K.cycle.current(p) && !K.deload.active(p)) {
+      const cAdv = K.cycle.advice(p);
+      if (cAdv) {
+        const sw = K.cycle.swaps(p, cAdv.kind === 'next' ? K.deload.stalled(p) : []);
+        this._swaps = sw;
+        const uniq = sw.filter((x, i) => sw.findIndex((y) => y.from === x.from) === i);
+        add('cycle', 'repeat', cAdv.kind === 'next' ? 'Cycle terminé, on enchaîne ?' : 'Passer à des cycles de 5 semaines ?',
+          (cAdv.kind === 'next' ? 'Nouveau cycle : 2 semaines de volume, 2 d\'intensité, 1 allégée.' + (uniq.length ? ' Variantes changées : ' + uniq.map((x) => esc(x.fromName) + ' → ' + esc(x.toName)).join(', ') + '.' : '')
+            : 'Semaines 1-2 volume, 3-4 intensité, 5 allégée, prévue d\'avance. Effet modeste mais réel sur la force.'),
+          [['Démarrer' + (uniq.length ? ' et changer' : ''), 'K.tabs.today.startCycle(5)', 1], ['Pas maintenant', 'K.cycle.dismiss(K.profiles.active());K.app.render()']], true);
+      } else {
+        const dl = K.deload.advice(p);
+        if (dl) add('deload', 'battery-medium', 'Semaine allégée conseillée', esc(dl.why) + ' Moitié des séries, mêmes charges, sans aller près de l\'échec.',
+          [['Activer cette semaine', 'K.deload.start(K.profiles.active());K.app.render()', 1], ['Pas maintenant', 'K.deload.dismiss(K.profiles.active());K.app.render()']], true);
       }
     }
-    if (prog.basis !== K.program.basis(p)) {
-      html += '<div class="rationale-box"><strong>Ton profil a changé</strong> (objectif, niveau, fréquence, matériel, douleurs ou exercices évités). '
-        + 'Le programme correspond aux anciens réglages.'
-        + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
-    }
-    return html;
+    add('tip', 'lightbulb', 'Conseil du jour', esc(this.tip(p)), [['Demander au coach IA', 'K.coach.open()', 1]]);
+    return list;
   },
+  nudge(p, prog) {
+    const all = this.nudges(p, prog);
+    const skip = K.state.nudgeSkip || (K.state.nudgeSkip = []);
+    let left = all.filter((n) => !skip.includes(n.key));
+    if (!left.length) { K.state.nudgeSkip = []; left = all; }
+    const n = left[0];
+    const more = left.length - 1;
+    const btns = n.actions.map((a) => '<button type="button"' + (a[2] ? ' class="primary"' : '') + ' onclick="' + a[1] + '">' + a[0] + '</button>').join('')
+      + (more > 0 && !n.own ? '<button type="button" onclick="K.tabs.today.later(\'' + n.key + '\')">Plus tard</button>' : '')
+      + (more > 0 && n.own ? '<button type="button" class="nudge-next" aria-label="Conseil suivant" onclick="K.tabs.today.later(\'' + n.key + '\')">' + K.icon('chevron-right') + '</button>' : '');
+    return '<div class="nudge">' + K.icon(n.ico, 'nudge-ico') + '<div class="nudge-body"><div class="nudge-top"><b>' + n.title + '</b>'
+      + (more > 0 ? '<span class="nudge-count">' + (all.length - left.length + 1) + '/' + all.length + '</span>' : '') + '</div>'
+      + '<p>' + n.text + '</p><div class="nudge-row">' + btns + '</div></div></div>';
+  },
+  later(key) { (K.state.nudgeSkip = K.state.nudgeSkip || []).push(key); K.app.render(); },
 
-  cycleOffer(p, adv) {
-    const esc = K.ui.esc;
-    const st = adv.kind === 'next' ? K.deload.stalled(p) : [];
-    const sw = K.cycle.swaps(p, st);
-    this._swaps = sw;
-    const uniq = sw.filter((x, i) => sw.findIndex((y) => y.from === x.from) === i);
-    return '<div class="rationale-box"><strong>' + K.icon('repeat', 'ico-accent') + (adv.kind === 'next' ? 'Cycle terminé, on enchaîne ?' : 'Passer à des cycles de 5 semaines ?') + '</strong><br>'
-      + (adv.kind === 'next'
-        ? 'Nouveau cycle : 2 semaines de volume, 2 d\'intensité, 1 allégée.'
-          + (uniq.length ? ' Pour relancer la progression, je change de variante : ' + uniq.map((x) => esc(x.fromName) + ' → ' + esc(x.toName)).join(', ') + '.' : '')
-        : 'Semaines 1-2 volume (1 série de plus sur les exercices secondaires), 3-4 intensité (exercices principaux plus lourds), 5 allégée. La semaine allégée est prévue d\'avance au lieu d\'attendre la fatigue.')
-      + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.today.startCycle(5)">Démarrer' + (uniq.length ? ' et changer' : '') + '</button>'
-      + '<button type="button" class="btn-ghost" onclick="K.cycle.dismiss(K.profiles.active());K.app.render()">Pas maintenant</button></div>'
-      + '<p class="note" style="margin:8px 0 0;">Effet modeste mais réel sur la force d\'après les études ; l\'essentiel reste la régularité. Tu peux arrêter à tout moment.</p></div>';
-  },
   startCycle(weeks) {
     const p = K.profiles.active();
     if (this._swaps && this._swaps.length) K.cycle.applySwaps(p, this._swaps);
@@ -152,104 +127,168 @@ K.tabs.today = {
     K.app.render();
   },
 
-  /* ---------- Séance du jour ---------- */
-  sessionCard(p, prog) {
+  /* ---------- Séance du jour (grande carte) ---------- */
+  /* Version adaptée à la forme : proposée d'office si la forme est moyenne ou basse ; K.state.adapt = 'off' pour la séance normale. */
+  adaptLevel(p) {
+    const r = K.health.readiness(p);
+    const lvl = r && (r.level === 'moderate' || r.level === 'easy') ? r.level : null;
+    return lvl && K.state.adapt !== 'off' ? lvl : null;
+  },
+  figure(ids) {
+    const id = ids.find((x) => K.exImages.drawing(x));
+    return id ? '<i class="hero-figure" aria-hidden="true" style="' + K.exImages.mask(K.exImages.drawing(id), 2) + '"></i>' : '';
+  },
+  hero(p, prog) {
     const esc = K.ui.esc;
+    const demo = p.isDemo ? '<span class="tag tag-green">Démo</span>' : '';
     if (p.activeSession) {
       const s = p.activeSession;
       let total = 0, done = 0;
       s.items.forEach((it) => it.log.forEach((l) => { total++; if (l.done) done++; }));
-      return '<div class="card today-hero"><div class="label-xs"><span class="live-dot"></span> Séance en cours</div>'
-        + '<div class="today-title">' + esc(s.dayName) + '</div><div class="note" style="margin:0 0 12px;">' + done + '/' + total + ' séries faites</div>'
-        + '<button type="button" class="btn-primary btn-big" onclick="switchTab(\'seance\')">▶ Reprendre la séance</button></div>';
+      return '<div class="hero">' + this.figure(s.items.map((it) => it.exId))
+        + '<div class="hero-kicker"><span><span class="live-dot"></span> Séance en cours</span>' + demo + '</div>'
+        + '<div class="hero-title">' + esc(s.dayName) + '</div><div class="hero-meta"><b class="num">' + done + '/' + total + '</b> séries faites</div>'
+        + '<div class="hero-actions one"><button type="button" class="btn-go" onclick="switchTab(\'seance\')">' + K.icon('play') + 'Reprendre</button></div></div>';
     }
     const di = this.todayIndex(prog);
     if (di < 0) {
-      // Jour de repos : prochaine séance.
       const wd = this.weekday();
       const next = prog.days.filter((d) => d.exercises.length).map((d) => ({ d, gap: (d.weekday - wd + 7) % 7 || 7 })).sort((a, b) => a.gap - b.gap)[0];
-      return '<div class="card today-hero"><div class="label-xs">Aujourd\'hui</div><div class="today-title">Jour de repos</div>'
-        + '<p class="note" style="margin:2px 0 10px;">Marche, sommeil, protéines : c\'est là que tu progresses.'
-        + (next ? ' Prochaine séance : <b>' + esc(K.program.WEEKDAYS[next.d.weekday].toLowerCase()) + '</b> (' + esc(next.d.name) + ').' : '') + '</p>'
-        + '<button type="button" class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="K.mobility.start(\'recup\')">' + K.icon('stretch-horizontal') + 'Mobilité récupération · ' + K.mobility.minutes('recup') + ' min</button>'
-        + '<button type="button" class="btn-secondary" style="width:100%;" onclick="switchTab(\'seance\')">Faire une séance quand même</button></div>';
+      return '<div class="hero"><div class="hero-kicker"><span>Aujourd\'hui</span>' + demo + '</div><div class="hero-title">Jour de repos</div>'
+        + '<div class="hero-meta">Marche, sommeil, protéines : c\'est là que tu progresses.'
+        + (next ? ' Prochaine séance <b>' + esc(K.program.WEEKDAYS[next.d.weekday].toLowerCase()) + '</b> : ' + esc(next.d.name) + '.' : '') + '</div>'
+        + '<div class="hero-actions"><button type="button" class="btn-go" onclick="K.mobility.start(\'recup\')">' + K.icon('stretch-horizontal') + 'Mobilité · ' + K.mobility.minutes('recup') + ' min</button>'
+        + '<button type="button" class="btn-soft" onclick="switchTab(\'seance\')">Séance quand même</button></div></div>';
     }
     const day = prog.days[di];
     const m = this.minutes(p);
     const pv = this.preview(p, day, m);
-    const r = K.health.readiness(p);
-    const lvl = r && (r.level === 'moderate' || r.level === 'easy') ? r.level : null;
+    const lvl = this.adaptLevel(p);
     const cyc = K.cycle.current(p);
-    const chips = [null].concat(K.program.MINUTES).map((x) => '<button type="button" class="chip' + ((x || null) === (m || null) ? ' active' : '') + '" onclick="K.tabs.today.setMinutes(' + (x || 0) + ')">' + (x ? x + ' min' : 'Complète') + '</button>').join('');
-    const list = pv.items.map((it) => '<div class="today-ex"><span>' + esc(it.name) + (it.ss ? ' <span class="tag">' + it.ss + it.ssPos + '</span>' : '') + '</span><span class="mono note" style="margin:0;">' + it.sets + '×' + (it.min === it.max ? it.min : it.min + '-' + it.max) + (it.unit === 's' ? ' s' : '') + '</span></div>').join('');
-    const startOpts = (adapt) => JSON.stringify({ minutes: m || 0, adapt: adapt || '' }).replace(/"/g, '&quot;');
-    return '<div class="card today-hero"><div class="card-header" style="margin-bottom:2px;"><div class="label-xs" style="margin:0;">Séance du jour</div>'
-      + (cyc ? '<span class="tag tag-accent">' + esc(cyc.label) + '</span>' : (K.deload.active(p) ? '<span class="tag tag-accent">Allégée</span>' : '')) + '</div>'
-      + '<div class="today-title">' + esc(day.name) + '</div>'
-      + '<div class="note" style="margin:0 0 8px;">' + esc(day.focus) + ' · <b class="mono" style="color:var(--accent);">~' + pv.est + ' min</b>'
-      + (pv.fit ? ' <span class="note">(au lieu de ~' + pv.full + ')</span>' : '') + '</div>'
-      + '<div class="label-xs" style="margin-top:6px;">J\'ai…</div><div class="chip-row">' + chips + '</div>'
-      + (pv.fit ? '<p class="note" style="margin:0 0 6px;">Exercices principaux gardés' + (pv.items.some((it) => it.ss) ? ', secondaires enchaînés en supersets' : '') + (pv.fit.removed.length ? ', retiré : ' + esc(pv.fit.removed.join(', ')) : '') + '.</p>' : '')
-      + '<details class="why"><summary>' + pv.items.length + ' exercices</summary>' + list + '</details>'
-      + '<details class="why"><summary>Muscles travaillés</summary>' + K.bodymap.forIds(pv.items.map((it) => it.exId), 170) + '</details>'
-      + (function () { const wk = K.mobility.forDay(day); return '<button type="button" class="btn-secondary mob-warm" onclick="K.mobility.start(\'' + wk + '\')">' + K.icon('stretch-horizontal') + 'S\'échauffer · ' + K.mobility.minutes(wk) + ' min' + (K.mobility.doneToday(p) ? ' ' + K.icon('check', 'ico-accent') : '') + '</button>'; })()
-      + (lvl
-        ? '<button type="button" class="btn-primary btn-big" onclick="K.tabs.seance.start(' + di + ', JSON.parse(this.dataset.o))" data-o="' + startOpts(lvl) + '">▶ Démarrer la version adaptée à ma forme</button>'
-          + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;" onclick="K.tabs.seance.start(' + di + ', JSON.parse(this.dataset.o))" data-o="' + startOpts('') + '">Séance normale</button>'
-          + '<p class="note" style="margin:6px 0 0;">' + (lvl === 'easy' ? 'Forme basse : moitié des séries, charges habituelles.' : 'Forme moyenne : 1 répétition de plus en réserve, 1 série de moins sur les secondaires.') + '</p>'
-        : '<button type="button" class="btn-primary btn-big" onclick="K.tabs.seance.start(' + di + ', JSON.parse(this.dataset.o))" data-o="' + startOpts('') + '">▶ Démarrer</button>')
-      + '</div>';
+    const wish = K.tweaks.activeWish(p);
+    const tag = day.edited ? 'Modifiée' : cyc ? cyc.label : K.deload.active(p) ? 'Allégée' : wish ? K.tweaks.wish(wish).label : '';
+    const pills = String(day.focus || '').split(/\s*[,·+]\s*/).filter(Boolean).slice(0, 4).map((x) => '<span class="pill">' + esc(x.replace(/^./, (c) => c.toUpperCase())) + '</span>').join('');
+    const opts = JSON.stringify({ minutes: m || 0, adapt: lvl || '' }).replace(/"/g, '&quot;');
+    return '<div class="hero">' + this.figure(pv.items.map((it) => it.exId))
+      + '<div class="hero-kicker"><span>Séance du jour</span>' + demo + '</div>'
+      + '<div class="hero-title">' + esc(day.name) + '</div>'
+      + '<div class="hero-meta"><b class="num">~' + pv.est + ' min</b>, ' + pv.items.length + ' exercices' + (pv.fit ? ' <span class="note">(au lieu de ~' + pv.full + ')</span>' : '') + '</div>'
+      + '<div class="hero-muscles">' + (tag ? '<span class="pill pill-on">' + esc(tag) + '</span>' : '') + pills + '</div>'
+      + (lvl ? '<p class="hero-note">' + K.icon('battery-medium') + (lvl === 'easy' ? 'Forme basse : version allégée (moitié des séries).' : 'Forme moyenne : version adaptée (1 rép. de plus en réserve).') + '</p>' : '')
+      + '<div class="hero-actions"><button type="button" class="btn-go" onclick="K.tabs.seance.start(' + di + ', JSON.parse(this.dataset.o))" data-o="' + opts + '">' + K.icon('play') + 'Démarrer</button>'
+      + '<button type="button" class="btn-soft" onclick="K.tabs.today.openAdjust()">' + K.icon('sliders-horizontal') + 'Ajuster</button></div></div>';
   },
 
-  /* ---------- Pesée en 1 touche ---------- */
-  weightCard(p) {
+  /* ---------- Feuille « Ajuster » : tout ce qui règle la séance du jour ---------- */
+  openAdjust() {
+    const p = K.profiles.active();
+    const esc = K.ui.esc;
+    const prog = K.tweaks.effective(p);
+    const di = this.todayIndex(prog);
+    if (di < 0 || p.activeSession) { K.ui.closeSheet(); return; }
+    const day = prog.days[di];
+    const m = this.minutes(p);
+    const pv = this.preview(p, day, m);
+    const r = K.health.readiness(p);
+    const rawLvl = r && (r.level === 'moderate' || r.level === 'easy') ? r.level : null;
+    const feel = r && r.feel;
+    const chip = (on, label, js) => '<button type="button" class="chip' + (on ? ' active' : '') + '" onclick="' + js + '">' + label + '</button>';
+    const minutes = [null].concat(K.program.MINUTES).map((x) => chip((x || null) === (m || null), x ? x + ' min' : 'Complète', 'K.tabs.today.adj(\'min\',' + (x || 0) + ')')).join('');
+    const list = pv.items.map((it) => '<div class="today-ex"><span>' + esc(it.name) + (it.ss ? ' <span class="tag">' + it.ss + it.ssPos + '</span>' : '') + '</span><span class="num note" style="margin:0;">' + it.sets + '×' + (it.min === it.max ? it.min : it.min + '-' + it.max) + (it.unit === 's' ? ' s' : '') + '</span></div>').join('');
+    const cyc = K.cycle.current(p);
+    const wk = K.mobility.forDay(day);
+    K.ui.openSheet('<div class="card-header"><div><div class="section-title" style="margin:0;">Ajuster la séance</div><div class="note" style="margin:2px 0 0;">' + esc(day.name) + ' · ~' + pv.est + ' min</div></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + '<div class="label-xs">J\'ai…</div><div class="chip-row">' + minutes + '</div>'
+      + (pv.fit ? '<p class="note" style="margin:0 0 6px;">Exercices principaux gardés' + (pv.items.some((it) => it.ss) ? ', secondaires enchaînés en supersets' : '') + (pv.fit.removed.length ? ', retiré : ' + esc(pv.fit.removed.join(', ')) : '') + '.</p>' : '')
+      + '<div class="label-xs" style="margin-top:14px;">Forme du jour</div><div class="chip-row">'
+      + chip(feel === 1, 'En forme', 'K.tabs.today.adj(\'feel\',1)') + chip(feel === 2, 'Moyen', 'K.tabs.today.adj(\'feel\',2)') + chip(feel === 3, 'Fatigué', 'K.tabs.today.adj(\'feel\',3)') + '</div>'
+      + (r ? '<p class="note" style="margin:0 0 6px;">' + esc(r.reasons.join(' · ')) + (r.auto ? ' (Santé, comparé à ta moyenne sur 30 jours).' : '') + '</p>' : '')
+      + (rawLvl ? '<div class="chip-row">' + chip(K.state.adapt !== 'off', 'Version adaptée', 'K.tabs.today.adj(\'adapt\',\'\')') + chip(K.state.adapt === 'off', 'Séance normale', 'K.tabs.today.adj(\'adapt\',\'off\')') + '</div>'
+        + '<p class="note" style="margin:0 0 6px;">' + (rawLvl === 'easy' ? 'Adaptée : moitié des séries, charges habituelles.' : 'Adaptée : 1 répétition de plus en réserve, 1 série de moins sur les secondaires.') + '</p>' : '')
+      + '<div class="label-xs" style="margin-top:14px;">Exercices</div>'
+      + '<div class="card" style="padding:4px 14px;margin-bottom:8px;">' + list + '</div>'
+      + (day.edited ? '<p class="note" style="margin:0 0 8px;">' + (day.editedBy === 'coach' ? 'Modifiée avec le coach IA' : 'Modifiée par toi') + (day.edited === 'once' ? ', pour cette fois seulement.' : ', pour cette semaine.') + ' <button type="button" class="link-btn" onclick="K.tweaksUI.reset(\'' + esc(day.id) + '\')">Rétablir la séance prévue</button></p>' : '')
+      + '<div class="adj-grid">'
+      + '<button type="button" class="btn-secondary" onclick="K.tweaksUI.openEdit(' + di + ')">' + K.icon('repeat') + 'Modifier</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.mobility.start(\'' + wk + '\')">' + K.icon('stretch-horizontal') + 'Échauffement' + (K.mobility.doneToday(p) ? ' ' + K.icon('check', 'ico-accent') : '') + '</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.coach.open()">' + K.icon('sparkles') + 'Coach IA</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.tabs.today.adj(\'muscles\')">' + K.icon('accessibility') + 'Muscles</button></div>'
+      + '<div id="adjMuscles" hidden>' + K.bodymap.forIds(pv.items.map((it) => it.exId), 170) + '</div>'
+      + '<div style="margin-top:14px;">' + K.tweaksUI.wishCard(p) + '</div>'
+      + (cyc ? '<div class="rationale-box"><strong>Cycle ' + cyc.n + ' · semaine ' + cyc.week + '/' + cyc.weeks + ' : ' + esc(cyc.label) + '</strong><br>' + esc(cyc.what)
+        + '<div style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.tabs.today.stopCycle()">Arrêter le cycle</button></div></div>'
+        : K.deload.active(p) ? '<div class="rationale-box"><strong>Semaine allégée en cours</strong> : moitié des séries, mêmes charges.<div style="margin-top:8px;"><button type="button" class="btn-ghost" onclick="K.deload.stop(K.profiles.active());closeSheet();K.app.render()">Arrêter la semaine allégée</button></div></div>' : '')
+      + '<button type="button" class="btn-primary btn-big" style="margin-top:6px;" onclick="closeSheet()">OK</button>');
+  },
+  adj(what, v) {
+    if (what === 'muscles') { const el = document.getElementById('adjMuscles'); if (el) el.hidden = !el.hidden; return; }
+    if (what === 'min') { K.state.minutes = v || null; }
+    if (what === 'adapt') { K.state.adapt = v || null; }
+    if (what === 'feel') { const p = K.profiles.active(); K.health.data(p).feel[K.ui.today()] = v; K.db.save(); K.state.adapt = null; }
+    K.ui.haptic();
+    K.app.render();
+    this.openAdjust();
+  },
+
+  /* ---------- Anneaux du jour : pesée, protéines, pas, sommeil ---------- */
+  rings(p) {
     const d = K.ui.today();
+    const tile = (frac, v, l, js, aria) => '<button type="button" class="ring-tile" aria-label="' + aria + '" onclick="' + js + '">' + K.ui.ring(frac) + '<div class="v num">' + v + '</div><div class="l">' + l + '</div></button>';
+    const w = p.weightLog.find((e) => e.date === d);
+    let html = tile(w ? 1 : 0, w ? K.ui.fmtNum(w.kg, 1) : '—', w ? 'kg' : 'Pesée', 'K.tabs.today.openWeight()', w ? 'Pesée du jour : ' + K.ui.fmtNum(w.kg, 1) + ' kilos. Modifier' : 'Noter ma pesée');
+    let prot = 0, tProt = 0;
+    try { prot = K.food.totals(K.food.entries(p, d)).prot; tProt = K.nutrition.targets(p, d).protein; } catch (e) { /* objectifs absents */ }
+    html += tile(tProt ? prot / tProt : 0, prot + ' g', 'Protéines', 'switchTab(\'nutrition\')', 'Protéines : ' + prot + ' sur ' + tProt + ' grammes');
+    const st = K.cardio.steps(p);
+    const goal = K.cardio.stepGoal(p);
+    const recent = st && st.lastDate >= K.nutrition.addDays(d, -1);
+    const sv = st ? (recent ? st.last : st.avg) : null;
+    html += tile(sv ? sv / goal : 0, sv != null ? (sv >= 1000 ? K.ui.fmtNum(sv / 1000, 1) + ' k' : sv) : '—', 'Pas', st ? 'switchTab(\'scanstats\')' : 'K.health.openImport()', st ? 'Pas : ' + sv + ' sur ' + goal : 'Importer mes pas depuis Santé');
+    const sl = K.health.latest(p, 'sleep', 2);
+    html += tile(sl ? sl.v / K.sleep.TARGET : 0, sl ? K.ui.fmtNum(sl.v, 1) + ' h' : '—', 'Sommeil', sl ? 'K.sleep.open()' : 'K.health.openImport()', sl ? 'Sommeil : ' + K.ui.fmtNum(sl.v, 1) + ' heures' : 'Importer mon sommeil depuis Santé');
+    return '<div class="ring-row">' + html + '</div>';
+  },
+
+  /* ---------- Pesée (feuille, + / − avec appui long) ---------- */
+  openWeight() {
+    const p = K.profiles.active();
     const log = p.weightLog;
+    const todayE = log.find((e) => e.date === K.ui.today());
     const last = log[log.length - 1];
-    const todayE = log.find((e) => e.date === d);
-    if (todayE && !this._editW) {
-      const prev = log.filter((e) => e.date < d).pop();
-      const diff = prev ? Math.round((todayE.kg - prev.kg) * 10) / 10 : null;
-      return '<div class="card today-row"><span>Pesé aujourd\'hui : <b class="mono">' + K.ui.fmtKg(todayE.kg) + ' kg</b>'
-        + (diff != null ? ' <span class="note">(' + (diff > 0 ? '+' : '') + K.ui.fmtNum(diff, 1) + ' depuis le ' + K.ui.fmtDate(prev.date).slice(0, 5) + ')</span>' : '') + '</span>'
-        + '<button type="button" class="btn-ghost" onclick="K.tabs.today.editWeight()">Modifier</button></div>';
-    }
-    if (this._wt == null) this._wt = last ? last.kg : p.weight;
-    return '<div class="card"><div class="label-xs">' + K.icon('scale') + 'Pesée du matin</div><div class="today-weight">'
-      + '<button type="button" class="btn-secondary" aria-label="Moins 100 g" onclick="K.tabs.today.stepWeight(-0.1)">−</button>'
-      + '<span class="mono" id="todayWt">' + K.ui.fmtKg(this._wt) + ' kg</span>'
-      + '<button type="button" class="btn-secondary" aria-label="Plus 100 g" onclick="K.tabs.today.stepWeight(0.1)">+</button>'
-      + '<button type="button" class="btn-primary" onclick="K.tabs.today.saveWeight()">✓ Noter</button></div>'
-      + '<p class="note" style="margin:6px 0 0;">À jeun, après les toilettes. Maintiens + ou − pour aller plus vite.</p></div>';
+    this._wt = todayE ? todayE.kg : last ? last.kg : p.weight;
+    const prev = log.filter((e) => e.date < K.ui.today()).pop();
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Pesée du matin</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + '<div class="weigh">'
+      + '<button type="button" class="dial-btn" aria-label="Moins 100 g" data-d="-0.1" onclick="K.tabs.today.stepWeight(-0.1)">' + K.icon('minus') + '</button>'
+      + '<div><span class="num weigh-v" id="todayWt">' + K.ui.fmtKg(this._wt) + '</span><span class="weigh-u">kg</span></div>'
+      + '<button type="button" class="dial-btn" aria-label="Plus 100 g" data-d="0.1" onclick="K.tabs.today.stepWeight(0.1)">' + K.icon('plus') + '</button></div>'
+      + (prev ? '<p class="note" style="text-align:center;margin:0 0 14px;">Précédente : ' + K.ui.fmtKg(prev.kg) + ' kg le ' + K.ui.fmtDate(prev.date).slice(0, 5) + '</p>' : '')
+      + '<button type="button" class="btn-primary btn-big" onclick="K.tabs.today.saveWeight()">' + (todayE ? 'Mettre à jour' : 'Noter') + '</button>'
+      + '<p class="note">À jeun, après les toilettes. Maintiens + ou − pour aller plus vite. Une pesée isolée varie de ±1 kg : regarde la moyenne.</p>');
+    this.holdButtons('.weigh .dial-btn', (b) => this.stepWeight(Number(b.dataset.d)));
   },
   stepWeight(delta) {
     this._wt = Math.min(K.LIMITS.weight[1], Math.max(K.LIMITS.weight[0], Math.round((this._wt + delta) * 10) / 10));
     const el = document.getElementById('todayWt');
-    if (el) el.textContent = K.ui.fmtKg(this._wt) + ' kg';
+    if (el) el.textContent = K.ui.fmtKg(this._wt);
   },
   saveWeight() {
     const p = K.profiles.active();
     K.profiles.logWeight(p.id, this._wt, K.ui.today());
     this._wt = null;
-    this._editW = false;
     K.ui.haptic();
-    K.ui.toast('Pesée notée ✓');
+    K.ui.closeSheet();
+    K.ui.toast('Pesée notée');
     K.app.render();
   },
-  editWeight() {
-    const p = K.profiles.active();
-    const e = p.weightLog.find((x) => x.date === K.ui.today());
-    this._wt = e ? e.kg : p.weight;
-    this._editW = true;
-    K.app.render();
-  },
-  /* Appui long sur + / − : défile. */
-  mounted() {
-    document.querySelectorAll('.today-weight .btn-secondary').forEach((b) => {
+  /* Appui long sur un bouton : répète l'action. */
+  holdButtons(sel, fn) {
+    document.querySelectorAll(sel).forEach((b) => {
       let t = null, iv = null;
-      const delta = b.getAttribute('aria-label').startsWith('Plus') ? 0.1 : -0.1;
       const stop = () => { clearTimeout(t); clearInterval(iv); };
-      b.addEventListener('pointerdown', () => { t = setTimeout(() => { iv = setInterval(() => this.stepWeight(delta), 80); }, 400); });
+      b.addEventListener('pointerdown', () => { t = setTimeout(() => { iv = setInterval(() => fn(b), 80); }, 400); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, stop));
     });
   },
@@ -264,26 +303,25 @@ K.tabs.today = {
       const date = K.nutrition.addDays(monday, i);
       const plan = prog.days.find((d) => d.weekday === i && d.exercises.length);
       const done = doneDays.has(date);
-      const cls = done ? 'done' : plan ? (i < wd ? 'missed' : 'planned') : 'rest';
-      return '<div class="wk-cell ' + cls + (i === wd ? ' today' : '') + '" title="' + esc(plan ? plan.name : 'Repos') + '"><span>' + K.program.WEEKDAYS[i].slice(0, 1) + '</span><i>' + (done ? '✓' : plan ? '•' : '') + '</i></div>';
+      const cls = done ? 'done' : plan ? (i < wd ? 'missed' : 'planned') : 'off';
+      return '<div class="wd ' + cls + (i === wd ? ' today' : '') + '" title="' + esc(plan ? plan.name : 'Repos') + '">' + K.program.WEEKDAYS[i].slice(0, 1)
+        + '<i>' + (done ? K.icon('check') : plan ? esc(plan.name.replace(/^(\S)\S*\s*(?:du\s+corps\s+|body\s+)?/i, '$1').slice(0, 2)) : '') + '</i></div>';
     }).join('');
     const nDone = p.sessions.filter((s) => s.date >= monday).length;
     const nPlan = prog.days.filter((d) => d.exercises.length).length;
-    return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Ma semaine</div><span class="tag">' + nDone + '/' + nPlan + ' séances</span></div>'
-      + '<div class="wk-strip">' + cells + '</div>'
-      + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-secondary" onclick="switchTab(\'programme\')">Mon programme</button>'
-      + '<button type="button" class="btn-secondary" onclick="K.tabs.today.openReview()">Bilan</button></div></div>';
+    return '<div class="week-card"><div class="week-head"><span>Ma semaine <b class="num">' + nDone + '/' + nPlan + '</b></span>'
+      + '<button type="button" class="link-btn" onclick="K.tabs.today.openReview()">Bilan</button></div>'
+      + '<div class="week-strip">' + cells + '</div></div>';
   },
 
   /* ---------- Conseil du jour ---------- */
-  tipCard(p) {
+  tip(p) {
     const d = K.ui.today();
     const n = Math.floor(Date.UTC(...d.split('-').map((x, i) => Number(x) - (i === 1 ? 1 : 0))) / 864e5);
     const pains = K.program.prefs(p).pains;
     let tip = this.TIPS[n % this.TIPS.length];
     if (pains.length && n % 3 === 0) tip = K.program.PAINS[pains[n % pains.length]].label + ' : ' + K.program.PAINS[pains[n % pains.length]].tip;
-    return '<div class="card"><div class="label-xs">Conseil du jour</div><p style="margin:0 0 10px;">' + K.ui.esc(tip) + '</p>'
-      + '<button type="button" class="btn-secondary coach-btn" style="margin:0;" onclick="K.coach.open()">Demander au coach IA' + (K.gemini.enabled() ? '' : ' <span class="note" style="margin:0;">(clé à ajouter)</span>') + '</button></div>';
+    return tip;
   },
 
   /* ---------- Bilan de la semaine ---------- */
@@ -298,7 +336,7 @@ K.tabs.today = {
     const box = (v, l) => '<div class="macro-box"><div class="macro-val">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
     const sign = (v, u) => (v > 0 ? '+' : '') + ui.fmtNum(v, 1) + (u || '');
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Bilan de la semaine</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet();K.app.render()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet();K.app.render()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin-top:0;">Du ' + ui.fmtDate(r.monday).slice(0, 5) + ' au ' + ui.fmtDate(r.end).slice(0, 5)
       + (r.cycle ? ' · cycle ' + r.cycle.n + ', semaine ' + r.cycle.week + ' (' + esc(r.cycle.label) + ')' : '') + '</p>'
       + '<div class="grid-3">' + box(r.sessions + '/' + r.planned, 'séances') + box(r.sets, 'séries') + box(r.minutes + ' min', 'entraînement') + '</div>'

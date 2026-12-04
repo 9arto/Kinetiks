@@ -140,7 +140,7 @@ K.body = {
         + K.charts.line(pts, { fmt: (v) => ui.fmtNum(v, 1) })
       : '';
     return '<div class="card"><div class="card-header" style="margin-bottom:6px;"><div class="label-xs" style="margin:0;">Mensurations</div>'
-      + '<button type="button" class="btn-secondary" onclick="K.body.openForm()">＋ Mesurer</button></div>'
+      + '<button type="button" class="btn-secondary" onclick="K.body.openForm()">' + K.icon('plus') + 'Mesurer</button></div>'
       + (rows ? rows + (first.date ? '<p class="note">Écart depuis la première mesure (' + ui.fmtDate(first.date) + ').</p>' : '') : '<p class="note">Aucune mesure. Le tour de taille est le repère le plus utile : s\'il baisse pendant que les charges montent, tu perds du gras sans perdre de muscle.</p>')
       + this.bfBlock(p) + chart + '</div>';
   },
@@ -153,7 +153,7 @@ K.body = {
     const fields = K.MEASURES_KEYS.map((k) => '<div><label class="label-xs">' + K.ui.esc(K.MEASURES[k]) + '</label>'
       + '<input id="ms_' + k + '" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (last[k] != null ? K.ui.fmtNum(last[k]) : 'cm') + '"></div>').join('');
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Nouvelles mensurations</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="form-row"><label class="label-xs">Date</label><input id="ms_date" type="date" value="' + K.ui.today() + '" max="' + K.ui.today() + '"></div>'
       + '<div class="grid-2 form-row">' + fields + '</div>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.body.saveForm()">Enregistrer</button>'
@@ -215,7 +215,7 @@ K.body = {
     if (!/^image\//.test(file.type)) { K.ui.toast('Ce fichier n\'est pas une image.'); return; }
     this._pending = file;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Nouvelle photo</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="form-row"><label class="label-xs">Pose</label><div class="segmented seg-3" id="phPose">'
       + Object.keys(K.photos.POSES).map((k, i) => '<button type="button" data-pose="' + k + '" class="' + (i === 0 ? 'active' : '') + '" onclick="K.body.pose(this)">' + K.photos.POSES[k] + '</button>').join('')
       + '</div></div>'
@@ -247,7 +247,7 @@ K.body = {
     const ph = (this._list || []).find((x) => x.id === id);
     if (!ph) return;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.ui.fmtDate(ph.date) + ' · ' + K.ui.esc(K.photos.POSES[ph.pose] || '') + '</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<img class="photo-full" alt="" src="' + K.photos.url(ph.blob) + '">'
       + '<button type="button" class="btn-danger" style="width:100%;margin-top:10px;" onclick="K.body.delPhoto(\'' + ph.id + '\')">Supprimer cette photo</button>');
   },
@@ -269,7 +269,7 @@ K.body = {
     const a = same[0], b = same[same.length - 1];
     const days = Math.round((new Date(b.date) - new Date(a.date)) / 86400000);
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Avant / après</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + (poses.length > 1 ? '<div class="segmented seg-3" style="margin-bottom:10px;">' + poses.map((k) => '<button type="button" class="' + (k === ps ? 'active' : '') + '" onclick="K.body.compare(\'' + k + '\')">' + K.photos.POSES[k] + '</button>').join('') + '</div>' : '')
       + '<div class="grid-2"><div><img class="photo-full" alt="" src="' + K.photos.url(a.blob) + '"><div class="note" style="text-align:center;">' + K.ui.fmtDate(a.date) + '</div></div>'
       + '<div><img class="photo-full" alt="" src="' + K.photos.url(b.blob) + '"><div class="note" style="text-align:center;">' + K.ui.fmtDate(b.date) + '</div></div></div>'

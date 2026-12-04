@@ -92,7 +92,6 @@ K.tabs.scanstats = {
     const recList = Object.keys(recs).map((id) => Object.assign({ id }, recs[id])).sort((a, b) => b.e1rm - a.e1rm);
 
     let html = ''
-      + '<h1 class="section-title">Scan & Stats</h1>'
       + '<p class="section-sub">Ton évolution, séance après séance.</p>'
       + '<div class="kpi-grid">'
       +   kpi('Cette semaine', thisWeek.count + ' / ' + p.freq, 'séances faites / prévues')
@@ -103,7 +102,7 @@ K.tabs.scanstats = {
 
     if (!p.sessions.length) {
       html += '<div class="card empty-state"><div class="big">' + K.icon('chart-line') + '</div><div style="font-weight:700;">Pas encore de séance</div>'
-        + '<p>Lance ta première séance depuis l\'onglet Séance : volume, records et courbes de progression apparaîtront ici.</p>'
+        + '<p>Lance ta première séance depuis l\'écran Aujourd\'hui : volume, records et courbes de progression apparaîtront ici.</p>'
         + '<button type="button" class="btn-primary" style="margin-top:12px;" onclick="switchTab(\'seance\')">Aller à Séance</button></div>';
     } else {
       // Volume hebdomadaire
@@ -176,7 +175,7 @@ K.tabs.scanstats = {
     const rows = log.slice().reverse().slice(0, 12).map((e) =>
       '<div class="list-row"><span class="mono">' + ui.fmtDate(e.date) + '</span>'
       + '<span style="display:flex;align-items:center;gap:10px;"><b class="mono">' + ui.fmtKg(e.kg) + ' kg</b>'
-      + '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.scanstats.removeWeight(\'' + e.date + '\')">✕</button></span></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.scanstats.removeWeight(\'' + e.date + '\')">' + K.icon('x') + '</button></span></div>'
     ).join('');
 
     return ''

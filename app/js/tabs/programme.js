@@ -40,9 +40,9 @@ K.tabs.programme = {
       + K.program.WEEKDAYS[d.weekday] + '</button>').join('');
 
     let html = ''
-      + '<button type="button" class="btn-ghost back-btn" onclick="switchTab(\'today\')">← Aujourd\'hui</button>'
       + '<h1 class="section-title">Programme de la semaine</h1>'
       + '<p class="section-sub">' + esc(K.OPTIONS.style[p.style]) + '</p>'
+      + K.tweaksUI.programmeBanner(p)
       + '<div class="tag-row" style="margin-bottom:14px;">'
       +   '<span class="tag tag-accent">' + p.freq + ' séances / sem</span>'
       +   '<span class="tag">' + esc(K.OPTIONS.level[p.level].split(' (')[0]) + '</span>'
@@ -64,7 +64,7 @@ K.tabs.programme = {
       +   '<div class="note" style="margin:2px 0 0;">' + esc(day.focus) + '</div></div>'
       +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + K.program.duration(day) + ' min</div>'
       +   '<div class="note" style="margin:0;">' + day.exercises.length + ' exercices</div></div></div>'
-      +   (day.adapted ? '<p class="note" style="margin:6px 0 0;">Séance complétée avec des exercices sans risque pour tes douleurs (Exos & Profil → Mes préférences).</p>' : '')
+      +   (day.adapted ? '<p class="note" style="margin:6px 0 0;">Séance complétée avec des exercices sans risque pour tes douleurs (ton profil → Mes préférences).</p>' : '')
       +   '<details class="why"><summary>Pourquoi ce programme ?</summary>'
       +     '<p>' + esc(prog.why) + '</p><p>' + esc(K.program.STYLE_WHY[p.style]) + '</p>'
       +     '<p><b>RIR</b> = répétitions en réserve : avec « RIR 1-2 », arrête la série quand tu pourrais encore en faire 1 ou 2. '
@@ -73,17 +73,19 @@ K.tabs.programme = {
       +   '</details>'
       +   (day.exercises.length
         ? '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="' + (p.activeSession ? 'switchTab(\'seance\')' : 'K.tabs.seance.start(' + di + ')') + '">'
-          + (p.activeSession ? '▶ Reprendre la séance en cours' : '▶ Démarrer cette séance') + '</button>'
+          + K.icon('play') + (p.activeSession ? 'Reprendre la séance en cours' : 'Démarrer cette séance') + '</button>'
         : '')
       + '</div>';
 
     html += day.exercises.map((it, i) => this.exerciseCard(p, di, it, i, day.exercises.length)).join('');
 
-    html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">＋ Ajouter un exercice</button>';
+    html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">' + K.icon('plus') + 'Ajouter un exercice</button>';
 
     html += this.volumeCard(p, prog);
+    // Entraînement = programme + historique des séances + minuteur libre (v0.13).
+    html += K.tabs.seance.historyCard(p) + K.tabs.seance.timerCard();
 
-    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.progShare.share()">' + K.icon('share') + 'Partager le programme</button> <button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">↺ Régénérer le programme</button></div>'
+    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.progShare.share()">' + K.icon('share') + 'Partager le programme</button> <button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">' + K.icon('rotate-ccw') + 'Régénérer le programme</button></div>'
       + '';
     return html;
   },
@@ -113,7 +115,7 @@ K.tabs.programme = {
       +     lead
       +     '<div class="exo-title-block"><div class="exo-name">' + esc(ex.n) + '</div>'
       +       '<div class="tag-row"><span class="tag ' + roleClass + '">' + roleLabel + '</span>' + muscles + '</div></div>'
-      +     '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">✕</button>'
+      +     '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">' + K.icon('x') + '</button>'
       +   '</div>'
       +   '<div class="scheme-line mono"><b>' + it.sets + ' × ' + reps + '</b>' + unit
       +     ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div>'
@@ -123,7 +125,7 @@ K.tabs.programme = {
       +       '<button type="button" class="btn-secondary" aria-label="Monter"' + (i === 0 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',-1)">↑</button>'
       +       '<button type="button" class="btn-secondary" aria-label="Descendre"' + (i === count - 1 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',1)">↓</button>'
       +     '</div>'
-      +     '<button type="button" class="btn-secondary" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ')">↻ Changer</button>'
+      +     '<button type="button" class="btn-secondary" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ')">' + K.icon('repeat') + 'Changer</button>'
       +   '</div>'
       +   '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Technique</div>'
       +     (ex.cue ? '<div style="font-size:13px;">' + esc(ex.cue) + '</div>' : '')
@@ -212,7 +214,7 @@ K.tabs.programme = {
     const it = day.exercises[i];
     const ex = this.exOf(it);
     const head = '<div class="card-header"><div class="section-title" style="margin:0;">' + esc(ex ? ex.n : '') + '</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>';
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>';
     K.ui.openSheet(head + '<p class="note">Chargement de la fiche GymFit…</p>');
     try {
       const m = await K.gymfit.match(it);
@@ -248,7 +250,7 @@ K.tabs.programme = {
       const list = await K.gymfit.candidatesFor(it.exId);
       this._matchList = list;
       K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Choisir la bonne fiche</div>'
-        + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+        + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
         + '<div class="card" style="padding:4px 14px;">' + (list.map((r, k) =>
           '<div class="list-row"><div><div style="font-weight:600;">' + esc(r.name) + '</div><div class="note" style="margin:0;">' + esc([r.equipment, r.difficulty].filter(Boolean).join(' · ')) + '</div></div>'
           + '<button type="button" class="btn-secondary" onclick="K.tabs.programme.setMatch(' + di + ',' + i + ',' + k + ')">Choisir</button></div>').join('')
@@ -329,11 +331,18 @@ K.tabs.programme = {
     this._commit('Exercice retiré.');
   },
 
-  openSwap(di, i) {
+  openSwap(di, i, once) {
     const { p, day } = this._day(di);
     const cur = K.exById[day.exercises[i].exId];
     const alts = K.program.alternatives(p, day, i);
     const esc = K.ui.esc;
+    // Portée : « cette séance seulement » (par défaut) ou « pour toujours ».
+    const canOnce = !!this._onceTarget(p, di, i);
+    this._swapOnce = once === undefined ? canOnce : !!once && canOnce;
+    const scope = canOnce
+      ? '<div class="seg-row"><button type="button" class="chip' + (this._swapOnce ? ' active' : '') + '" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ',true)">Cette séance seulement</button>'
+        + '<button type="button" class="chip' + (this._swapOnce ? '' : ' active') + '" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ',false)">Pour toujours</button></div>'
+      : '';
     const rows = alts.map((e) =>
       '<div class="list-row">' + K.exImages.thumb(e.id, 48, false) + '<div style="min-width:0;flex:1;"><div style="font-weight:600;">' + esc(e.n) + '</div>'
       + '<div class="note" style="margin:0;">' + e.m.map((m) => esc(K.MUSCLES[m])).join(', ') + ' · ' + '●'.repeat(e.s) + '○'.repeat(3 - e.s) + '</div></div>'
@@ -342,11 +351,20 @@ K.tabs.programme = {
     K.ui.openSheet(''
       + '<div class="card-header"><div><div class="section-title" style="margin:0;">Remplacer</div>'
       + '<div class="note" style="margin:2px 0 0;">' + esc(cur ? cur.n : '') + ' · mêmes muscles, ton matériel</div></div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + scope
       + '<div class="card" style="padding:4px 14px;">' + (rows || '<p class="note">' + (cur ? 'Aucune autre option avec ton matériel.' : 'Exercice ajouté depuis GymFit : retire-le puis ajoute-en un autre.') + '</p>') + '</div>'
       + '<p class="note">●●● = difficulté technique. Les plus adaptés à ton profil sont en haut.</p>'
       + (cur ? '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.prefs.likeEx(\'' + cur.id + '\')">J\'aime cet exercice</button>'
         + '<button type="button" class="btn-danger" onclick="K.prefs.avoidEx(\'' + cur.id + '\')">Ne plus me le proposer</button></div>' : ''));
+  },
+
+  /* Séance de la semaine en cours qui correspond à ce jour du programme (null si la semaine est recalculée). */
+  _onceTarget(p, di, i) {
+    const day = p.program.days[di];
+    const ed = K.tweaks.effective(p).days.find((d) => d.id === day.id);
+    const j = ed ? ed.exercises.findIndex((e) => e.exId === day.exercises[i].exId) : -1;
+    return j < 0 ? null : { ed, j };
   },
 
   swap(di, i, exId) {
@@ -354,7 +372,20 @@ K.tabs.programme = {
     const ex = K.exById[exId];
     if (!ex) return;
     const it = day.exercises[i];
+    const t = this._swapOnce !== false && this._onceTarget(p, di, i);
+    this._swapOnce = null;
+    if (t) {
+      const list = t.ed.exercises.map((e, j) => (j === t.j ? Object.assign({ exId, role: e.role }, K.program.scheme(p, e.role, ex), { sets: e.sets }) : e));
+      K.tweaks.setEdit(p, day.id, list, 'once', 'user');
+      K.ui.closeSheet();
+      K.app.render();
+      K.ui.toast(ex.n + ' pour cette séance seulement.');
+      return;
+    }
     day.exercises[i] = Object.assign({ exId, role: it.role }, K.program.scheme(p, it.role, ex));
+    // Si cette séance a aussi une modification ponctuelle, on y reporte le changement.
+    const ed = K.tweaks.edits(p)[day.id];
+    if (ed) ed.exercises.forEach((e) => { if (e.exId === it.exId) Object.assign(e, { exId }, K.program.scheme(p, e.role, ex), { sets: e.sets }); });
     K.ui.closeSheet();
     this._commit('Remplacé par ' + ex.n + '.');
   },
@@ -373,7 +404,7 @@ K.tabs.programme = {
     }).join('');
     K.ui.openSheet(''
       + '<div class="card-header"><div class="section-title" style="margin:0;">Ajouter un exercice</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin-top:0;">Ajouté en fin de séance comme accessoire.</p>'
       + (K.gymfit.enabled()
         ? '<div class="label-xs">Chercher parmi les 5 800 exercices GymFit (en anglais)</div>'

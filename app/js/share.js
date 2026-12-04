@@ -112,7 +112,7 @@ K.story = {
     // Repli : afficher l'image (appui long → Enregistrer dans Photos) + téléchargement.
     const url = URL.createObjectURL(blob);
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('image', 'ico-accent') + 'Image de la séance</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<img src="' + url + '" alt="Résumé de la séance" style="width:100%;border-radius:14px;display:block;">'
       + '<p class="note">Sur iPhone : appui long sur l\'image → « Enregistrer dans Photos », puis publie-la en story.</p>'
       + '<a class="btn-primary" style="display:block;text-align:center;text-decoration:none;" href="' + url + '" download="' + file.name + '">' + K.icon('download') + 'Télécharger</a>');
@@ -188,7 +188,7 @@ K.progShare = {
     const esc = K.ui.esc;
     this._pending = prog;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('link', 'ico-accent') + 'Programme reçu</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="K.progShare.ignore()">✕</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="K.progShare.ignore()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin:0 0 10px;">' + (prog.from ? 'Programme de <b>' + esc(prog.from) + '</b>' : 'Programme partagé') + ' · ' + prog.days.length + ' séances / semaine'
       + (prog.style ? ' · ' + esc(K.OPTIONS.style[prog.style].split(' (')[0]) : '') + '</p>'
       + prog.days.map((d) => '<div class="card" style="padding:10px 14px;"><b>' + esc(K.program.WEEKDAYS[d.weekday]) + ' · ' + esc(d.name) + '</b>'

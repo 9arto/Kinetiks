@@ -73,6 +73,15 @@ K.ui = {
   },
 
   /* Construit les <option> d'une liste déroulante. */
+  /* Anneau de progression (0 à 1). Coché quand l'objectif est atteint. */
+  ring(frac, size) {
+    const f = Math.max(0, Math.min(1, frac || 0)), z = size || 54, r = z / 2 - 5, c = 2 * Math.PI * r, m = z / 2;
+    return '<svg class="ring-svg" width="' + z + '" height="' + z + '" viewBox="0 0 ' + z + ' ' + z + '" aria-hidden="true">'
+      + '<circle cx="' + m + '" cy="' + m + '" r="' + r + '" fill="none" stroke="var(--surface-3)" stroke-width="6"/>'
+      + (f > 0 ? '<circle cx="' + m + '" cy="' + m + '" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(1) + '" transform="rotate(-90 ' + m + ' ' + m + ')"/>' : '')
+      + (f >= 1 ? '<path d="M' + (m - 7) + ' ' + (m + 0.5) + 'l4.5 4.5 9-9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' : '')
+      + '</svg>';
+  },
   options(map, selected) {
     return Object.keys(map).map((k) =>
       '<option value="' + K.ui.esc(k) + '"' + (String(k) === String(selected) ? ' selected' : '') + '>' + K.ui.esc(map[k]) + '</option>'

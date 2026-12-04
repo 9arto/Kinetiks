@@ -21,7 +21,19 @@ const SYSTEM = [
   'Appuie-toi sur le consensus scientifique (double progression, 10-20 séries/muscle/semaine pour l\'hypertrophie, RIR 0-3, 1,6-2,2 g/kg de protéines).',
   'Si une donnée manque, dis-le au lieu d\'inventer. Réponses courtes : 150 mots maximum sauf si on te demande un plan détaillé.',
   'Sécurité : tu n\'es pas médecin. Douleur vive, articulaire, qui dure, ou malaise → arrêter l\'exercice et consulter. Pas de conseil sur produits dopants ni médicaments.',
-  'Mise en forme : phrases courtes, listes avec « - », **gras** pour l\'essentiel. Pas de tableaux.'
+  'Mise en forme : phrases courtes, listes avec « - », **gras** pour l\'essentiel. Pas de tableaux.',
+  '',
+  'MODIFIER LES SÉANCES : quand l\'utilisateur demande de changer, adapter ou alléger une séance ou sa semaine, explique ton choix en 2-4 lignes puis termine par UN bloc de données, exactement sous cette forme :',
+  '```kinetiks',
+  '{"portee":"seance","resume":"phrase courte","changes":[{"op":"remplacer","jour":"d0","de":"id_actuel","par":"id_nouveau"}]}',
+  '```',
+  'Règles du bloc :',
+  '- "portee" : "seance" (cette séance seulement, par défaut) ou "semaine" (toute la semaine en cours). Jamais de changement définitif : l\'utilisateur le fait lui-même dans l\'onglet Programme.',
+  '- Actions possibles dans "changes" : {"op":"remplacer","jour","de","par"} ; {"op":"ajouter","jour","ex"} ; {"op":"retirer","jour","ex"} ; {"op":"series","jour","ex","n"} (1 à 6) ; {"op":"reps","jour","ex","min","max"} (1 à 30).',
+  '- "jour" = identifiant de séance donné dans les données (d0, d1…). Sans "jour", l\'action vaut pour toutes les séances qui contiennent l\'exercice.',
+  '- Optionnel : "envie" = une des envies possibles listées dans les données (ex. "leger", "maison"), pour ajuster toute la semaine.',
+  '- N\'utilise QUE des identifiants d\'exercices de la liste EXERCICES AUTORISÉS (ils respectent le matériel et les douleurs). N\'invente jamais d\'identifiant.',
+  '- Pas de bloc si l\'utilisateur pose seulement une question. Un seul bloc par réponse. Dis-lui qu\'il peut appliquer ou refuser avec les boutons sous ta réponse.'
 ].join('\n');
 
 const err = (code, msg) => { const e = new Error(msg); e.code = code; return e; };
@@ -41,7 +53,7 @@ K.gemini = {
     try { body = await res.json(); } catch (e) {}
     if (res.ok) return body;
     const reason = body && body.error ? (body.error.status || '') + ' ' + (body.error.message || '') : '';
-    if (res.status === 400 && /API_KEY|api key/i.test(reason)) throw err('invalid_key', 'Clé Gemini refusée : vérifie-la dans Exos & Profil.');
+    if (res.status === 400 && /API_KEY|api key/i.test(reason)) throw err('invalid_key', 'Clé Gemini refusée : vérifie-la dans ton profil (rond en haut à droite).');
     if (res.status === 401 || res.status === 403) throw err('invalid_key', 'Clé Gemini refusée ou API non activée pour cette clé.');
     if (res.status === 404) throw err('not_found', 'Modèle introuvable.');
     if (res.status === 429) throw err('rate_limited', 'Limite gratuite atteinte : attends une minute (ou demain si c\'est la limite du jour).');
@@ -114,9 +126,10 @@ K.gemini = {
       const r = K.health.readiness(p);
       if (r) lines.push('FORME DU JOUR : ' + { go: 'bonne', moderate: 'moyenne', easy: 'basse, récupération conseillée' }[r.level] + ' (' + r.reasons.join(', ') + ').');
     } catch (e) {}
-    if (p.program && p.program.days) {
-      lines.push('PROGRAMME :');
-      p.program.days.forEach((d) => {
+    const prog = K.tweaks ? K.tweaks.effective(p) : p.program;
+    if (prog && prog.days) {
+      lines.push('PROGRAMME DE CETTE SEMAINE' + (prog.temp ? ' (ajusté temporairement, le programme habituel revient ensuite)' : '') + ' :');
+      prog.days.forEach((d) => {
         lines.push('- ' + K.program.WEEKDAYS[d.weekday] + ' ' + d.name + ' : ' + d.exercises.map((it) => {
           const n = K.sessions.info(it).name;
           return n + ' ' + it.sets + '×' + (it.min === it.max ? it.min : it.min + '-' + it.max) + (it.unit === 's' ? 's' : '') + ' RIR ' + it.rir;
@@ -135,17 +148,20 @@ K.gemini = {
     } else lines.push('Aucune séance enregistrée pour l\'instant.');
     if (p.activeSession) lines.push('Une séance (' + p.activeSession.dayName + ') est en cours.');
     lines.push('Date du jour : ' + K.ui.today() + '.');
+    if (K.tweaks && prog && prog.days) { try { lines.push(K.tweaks.coachContext(p)); } catch (e) {} }
     return lines.join('\n');
   },
 
   /* Pose une question. history = [{ role: 'user'|'model', text }]. Renvoie le texte de la réponse. */
   async ask(p, history) {
-    if (!this.enabled()) throw err('no_key', 'Ajoute ta clé Gemini dans Exos & Profil.');
-    const contents = history.slice(-10).map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+    if (!this.enabled()) throw err('no_key', 'Ajoute ta clé Gemini dans ton profil (rond en haut à droite).');
+    // Le coach se souvient de ce que l'utilisateur a fait de ses propositions.
+    const STATE = { pending: 'pas encore décidée', applied: 'appliquée', refused: 'refusée', undone: 'annulée' };
+    const contents = history.slice(-10).map((m) => ({ role: m.role, parts: [{ text: m.text + (m.prop ? '\n[Proposition « ' + (m.prop.resume || 'modification') + ' » : ' + (STATE[m.propState] || 'pas encore décidée') + ' par l\'utilisateur]' : '') }] }));
     const body = JSON.stringify({
       systemInstruction: { parts: [{ text: SYSTEM + '\n\nDONNÉES DE L\'UTILISATEUR :\n' + this.context(p) }] },
       contents,
-      generationConfig: { temperature: 0.6, maxOutputTokens: 2048 }
+      generationConfig: { temperature: 0.5, maxOutputTokens: 3072 }
     });
     let model = await this.pickModel(false);
     let data;

@@ -16,7 +16,6 @@ K.tabs.profil = {
       : '<span class="tag">aucune clé</span>';
 
     return ''
-      + '<h1 class="section-title">Exos & Profil</h1>'
       + '<p class="section-sub">Tes infos, ta clé IA et tes sauvegardes.</p>'
 
       + '<div class="card">'
@@ -82,7 +81,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.11</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.13</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
@@ -208,7 +207,7 @@ K.tabs.profil = {
     box.textContent = 'Test en cours…';
     try {
       const model = await K.gemini.check();
-      box.innerHTML = '<span style="color:var(--green);">✓ Clé valide.</span> Modèle utilisé : <span class="mono">' + K.ui.esc(model) + '</span>';
+      box.innerHTML = '<span style="color:var(--green);">' + K.icon('check') + 'Clé valide.</span> Modèle utilisé : <span class="mono">' + K.ui.esc(model) + '</span>';
     } catch (e) {
       box.innerHTML = '<span style="color:var(--red);">' + K.ui.esc(e.message) + '</span>';
     }

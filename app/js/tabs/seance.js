@@ -151,7 +151,7 @@ K.tabs.seance = {
       + (y.done ? K.icon('check') : '') + 'Série ' + (k + 1) + '</button>').join('');
     const slug = K.exImages.drawing(it.exId);
     const stage = slug
-      ? '<button type="button" class="stage wg wg-big" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + [1, 2, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(slug, n) + '"></i>').join('') + '</button>'
+      ? '<button type="button" class="stage wg wg-big" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(slug, n) + '"></i>').join('') + '</button>'
       : (K.exById[it.exId] ? '<button type="button" class="stage stage-map" aria-label="Voir les muscles : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + K.bodymap.mini(K.exById[it.exId].m, K.exById[it.exId].m2) + '</button>' : '<div class="stage"></div>');
     const workKg = (it.log.find((y) => !y.done) || it.log[0] || {}).kg;
     const warm = !it.log.some((y) => y.done) ? K.tools.warmup(it, workKg) : null;

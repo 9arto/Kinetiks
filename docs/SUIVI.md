@@ -1,10 +1,11 @@
 # Suivi
 
-## 04/12/2026 — v0.14.5 : fiche exercice et bilan sur un seul écran, haut net partout (local)
+## 04/12/2026 — v0.14.5 : fiche exercice et bilan sur un seul écran, haut net partout (en ligne)
 - Retiré « Le repos démarre tout seul » de la séance en cours.
 - Fiche d'un mouvement (dessin ou photos + muscles + technique) sur un seul écran, sans défiler ; lien « Voir en photos / Voir le dessin ».
 - Bilan de la semaine compact : 2 ou 3 records selon la taille d'écran, seulement les mesures notées, actions resserrées.
 - Haut d'écran : variable `--safe-top` appliquée à tous les écrans et fenêtres (bande floutée d'iOS 26).
+- Firebase (04/12) : règles Firestore en ligne vérifiées identiques à `firebase/firestore.rules` ; clé « Browser key » limitée aux sites 9arto.github.io, kinetiks-b7c8d.firebaseapp.com, localhost:8765 (avant : aucune limite de site ; restrictions d'API inchangées, 25 API).
 - Testé : 7 suites node OK ; navigateur 390×844 sombre et 375×667 clair : fiche et bilan sans défilement, phrase absente. **À confirmer sur l'iPhone** : plus aucun flou en haut.
 
 ## 04/12/2026 — v0.14.4 : nom d'exercice touchable, schéma des muscles plus contrasté

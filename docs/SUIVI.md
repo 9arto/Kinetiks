@@ -1,5 +1,9 @@
 # Suivi
 
+## 05/12/2026 — v0.13.3 : clé Gemini refusée (retour de Jérémy)
+- « Cette clé ne ressemble pas à une clé Gemini » : la vérification refusait tout espace, retour à la ligne, guillemet, tiret typographique de l'iPhone ou point. La clé collée est maintenant nettoyée (et extraite si elle commence par AIza), points acceptés ; message d'aide si elle reste incomplète. Même nettoyage pour GymFit.
+- Testé : 7 cas de collage abîmé avec une fausse clé (node + appli locale). Non testé avec la vraie clé (je ne la tape jamais) : à vérifier avec « Tester ».
+
 ## 05/12/2026 — v0.13.2 : dessins et haut d'écran (retour de Jérémy)
 - Dessins animés : seulement le début et la fin du mouvement (pose du milieu retirée partout : son trait était plus épais). Images fixes (accueil, miniatures) : 1re pose.
 - Séance : l'en-tête opaque reste affiché sous l'heure (c'est lui qui supprime le flou d'iOS sur les autres écrans) ; chrono centré.

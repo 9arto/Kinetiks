@@ -81,7 +81,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.13.2</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.13.3</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
@@ -134,8 +134,8 @@ K.tabs.profil = {
   },
 
   saveGfKey() {
-    const key = document.getElementById('gf_key').value.trim();
-    if (key && !/^[\w.-]{10,200}$/.test(key)) { K.ui.toast('Cette clé ne ressemble pas à une clé GymFit.', 3500); return; }
+    const key = this.cleanKey(document.getElementById('gf_key').value);
+    if (key && !/^[\w.-]{10,200}$/.test(key)) { K.ui.toast('Clé GymFit incomplète ou mal copiée : recopie-la avec le bouton Copier du site.', 5000); return; }
     K.gymfit.setKey(key);
     K.app.render();
     K.ui.toast(key ? 'Clé GymFit enregistrée. Teste-la avec « Tester ».' : 'Clé GymFit effacée.');
@@ -194,9 +194,19 @@ K.tabs.profil = {
     K.app.render();
   },
 
+  /* Nettoie une clé collée : espaces, retours à la ligne, caractères invisibles, guillemets,
+     tirets « typographiques » de l'iPhone, « GEMINI_API_KEY=… » autour. */
+  cleanKey(raw) {
+    let k = String(raw || '').replace(/[\s\u00A0\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-');
+    const m = k.match(/AIza[\w-]{30,}/);
+    if (m) return m[0];
+    k = k.replace(/^.*?[=:]/, (x) => (/^[A-Z_]+[=:]$/i.test(x) ? '' : x));
+    return k.replace(/^["'«»“”‘’`]+|["'«»“”‘’`]+$/g, '');
+  },
+
   saveKey() {
-    const key = document.getElementById('pf_key').value.trim();
-    if (key && !/^[\w-]{20,200}$/.test(key)) { K.ui.toast('Cette clé ne ressemble pas à une clé Gemini.', 3500); return; }
+    const key = this.cleanKey(document.getElementById('pf_key').value);
+    if (key && !/^[\w.-]{20,200}$/.test(key)) { K.ui.toast('Clé incomplète ou mal copiée. Sur aistudio.google.com, touche l\'icône Copier à côté de la clé (elle commence en général par AIza), puis colle-la ici.', 6000); return; }
     K.profiles.update(K.profiles.active().id, { geminiKey: key });
     K.ui.toast(key ? 'Clé enregistrée sur ce téléphone.' : 'Clé effacée.');
     K.app.render();

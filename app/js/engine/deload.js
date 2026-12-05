@@ -49,7 +49,7 @@ K.deload = {
     const n = this.weeksInRow(p);
     const st = this.stalled(p);
     if (st.length >= 2) return { why: 'Tu stagnes sur ' + st.slice(0, 3).join(', ') + '. Une semaine plus légère laisse la fatigue retomber : la force remonte souvent juste après.' };
-    if (n >= 6) return { why: n + ' semaines d\'entraînement d\'affilée. Une semaine plus légère aide à récupérer (articulations, sommeil, motivation) avant de repartir.' };
+    if (n >= (K.perso ? K.perso.deloadWeeks(p) : 6)) return { why: n + ' semaines d\'entraînement d\'affilée. Une semaine plus légère aide à récupérer (articulations, sommeil, motivation) avant de repartir.' };
     return null;
   },
 

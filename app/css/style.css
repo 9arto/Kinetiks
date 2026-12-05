@@ -425,7 +425,7 @@ details.why p { margin: 8px 0 0; }
 .gf-list li { margin-bottom: 4px; }
 
 /* ===== Étape 4 : séance ===== */
-.set-head { padding: 0 0 4px; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); font-weight: 700; }
+.set-head { padding: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); font-weight: 700; }
 .set-head span:nth-child(3) { text-align: center; }
 .exo-done { border-color: rgba(52, 211, 153, 0.35); }
 .live-head { position: sticky; top: calc(56px + var(--safe-top)); z-index: 30; background: var(--surface); }
@@ -1123,3 +1123,7 @@ body.live .run .steps { margin: 0 0 2px; }
 .ob-option.active .note { color: var(--text-2); }
 /* Étiquette verte (« Charge en hausse ») sur fond vert léger : vert plus foncé en clair. */
 @media (prefers-color-scheme: light) { .tag-green { color: #075C40; } }
+/* v0.15.2 : barre d'avancement de la séance et coche de série (vue liste) : zone à toucher de 44 px sans changer le dessin. */
+.steps button, .set-check { position: relative; }
+.steps button::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.set-check::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }

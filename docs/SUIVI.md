@@ -1,5 +1,18 @@
 # Suivi
 
+## 05/12/2026 — v0.15.2 : matériel maison, charges de départ, sport, cardio, lot C (en ligne le 05/12)
+- Nouveaux fichiers : `app/js/engine/perso.js` (`K.perso`, moteur) et `app/js/perso_ui.js` (`K.persoUi`, fenêtre « Matériel, sport et cardio », ouverte depuis le profil et depuis « Mes préférences »).
+- **Matériel à la maison** (si l'équipement n'est pas « Salle complète ») : haltères jusqu'à X kg, kettlebell, barre et disques, support à barre, banc, barre de traction, barres à dips, élastiques. Chaque exercice a ses besoins (`K.perso.needs`), vérifiés partout (programme, remplacer, ajouter, coach IA) via `K.program.eqOk`. Haltères/kettlebell au maximum : +1 rép. jusqu'au haut de la fourchette + 4, puis une série en plus et « descente lente (3 s) ».
+- **Records connus** (squat, développé couché, soulevé de terre, développé militaire, rowing barre) → charge de départ = 1RM estimé ramené aux reps visées + 2 en réserve, −10 %, arrondi à 2,5 kg en dessous, pour le même exercice et 1-2 variantes proches à la barre. Section cachée si pas de barre à la maison. Sinon, exercice chargé jamais fait = « série d'essai » (texte guidé).
+- **Sport à côté** (jours + type) : pas de séance de jambes la veille d'un sport « jambes / tout le corps / endurance » si possible ; sinon séance allégée automatiquement (−1 série et +1 rép. en réserve sur les exercices de jambes, étiquette « Allégé, sport demain », bouton « Séance normale »). Sport « surtout le haut » : aucun effet.
+- **Métier physique** : semaine allégée conseillée après 5 semaines au lieu de 6, pas de série d'accessoire en plus pour les avancés.
+- **Cardio** : Non / 10 min en fin de séance (case dans la séance et le bilan) / 1-2 séances par semaine (carte « Cardio cette semaine » dans Aujourd'hui, saisie en 1 geste, `p.cardioLog`). Zone 2 tirée des zones FC existantes. Jamais dans les records ni le volume. Proposé d'office (10 min) aux nouveaux profils perte de gras / longévité.
+- Données : réglages vides par défaut ; **1 440 profils comparés à la sauvegarde v0.15.1 : programmes et séances identiques** (script de comparaison). Nouveaux champs ajoutés aux listes blanches (profil, séance, exercice de séance) : gardés au rechargement (testé).
+- Tests : `tests/v0152_test.js` ajouté (10 suites OK, ajoutée à la publication).
+- Navigateur : profil test « maison » (haltères 20 kg, banc, barre de traction, sport le dimanche, métier physique, cardio 2×) → programme sans exercice impossible, séance du samedi allégée puis « Séance normale » qui remet les séries, cardio de fin coché et gardé dans le bilan, carte cardio de l'accueil.
+- Audit 4 passes (sombre/clair × 390×844/375×667) : 0 problème de contraste, texte, champ ou débordement. Corrigé au passage : zone de toucher de la barre d'avancement de la séance et de la coche de série (44 px), titres de la vue liste 10 → 12 px. **Reste (d'avant)** : boutons − / + de la vue liste de secours (30 px de large, pas la place sans refaire la ligne). Captures : `app/_apercu/captures_v0152/`.
+- **Non testé** : sur iPhone ; plafond des haltères et charges de départ vus seulement en tests automatiques (pas d'historique réel).
+
 ## 04/12/2026 — v0.15.1 : l'appli apprend des séances, lot B (en ligne le 04/12, publié avec v0.15.0 et v0.14.7, tests GitHub OK)
 - Nouveau module `app/js/engine/learn.js` (`K.learn`). Tout est **proposé** dans Aujourd'hui (bouton d'action, « Non », flèche « suivant »), rien n'est appliqué seul.
 - **Note de fin de séance** (Facile / Correcte / Dure, dans « Séance enregistrée », `s.rating`) : 3 « dure » de suite → 1 série de moins sur secondaires et accessoires **cette semaine** (retouches de semaine `dayEdits`, programme de fond intact) ; 3 « facile » → 1 série de plus sur les accessoires.

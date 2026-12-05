@@ -185,7 +185,9 @@ K.program = {
       supersets: pick('supersets'),
       rest: pick('rest'),
       tools: pick('tools'),
-      done: !!r.done
+      done: !!r.done,
+      // v0.15.2 (lot C) : matériel maison, records connus, sport, métier, cardio (vides par défaut).
+      ...(K.perso ? K.perso.normalize(r) : {})
     };
   },
 
@@ -209,9 +211,18 @@ K.program = {
   /* Jours de la semaine des séances. Jours fixes choisis : on répartit les séances
      pour espacer au maximum les séances de jambes (et éviter deux fois le même
      modèle à la suite). Sinon : placement conseillé habituel. */
-  placeDays(templates, chosen) {
+  placeDays(templates, chosen, sport) {
     const n = templates.length;
-    if (!Array.isArray(chosen) || chosen.length !== n) return { order: templates.map((_, i) => i), weekdays: (DAY_PLACEMENT[n] || DAY_PLACEMENT[4]).slice(0, n) };
+    sport = Array.isArray(sport) ? sport : [];
+    const fixed = Array.isArray(chosen) && chosen.length === n;
+    // Sans jours choisis ni sport « jambes » : placement conseillé habituel (inchangé).
+    if (!fixed && !sport.length) return { order: templates.map((_, i) => i), weekdays: (DAY_PLACEMENT[n] || DAY_PLACEMENT[4]).slice(0, n) };
+    if (!fixed) {
+      // Sport « jambes » sans jours fixes : jours conseillés, en évitant si possible les jours de sport.
+      const free = [0, 1, 2, 3, 4, 5, 6].filter((d) => !sport.includes(d));
+      chosen = free.length >= n ? (DAY_PLACEMENT[n] || DAY_PLACEMENT[4]).slice(0, n).every((d) => free.includes(d))
+        ? (DAY_PLACEMENT[n] || DAY_PLACEMENT[4]).slice(0, n) : this.spread(free, n) : (DAY_PLACEMENT[n] || DAY_PLACEMENT[4]).slice(0, n);
+    }
     const fam = (t) => (LEG_TPL.test(t) ? 'legs' : t.replace(/_[ab]$/, ''));
     const cost = (perm) => {
       let c = 0;
@@ -224,6 +235,11 @@ K.program = {
           else if (fam(a) === fam(b)) c += 4;
           else if (!LEG_TPL.test(a) && !LEG_TPL.test(b)) c += 1;
         } else if (gap === 2 && LEG_TPL.test(a) && LEG_TPL.test(b)) c += 2;
+        // Sport « jambes » le lendemain d'une séance de jambes (ou le jour même) : à éviter.
+        if (sport.length && LEG_TPL.test(templates[perm[i]])) {
+          if (sport.includes((chosen[i] + 1) % 7)) c += 8;
+          if (sport.includes(chosen[i])) c += 3;
+        }
       }
       return c;
     };
@@ -240,6 +256,21 @@ K.program = {
     };
     walk();
     return { order: best, weekdays: chosen.slice() };
+  },
+  /* n jours parmi ceux proposés, le plus espacés possible (premier jour fixé au plus tôt). */
+  spread(free, n) {
+    let best = free.slice(0, n), bestGap = -1;
+    const pick = (start, acc) => {
+      if (acc.length === n) {
+        const gaps = acc.map((d, i) => ((acc[(i + 1) % n] - d + 7) % 7) || 7);
+        const g = Math.min(...gaps) * 10 - Math.max(...gaps);
+        if (g > bestGap) { bestGap = g; best = acc.slice(); }
+        return;
+      }
+      for (let i = start; i < free.length; i++) pick(i + 1, acc.concat(free[i]));
+    };
+    pick(0, []);
+    return best;
   },
   prefs(p) { return this.normalizePrefs(p && p.prefs); },
   /* Exercices écartés pour ce profil (douleurs + évités). */
@@ -262,13 +293,27 @@ K.program = {
     const v15 = [pr.priority.slice().sort().join(','), pr.days.length === Number(p.freq) ? pr.days.join(',') : '',
       pr.split !== 'auto' ? pr.split : '', pr.rest !== 'normal' ? pr.rest : '', pr.tools !== 'auto' ? pr.tools : ''];
     if (v15.some(Boolean)) out += '|v15:' + v15.join('|');
+    // v0.15.2 : matériel, sport « jambes », métier physique (rien si non réglé).
+    const c = K.perso ? K.perso.basis(p, pr) : '';
+    if (c) out += '|c:' + c;
     return out;
   },
 
   allowedEq(p) {
-    if (p.style === 'calisthenie' || p.equip === 'poids_corps') return ['P'];
+    if (p.style === 'calisthenie') return ['P'];
+    // Matériel précisé à la maison : il fait foi (poids du corps + haltères/barre, kettlebell si coché).
+    if (K.perso && K.perso.hasGear(p)) return ['P', 'H'];
+    if (p.equip === 'poids_corps') return ['P'];
     if (p.equip === 'halteres_banc') return ['P', 'H'];
     return ['P', 'H', 'M'];
+  },
+
+  /* L'exercice est-il possible avec le matériel du profil ? (type de salle + matériel précisé à la maison) */
+  eqOk(ex, p, eq) {
+    eq = eq || this.allowedEq(p);
+    if (!K.perso || !K.perso.hasGear(p)) return eq.includes(ex.eq);
+    const kb = ex.k === 'kettlebell' && p.style !== 'calisthenie';
+    return (eq.includes(ex.eq) || kb) && K.perso.gearOk(ex, p);
   },
 
   /* Note un exercice pour ce profil et ce rôle. Plus c'est haut, mieux c'est. */
@@ -328,7 +373,7 @@ K.program = {
     const no = this.blocked(p);
     const list = K.EXERCISES
       .map((ex, i) => ({ ex, i }))
-      .filter((o) => o.ex.p === pattern && eq.includes(o.ex.eq) && !no.has(o.ex.id))
+      .filter((o) => o.ex.p === pattern && this.eqOk(o.ex, p, eq) && !no.has(o.ex.id))
       // Débutant : jamais d'exercice très technique (pistol, sissy squat…) ; on se rabat sur un mouvement proche.
       .filter((o) => p.level !== 'debutant' || o.ex.s < 3);
     list.sort((a, b) => (this.score(b.ex, p, role) - this.score(a.ex, p, role)) || (a.i - b.i));
@@ -340,7 +385,8 @@ K.program = {
     let [sets, min, max, rest, rir] = base;
     if (p.style !== 'heavyduty') {
       if (p.level === 'debutant' && (role === 'M' || role === 'S')) sets = Math.max(2, sets - 1);
-      if (p.level === 'avance' && role === 'A') sets += 1;
+      // Métier physique : pas de série d'accessoire en plus (la récupération est déjà entamée au travail).
+      if (p.level === 'avance' && role === 'A' && !(K.perso && this.prefs(p).job === 'physique')) sets += 1;
     }
     if (p.level === 'debutant' && rir !== '0' && rir !== '3+') rir = rir.split('-').map((n) => Number(n) + 1).join('-');
     const unit = ex.u === 's' ? 's' : 'reps';
@@ -370,7 +416,7 @@ K.program = {
   generate(p) {
     const split = this.splitFor(p);
     const pr = this.prefs(p);
-    const place = this.placeDays(split.days, pr.days);
+    const place = this.placeDays(split.days, pr.days, K.perso ? K.perso.legSport(pr) : []);
     const templates = place.order.map((i) => split.days[i]);
     const seen = {}; // combien de fois chaque modèle de séance est déjà apparu (pour varier la 2e occurrence)
     const weekUsed = new Set(); // exercices déjà placés dans la semaine (pour varier les secondaires/accessoires)
@@ -462,7 +508,7 @@ K.program = {
           || (added.includes(a) - added.includes(b)) || (a.exercises.length - b.exercises.length))[0];
         if (!target) break;
         const inDay = new Set(target.exercises.map((it) => it.exId));
-        const pool = K.EXERCISES.filter((ex) => ex.m.includes(m) && eq.includes(ex.eq) && !no.has(ex.id) && !inDay.has(ex.id)
+        const pool = K.EXERCISES.filter((ex) => ex.m.includes(m) && this.eqOk(ex, p, eq) && !no.has(ex.id) && !inDay.has(ex.id)
           && ex.p !== 'power' && (p.level !== 'debutant' || ex.s < 3));
         if (!pool.length) break;
         // Isolation d'abord (peu de muscles), puis le score du profil, puis un exercice pas encore dans la semaine.

@@ -77,3 +77,11 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Exercice « sauté » = prévu au programme mais aucune série validée, y compris remplacé via « Modifier cette séance ». Pas compté pendant une envie de la semaine, une séance retouchée par le coach, ou s'il a été retiré pour tenir dans le temps.
 - Séances trop longues : on retient le rythme réel (durée réelle / estimée, au plus ×1,6) pour la compression, au lieu de changer l'estimation affichée partout.
 - Le lot A n'est pas publié : Jérémy a demandé d'enchaîner le lot B. Publication groupée possible (v0.14.7 + v0.15.0 + v0.15.1) quand il dit « publie ».
+
+## 05/12/2026 — v0.15.2, choix faits pendant le lot C
+- Le matériel maison n'est pris en compte que si la personne le précise (« Je précise ») et que l'équipement n'est pas « Salle complète » : sans ça, rien ne change. Quand il est précisé, il fait foi (même si l'équipement de départ était « Poids du corps »). Calisthénie : poids du corps seulement.
+- Roue abdominale et matériel rare non listés (landmine, trap bar, swiss ball) : écartés quand le matériel est précisé. Raison : liste courte et compréhensible plutôt qu'exhaustive.
+- Records : seulement 5 mouvements à la barre, 1 à 12 répétitions (au-delà, l'estimation n'est pas fiable), −10 % puis arrondi vers le bas. L'historique réel prime toujours.
+- Allègement veille de sport : seulement les exercices dont un muscle principal est une jambe (quadriceps, ischios, fessiers, mollets, adducteurs) ; pas cumulé avec une semaine allégée ou une forme « facile ».
+- Métier physique : effet volontairement modéré (5 semaines au lieu de 6, pas de série d'accessoire en plus) : les preuves sur ce sujet sont faibles.
+- Cardio : pas de changement de programme (signature inchangée) ; minimum 5 min par saisie.

@@ -56,15 +56,32 @@ K.sessions = {
   /* Charge et répétitions proposées pour la prochaine fois. */
   suggest(p, item) {
     const last = this.last(p, item.exId);
-    if (!last) return { kg: null, reps: item.min, up: false, last: null };
+    const k = this.info(item).k;
+    // v0.15.2 : charge max du matériel à la maison (haltères, kettlebell), ou null.
+    const cap = K.perso && item.unit !== 's' ? K.perso.cap(p, k) : null;
+    if (!last) {
+      // Jamais fait : charge de départ prudente tirée d'un record connu, sinon série d'essai guidée.
+      const st = K.perso ? K.perso.startLoad(p, item) : null;
+      if (st) return { kg: cap ? Math.min(cap, st.kg) : st.kg, reps: item.min, up: false, last: null, start: st.from };
+      const loaded = item.unit !== 's' && ['barre', 'halteres', 'kettlebell', 'machine', 'poulie'].includes(k);
+      return { kg: null, reps: item.min, up: false, last: null, trial: loaded || undefined };
+    }
     const kgs = last.sets.map((l) => l.kg || 0);
     const topKg = Math.max(...kgs);
     const atTop = last.sets.filter((l) => (l.kg || 0) >= topKg);
     const allDone = last.sets.length >= last.target.sets;
     const reachedMax = atTop.every((l) => l.reps >= item.max);
-    const k = this.info(item).k;
     const up = Object.prototype.hasOwnProperty.call(UP, k) ? UP[k] : 2.5;
+    if (cap && topKg >= cap) {
+      // Au maximum du matériel : on progresse par les répétitions (jusqu'à 4 de plus que le haut),
+      // puis une série en plus et une descente lente (3 s).
+      const minR = Math.min(...atTop.map((l) => l.reps));
+      const top = item.max + 4;
+      if (allDone && minR >= top) return { kg: cap, reps: top, up: false, last, capped: true };
+      return { kg: cap, reps: Math.min(top, Math.max(item.min, minR + (allDone ? 1 : 0))), up: false, last };
+    }
     if (item.unit !== 's' && allDone && reachedMax && topKg > 0 && up > 0) {
+      if (cap && topKg + up > cap) return { kg: cap, reps: item.min, up: cap > topKg, last };
       return { kg: topKg + up, reps: item.min, up: true, last };
     }
     // Sinon : même charge, viser une répétition de plus que la dernière fois (sans dépasser le haut).
@@ -97,6 +114,13 @@ K.sessions = {
         base.log = [];
         for (let i = 0; i < it.sets; i++) base.log.push({ kg: sug.kg, reps: sug.reps, done: false });
         base.up = sug.up;
+        // v0.15.2 : série d'essai, charge de départ estimée, plafond du matériel atteint (+1 série).
+        if (sug.trial) base.trial = true;
+        if (sug.start) base.start = sug.start;
+        if (sug.capped) {
+          base.capped = true;
+          if (base.sets < 6) { base.sets++; base.log.push({ kg: sug.kg, reps: sug.reps, done: false }); }
+        }
         return base;
       })
     };
@@ -104,6 +128,9 @@ K.sessions = {
     if (K.deload && K.deload.active(p)) K.deload.apply(s);
     else if (opts.adapt) this.adapt(s, opts.adapt);
     const ssPref = K.program && K.program.prefs ? K.program.prefs(p).supersets : 'auto';
+    // v0.15.2 : sport « jambes » demain → jambes allégées (visible, bouton « Séance normale »).
+    if (K.perso && !s.deload && s.adapted !== 'easy' && K.perso.sportTomorrow(p, s.date)) K.perso.lightenForSport(s);
+    if (K.perso && K.perso.cardioPref(p) === 'fin') s.cardio = { min: 10, done: false };
     if (opts.minutes) this.fit(s, opts.minutes, ssPref === 'non', K.learn ? K.learn.pace(p) : 1);
     if (ssPref === 'oui') this.pairSupersets(s);
     // v0.15.1 : durée prévue (à son rythme) et exercices prévus, pour apprendre des séances.
@@ -234,6 +261,7 @@ K.sessions = {
     delete s.plannedIds;
     s.items.forEach((it) => { it.log = it.log.filter((l) => l.done); delete it.up; });
     s.items = s.items.filter((it) => it.log.length);
+    s.items.forEach((it) => { delete it.cut; });
     p.activeSession = null;
     if (!s.items.length) { K.db.save(); return null; }
     if (K.tweaks) K.tweaks.consume(p, s.dayId); // « cette séance seulement » : retouche utilisée
@@ -295,6 +323,11 @@ K.sessions = {
       up: !!it.up,
       ss: /^[A-H]$/.test(it.ss || '') ? it.ss : undefined,
       ssPos: it.ssPos === 1 || it.ssPos === 2 ? it.ssPos : undefined,
+      // v0.15.2 : série d'essai, charge de départ, plafond atteint, série retirée la veille d'un sport.
+      trial: it.trial ? true : undefined,
+      start: it.start ? str(it.start, 60) : undefined,
+      capped: it.capped ? true : undefined,
+      cut: it.cut && it.cut.set ? { set: { kg: num(it.cut.set.kg, 0, 600), reps: num(it.cut.set.reps, 0, 999), done: false }, rir: str(it.cut.rir, 10), up: !!it.cut.up } : undefined,
       log: (Array.isArray(it.log) ? it.log : []).slice(0, 20).map((l) => ({
         kg: num(l && l.kg, 0, 600),
         reps: num(l && l.reps, 0, 999),
@@ -321,6 +354,8 @@ K.sessions = {
       rating: ['facile', 'correct', 'dur'].includes(raw.rating) ? raw.rating : undefined,
       skipped: Array.isArray(raw.skipped) ? raw.skipped.filter((x) => typeof x === 'string').slice(0, 30).map((x) => str(x, 80)) : undefined,
       planned: num(raw.planned, 5, 300) || undefined,
+      sportLight: raw.sportLight ? true : undefined,
+      cardio: raw.cardio && typeof raw.cardio === 'object' ? { min: num(raw.cardio.min, 5, 60) || 10, done: !!raw.cardio.done } : undefined,
       plannedIds: active && Array.isArray(raw.plannedIds) ? raw.plannedIds.filter((x) => typeof x === 'string').slice(0, 30).map((x) => str(x, 80)) : undefined,
       items
     };

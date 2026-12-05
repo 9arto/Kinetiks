@@ -65,6 +65,7 @@ K.prefs = {
       + '<div class="label-xs" style="margin-top:10px;">Exercices aimés ou à éviter</div>'
       + '<div class="card" style="padding:4px 12px;">' + (rows || '<p class="note">Pas encore de programme.</p>') + '</div>'
       + '<p class="note" style="margin-top:0;">Aimé = proposé en priorité. Éviter = jamais proposé (un équivalent le remplace).</p>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.prefs.save(true);K.persoUi.open()">Matériel, sport et cardio</button>'
       + '<div class="btn-row" style="margin-bottom:8px;"><button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.food.openGoals()">Objectif nutrition</button>'
       + '<button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.health.openImport()">Données Santé</button></div>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.prefs.save()">Enregistrer</button>');

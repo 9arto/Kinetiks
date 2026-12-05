@@ -195,7 +195,7 @@ K.tweaks = {
     const okEx = (id) => {
       const ex = K.exById[id];
       if (!ex) { errors.push('exercice inconnu « ' + String(id).slice(0, 30) + ' »'); return null; }
-      if (!allowed.includes(ex.eq)) { errors.push(ex.n + ' : matériel non disponible'); return null; }
+      if (!K.program.eqOk(ex, pw, allowed)) { errors.push(ex.n + ' : matériel non disponible'); return null; }
       if (blocked.has(ex.id)) { errors.push(ex.n + ' : écarté (douleur ou exercice évité)'); return null; }
       return ex;
     };
@@ -301,7 +301,7 @@ K.tweaks = {
     const w = this.activeWish(p);
     lines.push('ENVIE DE LA SEMAINE : ' + (w ? w + ' (' + this.wish(w).label + ')' : 'aucune') + '. Envies possibles : ' + this.wishesFor(p).map((x) => x.key).join(', ') + '.');
     const by = {};
-    K.EXERCISES.forEach((e) => { if (allowed.includes(e.eq) && !blocked.has(e.id)) (by[e.p] = by[e.p] || []).push(e.id + '=' + e.n); });
+    K.EXERCISES.forEach((e) => { if (K.program.eqOk(e, pw, allowed) && !blocked.has(e.id)) (by[e.p] = by[e.p] || []).push(e.id + '=' + e.n); });
     lines.push('EXERCICES AUTORISÉS (identifiant=nom), par mouvement :');
     Object.keys(by).forEach((pat) => lines.push('- ' + pat + ' : ' + by[pat].join(' ; ')));
     return lines.join('\n');

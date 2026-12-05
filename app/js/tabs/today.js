@@ -58,7 +58,7 @@ K.tabs.today = {
   render(p) {
     K.tabs.programme.ensure(p);
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
-    return this.hero(p, prog) + this.rings(p) + this.nudge(p, prog) + this.weekCard(p, prog);
+    return this.hero(p, prog) + this.rings(p) + this.nudge(p, prog) + this.weekCard(p, prog) + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
 
   /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */

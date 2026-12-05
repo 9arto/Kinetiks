@@ -9,12 +9,12 @@
 
 ## 2. Tests automatiques
 ```bash
-for t in engine sessions extras nutrition v09 v010 v012 v015 learn; do node tests/${t}_test.js; done
+for t in engine sessions extras nutrition v09 v010 v012 v015 learn v0152; do node tests/${t}_test.js; done
 ```
 ```bash
 for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
 ```
-- Les 9 suites doivent passer (la publication sur GitHub les relance et bloque si l'une échoue).
+- Les 10 suites doivent passer (la publication sur GitHub les relance et bloque si l'une échoue).
 - Code qui touche la page (`document`, `window`) : protégé par `typeof document === 'undefined'` pour les tests node.
 
 ## 3. Audit d'interface (contraste, tailles, débordements)
@@ -52,3 +52,4 @@ Seuils (tous à 0 problème, sauf exception notée) :
 - Docs : `docs/SUIVI.md` (daté), `docs/REGLES.md` / `docs/DECISIONS.md` si besoin, index de `CLAUDE.md`.
 - Ne jamais publier `original/`, `import_gymday/`, `app/_apercu/`, `sauvegardes/`, ni de clé API.
 - Publier seulement si Jérémy dit « publie ». Après `git push` : attendre que `https://9arto.github.io/Kinetiks/sw.js` affiche la nouvelle version.
+- Audit : `kRunAll` coupe lui-même les animations (sinon fausses alertes de contraste dans les fenêtres du bas). Après une retouche CSS : vider le cache hors-ligne **et** recharger 2 fois (le navigateur garde l'ancienne feuille de style).

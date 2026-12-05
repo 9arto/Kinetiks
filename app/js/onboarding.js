@@ -165,7 +165,8 @@ K.ob = {
     if (!res.ok) { this.errors = res.errors; this.step = res.errors.some((e) => e.field === 'name') ? 1 : 3; this.render(true); return; }
     const p = K.profiles.create(res.values);
     p.nutri = K.nutrition.normalize({ set: true, goal: v.goal, targetWeight: v.targetWeight, diet: v.diet, avoid: v.avoid, meals: v.meals });
-    p.prefs = K.program.normalizePrefs({ minutes: v.minutes, pains: v.pains, days: v.days, done: true });
+    // v0.15.2 : cardio de fin de séance proposé d'office pour la perte de gras et la longévité (modifiable dans le profil).
+    p.prefs = K.program.normalizePrefs({ minutes: v.minutes, pains: v.pains, days: v.days, done: true, cardio: v.style === 'perte_gras' || v.style === 'longevite' ? 'fin' : 'non' });
     p.program = K.program.generate(p);
     K.db.save();
     window.closeOnboarding(true);

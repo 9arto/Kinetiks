@@ -420,7 +420,7 @@ K.tabs.programme = {
     const inDay = new Set(day.exercises.map((e) => e.exId));
     const esc = K.ui.esc;
     const groups = Object.keys(K.PATTERNS).map((pat) => {
-      const list = K.program.candidates(pat, p, 'A').filter((e) => eq.includes(e.eq) && !inDay.has(e.id));
+      const list = K.program.candidates(pat, p, 'A').filter((e) => K.program.eqOk(e, p, eq) && !inDay.has(e.id));
       if (!list.length) return '';
       return '<div class="label-xs" style="margin-top:12px;">' + esc(K.PATTERNS[pat]) + '</div>'
         + '<div class="chip-scroll" style="flex-wrap:wrap;">' + list.map((e) =>

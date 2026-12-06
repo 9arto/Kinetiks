@@ -1,6 +1,6 @@
 // Vérifie : compléments (whey dans le journal, créatine, caféine) et eau (v0.16.0).
 const load = require('./load');
-const K = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/tabs/stats.js', 'js/body.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/food.js', 'js/health.js', 'js/engine/supp.js']);
+const K = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/tabs/stats.js', 'js/body.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/food.js', 'js/health.js', 'js/engine/supp.js', 'js/data/gamelle.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const S = K.supp, N = K.nutrition;
@@ -77,6 +77,24 @@ ok(!(ago(90) in p.supp.water), 'eau de plus de 60 jours effacée');
 const again = K.profiles.normalize(JSON.parse(JSON.stringify(p)));
 ok(JSON.stringify(again.supp) === JSON.stringify(p.supp), 'compléments gardés au rechargement');
 ok(JSON.stringify(again.food.days[today]) === JSON.stringify(p.food.days[today]), 'journal gardé au rechargement');
+
+// 8. Plats Gamelle & Panier (v0.16.1).
+const G = K.foods;
+ok(K.gamelleData.length > 300 && K.gamelleData.every((r) => typeof r[0] === 'string' && r[0].length <= 60 && r.slice(1).every((v) => Number.isFinite(v) && v >= 0)), 'catalogue Gamelle complet et propre');
+const hits = G.dishes('poulet curry');
+ok(hits.length > 0 && hits.every((h) => /poulet/i.test(h.name) && /curry/i.test(h.name)), 'recherche « poulet curry » : ' + hits.map((h) => h.name).join(' | '));
+ok(G.dishes('POULET').length > 0 && G.dishes('boeuf').length > 0 && G.dishes('bœuf').length === G.dishes('boeuf').length, 'recherche sans accents ni majuscules');
+ok(G.dishes('x').length === 0 && G.dishes('zzzz').length === 0, 'recherche vide');
+const dish = hits[0], row = K.gamelleData.find((r) => r[0] === dish.name);
+ok(G.isDish(dish) && !G.isDish(G.product(K.foods.KEY[0][0])), 'plat reconnu, aliment Ciqual non');
+let q = mk();
+const e1 = K.food.add(q, dish, dish.serving, today);
+ok(Math.abs(e1.kcal - row[1]) <= 1 && Math.abs(e1.prot - row[2]) <= 0.5 && Math.abs(e1.carb - row[3]) <= 0.5 && Math.abs(e1.fat - row[4]) <= 0.5, '1 portion = valeurs de Gamelle : ' + JSON.stringify(e1) + ' / ' + JSON.stringify(row));
+const e2 = K.food.add(q, dish, dish.serving * 1.5, today);
+ok(Math.abs(e2.prot - row[2] * 1.5) <= 0.5, '1,5 portion');
+ok(K.food.qtyLabel(e1) === '1 portion' && K.food.qtyLabel(e2) === '1,5 portions', 'journal en portions : ' + K.food.qtyLabel(e1) + ' / ' + K.food.qtyLabel(e2));
+const qq = K.profiles.normalize(JSON.parse(JSON.stringify(q)));
+ok(G.isDish(qq.food.recent[0]) && JSON.stringify(qq.food.days[today]) === JSON.stringify(q.food.days[today]), 'plat gardé dans les récents et le journal au rechargement');
 
 console.log(fails ? fails + ' échec(s)' : 'v016 : tout est OK');
 process.exit(fails ? 1 : 0);

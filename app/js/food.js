@@ -402,10 +402,11 @@ K.food = {
       + '<button type="button" class="link-btn" style="margin-top:12px;" onclick="K.food.openManual()">Saisie manuelle (plat maison, restaurant)</button>');
   },
   pickRecent(i) { const r = this.data(K.profiles.active()).recent[i]; if (r) this.openQty(r); },
+  pickDish(i) { const r = (this._dishes || [])[i]; if (r) this.openQty(r); },
   pickCiqual(code) { const prod = K.foods.product(code); if (prod) this.openQty(prod); },
 
   /* Recherche instantanée dans Ciqual (hors-ligne) + bouton pour les produits du commerce. */
-  localSearch() {
+  localSearch(moreDishes) {
     const el = document.getElementById('foodResults');
     const q = (document.getElementById('foodQ').value || '').trim().slice(0, 60);
     if (!el) return;
@@ -413,7 +414,12 @@ K.food = {
     if (q.length < 2) { el.innerHTML = ''; return; }
     const esc = K.ui.esc;
     const l = K.foods.search(q, 12);
-    el.innerHTML = (l.length ? '<div class="label-xs">Aliments de base (Ciqual)</div>' + l.map((r) => '<button type="button" class="list-row hist-row" onclick="K.food.pickCiqual(' + r.code.slice(1) + ')"><span style="min-width:0;">' + esc(r.name) + '</span>'
+    const all = K.foods.dishes ? K.foods.dishes(q, 400) : [];
+    const dl = this._dishes = moreDishes ? all : all.slice(0, 3);
+    el.innerHTML = (dl.length ? '<div class="label-xs">Mes plats Gamelle &amp; Panier</div>' + dl.map((r, i) => '<button type="button" class="list-row hist-row" onclick="K.food.pickDish(' + i + ')"><span style="min-width:0;">' + esc(r.name) + '</span>'
+      + '<span class="note" style="margin:0;flex-shrink:0;text-align:right;">' + r.prot + ' g prot.<br>' + Math.round(r.kcal) + ' kcal</span></button>').join('')
+      + (all.length > dl.length ? '<button type="button" class="link-btn" style="min-height:44px;" onclick="K.food.localSearch(1)">Voir les ' + all.length + ' plats</button>' : '') + '<div style="height:10px;"></div>' : '')
+      + (l.length ? '<div class="label-xs">Aliments de base (Ciqual)</div>' + l.map((r) => '<button type="button" class="list-row hist-row" onclick="K.food.pickCiqual(' + r.code.slice(1) + ')"><span style="min-width:0;">' + esc(r.name) + '</span>'
       + '<span class="note" style="margin:0;flex-shrink:0;">' + Math.round(r.per.kcal) + ' kcal</span></button>').join('') : '<p class="note">Rien dans la table Ciqual.</p>')
       + '<button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="K.food.doSearch()">Produits du commerce (Open Food Facts)</button><div id="offResults"></div>';
   },
@@ -452,8 +458,10 @@ K.food = {
     const esc = K.ui.esc;
     const g = prod.lastG || prod.serving || 100;
     const hasUnit = !!(prod.unit && prod.serving);
+    const dish = K.foods.isDish && K.foods.isDish(prod); // plat Gamelle : en portions seulement
     // À l'unité par défaut, sauf si la dernière fois la quantité était pesée (pas un nombre de demi-unités).
-    this._mode = hasUnit && (!prod.lastG || K.foods.count(prod.lastG, prod.serving, prod.unit)) ? 'n' : 'g';
+    this._dish = dish;
+    this._mode = dish ? 'n' : hasUnit && (!prod.lastG || K.foods.count(prod.lastG, prod.serving, prod.unit)) ? 'n' : 'g';
     const n0 = hasUnit ? Math.max(0.5, Math.round(g / prod.serving * 2) / 2) : 1;
     const quick = [prod.serving, 50, 100, 150, 200].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4);
     const meals = K.nutrition.MEALS[K.nutrition.settings(p).meals];
@@ -465,8 +473,8 @@ K.food = {
         + '<div class="qty-stepper"><button type="button" class="btn-secondary qty-btn" aria-label="Moins" onclick="K.food.stepN(-1)">−</button>'
         + '<div class="qty-val"><input id="foodN" type="text" inputmode="decimal" autocomplete="off" value="' + K.ui.fmtNum(n0) + '" oninput="K.food.preview()"><span id="foodUnit">' + esc(K.foods.plural(prod.unit, n0)) + '</span></div>'
         + '<button type="button" class="btn-secondary qty-btn" aria-label="Plus" onclick="K.food.stepN(1)">+</button></div>'
-        + '<div class="btn-row qty-chips">' + [0.5, 1, 2, 3, 4].map((q) => '<button type="button" class="btn-secondary" onclick="K.food.setN(' + q + ')">' + (q === 0.5 ? '½' : q) + '</button>').join('') + '</div>'
-        + '<p class="note" style="margin:4px 0 10px;">1 ' + esc(prod.unit) + ' ≈ ' + K.ui.fmtNum(prod.serving) + ' g · <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.setMode(\'g\')">peser en grammes</button></p></div>' : '')
+        + '<div class="btn-row qty-chips">' + (dish ? [0.5, 1, 1.5, 2] : [0.5, 1, 2, 3, 4]).map((q) => '<button type="button" class="btn-secondary" onclick="K.food.setN(' + q + ')">' + (q === 0.5 ? '½' : K.ui.fmtNum(q)) + '</button>').join('') + '</div>'
+        + (dish ? '<p class="note" style="margin:4px 0 10px;">Portion de la recette Gamelle. Valeurs estimées à partir des ingrédients : un ordre de grandeur.</p></div>' : '<p class="note" style="margin:4px 0 10px;">1 ' + esc(prod.unit) + ' ≈ ' + K.ui.fmtNum(prod.serving) + ' g · <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.setMode(\'g\')">peser en grammes</button></p></div>') : '')
       + '<div id="qtyG"' + (this._mode === 'g' ? '' : ' hidden') + '>'
       + '<div class="form-row"><label class="label-xs">Quantité (g ou ml)</label><input id="foodG" type="text" inputmode="decimal" autocomplete="off" value="' + g + '" oninput="K.food.preview()"></div>'
       + '<div class="btn-row" style="margin-bottom:10px;">' + quick.map((q) => '<button type="button" class="btn-secondary" onclick="document.getElementById(\'foodG\').value=' + q + ';K.food.preview()">' + q + '</button>').join('') + '</div>'
@@ -474,8 +482,8 @@ K.food = {
       + '</div>'
       + '<div class="form-row"><label class="label-xs">Repas</label><select id="foodMeal">' + meals.map((m, i) => '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + esc(m[0]) + '</option>').join('') + '</select></div>'
       + '<div id="foodPrev" class="rationale-box"></div>'
-      + '<p class="note">Pour 100 g : ' + Math.round(prod.per.kcal) + ' kcal · ' + K.ui.fmtNum(prod.per.prot || 0, 1) + ' g prot. · ' + K.ui.fmtNum(prod.per.carb || 0, 1) + ' g gluc. · ' + K.ui.fmtNum(prod.per.fat || 0, 1) + ' g lip.'
-      + (prod.per.fib != null ? ' · ' + K.ui.fmtNum(prod.per.fib, 1) + ' g fibres' : '') + '</p>'
+      + (dish ? '' : '<p class="note">Pour 100 g : ' + Math.round(prod.per.kcal) + ' kcal · ' + K.ui.fmtNum(prod.per.prot || 0, 1) + ' g prot. · ' + K.ui.fmtNum(prod.per.carb || 0, 1) + ' g gluc. · ' + K.ui.fmtNum(prod.per.fat || 0, 1) + ' g lip.'
+      + (prod.per.fib != null ? ' · ' + K.ui.fmtNum(prod.per.fib, 1) + ' g fibres' : '') + '</p>')
       + '<button type="button" class="btn-primary" style="width:100%;margin-top:4px;" onclick="K.food.confirmAdd()">Ajouter au journal</button>'
       + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;" onclick="K.food.openAdd()">← Autre aliment</button>');
     this.preview();
@@ -516,12 +524,14 @@ K.food = {
     const p = K.profiles.active();
     const t = K.nutrition.targets(p, this.day());
     const left = t.kcal - this.totals(this.entries(p)).kcal;
-    el.innerHTML = '<strong>' + Math.round(v.kcal) + ' kcal</strong>' + (this._mode === 'n' ? ' <span class="note" style="margin:0;">(' + K.ui.fmtNum(Math.round(g)) + ' g)</span>' : '')
+    el.innerHTML = '<strong>' + Math.round(v.kcal) + ' kcal</strong>' + (this._mode === 'n' && !this._dish ? ' <span class="note" style="margin:0;">(' + K.ui.fmtNum(Math.round(g)) + ' g)</span>' : '')
       + ' · ' + K.ui.fmtNum(v.prot, 1) + ' g protéines · ' + K.ui.fmtNum(v.carb, 1) + ' g glucides · ' + K.ui.fmtNum(v.fat, 1) + ' g lipides'
+      + (t.protein ? '<br>Protéines : ' + Math.round(v.prot / t.protein * 100) + ' % de ton objectif du jour (' + t.protein + ' g).' : '')
       + '<br><span class="note" style="margin:0;">' + (left - v.kcal >= 0 ? 'Il restera ' + Math.round(left - v.kcal) + ' kcal aujourd\'hui.' : 'Dépasse l\'objectif du jour de ' + Math.round(v.kcal - left) + ' kcal.') + '</span>';
   },
   confirmAdd() {
-    const g = this._g();
+    let g = this._g();
+    if (g && this._dish) g = Math.max(0.5, Math.round(g / this._prod.serving * 2) / 2) * this._prod.serving;
     if (!g) { K.ui.toast('Quantité invalide.'); return; }
     const p = K.profiles.active();
     const sel = document.getElementById('foodMeal');

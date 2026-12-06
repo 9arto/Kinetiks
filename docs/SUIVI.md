@@ -1,5 +1,12 @@
 # Suivi
 
+## 06/12/2026 — v0.16.1 : plats Gamelle & Panier dans la nutrition (local, pas encore publié)
+- `tools/build_gamelle.js` lit (sans les modifier) `recipes.js`, `nutrition.js`, `groceries.js` de Gamelle et produit `app/js/data/gamelle.js` : 392 plats, valeurs par portion = même calcul que la fiche nutrition de Gamelle. À relancer quand Gamelle ajoute des recettes.
+- « Ajouter un aliment » : section « Mes plats Gamelle & Panier » (3 premiers + « Voir les N plats »), protéines et kcal par portion ; fenêtre en portions (½, 1, 1,5, 2), « Protéines : X % de ton objectif du jour » (aussi pour les autres aliments).
+- Limite : seules les recettes du catalogue de Gamelle sont incluses ; les recettes ajoutées à la main dans Gamelle (sur le téléphone) ne le sont pas.
+- 11 suites OK ; audit 4 passes : seul reste l'ancien bouton − de la vue liste. Captures : `app/_apercu/captures_v0160/`.
+- **Non testé** : iPhone.
+
 ## 06/12/2026 — v0.16.0 : eau et compléments (en ligne le 06/12)
 - Nutrition : carte « Eau et compléments » (barre d'eau, + 25 cl / + 50 cl / −, une ligne par complément choisi, conseils). Aujourd'hui : même carte, seulement si la personne s'en sert déjà.
 - « Mes compléments » : whey, caséine, gainer, créatine, caféine/pré-workout, vitamine D, oméga-3, magnésium, électrolytes ; valeurs de l'étiquette modifiables (dose, protéines, kcal, glucides, lipides, mg de caféine).

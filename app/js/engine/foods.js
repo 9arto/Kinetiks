@@ -183,6 +183,26 @@ K.foods = {
     if (n < 0.5 || Math.abs(n * serving - g) > Math.max(1, serving * 0.03)) return null;
     return (n === 0.5 ? '½' : K.ui.fmtNum(n)) + ' ' + this.plural(unit, n);
   },
+  /* ---------- Plats de Gamelle & Panier (js/data/gamelle.js) ----------
+     Comptés en portions. Le poids d'une portion n'est pas connu (ingrédients crus) :
+     on garde 300 g « techniques » pour stocker les valeurs, jamais affichés. */
+  DISH_BRAND: 'Gamelle & Panier',
+  DISH_G: 300,
+  isDish(prod) { return !!prod && prod.brand === this.DISH_BRAND && prod.unit === 'portion'; },
+  dish(row) {
+    const k = 100 / this.DISH_G;
+    return { code: '', name: row[0], brand: this.DISH_BRAND, unit: 'portion', serving: this.DISH_G,
+      per: { kcal: Math.round(row[1] * k * 10) / 10, prot: Math.round(row[2] * k * 10) / 10, carb: Math.round(row[3] * k * 10) / 10, fat: Math.round(row[4] * k * 10) / 10, fib: null, sug: null, salt: null },
+      kcal: row[1], prot: row[2] };
+  },
+  dishes(q, max) {
+    const rows = (typeof K !== 'undefined' && K.gamelleData) || [];
+    const words = norm(q).split(/[^a-z0-9%]+/).filter((w) => w.length > 1);
+    if (!words.length) return [];
+    return rows.map((r) => [norm(r[0]), r]).filter(([n]) => words.every((w) => n.includes(w)))
+      .sort((a, b) => (a[0].startsWith(words[0]) ? 0 : 1) - (b[0].startsWith(words[0]) ? 0 : 1) || a[0].length - b[0].length)
+      .slice(0, max || 8).map((x) => this.dish(x[1]));
+  },
   /* Recherche tolérante (accents, ordre des mots) ; les aliments de base d'abord. */
   search(q, max) {
     const words = norm(q).split(/[^a-z0-9%]+/).filter((w) => w.length > 1);

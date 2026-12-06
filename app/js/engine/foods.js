@@ -188,7 +188,7 @@ K.foods = {
      on garde 300 g « techniques » pour stocker les valeurs, jamais affichés. */
   DISH_BRAND: 'Gamelle & Panier',
   DISH_G: 300,
-  isDish(prod) { return !!prod && prod.brand === this.DISH_BRAND && prod.unit === 'portion'; },
+  isDish(prod) { return !!prod && (prod.brand === this.DISH_BRAND || prod.brand === 'Mon plat') && prod.unit === 'portion'; },
   dish(row) {
     const k = 100 / this.DISH_G;
     return { code: '', name: row[0], brand: this.DISH_BRAND, unit: 'portion', serving: this.DISH_G,

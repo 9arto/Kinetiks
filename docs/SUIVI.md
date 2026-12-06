@@ -1,5 +1,13 @@
 # Suivi
 
+## 06/12/2026 — v0.17.1 : Mes plats (en ligne le 06/12)
+- « Ajouter un aliment » : section **Mes plats** + « Créer un plat » : nom, nombre de portions (1 à 20), ingrédients pris dans la recherche habituelle (Ciqual, Open Food Facts, scan, plats Gamelle, saisie manuelle), en grammes. Total du plat et valeurs d'une portion en direct.
+- Ajout au journal en portions (½ à 2), comme les plats Gamelle ; « Modifier ce plat » / « Supprimer ce plat ». Modifier ou supprimer un plat ne change pas ce qui est déjà dans le journal.
+- Recherche : mes plats d'abord, puis « Plats Gamelle & Panier » (renommé pour ne pas confondre), puis Ciqual. Récents : plats affichés en kcal/portion.
+- Données : ajout seulement (`p.food.dishes`, 30 plats, 30 ingrédients), seulement si la personne crée un plat ; inclus dans la sauvegarde. Code : `js/mydishes.js`.
+- 12 suites OK (`tests/v017_test.js` complété) ; parcours testé dans le navigateur (créer, 4 ingrédients, ajouter 1 portion, chercher, modifier, supprimer) ; audit 4 passes (44 écrans) : seul reste l'ancien bouton − de la vue liste. Captures : `app/_apercu/captures_v0171/`.
+- **Non testé** : iPhone.
+
 ## 06/12/2026 — v0.17.0 : sauvegarde en ligne vraiment automatique (en ligne le 06/12)
 - Sauvegarde en ligne (compte Club) aussi **quand on quitte l'appli** si quelque chose a changé (au plus 1 fois par heure, nouvel essai 10 min après un échec), en plus de la fin de séance.
 - Données **compressées** (gzip) : ~6 à 25 fois plus petites (300 séances : 267 Ko → 10 Ko) ; la limite de 900 Ko de Firebase n'est plus un risque. Les anciennes sauvegardes non compressées restent lisibles (test).

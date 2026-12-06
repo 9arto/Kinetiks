@@ -1,6 +1,6 @@
 # Suivi
 
-## 06/12/2026 — v0.15.3 : accueil plus propre un jour de repos + dates dans « Ma semaine » (local, pas publié)
+## 06/12/2026 — v0.15.3 : accueil plus propre un jour de repos + dates dans « Ma semaine » (en ligne le 06/12)
 - Jour de repos (maquette A choisie, `app/_apercu/maquettes_accueil/`) : « Récupère : marche, dors bien. », bloc « Prochaine séance » (nom, nb d'exercices, durée, « Demain » ou le jour + la date), bouton « Mobilité guidée 9 min » pleine largeur, « Faire une séance quand même » en lien discret.
 - « Ma semaine » : période (« 30 nov. au 6 déc. ») et numéro du jour sous chaque lettre, jour actuel en orange.
 - « Ma semaine » remontée juste sous les anneaux, au-dessus du conseil : visible sans défiler (390×844).

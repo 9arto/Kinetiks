@@ -85,3 +85,7 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Allègement veille de sport : seulement les exercices dont un muscle principal est une jambe (quadriceps, ischios, fessiers, mollets, adducteurs) ; pas cumulé avec une semaine allégée ou une forme « facile ».
 - Métier physique : effet volontairement modéré (5 semaines au lieu de 6, pas de série d'accessoire en plus) : les preuves sur ce sujet sont faibles.
 - Cardio : pas de changement de programme (signature inchangée) ; minimum 5 min par saisie.
+
+## 06/12/2026 — Accueil jour de repos
+- Maquette A retenue (tout dans une carte) plutôt que B (carte séparée avec schéma des muscles) : page plus courte, schéma peu parlant sur une séance mixte.
+- Mobilité = action principale un jour de repos ; la séance reste possible via un lien discret.

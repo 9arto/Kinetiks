@@ -1,5 +1,14 @@
 # Suivi
 
+## 06/12/2026 — v0.15.3 : accueil plus propre un jour de repos + dates dans « Ma semaine » (local, pas publié)
+- Jour de repos (maquette A choisie, `app/_apercu/maquettes_accueil/`) : « Récupère : marche, dors bien. », bloc « Prochaine séance » (nom, nb d'exercices, durée, « Demain » ou le jour + la date), bouton « Mobilité guidée 9 min » pleine largeur, « Faire une séance quand même » en lien discret.
+- « Ma semaine » : période (« 30 nov. au 6 déc. ») et numéro du jour sous chaque lettre, jour actuel en orange.
+- « Ma semaine » remontée juste sous les anneaux, au-dessus du conseil : visible sans défiler (390×844).
+- Piège évité : la classe `.rest-actions` existait déjà (écran de repos du minuteur) → nouvelle classe `.rest-go`.
+- Test `v010` corrigé : échouait le dimanche (fenêtre de dates du défi trop courte, sans lien avec l'appli).
+- 10 suites OK ; audit 4 passes : seul reste l'ancien bouton − de la vue liste (30 px). Captures : `app/_apercu/captures_v0153/`.
+- **Non testé** : iPhone.
+
 ## 05/12/2026 — v0.15.2 : matériel maison, charges de départ, sport, cardio, lot C (en ligne le 05/12)
 - Nouveaux fichiers : `app/js/engine/perso.js` (`K.perso`, moteur) et `app/js/perso_ui.js` (`K.persoUi`, fenêtre « Matériel, sport et cardio », ouverte depuis le profil et depuis « Mes préférences »).
 - **Matériel à la maison** (si l'équipement n'est pas « Salle complète ») : haltères jusqu'à X kg, kettlebell, barre et disques, support à barre, banc, barre de traction, barres à dips, élastiques. Chaque exercice a ses besoins (`K.perso.needs`), vérifiés partout (programme, remplacer, ajouter, coach IA) via `K.program.eqOk`. Haltères/kettlebell au maximum : +1 rép. jusqu'au haut de la fourchette + 4, puis une série en plus et « descente lente (3 s) ».

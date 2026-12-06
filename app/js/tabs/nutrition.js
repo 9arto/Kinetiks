@@ -31,6 +31,7 @@ K.tabs.nutrition = {
       + (quick ? '<div class="wish-scroll" style="margin-bottom:12px;">' + quick + '</div>' : '')
       + (F._undo && F._undo.date === d ? '<button type="button" class="link-btn" onclick="K.food.undo()">' + K.icon('rotate-ccw') + 'Annuler le dernier ajout</button>' : '')
       + '<div class="card">' + F.dayHtml() + '</div>'
+      + (K.suppUi ? K.suppUi.card(p, d) : '')
       + '<button type="button" class="btn-secondary" style="width:100%;" onclick="K.food.openGoals()">' + K.icon('target') + 'Mon objectif nutrition</button>';
   }
 };

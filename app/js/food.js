@@ -227,7 +227,7 @@ K.food = {
     const avgK = logged.length ? logged.reduce((acc, x) => acc + this.totals(this.entries(p, x)).kcal, 0) / logged.length : 0;
     const avgP = logged.length ? logged.reduce((acc, x) => acc + this.totals(this.entries(p, x)).prot, 0) / logged.length : 0;
     const row = (e) => '<div class="list-row"><span style="min-width:0;"><b>' + esc(e.name) + '</b><br><span class="note" style="margin:0;">' + esc(this.qtyLabel(e)) + ' · ' + Math.round(e.kcal) + ' kcal · ' + ui.fmtNum(e.prot, 1) + ' g prot.</span></span>'
-      + '<span style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="btn-ghost" title="Favori" aria-label="Favori" onclick="K.food.toggleFav(\'' + e.id + '\')">' + (this.isFav(p, e) ? K.icon('star', 'ico-fill') : K.icon('star')) + '</button>' + (e.kcal >= 120 ? '<button type="button" class="btn-ghost" title="Alternatives" onclick="K.food.openSwaps(\'' + e.id + '\')">⇄</button>' : '')
+      + '<span style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="btn-ghost food-act" title="Favori" aria-label="Favori" onclick="K.food.toggleFav(\'' + e.id + '\')">' + (this.isFav(p, e) ? K.icon('star', 'ico-fill') : K.icon('star')) + '</button>' + (e.kcal >= 120 ? '<button type="button" class="btn-ghost food-act" title="Alternatives" aria-label="Alternatives" onclick="K.food.openSwaps(\'' + e.id + '\')">⇄</button>' : '')
       + '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.food.remove(\'' + e.id + '\')">' + K.icon('x') + '</button></span></div>';
     const byMeal = meals.map((m, i) => {
       const l = list.filter((e) => Math.min(e.meal || 0, meals.length - 1) === i);

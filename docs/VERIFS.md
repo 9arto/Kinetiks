@@ -9,7 +9,7 @@
 
 ## 2. Tests automatiques
 ```bash
-for t in engine sessions extras nutrition v09 v010 v012 v015 learn v0152; do node tests/${t}_test.js; done
+for t in engine sessions extras nutrition v09 v010 v012 v015 learn v0152 v016; do node tests/${t}_test.js; done
 ```
 ```bash
 for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done

@@ -1,5 +1,14 @@
 # Suivi
 
+## 06/12/2026 — v0.16.0 : eau et compléments (local, pas encore publié)
+- Nutrition : carte « Eau et compléments » (barre d'eau, + 25 cl / + 50 cl / −, une ligne par complément choisi, conseils). Aujourd'hui : même carte, seulement si la personne s'en sert déjà.
+- « Mes compléments » : whey, caséine, gainer, créatine, caféine/pré-workout, vitamine D, oméga-3, magnésium, électrolytes ; valeurs de l'étiquette modifiables (dose, protéines, kcal, glucides, lipides, mg de caféine).
+- Whey/caséine/gainer vont dans le journal du jour (comptent dans protéines et calories) ; − retire la dernière prise et l'entrée du journal. Créatine : 1 fois par jour, rappel « 1 à 2 kg d'eau le 1er mois », rappel de régularité si moins de 5 jours sur 7 (après 7 jours). Caféine : alerte au-delà de 400 mg ou après 16 h. Pas de bonus d'eau pour la créatine (non démontré).
+- Données : ajout seulement (`p.supp`, 60 jours gardés) ; ancien profil chargé sans perte (test).
+- Au passage : boutons Favori / Alternatives du journal et lignes de recherche d'aliments portés à 44 px.
+- 11 suites OK (nouvelle : `tests/v016_test.js`) ; audit 4 passes : seul reste l'ancien bouton − de la vue liste. Captures : `app/_apercu/captures_v0160/`.
+- **Non testé** : iPhone.
+
 ## 06/12/2026 — v0.15.6 : onglets de séance sur toute la largeur (en ligne le 06/12)
 - Maquette A choisie (`app/_apercu/maquettes_onglets/`) : 1 ligne jusqu'à 4 séances (largeur partagée), puis 3+2, 3+3, 4+3 ; hauteur 64 px partout (`K.tabs.programme.pillRows`, classes `.day-rows` / `.day-row`).
 - Vérifié à 375 px : 3 séances 108 px, 5 séances 108/166 px, 7 séances 79/108 px ; appui sur un onglet = change de séance.

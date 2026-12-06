@@ -18,6 +18,41 @@ K.ob = {
   errors: [],
 
   el(id) { return document.getElementById(id); },
+
+  /* v0.17.0 : nouveau téléphone → connexion au compte (celui du Club) → restauration de la sauvegarde en ligne. */
+  cloudForm(err) {
+    this.el('obWizard').innerHTML = '<h2 class="section-title" style="margin:4px 0 4px;">Récupérer mes données</h2>'
+      + '<p class="section-sub" style="text-transform:none;">Connecte-toi avec le compte créé dans l\'onglet Club. Ta dernière sauvegarde en ligne revient sur ce téléphone (sans les photos ni les données Santé, restées sur l\'ancien).</p>'
+      + (err ? '<div class="error-box">' + K.ui.esc(err) + '</div>' : '')
+      + '<div class="form-row"><label class="label-xs" for="obEmail">Email</label><input id="obEmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></div>'
+      + '<div class="form-row"><label class="label-xs" for="obPass">Mot de passe</label><input id="obPass" type="password" autocomplete="current-password"></div>'
+      + '<button type="button" class="btn-primary" style="width:100%;" id="obCloudGo" onclick="K.ob.cloudRestore()">Récupérer mes données</button>'
+      + '<button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" onclick="K.ob.cloudReset()">Mot de passe oublié</button>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="K.ob.render()">' + K.icon('chevron-left') + 'Retour</button>';
+  },
+  async cloudRestore() {
+    const email = (this.el('obEmail').value || '').trim(), pass = this.el('obPass').value || '';
+    if (!email || !pass) { K.ui.toast('Email et mot de passe, s\'il te plaît.'); return; }
+    const btn = this.el('obCloudGo');
+    if (btn) { btn.disabled = true; btn.textContent = 'Connexion…'; }
+    try {
+      await K.cloud.signIn(email, pass);
+      const b = await K.cloud.backupLoad();
+      if (!b) { this.cloudForm('Connecté, mais ce compte n\'a pas encore de sauvegarde en ligne. Crée ton profil, puis sauvegarde depuis l\'ancien téléphone.'); return; }
+      const n = K.backup.importText(b.json);
+      if (!n) { this.cloudForm(); return; }
+      K.club.saveSettings({ used: true, linkedProfileId: K.db.data.activeProfileId });
+      K.club.boot();
+      window.closeOnboarding(true);
+      K.app.render();
+      K.ui.toast(n + ' profil(s) récupéré(s)' + (b.at ? ' (sauvegarde du ' + new Date(b.at).toLocaleDateString('fr-FR') + ')' : '') + '.', 4000);
+    } catch (e) { this.cloudForm(e.message); }
+  },
+  async cloudReset() {
+    const email = (this.el('obEmail').value || '').trim();
+    if (!email) { K.ui.toast('Tape d\'abord ton email.'); return; }
+    try { await K.cloud.resetPassword(email); K.ui.toast('Email envoyé pour changer le mot de passe.', 4000); } catch (e) { K.ui.toast(e.message, 4000); }
+  },
   /* Lit les champs visibles de l'écran en cours. */
   collect() {
     ['name', 'age', 'height', 'weight', 'bf', 'targetWeight'].forEach((k) => { const e = this.el('ob_' + k); if (e) this.v[k] = e.value; });
@@ -153,7 +188,8 @@ K.ob = {
       + '<button type="button" class="btn-primary" onclick="K.ob.next()">' + (this.step === this.STEPS ? 'Créer mon profil' : 'Continuer') + '</button></div>'
       + (this.step === 1 ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:14px;" onclick="startQuickDemo()">Essayer avec un profil démo</button>'
         + '<div style="text-align:center;margin-top:8px;"><label class="btn-ghost" style="display:inline-block;cursor:pointer;">Importer une sauvegarde JSON'
-        + '<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label></div>' : '')
+        + '<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label></div>'
+        + (K.cloud && K.cloud.configured() && K.cloud.online() ? '<div style="text-align:center;"><button type="button" class="btn-ghost" onclick="K.ob.cloudForm()">J\'ai déjà un compte : récupérer ma sauvegarde en ligne</button></div>' : '') : '')
       + (this.canCancel ? '<div style="text-align:center;margin-top:12px;"><button type="button" class="btn-ghost" onclick="closeOnboarding()">Annuler</button></div>' : '');
     if (moved) this.el('onboarding').scrollTop = 0;
     if (this.step === 1 && !moved) { const n = this.el('ob_name'); if (n && !v.name) setTimeout(() => n.focus(), 50); }

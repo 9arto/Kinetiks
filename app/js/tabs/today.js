@@ -76,6 +76,11 @@ K.tabs.today = {
     if (!pr.done && !p.isDemo) add('prefs', 'sliders-horizontal', 'Complète ton profil (1 min)', 'Temps disponible, douleurs, exercices aimés ou évités, objectif nutrition : tout s\'adapte.', [['Compléter', 'K.prefs.open()', 1], ['Plus tard', 'K.prefs.skip()']], true);
     const rv = K.review.due(p);
     if (rv) add('review', 'chart-column', 'Ton bilan de la semaine est prêt', 'Séances, records, poids, nutrition et 3 actions pour la semaine qui vient.', [['Voir mon bilan', 'K.tabs.today.openReview(\'' + rv + '\')', 1]]);
+    const cb = K.club && K.cloud && K.cloud.configured() ? K.club.backupState() : null;
+    if (cb && (cb.state === 'error' || (cb.state === 'old' && p.sessions.length >= 3)))
+      add('cloud', 'triangle-alert', cb.state === 'error' ? 'Sauvegarde en ligne en échec' : 'Sauvegarde en ligne ancienne',
+        (cb.last ? 'Dernière sauvegarde réussie ' + K.club.ago(cb.last) + '.' : 'Aucune sauvegarde en ligne réussie pour l\'instant.') + ' Vérifie ta connexion, puis relance.',
+        [['Sauvegarder maintenant', 'K.tabs.club.backup()', 1]]);
     const due = K.reminder.due(p);
     if (due) add('backup', 'save', 'Pense à sauvegarder', (due.days == null ? 'Tu n\'as encore jamais exporté tes données.' : 'Dernière sauvegarde il y a ' + due.days + ' jours.') + ' Si Safari efface ses données, tout serait perdu.',
       [['Exporter maintenant', 'K.backup.exportJSON();K.app.render()', 1], ['Plus tard', 'K.reminder.later()']], true);

@@ -7,6 +7,23 @@ window.K = window.K || {};
 K.tabs = K.tabs || {};
 
 K.tabs.profil = {
+  /* v0.17.0 : état de la sauvegarde en ligne (compte du Club). */
+  cloudLine() {
+    if (!K.club || !K.cloud || !K.cloud.configured()) return '';
+    const b = K.club.backupState();
+    const esc = K.ui.esc;
+    const undo = K.backup.snapshotInfo();
+    const undoBtn = undo ? '<button type="button" class="link-btn" style="min-height:44px;" onclick="K.tabs.profil.undoRestore()">Revenir aux données d\'avant la restauration (' + esc(K.club.ago(Date.parse(undo.at))) + ')</button>' : '';
+    if (b.state === 'off') return '<p class="note" style="margin:0 0 10px;">Sauvegarde en ligne automatique : crée un compte gratuit dans l\'onglet Club (pas besoin de rejoindre un club). Tes données reviennent alors sur un nouveau téléphone.</p>' + undoBtn;
+    const txt = { ok: 'Sauvegarde en ligne ' + (b.last ? K.club.ago(b.last) : ''), old: b.last ? 'Dernière sauvegarde en ligne ' + K.club.ago(b.last) : 'Pas encore de sauvegarde en ligne', error: 'La dernière sauvegarde en ligne a échoué', paused: 'Sauvegarde en ligne automatique coupée (réglages du Club)' }[b.state];
+    return '<div class="cloud-line' + (b.state === 'ok' ? '' : ' warn') + '">' + K.icon(b.state === 'ok' ? 'circle-check' : 'triangle-alert') + '<span>' + esc(txt) + '.'
+      + (b.state === 'error' ? '<br><span class="note" style="margin:0;">' + esc(b.err) + '</span>' : '') + '</span></div>'
+      + (b.state === 'ok' ? '' : '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="K.tabs.club.backup()">Sauvegarder en ligne maintenant</button>') + undoBtn;
+  },
+  undoRestore() {
+    if (!window.confirm('Remettre les données telles qu\'elles étaient juste avant la restauration ? Ce qui a été noté depuis sera perdu.')) return;
+    if (K.backup.undoRestore()) { K.ui.toast('Données d\'avant la restauration remises.'); K.app.render(); }
+  },
   render(p) {
     const esc = K.ui.esc;
     const o = K.ui.options;
@@ -73,6 +90,7 @@ K.tabs.profil = {
 
       + '<div class="card">'
       +   '<div class="label-xs">Sauvegarde</div>'
+      +   this.cloudLine()
       +   '<div class="btn-row">'
       +     '<button type="button" class="btn-secondary" onclick="K.backup.exportJSON()">︎ Exporter</button>'
       +     '<label class="btn-secondary" style="cursor:pointer;">︎ Importer<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label>'
@@ -92,7 +110,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.16.2</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.17.0</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 

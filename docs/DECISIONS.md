@@ -98,3 +98,8 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - **Gamelle n'est pas modifié.** Ses recettes (macros par portion) sont recopiées dans Kinetiks par un outil (lot 2) ; la part de l'objectif s'affiche dans Kinetiks.
 - Compléments : whey/caséine/gainer comptent dans les macros ; créatine sans calories (régularité + rappel « +1-2 kg d'eau le 1er mois ») ; **pas de bonus d'eau automatique pour la créatine** (pas démontré : prise de position ISSN 2017, pas de déshydratation) ; caféine reliée au sommeil (EFSA 400 mg/j).
 - Eau : boutons 25 cl / 50 cl, anneau par rapport à l'objectif existant (35 ml/kg, +0,5 L jour d'entraînement).
+
+## 06/12/2026 — v0.17.0 sauvegarde
+- Sauvegarde en ligne compressée (gzip + base64 dans le même document Firebase) plutôt que découpée en plusieurs documents : aucune règle Firebase à recoller, 10 à 25 fois plus petit.
+- Pas plus d'une sauvegarde automatique par heure (quota gratuit Firebase, batterie) ; rien n'est envoyé si les données n'ont pas changé.
+- Toute restauration garde une copie locale 7 jours (retour en arrière possible).

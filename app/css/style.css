@@ -1127,3 +1127,20 @@ body.live .run .steps { margin: 0 0 2px; }
 .steps button, .set-check { position: relative; }
 .steps button::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 .set-check::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+/* v0.15.3 : accueil jour de repos (prochaine séance dans un bloc, mobilité pleine largeur) + dates dans « Ma semaine ». */
+.hero-title.rest-title { max-width: none; }
+.next-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border-radius: 16px; padding: 12px 14px; margin: 16px 0 14px; position: relative; }
+.next-box .nb-k { font-size: 13px; color: var(--text-2); }
+.next-box .nb-n { font-size: 17px; font-weight: 700; color: var(--text); margin-top: 2px; }
+.next-box .nb-m { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.next-box .nb-d { font-size: 15px; font-weight: 700; color: var(--accent); text-align: right; white-space: nowrap; }
+.next-box .nb-d small { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); }
+.next-box + .hero-actions { margin-top: 0; }
+.rest-go { gap: 4px; }
+.btn-go .btn-sub { font-weight: 500; opacity: .8; font-size: 16px; }
+.btn-link { display: block; width: 100%; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--text-2); background: none; }
+.week-range { display: block; color: var(--text-2); font-size: 13px; margin-top: 1px; }
+.wd .wd-l { display: block; }
+.wd .wd-n { display: block; font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+.wd.off .wd-n, .wd.missed .wd-n { color: var(--text-2); font-weight: 600; }
+.wd.today .wd-l, .wd.today .wd-n { color: var(--accent); }

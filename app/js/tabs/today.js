@@ -58,7 +58,7 @@ K.tabs.today = {
   render(p) {
     K.tabs.programme.ensure(p);
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
-    return this.hero(p, prog) + this.rings(p) + this.nudge(p, prog) + this.weekCard(p, prog) + (K.persoUi ? K.persoUi.todayCard(p) : '');
+    return this.hero(p, prog) + this.rings(p) + this.weekCard(p, prog) + this.nudge(p, prog) + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
 
   /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */
@@ -141,6 +141,16 @@ K.tabs.today = {
     const id = ids.find((x) => K.exImages.drawing(x));
     return id ? '<i class="hero-figure" aria-hidden="true" style="' + K.exImages.mask(K.exImages.drawing(id), 1) + '"></i>' : '';
   },
+  MONTHS: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
+  dateParts(iso) { const d = new Date(iso + 'T12:00:00'); return { day: d.getDate(), month: this.MONTHS[d.getMonth()] }; },
+  /* Prochaine séance prévue après aujourd'hui : jour, date, « Demain » si c'est demain. */
+  nextSession(prog) {
+    const wd = this.weekday();
+    const n = prog.days.filter((d) => d.exercises.length).map((d) => ({ d, gap: (d.weekday - wd + 7) % 7 || 7 })).sort((a, b) => a.gap - b.gap)[0];
+    if (!n) return null;
+    const dp = this.dateParts(K.nutrition.addDays(K.ui.today(), n.gap));
+    return { d: n.d, when: n.gap === 1 ? 'Demain' : K.program.WEEKDAYS[n.d.weekday], date: dp.day + ' ' + dp.month };
+  },
   hero(p, prog) {
     const esc = K.ui.esc;
     const demo = p.isDemo ? '<span class="tag tag-green">Démo</span>' : '';
@@ -155,13 +165,16 @@ K.tabs.today = {
     }
     const di = this.todayIndex(prog);
     if (di < 0) {
-      const wd = this.weekday();
-      const next = prog.days.filter((d) => d.exercises.length).map((d) => ({ d, gap: (d.weekday - wd + 7) % 7 || 7 })).sort((a, b) => a.gap - b.gap)[0];
-      return '<div class="hero"><div class="hero-kicker"><span>Aujourd\'hui</span>' + demo + '</div><div class="hero-title">Jour de repos</div>'
-        + '<div class="hero-meta">Marche, sommeil, protéines : c\'est là que tu progresses.'
-        + (next ? ' Prochaine séance <b>' + esc(K.program.WEEKDAYS[next.d.weekday].toLowerCase()) + '</b> : ' + esc(next.d.name) + '.' : '') + '</div>'
-        + '<div class="hero-actions"><button type="button" class="btn-go" onclick="K.mobility.start(\'recup\')">' + K.icon('stretch-horizontal') + 'Mobilité · ' + K.mobility.minutes('recup') + ' min</button>'
-        + '<button type="button" class="btn-soft" onclick="switchTab(\'seance\')">Séance quand même</button></div></div>';
+      // Jour de repos : la mobilité en action principale, la prochaine séance dans son propre bloc.
+      const n = this.nextSession(prog);
+      const pv = n ? this.preview(p, n.d, null) : null;
+      return '<div class="hero"><div class="hero-kicker"><span>Aujourd\'hui</span>' + demo + '</div><div class="hero-title rest-title">Jour de repos</div>'
+        + '<div class="hero-meta">Récupère : marche, dors bien.</div>'
+        + (n ? '<div class="next-box"><div><div class="nb-k">Prochaine séance</div><div class="nb-n">' + esc(n.d.name) + '</div>'
+          + '<div class="nb-m">' + pv.items.length + ' exercices, ~' + pv.est + ' min</div></div>'
+          + '<div class="nb-d">' + n.when + '<small>' + n.date + '</small></div></div>' : '')
+        + '<div class="hero-actions one rest-go"><button type="button" class="btn-go" onclick="K.mobility.start(\'recup\')">' + K.icon('stretch-horizontal') + 'Mobilité guidée <span class="btn-sub">' + K.mobility.minutes('recup') + ' min</span></button>'
+        + '<button type="button" class="btn-link" onclick="switchTab(\'seance\')">Faire une séance quand même</button></div></div>';
     }
     const day = prog.days[di];
     const m = this.minutes(p);
@@ -307,12 +320,14 @@ K.tabs.today = {
       const plan = prog.days.find((d) => d.weekday === i && d.exercises.length);
       const done = doneDays.has(date);
       const cls = done ? 'done' : plan ? (i < wd ? 'missed' : 'planned') : 'off';
-      return '<div class="wd ' + cls + (i === wd ? ' today' : '') + (plan && plan.editedBy === 'coach' && !done ? ' ai' : '') + '" title="' + esc(plan ? plan.name + (plan.editedBy === 'coach' ? ' (modifiée par le coach IA)' : '') : 'Repos') + '">' + K.program.WEEKDAYS[i].slice(0, 1)
+      return '<div class="wd ' + cls + (i === wd ? ' today' : '') + (plan && plan.editedBy === 'coach' && !done ? ' ai' : '') + '" title="' + esc(plan ? plan.name + (plan.editedBy === 'coach' ? ' (modifiée par le coach IA)' : '') : 'Repos') + '"><span class="wd-l">' + K.program.WEEKDAYS[i].slice(0, 1) + '</span><span class="wd-n num">' + this.dateParts(date).day + '</span>'
         + '<i>' + (done ? K.icon('check') : plan ? esc(K.program.abbr(plan.name)) : '') + '</i></div>';
     }).join('');
     const nDone = p.sessions.filter((s) => s.date >= monday).length;
     const nPlan = prog.days.filter((d) => d.exercises.length).length;
-    return '<div class="week-card"><div class="week-head"><span>Ma semaine <b class="num">' + nDone + '/' + nPlan + '</b></span>'
+    const a = this.dateParts(monday), b = this.dateParts(K.nutrition.addDays(monday, 6));
+    const range = a.month === b.month ? a.day + ' au ' + b.day + ' ' + b.month : a.day + ' ' + a.month + ' au ' + b.day + ' ' + b.month;
+    return '<div class="week-card"><div class="week-head"><span>Ma semaine <b class="num">' + nDone + '/' + nPlan + '</b><span class="week-range">' + range + '</span></span>'
       + '<button type="button" class="link-btn" onclick="K.tabs.today.openReview()">Bilan</button></div>'
       + '<div class="week-strip">' + cells + '</div></div>';
   },

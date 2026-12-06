@@ -77,7 +77,7 @@ ok(K.challenges.period('month', '2027-02-10').end === '2027-02-28', 'février');
 const Q = K.profiles.normalize({ name: 'Q', style: 'force', level: 'avance', freq: 3, equip: 'halteres_banc' });
 Q.program = K.program.generate(Q);
 K.sessions.demoHistory(Q, 3);
-const ch = K.challenges.normalize({ id: 'c1', title: 'test', metric: 'sessions', mode: 'each', target: 4, start: K.nutrition.addDays(today, -10), end: K.nutrition.addDays(today, 5) });
+const ch = K.challenges.normalize({ id: 'c1', title: 'test', metric: 'sessions', mode: 'each', target: 4, start: K.nutrition.addDays(today, -21), end: K.nutrition.addDays(today, 5) }); // 3 semaines : le test passait mal le dimanche avec -10
 const v = K.challenges.value(Q, ch);
 ok(v === Q.sessions.filter((s) => s.date >= ch.start && s.date <= ch.end).length && v > 0, 'valeur séances = ' + v);
 const vol = K.challenges.value(Q, Object.assign({}, ch, { metric: 'volume' }));

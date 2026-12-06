@@ -87,7 +87,7 @@ K.tabs.programme = {
         + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
     }
 
-    html += '<div class="day-pills-row">' + pills + '</div>'
+    html += '<div class="day-pills-row day-grid">' + pills + '</div>'
       + '<div class="card" style="padding:14px 16px;">'
       +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name)
       +   ' <button type="button" class="link-btn rename-btn" aria-label="Renommer cette séance" onclick="K.tabs.programme.rename(' + di + ')">' + K.icon('pencil') + '</button></div>'

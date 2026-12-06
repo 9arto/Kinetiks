@@ -57,6 +57,14 @@ K.tabs.programme = {
     return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   },
 
+  /* « Lun. 7 » : jour de la semaine + date de la prochaine fois (aujourd'hui compris). */
+  dayLabel(weekday) {
+    const NOMS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
+    const today = K.ui.today();
+    const wd = (new Date(today + 'T12:00:00').getDay() + 6) % 7;
+    const d = new Date(K.nutrition.addDays(today, (weekday - wd + 7) % 7) + 'T12:00:00');
+    return NOMS[weekday] + ' ' + d.getDate();
+  },
   render(p) {
     const esc = K.ui.esc;
     const prog = this.ensure(p);
@@ -66,7 +74,7 @@ K.tabs.programme = {
 
     const pills = prog.days.map((d, i) =>
       '<button type="button" class="day-pill day-pill-2' + (i === di ? ' active' : '') + '" onclick="K.app.selectDay(' + i + ')">'
-      + '<b>' + K.program.WEEKDAYS[d.weekday] + '</b><small>' + esc(d.name) + '</small></button>').join('');
+      + '<b>' + this.dayLabel(d.weekday) + '</b><small>' + esc(d.name) + '</small></button>').join('');
 
     let html = ''
       + '<h1 class="section-title">Programme de la semaine</h1>'

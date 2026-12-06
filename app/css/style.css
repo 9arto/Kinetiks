@@ -1144,3 +1144,9 @@ body.live .run .steps { margin: 0 0 2px; }
 .wd .wd-n { display: block; font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
 .wd.off .wd-n, .wd.missed .wd-n { color: var(--text-2); font-weight: 600; }
 .wd.today .wd-l, .wd.today .wd-n { color: var(--accent); }
+/* v0.15.4 : onglets de séance avec jour + date (« Lun. 7 »), plus lisibles. */
+.day-pill-2 b { font-size: 14px; }
+/* v0.15.4 : point vert « séance en cours » qui pulse doucement (désactivé si « Réduire les animations »). */
+.live-dot { animation: kLive 1.6s ease-in-out infinite; }
+@keyframes kLive { 0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--green); } 50% { opacity: .35; box-shadow: 0 0 2px var(--green); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }

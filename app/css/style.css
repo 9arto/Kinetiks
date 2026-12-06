@@ -1150,6 +1150,7 @@ body.live .run .steps { margin: 0 0 2px; }
 .live-dot { animation: kLive 1.6s ease-in-out infinite; }
 @keyframes kLive { 0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--green); } 50% { opacity: .35; box-shadow: 0 0 2px var(--green); } }
 @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
-/* v0.15.5 : onglets de séance tous de la même largeur (un tiers), centrés, sur 2 lignes au-delà de 3 séances (plus de défilement). */
-.day-pills-row.day-grid { flex-wrap: wrap; justify-content: center; overflow: visible; gap: 8px; }
-.day-grid .day-pill-2 { flex: 0 0 calc((100% - 16px) / 3); min-width: 0; max-width: none; min-height: 64px; justify-content: center; }
+/* v0.15.6 : onglets de séance sur toute la largeur, 1 ligne jusqu'à 4 séances, puis 3+2, 3+3, 4+3 (même hauteur partout). */
+.day-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.day-row { display: flex; gap: 8px; }
+.day-row .day-pill-2 { flex: 1 1 0; min-width: 0; max-width: none; min-height: 64px; justify-content: center; }

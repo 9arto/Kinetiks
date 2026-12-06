@@ -89,3 +89,6 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 ## 06/12/2026 — Accueil jour de repos
 - Maquette A retenue (tout dans une carte) plutôt que B (carte séparée avec schéma des muscles) : page plus courte, schéma peu parlant sur une séance mixte.
 - Mobilité = action principale un jour de repos ; la séance reste possible via un lien discret.
+
+## 06/12/2026 — Onglets de séance
+- Toute la largeur, 1 ligne jusqu'à 4 séances, 2 lignes au-delà (option A choisie par Jérémy ; B à 3 max par ligne et C bande de 7 jours écartées).

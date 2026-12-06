@@ -1,6 +1,6 @@
 # Suivi
 
-## 06/12/2026 — v0.16.0 : eau et compléments (local, pas encore publié)
+## 06/12/2026 — v0.16.0 : eau et compléments (en ligne le 06/12)
 - Nutrition : carte « Eau et compléments » (barre d'eau, + 25 cl / + 50 cl / −, une ligne par complément choisi, conseils). Aujourd'hui : même carte, seulement si la personne s'en sert déjà.
 - « Mes compléments » : whey, caséine, gainer, créatine, caféine/pré-workout, vitamine D, oméga-3, magnésium, électrolytes ; valeurs de l'étiquette modifiables (dose, protéines, kcal, glucides, lipides, mg de caféine).
 - Whey/caséine/gainer vont dans le journal du jour (comptent dans protéines et calories) ; − retire la dernière prise et l'entrée du journal. Créatine : 1 fois par jour, rappel « 1 à 2 kg d'eau le 1er mois », rappel de régularité si moins de 5 jours sur 7 (après 7 jours). Caféine : alerte au-delà de 400 mg ou après 16 h. Pas de bonus d'eau pour la créatine (non démontré).

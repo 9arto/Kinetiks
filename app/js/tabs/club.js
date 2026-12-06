@@ -442,14 +442,14 @@ K.tabs.club = {
       + '<div class="list-row"><span>Mon pseudo</span><span>' + esc((K.club.me && K.club.me.pseudo) || '—')
       +   ' <button type="button" class="link-btn" style="padding:0 0 0 6px;" onclick="K.tabs.club.rename()">changer</button></span></div>'
       + '<div class="list-row"><span>Partager mes séances dans le fil</span>' + sw(s.share, 'K.tabs.club.toggle(\'share\')') + '</div>'
-      + '<div class="list-row"><span>Sauvegarde en ligne après chaque séance</span>' + sw(s.autoBackup, 'K.tabs.club.toggle(\'autoBackup\')') + '</div>'
+      + '<div class="list-row"><span>Sauvegarde en ligne automatique</span>' + sw(s.autoBackup, 'K.tabs.club.toggle(\'autoBackup\')') + '</div>'
       + '<div class="list-row"><span>Profil partagé</span><span>' + (linked ? esc(linked.name) : '—')
       +   (p && (!linked || linked.id !== p.id) ? ' <button type="button" class="link-btn" style="padding:0 0 0 6px;" onclick="K.tabs.club.link()">utiliser « ' + esc(p.name) + ' »</button>' : '') + '</span></div>'
       + '<div class="btn-row" style="margin-top:10px;">'
       +   '<button type="button" class="btn-secondary" onclick="K.tabs.club.backup()">☁︎ Sauvegarder</button>'
       +   '<button type="button" class="btn-secondary" onclick="K.tabs.club.restore()">Restaurer</button>'
       + '</div>'
-      + '<p class="note">Dernière sauvegarde en ligne : ' + (last ? new Date(last).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais') + '. Elle est privée (visible par toi seul) et ne contient pas les clés IA.</p>'
+      + '<p class="note">Dernière sauvegarde en ligne : ' + (last ? new Date(last).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais') + '. Faite après chaque séance et quand tu quittes l\'appli (au plus 1 fois par heure). Privée (visible par toi seul), sans les clés IA, les données Santé ni les photos.</p>'
       + (K.club.club && K.cloud.user && K.club.club.ownerUid === K.cloud.user.uid && K.club.members.length > 1
         ? '<label class="label-xs" style="margin-top:12px;">Membres (tu as créé ce club)</label>'
           + K.club.members.filter((m) => m.uid !== K.cloud.user.uid).map((m) => '<div class="list-row"><span style="display:flex;align-items:center;gap:8px;min-width:0;">'

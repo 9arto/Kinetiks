@@ -219,20 +219,24 @@ K.cloud = {
     try { await fb.F.deleteDoc(fb.F.doc(fb.db, 'clubs', id, 'feed', postId)); } catch (e) { throw nice(e); }
   },
 
-  /* ---------- Sauvegarde en ligne (1 Mo max par document Firestore) ---------- */
-  async backupSave(json) {
+  /* ---------- Sauvegarde en ligne (1 Mo max par document Firestore) ----------
+     v0.17 : texte compressé (gz, base64) quand le téléphone sait le faire ; anciennes sauvegardes (json) toujours lues. */
+  async backupSave(json, gz) {
     await this.init();
-    if (json.length > 900000) throw new Error('Sauvegarde trop grosse pour le serveur (> 900 Ko) : utilise l\'export fichier.');
-    try { await fb.F.setDoc(fb.F.doc(fb.db, 'users', this.user.uid, 'private', 'backup'), { json, at: fb.F.serverTimestamp(), size: json.length }); } catch (e) { throw nice(e); }
+    const body = gz ? { gz, v: 2 } : { json };
+    if ((gz || json).length > 900000) throw new Error('Sauvegarde trop grosse pour le serveur (> 900 Ko) : utilise l\'export fichier.');
+    try { await fb.F.setDoc(fb.F.doc(fb.db, 'users', this.user.uid, 'private', 'backup'), Object.assign(body, { at: fb.F.serverTimestamp(), size: json.length })); } catch (e) { throw nice(e); }
   },
   async backupLoad() {
     await this.init();
+    let d;
     try {
       const s = await fb.F.getDoc(fb.F.doc(fb.db, 'users', this.user.uid, 'private', 'backup'));
       if (!s.exists()) return null;
-      const d = s.data();
-      return { json: d.json, at: d.at && d.at.toMillis ? d.at.toMillis() : null, size: d.size };
+      d = s.data();
     } catch (e) { throw nice(e); }
+    const json = d.gz ? await K.backup.unpack(d.gz) : d.json;
+    return { json, at: d.at && d.at.toMillis ? d.at.toMillis() : null, size: d.size };
   }
 };
 })();

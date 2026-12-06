@@ -67,7 +67,7 @@
     async createChallenge(id, ch) { member(id); (S.challenges[id] = S.challenges[id] || []).push(Object.assign(JSON.parse(JSON.stringify(ch)), { id: 'c' + (++S.n), createdBy: this.user.uid, createdAt: Date.now() })); notify(); },
     async deleteChallenge(id, chId) { member(id); const c = (S.challenges[id] || []).find((x) => x.id === chId); if (!c || c.createdBy !== this.user.uid) throw new Error('Accès refusé'); S.challenges[id] = S.challenges[id].filter((x) => x !== c); notify(); },
     async deletePost(id, postId) { member(id); const f = S.feed[id].find((x) => x.id === postId); if (f.uid !== this.user.uid) throw new Error('Accès refusé'); S.feed[id] = S.feed[id].filter((x) => x.id !== postId); notify(); },
-    async backupSave(json) { need(); if (json.length > 900000) throw new Error('trop gros'); S.backups[this.user.uid] = { json, at: Date.now(), size: json.length }; },
-    async backupLoad() { need(); return S.backups[this.user.uid] || null; }
+    async backupSave(json, gz) { need(); if ((gz || json).length > 900000) throw new Error('trop gros'); S.backups[this.user.uid] = gz ? { gz, at: Date.now(), size: json.length } : { json, at: Date.now(), size: json.length }; },
+    async backupLoad() { need(); const b = S.backups[this.user.uid]; if (!b) return null; return { json: b.gz ? await K.backup.unpack(b.gz) : b.json, at: b.at, size: b.size }; }
   });
 })();

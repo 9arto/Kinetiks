@@ -1,5 +1,15 @@
 # Suivi
 
+## 06/12/2026 — v0.17.0 : sauvegarde en ligne vraiment automatique (local, à publier)
+- Sauvegarde en ligne (compte Club) aussi **quand on quitte l'appli** si quelque chose a changé (au plus 1 fois par heure, nouvel essai 10 min après un échec), en plus de la fin de séance.
+- Données **compressées** (gzip) : ~6 à 25 fois plus petites (300 séances : 267 Ko → 10 Ko) ; la limite de 900 Ko de Firebase n'est plus un risque. Les anciennes sauvegardes non compressées restent lisibles (test).
+- Profil : « Sauvegarde en ligne il y a … » ; si échec ou plus de 7 jours, alerte + bouton « Sauvegarder en ligne maintenant » ; carte dans Aujourd'hui dans ces deux cas.
+- Restaurer garde une **copie de secours** 7 jours : lien « Revenir aux données d'avant la restauration ».
+- Accueil d'un nouveau téléphone : « J'ai déjà un compte : récupérer ma sauvegarde en ligne » → connexion → données revenues, Club relié.
+- Au passage : rouge du mode clair plus foncé (#B3261E) pour les messages d'erreur (contraste 4,1 → conforme).
+- 12 suites OK (nouvelle : `tests/v017_test.js`) ; testé dans le navigateur avec le faux serveur (sauvegarde, relecture, restauration + retour, échec + alerte, accueil « nouveau téléphone ») ; audit 4 passes : seul reste l'ancien bouton − de la vue liste. Captures : `app/_apercu/captures_v0170/`.
+- **Non testé** : vrai Firebase, iPhone (sauvegarde à la fermeture de l'appli : iOS peut couper l'appli avant la fin de l'envoi ; la fin de séance reste le filet principal).
+
 ## 06/12/2026 — v0.16.2 : 51 nouveaux plats Gamelle (en ligne le 06/12)
 - `node tools/build_gamelle.js` relancé après la v80 de Gamelle (lot 4 de 51 recettes) : 443 plats (+51), aucun exclu.
 - 11 suites OK ; recherche vérifiée (« teriyaki » → « Bowl poulet teriyaki, semoule & courgette », 47 g prot.). Interface inchangée : audit non relancé.

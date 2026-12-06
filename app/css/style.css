@@ -607,7 +607,7 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
     --accent-soft: rgba(240, 163, 10, 0.16);
     --green: #0A7350;
     --green-soft: rgba(15, 138, 95, 0.12);
-    --red: #C62828;
+    --red: #B3261E;
     --red-soft: rgba(198, 40, 40, 0.10);
     --cyan: #0A7BB0;
     --spotify: #148A3C;
@@ -1172,3 +1172,8 @@ body.live .run .steps { margin: 0 0 2px; }
 .supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
 .hist-row { min-height: 44px; }
 .food-act { min-width: 44px; }
+
+/* ---------- v0.17.0 : sauvegarde en ligne ---------- */
+.cloud-line { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text); margin: 0 0 10px; }
+.cloud-line svg { flex-shrink: 0; margin-top: 2px; color: var(--green); }
+.cloud-line.warn svg { color: var(--red); }

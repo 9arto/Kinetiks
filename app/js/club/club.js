@@ -190,11 +190,57 @@ K.club = {
     data.exportedAt = new Date().toISOString();
     return JSON.stringify(data);
   },
+  /* Empreinte des données (hors date d'export) : sauvegarder seulement si quelque chose a changé. */
+  _hash(json) { let h = 0; for (let i = 0; i < json.length; i++) h = (h * 31 + json.charCodeAt(i)) | 0; return h + ':' + json.length; },
+  STATUS_KEY: 'kinetiks_cloud_status',
+  status_() { try { return JSON.parse(K.SafeStorage.getItem(this.STATUS_KEY) || '{}') || {}; } catch (e) { return {}; } },
+  _setStatus(patch) { K.SafeStorage.setItem(this.STATUS_KEY, JSON.stringify(Object.assign(this.status_(), patch))); },
   async backupNow(silent) {
-    await K.cloud.backupSave(this.backupJSON());
+    const json = this.backupJSON();
+    const sig = this._hash(json.replace(/"exportedAt":"[^"]*"/, ''));
+    this._setStatus({ tryAt: Date.now() });
+    try {
+      const gz = await K.backup.pack(json).catch(() => null);
+      await K.cloud.backupSave(json, gz);
+    } catch (e) {
+      this._setStatus({ errAt: Date.now(), err: String(e.message || e).slice(0, 160) });
+      throw e;
+    }
+    this._setStatus({ hash: sig, err: '', errAt: 0 });
     K.db.data.lastCloudBackupAt = new Date().toISOString();
     K.db.save();
     if (!silent) K.ui.toast('Sauvegarde en ligne faite.');
+  },
+  /* Sauvegarde discrète : à la fermeture / au retour dans l'appli, si connecté, si les données ont changé,
+     au plus une fois par heure (un échec est retenté au retour suivant). */
+  maybeBackup() {
+    if (!this.settings().autoBackup || !K.cloud.user || this._busy) return;
+    const st = this.status_();
+    if (st.tryAt && Date.now() - st.tryAt < 3600000 && !st.err) return;
+    if (st.tryAt && Date.now() - st.tryAt < 600000) return; // après un échec : 10 min d'attente
+    const json = this.backupJSON();
+    if (st.hash === this._hash(json.replace(/"exportedAt":"[^"]*"/, ''))) return;
+    this._busy = true;
+    this.backupNow(true).catch(() => {}).then(() => { this._busy = false; });
+  },
+  /* État affiché dans le profil : ok | old (> 7 jours) | error | off (pas de compte). */
+  backupState() {
+    const last = K.db.data.lastCloudBackupAt ? Date.parse(K.db.data.lastCloudBackupAt) : 0;
+    const st = this.status_();
+    if (!K.cloud.configured() || !this.settings().used) return { state: 'off', last };
+    if (!this.settings().autoBackup) return { state: 'paused', last };
+    if (st.err && st.errAt > last) return { state: 'error', last, err: st.err };
+    if (!last || Date.now() - last > 7 * 86400000) return { state: 'old', last };
+    return { state: 'ok', last };
+  },
+  ago(ms) {
+    const m = Math.round((Date.now() - ms) / 60000);
+    if (m < 2) return 'à l\'instant';
+    if (m < 60) return 'il y a ' + m + ' min';
+    const h = Math.round(m / 60);
+    if (h < 24) return 'il y a ' + h + ' h';
+    const d = Math.round(h / 24);
+    return 'il y a ' + d + ' jour' + (d > 1 ? 's' : '');
   },
   async restore() {
     const b = await K.cloud.backupLoad();
@@ -205,4 +251,8 @@ K.club = {
     if (n) { K.ui.toast(n + ' profil(s) restauré(s).'); K.app.render(); }
   }
 };
+/* Sauvegarde quand on quitte l'appli (et au retour si elle n'a pas pu partir). */
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => { try { K.club.maybeBackup(); } catch (e) {} });
+}
 })();

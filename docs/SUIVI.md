@@ -1,6 +1,6 @@
 # Suivi
 
-## 06/12/2026 — v0.16.1 : plats Gamelle & Panier dans la nutrition (local, pas encore publié)
+## 06/12/2026 — v0.16.1 : plats Gamelle & Panier dans la nutrition (en ligne le 06/12)
 - `tools/build_gamelle.js` lit (sans les modifier) `recipes.js`, `nutrition.js`, `groceries.js` de Gamelle et produit `app/js/data/gamelle.js` : 392 plats, valeurs par portion = même calcul que la fiche nutrition de Gamelle. À relancer quand Gamelle ajoute des recettes.
 - « Ajouter un aliment » : section « Mes plats Gamelle & Panier » (3 premiers + « Voir les N plats »), protéines et kcal par portion ; fenêtre en portions (½, 1, 1,5, 2), « Protéines : X % de ton objectif du jour » (aussi pour les autres aliments).
 - Limite : seules les recettes du catalogue de Gamelle sont incluses ; les recettes ajoutées à la main dans Gamelle (sur le téléphone) ne le sont pas.

@@ -1,5 +1,10 @@
 # Suivi
 
+## 06/12/2026 — v0.15.5 : onglets de séance centrés et de même taille (local)
+- Entraînement : onglets de séance tous de la même taille (un tiers de largeur, 64 px de haut), centrés, 3 par ligne ; au-delà de 3 séances, 2e ligne centrée au lieu du défilement (classe `.day-grid`).
+- Vérifié avec 2, 3, 4 et 5 séances (375 px) : 108 × 64 px partout. Capture : `app/_apercu/captures_v0153/v0155_onglets_seance.jpg`.
+- **Non testé** : iPhone.
+
 ## 06/12/2026 — v0.15.4 : bandeau de mise à jour épuré, jours datés dans Entraînement (en ligne le 06/12)
 - Bandeau « Nouvelle version » : plus de « Un geste, quelques secondes » (reste « Ta séance en cours est gardée » pendant une séance).
 - Point vert « Séance en cours » / « En cours » (et membres en séance dans le Club) : pulse doucement (1,6 s), coupé si « Réduire les animations ».

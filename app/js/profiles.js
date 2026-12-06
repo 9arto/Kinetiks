@@ -114,6 +114,8 @@ K.profiles = {
       // Ce que l'appli apprend des séances (engine/learn.js) : propositions refusées, remplacements, rythme.
       learn: K.learn ? K.learn.normalize(raw.learn) : (raw.learn || null),
       cardioLog: K.perso ? K.perso.normalizeLog(raw.cardioLog) : (Array.isArray(raw.cardioLog) ? raw.cardioLog : []),
+      // Compléments et eau (engine/supp.js).
+      supp: K.supp ? K.supp.normalize(raw.supp) : (raw.supp || null),
       // Journal alimentaire (food.js).
       food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),
       // Objectifs nutrition (engine/nutrition.js) et données de l'appli Santé (health.js).

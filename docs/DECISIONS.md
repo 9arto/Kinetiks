@@ -92,3 +92,9 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 
 ## 06/12/2026 — Onglets de séance
 - Toute la largeur, 1 ligne jusqu'à 4 séances, 2 lignes au-delà (option A choisie par Jérémy ; B à 3 max par ligne et C bande de 7 jours écartées).
+
+## 06/12/2026 — Nutrition : compléments, eau, plats Gamelle
+- La nutrition reste dans Kinetiks (pas déplacée dans Gamelle) : liée au profil, au poids, à l'entraînement, et c'est l'appli de son ami avec d'autres utilisateurs.
+- **Gamelle n'est pas modifié.** Ses recettes (macros par portion) sont recopiées dans Kinetiks par un outil (lot 2) ; la part de l'objectif s'affiche dans Kinetiks.
+- Compléments : whey/caséine/gainer comptent dans les macros ; créatine sans calories (régularité + rappel « +1-2 kg d'eau le 1er mois ») ; **pas de bonus d'eau automatique pour la créatine** (pas démontré : prise de position ISSN 2017, pas de déshydratation) ; caféine reliée au sommeil (EFSA 400 mg/j).
+- Eau : boutons 25 cl / 50 cl, anneau par rapport à l'objectif existant (35 ml/kg, +0,5 L jour d'entraînement).

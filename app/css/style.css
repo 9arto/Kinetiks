@@ -1154,3 +1154,21 @@ body.live .run .steps { margin: 0 0 2px; }
 .day-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .day-row { display: flex; gap: 8px; }
 .day-row .day-pill-2 { flex: 1 1 0; min-width: 0; max-width: none; min-height: 64px; justify-content: center; }
+
+/* ---------- v0.16.0 : eau et compléments ---------- */
+.supp-water { background: #3B9EEB; }
+.supp-water-btns { display: grid; grid-template-columns: 1fr 1fr 52px; gap: 8px; margin-top: 10px; }
+.supp-water-btns .btn-secondary { min-height: 44px; padding: 8px; }
+.supp-step { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.supp-step b { min-width: 18px; text-align: center; font-size: 16px; }
+.supp-pm { width: 44px; height: 44px; min-width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.supp-pm:disabled { opacity: .4; }
+.supp-chip { min-height: 44px; flex-shrink: 0; margin: 0; }
+.supp-edit { padding: 0; min-height: 44px; font-size: 14px; }
+.supp-tip { display: flex; gap: 6px; align-items: flex-start; color: var(--text-2); font-size: 13px; }
+.supp-tip svg { flex-shrink: 0; margin-top: 2px; }
+.supp-tip.warn { color: var(--text); }
+.supp-tip.warn svg { color: var(--red); }
+.supp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.hist-row { min-height: 44px; }
+.food-act { min-width: 44px; }

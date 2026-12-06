@@ -1,5 +1,12 @@
 # Suivi
 
+## 06/12/2026 — v0.15.4 : bandeau de mise à jour épuré, jours datés dans Entraînement (local)
+- Bandeau « Nouvelle version » : plus de « Un geste, quelques secondes » (reste « Ta séance en cours est gardée » pendant une séance).
+- Point vert « Séance en cours » / « En cours » (et membres en séance dans le Club) : pulse doucement (1,6 s), coupé si « Réduire les animations ».
+- Onglets de séance (Entraînement) : « Lun. 7 » = jour + date de la prochaine fois (aujourd'hui compris), en 14 px.
+- 10 suites OK ; audit 4 passes : seul reste l'ancien bouton − de la vue liste. Capture : `app/_apercu/captures_v0153/v0154_entrainement_bandeau.jpg`.
+- **Non testé** : iPhone.
+
 ## 06/12/2026 — v0.15.3 : accueil plus propre un jour de repos + dates dans « Ma semaine » (en ligne le 06/12)
 - Jour de repos (maquette A choisie, `app/_apercu/maquettes_accueil/`) : « Récupère : marche, dors bien. », bloc « Prochaine séance » (nom, nb d'exercices, durée, « Demain » ou le jour + la date), bouton « Mobilité guidée 9 min » pleine largeur, « Faire une séance quand même » en lien discret.
 - « Ma semaine » : période (« 30 nov. au 6 déc. ») et numéro du jour sous chaque lettre, jour actuel en orange.

@@ -152,8 +152,8 @@ K.update = {
     bar.className = 'update-bar';
     bar.setAttribute('role', 'status');
     bar.innerHTML = '<div class="update-ico">' + K.icon('download') + '</div>'
-      + '<div class="update-txt"><b>Nouvelle version</b><span>'
-      + (p && p.activeSession ? 'Ta séance en cours est gardée.' : 'Un geste, quelques secondes.') + '</span></div>'
+      + '<div class="update-txt"><b>Nouvelle version</b>'
+      + (p && p.activeSession ? '<span>Ta séance en cours est gardée.</span>' : '') + '</div>'
       + '<button type="button" class="btn-primary update-btn" onclick="K.update.apply()">Installer</button>'
       + '<button type="button" class="btn-icon-close" aria-label="Plus tard" onclick="K.update.later()">' + K.icon('x') + '</button>';
     document.body.appendChild(bar);

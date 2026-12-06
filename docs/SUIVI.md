@@ -1,6 +1,6 @@
 # Suivi
 
-## 06/12/2026 — v0.15.4 : bandeau de mise à jour épuré, jours datés dans Entraînement (local)
+## 06/12/2026 — v0.15.4 : bandeau de mise à jour épuré, jours datés dans Entraînement (en ligne le 06/12)
 - Bandeau « Nouvelle version » : plus de « Un geste, quelques secondes » (reste « Ta séance en cours est gardée » pendant une séance).
 - Point vert « Séance en cours » / « En cours » (et membres en séance dans le Club) : pulse doucement (1,6 s), coupé si « Réduire les animations ».
 - Onglets de séance (Entraînement) : « Lun. 7 » = jour + date de la prochaine fois (aujourd'hui compris), en 14 px.

@@ -1,6 +1,11 @@
 # Suivi
 
-## 06/12/2026 — v0.15.5 : onglets de séance centrés et de même taille (local)
+## 06/12/2026 — v0.15.6 : onglets de séance sur toute la largeur (local)
+- Maquette A choisie (`app/_apercu/maquettes_onglets/`) : 1 ligne jusqu'à 4 séances (largeur partagée), puis 3+2, 3+3, 4+3 ; hauteur 64 px partout (`K.tabs.programme.pillRows`, classes `.day-rows` / `.day-row`).
+- Vérifié à 375 px : 3 séances 108 px, 5 séances 108/166 px, 7 séances 79/108 px ; appui sur un onglet = change de séance.
+- **Non testé** : iPhone.
+
+## 06/12/2026 — v0.15.5 : onglets de séance centrés et de même taille (en ligne le 06/12, remplacé par v0.15.6)
 - Entraînement : onglets de séance tous de la même taille (un tiers de largeur, 64 px de haut), centrés, 3 par ligne ; au-delà de 3 séances, 2e ligne centrée au lieu du défilement (classe `.day-grid`).
 - Vérifié avec 2, 3, 4 et 5 séances (375 px) : 108 × 64 px partout. Capture : `app/_apercu/captures_v0153/v0155_onglets_seance.jpg`.
 - **Non testé** : iPhone.

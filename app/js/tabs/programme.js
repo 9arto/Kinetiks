@@ -57,6 +57,13 @@ K.tabs.programme = {
     return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   },
 
+  /* Onglets de séance sur toute la largeur : 1 ligne jusqu'à 4, puis 3+2, 3+3, 4+3. */
+  pillRows(pills) {
+    const n = pills.length;
+    const split = n <= 4 ? [n] : n === 5 ? [3, 2] : n === 6 ? [3, 3] : [4, n - 4];
+    let i = 0;
+    return '<div class="day-rows">' + split.map((c) => '<div class="day-row">' + pills.slice(i, (i += c)).join('') + '</div>').join('') + '</div>';
+  },
   /* « Lun. 7 » : jour de la semaine + date de la prochaine fois (aujourd'hui compris). */
   dayLabel(weekday) {
     const NOMS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
@@ -74,7 +81,7 @@ K.tabs.programme = {
 
     const pills = prog.days.map((d, i) =>
       '<button type="button" class="day-pill day-pill-2' + (i === di ? ' active' : '') + '" onclick="K.app.selectDay(' + i + ')">'
-      + '<b>' + this.dayLabel(d.weekday) + '</b><small>' + esc(d.name) + '</small></button>').join('');
+      + '<b>' + this.dayLabel(d.weekday) + '</b><small>' + esc(d.name) + '</small></button>');
 
     let html = ''
       + '<h1 class="section-title">Programme de la semaine</h1>'
@@ -87,7 +94,7 @@ K.tabs.programme = {
         + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
     }
 
-    html += '<div class="day-pills-row day-grid">' + pills + '</div>'
+    html += this.pillRows(pills)
       + '<div class="card" style="padding:14px 16px;">'
       +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name)
       +   ' <button type="button" class="link-btn rename-btn" aria-label="Renommer cette séance" onclick="K.tabs.programme.rename(' + di + ')">' + K.icon('pencil') + '</button></div>'

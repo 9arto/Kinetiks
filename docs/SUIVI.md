@@ -1,6 +1,6 @@
 # Suivi
 
-## 06/12/2026 — v0.17.0 : sauvegarde en ligne vraiment automatique (local, à publier)
+## 06/12/2026 — v0.17.0 : sauvegarde en ligne vraiment automatique (en ligne le 06/12)
 - Sauvegarde en ligne (compte Club) aussi **quand on quitte l'appli** si quelque chose a changé (au plus 1 fois par heure, nouvel essai 10 min après un échec), en plus de la fin de séance.
 - Données **compressées** (gzip) : ~6 à 25 fois plus petites (300 séances : 267 Ko → 10 Ko) ; la limite de 900 Ko de Firebase n'est plus un risque. Les anciennes sauvegardes non compressées restent lisibles (test).
 - Profil : « Sauvegarde en ligne il y a … » ; si échec ou plus de 7 jours, alerte + bouton « Sauvegarder en ligne maintenant » ; carte dans Aujourd'hui dans ces deux cas.

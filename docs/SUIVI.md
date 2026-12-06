@@ -1,5 +1,9 @@
 # Suivi
 
+## 06/12/2026 — v0.16.2 : 51 nouveaux plats Gamelle (en ligne le 06/12)
+- `node tools/build_gamelle.js` relancé après la v80 de Gamelle (lot 4 de 51 recettes) : 443 plats (+51), aucun exclu.
+- 11 suites OK ; recherche vérifiée (« teriyaki » → « Bowl poulet teriyaki, semoule & courgette », 47 g prot.). Interface inchangée : audit non relancé.
+
 ## 06/12/2026 — v0.16.1 : plats Gamelle & Panier dans la nutrition (en ligne le 06/12)
 - `tools/build_gamelle.js` lit (sans les modifier) `recipes.js`, `nutrition.js`, `groceries.js` de Gamelle et produit `app/js/data/gamelle.js` : 392 plats, valeurs par portion = même calcul que la fiche nutrition de Gamelle. À relancer quand Gamelle ajoute des recettes.
 - « Ajouter un aliment » : section « Mes plats Gamelle & Panier » (3 premiers + « Voir les N plats »), protéines et kcal par portion ; fenêtre en portions (½, 1, 1,5, 2), « Protéines : X % de ton objectif du jour » (aussi pour les autres aliments).

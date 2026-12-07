@@ -283,20 +283,20 @@ K.nutrition = {
     const t = this.targets(p, date);
     const s = K.food.totals(list);
     const out = [];
-    if (!list.length) return { t, s, tips: [{ type: 'info', text: this.settings(p).set
+    if (!list.length) return { t, s, tips: [{ type: 'info', k: 'kcal', text: this.settings(p).set
       ? 'Rien de noté. Objectif du jour : ' + t.kcal + ' kcal dont ' + t.protein + ' g de protéines.'
       : 'Rien de noté. Règle ton objectif (perdre, maintenir, prendre) pour avoir tes repères du jour.' }], filler: null, heavy: [] };
     const remK = t.kcal - s.kcal, remP = t.protein - s.prot;
     const isToday = date === today();
     let filler = null;
     if (remK > 80) {
-      out.push({ type: 'info', text: 'Il te reste ' + remK + ' kcal' + (remP > 0 ? ' et ' + remP + ' g de protéines' : '') + '.' });
+      out.push({ type: 'info', k: 'kcal', text: 'Il te reste ' + remK + ' kcal' + (remP > 0 ? ' et ' + remP + ' g de protéines' : '') + '.' });
       if (remP >= 15) filler = this.filler(p, remP, remK);
     } else if (s.kcal > t.kcal * 1.1) {
-      out.push({ type: 'warn', text: 'Objectif dépassé de ' + (s.kcal - t.kcal) + ' kcal. Pas de panique : c\'est la moyenne de la semaine qui compte. ' + (t.goalKey === 'perte' ? 'Tu peux retirer ~' + r10((s.kcal - t.kcal) / 3) + ' kcal sur chacun des 3 prochains jours, sans descendre sous ' + (p.sex === 'F' ? 1200 : 1500) + ' kcal.' : 'Reprends simplement ton objectif demain.') });
-    } else out.push({ type: 'ok', text: 'Calories dans la cible (' + s.kcal + ' / ' + t.kcal + ').' });
-    if (remP > 0 && remK <= 80) out.push({ type: 'warn', text: 'Protéines un peu courtes (' + s.prot + ' / ' + t.protein + ' g) : demain, ajoute une source de protéines au petit-déjeuner.' });
-    else if (remP <= 0) out.push({ type: 'ok', text: 'Protéines atteintes (' + s.prot + ' g).' });
+      out.push({ type: 'warn', k: 'kcal', text: 'Objectif dépassé de ' + (s.kcal - t.kcal) + ' kcal. Pas de panique : c\'est la moyenne de la semaine qui compte. ' + (t.goalKey === 'perte' ? 'Tu peux retirer ~' + r10((s.kcal - t.kcal) / 3) + ' kcal sur chacun des 3 prochains jours, sans descendre sous ' + (p.sex === 'F' ? 1200 : 1500) + ' kcal.' : 'Reprends simplement ton objectif demain.') });
+    } else out.push({ type: 'ok', k: 'kcal', text: 'Calories dans la cible (' + s.kcal + ' / ' + t.kcal + ').' });
+    if (remP > 0 && remK <= 80) out.push({ type: 'warn', k: 'prot', text: 'Protéines un peu courtes (' + s.prot + ' / ' + t.protein + ' g) : demain, ajoute une source de protéines au petit-déjeuner.' });
+    else if (remP <= 0) out.push({ type: 'ok', k: 'prot', text: 'Protéines atteintes (' + s.prot + ' g).' });
     const known = list.filter((e) => e.fib != null);
     if (known.length >= list.length * 0.6) {
       if (s.fib < t.fiber * (isToday ? 0.5 : 0.8)) out.push({ type: 'warn', text: 'Fibres : ' + s.fib + ' / ' + t.fiber + ' g. Ajoute légumes, fruits entiers, légumineuses ou pain complet (satiété, transit).' });

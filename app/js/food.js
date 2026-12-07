@@ -253,11 +253,15 @@ K.food = {
       + (K.state.tab === 'nutrition' ? '' : '<div class="grid-4" style="margin-bottom:10px;">'
       + [[s.kcal, 'kcal', t.kcal], [s.prot + ' g', 'prot.', t.protein], [s.carb + ' g', 'gluc.', t.carbs], [s.fat + ' g', 'lip.', t.fat]].map((x) =>
         '<div class="macro-box"><div class="macro-val">' + x[0] + '</div><div class="macro-lbl">' + x[1] + ' / ' + x[2] + '</div></div>').join('') + '</div>')
-      + '<div class="rationale-box">' + a.tips.map((x) => icon[x.type] + ' ' + esc(x.text)).join('<br>')
-      + (a.filler && a.filler.length ? '<br><br><strong>Pour compléter, au choix :</strong><br>' + a.filler.map((f) => '• ' + esc(f.name) + ' : ' + esc(f.text) + ' → +' + f.prot + ' g prot., ' + f.kcal + ' kcal'
-        + ' <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.quickAdd(' + f.code + ',' + f.g + ')" aria-label="Ajouter">' + K.icon('plus') + '</button>').join('<br>') : '')
-      + (a.heavy.length ? '<br><br><strong>Ce qui pèse le plus :</strong> ' + a.heavy.map((e) => esc(e.name) + ' (' + Math.round(e.kcal) + ' kcal) <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.openSwaps(\'' + e.id + '\')">alternatives</button>').join(' · ') : '')
-      + '</div>'
+      + (() => { // Onglet Nutrition : calories et protéines sont déjà dans la carte du haut (v0.18.6).
+        const tips = K.state.tab === 'nutrition' ? a.tips.filter((x) => !x.k) : a.tips;
+        const parts = [tips.map((x) => icon[x.type] + ' ' + esc(x.text)).join('<br>')];
+        if (a.filler && a.filler.length) parts.push('<strong>Pour compléter, au choix :</strong><br>' + a.filler.map((f) => '• ' + esc(f.name) + ' : ' + esc(f.text) + ' → +' + f.prot + ' g prot., ' + f.kcal + ' kcal'
+        + ' <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.quickAdd(' + f.code + ',' + f.g + ')" aria-label="Ajouter">' + K.icon('plus') + '</button>').join('<br>'));
+        if (a.heavy.length) parts.push('<strong>Ce qui pèse le plus :</strong> ' + a.heavy.map((e) => esc(e.name) + ' (' + Math.round(e.kcal) + ' kcal) <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.openSwaps(\'' + e.id + '\')">alternatives</button>').join(' · '));
+        const html = parts.filter(Boolean).join('<br><br>');
+        return html ? '<div class="rationale-box">' + html + '</div>' : '';
+      })()
       + byMeal
       + '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="K.food.openAdd()">' + K.icon('plus') + 'Ajouter un aliment</button>'
       + '<button type="button" class="btn-secondary" style="width:100%;margin-top:6px;" onclick="K.food.openPlan()">Mon plan et ma journée type</button>'

@@ -1,5 +1,9 @@
 # Suivi
 
+## 07/12/2026 — v0.21.1 : champs Heure et Un mot alignés sur iPhone
+- Sur iPhone, le champ heure (et date) gardait sa taille native, plus haute et plus large que sa colonne : « Un mot » paraissait décalé. Champs heure/date ramenés à la taille des autres (40 px, pleine largeur de colonne). Aussi utile pour l'agenda (.ics).
+- Vérifié : 15 suites, audit 4 passes (59 écrans, seul « Moins »), mesure dans l'aperçu (même hauteur, même ligne). À revoir sur l'iPhone.
+
 ## 07/12/2026 — v0.21.0 : séance ensemble
 - Inviter un ou plusieurs membres du Club (ou tout le club) à faire une séance ensemble : Aujourd'hui → Ajuster → « Avec un ami », ou Club → « Faire une séance avec un ami ». On choisit la séance, le jour (7 jours), l'heure et un mot.
 - Envoyé : exercices, séries, reps, repos. Jamais les charges, le poids du corps ni la santé.

@@ -1399,3 +1399,25 @@ button { transition: transform .12s ease, background-color .15s ease, color .15s
 .tr-row:last-of-type { border-bottom: none; }
 .tr-mark { display: inline-flex; vertical-align: -2px; color: #D9A21B; }
 .tr-mark svg { width: 15px; height: 15px; }
+/* v0.22.1 — Écussons dessinés, coupes du Club, réactions au toucher */
+.md-badge, .md-cup { display: block; flex: none; overflow: visible; }
+.md-lvl { width: 46px; gap: 0; }
+.md-row { gap: 0; }
+.md-item .md-badge { margin-bottom: -2px; }
+.md-new { gap: 12px; }
+.k-win-art { background: none; border-radius: 0; }
+.tr-cups { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 10px 6px; text-align: center; margin: 4px 0 2px; }
+.tr-cup { display: flex; flex-direction: column; align-items: center; font-size: 12px; line-height: 1.3; color: var(--text-2); min-width: 0; }
+.tr-cup .md-cup { margin-bottom: 4px; }
+.tr-cup b { color: var(--text); font-size: 12.5px; }
+.tr-cup span { overflow-wrap: anywhere; }
+.fi-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s; }
+.feed-item.open { border-color: var(--border-strong); }
+.react-sum { position: relative; display: inline-flex; gap: 12px; margin-top: 8px; padding: 0; background: none; border: 0; font-size: 14px; color: var(--text-2); }
+.react-sum::after { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+.react-sum .on { color: var(--text); font-weight: 700; }
+.react-bar { display: none; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.feed-item.open .react-bar { display: flex; }
+.react-bar .react-btn { flex: 1; height: 44px; border-radius: 12px; padding: 0; font-size: 20px; }
+@media (prefers-reduced-motion: no-preference) { .feed-item.open .react-bar { animation: kBarIn .18s ease; } }
+@keyframes kBarIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

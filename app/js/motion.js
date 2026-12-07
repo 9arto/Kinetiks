@@ -68,7 +68,7 @@ K.motion = {
 
   /* ---------- Bandeau de victoire (record, objectif) ----------
      Glisse depuis le haut, au-dessus de tout (même l'écran de repos), 4 s, toucher = fermer. */
-  celebrate(title, line, sub) {
+  celebrate(title, line, sub, art) { // art : dessin à la place de la coupe (écusson de médaille)
     const esc = K.ui.esc;
     let el = document.getElementById('kWin');
     if (el) el.remove();
@@ -76,7 +76,7 @@ K.motion = {
     el.id = 'kWin';
     el.className = 'k-win';
     el.setAttribute('role', 'status');
-    el.innerHTML = '<span class="k-win-ico">' + K.icon('trophy')
+    el.innerHTML = '<span class="k-win-ico' + (art ? ' k-win-art' : '') + '">' + (art || K.icon('trophy'))
       + (this.reduced() ? '' : '<span class="k-burst" aria-hidden="true">' + '<i></i>'.repeat(8) + '</span>') + '</span>'
       + '<span class="k-win-txt"><small>' + esc(title) + '</small><b>' + esc(line) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</span>';
     el.onclick = () => this._hideWin(el);

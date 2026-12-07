@@ -132,6 +132,10 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Pas de passage silencieux : un total déjà ajusté reste identique ; sinon une carte explique le changement.
 - Lot 5 (calibrer sur le journal alimentaire) pas fait : à décider plus tard.
 
+## 07/12/2026 — Style des médailles (v0.22.1)
+- Écussons émaillés détaillés retenus (parmi ruban / écusson / jeton). Couleur = famille, métal = palier, détails qui s'ajoutent avec le palier.
+- Réactions du Club cachées derrière un toucher sur le message (demande de Jérémy) ; les réactions déjà données restent visibles en petit.
+
 ## 07/12/2026 — Médailles et trophées (v0.22.0, option B)
 - On gagne en tenant SON plan (semaines/mois complets, % du plan), jamais au volume brut ni au poids : sinon les mêmes gagnent toujours et les débutants décrochent. Faire plus que son plan ne bat pas 100 %.
 - Trophées au mois (pas à la semaine) : plus de valeur, une semaine ratée ne gâche pas tout. Calculés pareil sur chaque téléphone à partir des fiches membres : pas de serveur.

@@ -1,5 +1,11 @@
 # Suivi
 
+## 07/12/2026 — v0.22.1 : écussons dessinés, coupes du Club, réactions au toucher
+- Médailles en écussons (choix de Jérémy sur maquettes `app/_apercu/maquette_ecussons.html`) : couleur par famille (séances orange, semaines rouge, mois bleu, records violet, retours turquoise, ami rose, objectifs vert), bord en métal du palier ; bronze = écusson, argent = + ailettes, or = + laurier et gemme ; bandeau avec étoiles, ou le chiffre en grand. Dessinés en SVG dans `K.medalsUi.badge` (aucune image à télécharger). Aussi dans le bandeau de victoire (`K.motion.celebrate`, 4e paramètre).
+- Trophées du Club : coupes dorées, plaque à la couleur du trophée et mois gravé (`K.medalsUi.cup`).
+- Fil du Club : réactions cachées ; on voit seulement celles déjà données ; un toucher sur le message ouvre la barre 👊 🔥 💪, un 2e la referme, choisir referme (`K.tabs.club.tapPost/togglePost`, `K.club.openPost`). Rien ne change dans les données.
+- Vérifié : 16 suites, audit 4 passes (63 écrans dont « Club fil, réactions ouvertes », seul « Moins »), aperçu (fenêtre médailles, fin de séance, Progrès, classement, fil ouvert/fermé en sombre et clair), captures `app/_apercu/captures_v0221/`. Pas testé sur iPhone ni sur un vrai Firebase.
+
 ## 07/12/2026 — v0.22.0 : médailles et trophées du Club (option B)
 - Médailles perso (`js/engine/medals.js`, `js/medals_ui.js`) : séances (1→500), semaines complètes d'affilée (4→52), mois complets (1→12), records (1→500), retours après 3 semaines (1, 3), séances avec un ami (1→10), objectifs atteints (1→5). Bronze / argent / or. Calculées sur l'historique, rien n'est modifié.
 - 1re ouverture : les médailles déjà méritées sont données d'un coup (carte « Nouveau : les médailles »). Ensuite : bandeau de victoire + bloc dans le bilan de fin de séance, carte dans Aujourd'hui si gagnée hors séance (objectif). Progrès : carte Médailles + fenêtre complète. Partage au Club au toucher (post `medal`).

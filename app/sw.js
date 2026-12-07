@@ -4,7 +4,7 @@
    Les images (photos, dessins) ont leur propre cache IMG, gardé d'une version
    à l'autre : une mise à jour ne retélécharge que le code (~100 Ko au lieu de ~8 Mo).
    Si une image change SANS changer de nom, augmenter IMG. */
-const VERSION = 'kinetiks-v0.22.0';
+const VERSION = 'kinetiks-v0.22.1';
 const IMG = 'kinetiks-img-v1';
 importScripts('js/data/exercise_images.js', 'js/data/exercise_drawings.js'); // photos (self.K_EX_IMG) et dessins (self.K.DRAWINGS)
 const FILES = [

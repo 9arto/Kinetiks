@@ -99,6 +99,7 @@ K.tabs.scanstats = {
       +   kpi('Volume semaine', ui.fmtNum(thisWeek.volume / 1000, 1) + ' t', thisWeek.sets + ' séries validées')
       +   kpi('Séances', String(p.sessions.length), 'enregistrées au total')
       + '</div>';
+    if (K.goalsUi) html += K.goalsUi.card(p); // objectifs chiffrés (v0.17.2)
 
     if (!p.sessions.length) {
       html += '<div class="card empty-state"><div class="big">' + K.icon('chart-line') + '</div><div style="font-weight:700;">Pas encore de séance</div>'

@@ -66,6 +66,8 @@ K.tabs.today = {
     const esc = K.ui.esc;
     const list = [];
     const add = (key, ico, title, text, actions, own) => list.push({ key, ico, title, text, actions, own });
+    const gc = K.goalsUi ? K.goalsUi.congrats(p) : null;
+    if (gc) add('goal', 'trophy', gc.title, esc(gc.text), [['Super', 'K.goalsUi.seen(\'' + gc.id + '\')', 1]]);
     const st = K.sleep.advice(p);
     if (st) add('sleep', 'moon', st.n + ' nuits courtes de suite', 'Moyenne ' + K.ui.fmtNum(st.avg, 1) + ' h (repère : 7 h ou plus). Le manque de sommeil baisse la force et la récupération.',
       [['Conseils sommeil', 'K.sleep.open()', 1], ['Compris', 'K.sleep.dismiss()']], true);

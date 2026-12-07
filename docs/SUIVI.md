@@ -1,5 +1,14 @@
 # Suivi
 
+## 07/12/2026 — v0.17.2 : objectifs chiffrés (en ligne le 07/12)
+- Progrès : carte **Mes objectifs** (3 en cours max) : sur un exercice (« 100 kg × 1 au développé couché », comparé au 1RM estimé ; une série de 1 compte pour sa charge réelle) ou sur le poids de corps (moyenne des pesées des 7 derniers jours), avec une date facultative.
+- Barre de progression, et « Au rythme actuel : atteint vers le … » (droite des 8 dernières semaines) ; **aucune date avant 4 semaines de données** ; « dans les temps » / « difficile à tenir » par rapport à la date choisie ; « plus d'un an » ; alerte douce si l'exercice stagne 4 semaines ; rythme de perte > 1 kg/sem signalé.
+- Fiche d'un objectif : courbe + ligne verte en pointillés de l'objectif. Objectif atteint : conseil « Objectif atteint ! » dans Aujourd'hui, liste « Atteints » dans Progrès.
+- Données : ajout seulement (`p.goals`, 20 gardés). Code : `js/engine/goals.js`, `js/goals_ui.js` ; `K.charts.line` accepte une ligne d'objectif.
+- 12 suites OK (`tests/v017_test.js` : projection, date cohérente avec la pente, pas de date avant 4 semaines, stagnation, atteint, poids, 3 max, nettoyage) ; parcours testé dans le navigateur. Captures : `app/_apercu/captures_v0172/`.
+- Serveur de test passé sur le port 8775 (le 8765 est aussi pris par une autre appli).
+- **Non testé** : iPhone.
+
 ## 06/12/2026 — v0.17.1 : Mes plats (en ligne le 06/12)
 - « Ajouter un aliment » : section **Mes plats** + « Créer un plat » : nom, nombre de portions (1 à 20), ingrédients pris dans la recherche habituelle (Ciqual, Open Food Facts, scan, plats Gamelle, saisie manuelle), en grammes. Total du plat et valeurs d'une portion en direct.
 - Ajout au journal en portions (½ à 2), comme les plats Gamelle ; « Modifier ce plat » / « Supprimer ce plat ». Modifier ou supprimer un plat ne change pas ce qui est déjà dans le journal.

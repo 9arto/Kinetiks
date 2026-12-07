@@ -48,7 +48,8 @@ K.charts = {
     if (points.length < 2) return '<p class="note">Il faut au moins 2 mesures pour tracer une courbe.</p>';
     const { W, H, PAD } = this;
     const fmt = o.fmt || ((v) => K.ui.fmtNum(v));
-    const sc = this._scale(points.map((p) => p.v), false);
+    const hasGoal = o.goal != null && isFinite(o.goal); // ligne d'objectif (pointillés), dans l'échelle
+    const sc = this._scale(points.map((p) => p.v).concat(hasGoal ? [o.goal] : []), false);
     const { y, g } = this._frame(sc, fmt);
     const x = (i) => PAD.l + (W - PAD.l - PAD.r) * (points.length === 1 ? 0.5 : i / (points.length - 1));
     const path = points.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
@@ -61,7 +62,8 @@ K.charts = {
     });
     const labels = '<text x="' + x(0) + '" y="' + (H - 6) + '" class="ch-ax" text-anchor="start">' + K.ui.esc(points[0].label) + '</text>'
       + '<text x="' + x(points.length - 1) + '" y="' + (H - 6) + '" class="ch-ax" text-anchor="end">' + K.ui.esc(points[points.length - 1].label) + '</text>';
-    return this._wrap(g + '<path d="' + area + '" class="ch-area"/><path d="' + path + '" class="ch-line"/>' + marks + labels, o.hint);
+    const goal = hasGoal ? '<line x1="' + PAD.l + '" x2="' + (W - PAD.r) + '" y1="' + y(o.goal) + '" y2="' + y(o.goal) + '" class="ch-goal"/>' : '';
+    return this._wrap(g + '<path d="' + area + '" class="ch-area"/>' + goal + '<path d="' + path + '" class="ch-line"/>' + marks + labels, o.hint);
   },
 
   /* Barres : bars = [{ label, v, tip }]. Axe partant de zéro. */

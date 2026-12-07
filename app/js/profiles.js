@@ -115,9 +115,11 @@ K.profiles = {
       weekMove: raw.weekMove && /^\d{4}-\d{2}-\d{2}$/.test(raw.weekMove.monday || '') && raw.weekMove.set && typeof raw.weekMove.set === 'object'
         ? { monday: raw.weekMove.monday, set: Object.fromEntries(Object.entries(raw.weekMove.set).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 6).slice(0, 7)) } : null,
       weekWish: raw.weekWish && typeof raw.weekWish.key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.weekWish.monday || '') ? { key: raw.weekWish.key.slice(0, 20), monday: raw.weekWish.monday } : null,
-      dayEdits: raw.dayEdits && typeof raw.dayEdits === 'object' && !Array.isArray(raw.dayEdits) ? Object.fromEntries(Object.entries(raw.dayEdits).slice(0, 12).filter(([k, e]) => /^[\w-]{1,40}$/.test(k) && e && Array.isArray(e.exercises) && /^\d{4}-\d{2}-\d{2}$/.test(e.monday || '')).map(([k, e]) => [k, { monday: e.monday, wish: String(e.wish || '').slice(0, 20), scope: e.scope === 'week' ? 'week' : 'once', source: e.source === 'coach' ? 'coach' : 'user', exercises: e.exercises.slice(0, 14).filter((x) => x && typeof x.exId === 'string') }])) : {},
+      dayEdits: raw.dayEdits && typeof raw.dayEdits === 'object' && !Array.isArray(raw.dayEdits) ? Object.fromEntries(Object.entries(raw.dayEdits).slice(0, 12).filter(([k, e]) => /^[\w-]{1,40}$/.test(k) && e && Array.isArray(e.exercises) && /^\d{4}-\d{2}-\d{2}$/.test(e.monday || '')).map(([k, e]) => [k, Object.assign({ monday: e.monday, wish: String(e.wish || '').slice(0, 20), scope: e.scope === 'week' ? 'week' : 'once', source: ['coach', 'ami'].includes(e.source) ? e.source : 'user', exercises: e.exercises.slice(0, 14).filter((x) => x && typeof x.exId === 'string') }, typeof e.name === 'string' && e.name ? { name: e.name.slice(0, 80), with: String(e.with || '').slice(0, 40) } : {})])) : {},
       // Ce que l'appli apprend des séances (engine/learn.js) : propositions refusées, remplacements, rythme.
       learn: K.learn ? K.learn.normalize(raw.learn) : (raw.learn || null),
+      // v0.21 : invitations à une séance ensemble (réponses, séances d'amis à faire).
+      together: K.together ? K.together.normalize(raw.together) : (Array.isArray(raw.together) ? raw.together : []),
       cardioLog: K.perso ? K.perso.normalizeLog(raw.cardioLog) : (Array.isArray(raw.cardioLog) ? raw.cardioLog : []),
       // Compléments et eau (engine/supp.js).
       supp: K.supp ? K.supp.normalize(raw.supp) : (raw.supp || null),

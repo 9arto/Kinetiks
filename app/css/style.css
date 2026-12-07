@@ -478,12 +478,16 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
 .member-chip.me .club-av { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 .member-live { position: absolute; right: -2px; bottom: -2px; border: 2px solid var(--bg); width: 12px; height: 12px; }
 .member-name { font-size: 11px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.member-sub { font-size: 9px; color: var(--green); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-sub { font-size: 11px; color: var(--green); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .feed-item { padding: 12px 14px; font-size: 14px; }
 .feed-prs { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--green-soft); color: var(--text); font-size: 13px; line-height: 1.6; }
 .react-row { display: flex; gap: 6px; margin-top: 10px; }
 .react-btn { background: var(--surface-3); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 14px; color: var(--text-2); }
+/* v0.21 : zone de toucher de 44 px sans grossir les pastilles. */
+.react-btn, .switch { position: relative; }
+.react-btn::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+.switch::after { content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 44px; transform: translate(-50%, -50%); }
 .react-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 .club-day-col.today { border-color: var(--accent); }
 .club-slot-btn { min-height: 34px; }

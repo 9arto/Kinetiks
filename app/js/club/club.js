@@ -21,6 +21,7 @@ K.club = {
   members: [],
   feed: [],
   challenges: [],
+  invites: [],   // v0.21 : invitations à une séance ensemble (messages du fil de type « invite »)
   clubNames: {}, // id → nom (pour changer de club)
   view: 'fil',
   draft: '',
@@ -80,6 +81,12 @@ K.club = {
 
   /* Redessine l'onglet Club s'il est affiché (sans perdre un texte en cours de saisie). */
   refresh() {
+    // Aujourd'hui affiche les invitations : on le redessine si elles changent (jamais pendant une fenêtre ouverte).
+    if (K.state.tab === 'today') {
+      const sig = this.invites.map((f) => f.id + ':' + Object.keys(f.reactions || {}).join('')).join();
+      if (sig !== this._invSig && !document.querySelector('#sheetBackdrop.open')) { this._invSig = sig; K.app.render(); }
+      return;
+    }
     if (K.state.tab !== 'club') return;
     const el = document.getElementById('clubPost');
     if (el) this.draft = el.value;
@@ -117,6 +124,7 @@ K.club = {
     this.members = [];
     this.feed = [];
     this.challenges = [];
+    this.invites = [];
     if (this.me.activeClub !== id) { this.me.activeClub = id; K.cloud.updateMe({ activeClub: id }).catch(() => {}); }
     this._unwatch = K.cloud.watch(id,
       (m) => { this.members = m; this.refresh(); },
@@ -130,7 +138,8 @@ K.club = {
         this.challenges = list.map((c) => K.challenges.normalize(c)).filter(Boolean);
         this.refresh();
         if (this.challenges.map((c) => c.id).join() !== before) this.pushStats().catch(() => {}); // nouveau défi : on envoie sa progression
-      });
+      },
+      (inv) => { this.invites = inv; this.refresh(); });
     this.status = 'ready';
     await this.pushStats().catch(() => {});
     this.refresh();
@@ -181,6 +190,22 @@ K.club = {
         data: { dayName: saved.dayName, minutes: sm.minutes, sets: sm.sets, volume: sm.volume, prs }
       }).catch(() => {});
     }
+  },
+
+  /* ---------- Séance ensemble (v0.21) ---------- */
+  /* Invitations à venir qui concernent le profil lié (pas encore répondues). */
+  pendingInvites(p) {
+    if (this.status !== 'ready' || !this.linked(p) || !K.cloud.user) return [];
+    return K.together.pending(p, this.invites, K.cloud.user.uid);
+  },
+  async sendInvite(payload) {
+    await K.cloud.post(this.club.id, Object.assign({ pseudo: this.me.pseudo }, payload));
+  },
+  /* Réponse : visible par l'auteur (réaction oui/non), gardée sur le téléphone. */
+  async replyInvite(p, inv, yes) {
+    const r = K.together.answer(p, inv, yes);
+    await K.cloud.react(this.club.id, inv.id, yes ? 'oui' : 'non').catch(() => {});
+    return r;
   },
 
   /* ---------- Sauvegarde en ligne ---------- */

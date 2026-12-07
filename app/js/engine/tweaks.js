@@ -75,11 +75,13 @@ K.tweaks = {
     return out;
   },
   /* scope : 'once' (cette séance seulement) ou 'week'. exercises : liste complète de la séance retouchée. */
-  setEdit(p, dayId, exercises, scope, source) {
+  setEdit(p, dayId, exercises, scope, source, extra) {
     const list = (exercises || []).map((it) => this._cleanItem(p, it)).filter(Boolean).slice(0, 14);
     if (!list.length) return false;
     p.dayEdits = Object.assign({}, this.edits(p));
-    p.dayEdits[dayId] = { monday: this.monday(), wish: this.activeWish(p) || '', scope: scope === 'week' ? 'week' : 'once', source: source === 'coach' ? 'coach' : 'user', exercises: list };
+    p.dayEdits[dayId] = { monday: this.monday(), wish: this.activeWish(p) || '', scope: scope === 'week' ? 'week' : 'once', source: ['coach', 'ami'].includes(source) ? source : 'user', exercises: list };
+    // v0.21 : séance d'un ami (nom affiché « Pecs & dos avec Max »).
+    if (extra && extra.name) { p.dayEdits[dayId].name = String(extra.name).slice(0, 80); p.dayEdits[dayId].with = String(extra.with || '').slice(0, 40); }
     K.db.save();
     return true;
   },
@@ -101,7 +103,7 @@ K.tweaks = {
     const mv = this.moves(p);
     if (!key && !Object.keys(eds).length && !mv) return base;
     let days = key ? this.applyWish(p, key) : base.days.map((d) => Object.assign({}, d, { exercises: d.exercises.map((e) => Object.assign({}, e)) }));
-    days = days.map((d) => (eds[d.id] ? Object.assign({}, d, { exercises: eds[d.id].exercises.map((e) => Object.assign({}, e)), edited: eds[d.id].scope, editedBy: eds[d.id].source }) : d));
+    days = days.map((d) => (eds[d.id] ? Object.assign({}, d, { exercises: eds[d.id].exercises.map((e) => Object.assign({}, e)), edited: eds[d.id].scope, editedBy: eds[d.id].source }, eds[d.id].name ? { name: eds[d.id].name, with: eds[d.id].with } : {}) : d));
     if (mv) days = days.map((d) => (mv[d.id] != null && mv[d.id] !== d.weekday ? Object.assign({}, d, { weekday: mv[d.id], movedFrom: d.weekday }) : d));
     return Object.assign({}, base, { days, wish: key || null, temp: true });
   },

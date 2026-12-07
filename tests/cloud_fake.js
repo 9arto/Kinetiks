@@ -51,9 +51,10 @@
       S.clubs[id].banned = (S.clubs[id].banned || []).concat(uid); notify();
     },
     async getClub(id) { need(); return S.clubs[id] ? JSON.parse(JSON.stringify(Object.assign({ id }, S.clubs[id]))) : null; },
-    watch(id, onM, onF, onE, onC) {
+    watch(id, onM, onF, onE, onC, onI) {
       const w = () => {
         try { member(id); } catch (e) { onE && onE(e); return; }
+        if (onI) onI(S.feed[id].filter((f) => f.type === 'invite').map((f) => JSON.parse(JSON.stringify(f))));
         if (onC) onC((S.challenges[id] || []).map((c) => JSON.parse(JSON.stringify(c))));
         onM(Object.keys(S.members[id]).map((uid) => Object.assign({ uid }, JSON.parse(JSON.stringify(S.members[id][uid])))));
         onF(S.feed[id].slice().sort((a, b) => b.at - a.at).slice(0, 30).map((f) => JSON.parse(JSON.stringify(f))));

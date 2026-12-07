@@ -60,6 +60,7 @@ K.tabs.today = {
 
   render(p) {
     K.tabs.programme.ensure(p);
+    if (K.together) K.together.sync(p); // séances d'amis acceptées dont la semaine est arrivée
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
     return this.hero(p, prog) + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) + (K.suppUi ? K.suppUi.todayCard(p) : '') + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
@@ -79,6 +80,10 @@ K.tabs.today = {
     const st = K.sleep.advice(p);
     if (st) add('sleep', 'moon', st.n + ' nuits courtes de suite', 'Moyenne ' + K.ui.fmtNum(st.avg, 1) + ' h (repère : 7 h ou plus). Le manque de sommeil baisse la force et la récupération.',
       [['Conseils sommeil', 'K.sleep.open()', 1], ['Compris', 'K.sleep.dismiss()']], true);
+    // v0.21 : invitations à une séance ensemble (la plus proche d'abord).
+    const inv = K.togetherUi && K.club ? K.club.pendingInvites(p)[0] : null;
+    if (inv) add('invite', 'users', esc(K.togetherUi.name(inv)) + ' t\'invite à une séance', '<b>' + esc(inv.dayName) + '</b>, ' + esc(K.together.when(inv)) + (inv.note ? ' · « ' + esc(inv.note) + ' »' : '') + '. Chacun avec ses propres charges.',
+      [['J\'y vais', 'K.togetherUi.reply(\'' + esc(inv.id) + '\',1)', 1], ['Voir la séance', 'K.togetherUi.view(\'' + esc(inv.id) + '\')'], ['Pas dispo', 'K.togetherUi.reply(\'' + esc(inv.id) + '\',0)']], true);
     const rc = p.nutri && p.nutri.recalc;
     if (rc) add('recalc', 'utensils', 'Tes calories ont été recalculées', 'Calcul plus précis pour qui fait de la musculation : <b>' + rc.from.toLocaleString('fr-FR') + ' → ' + rc.to.toLocaleString('fr-FR') + ' kcal</b> par jour en moyenne (formule pour sportifs, pas comptés au plus près, séances réellement faites).',
       [['Voir le détail', 'K.food.ackRecalc(true)', 1], ['Compris', 'K.food.ackRecalc()']]);
@@ -201,7 +206,7 @@ K.tabs.today = {
     const lvl = this.adaptLevel(p);
     const cyc = K.cycle.current(p);
     const wish = K.tweaks.activeWish(p);
-    const tag = day.edited ? (day.editedBy === 'coach' ? '' : 'Modifiée') : cyc ? cyc.label : K.deload.active(p) ? 'Allégée' : wish ? K.tweaks.wish(wish).label : '';
+    const tag = day.edited ? (day.editedBy === 'coach' ? '' : day.editedBy === 'ami' ? 'Avec ' + (day.with || 'un ami') : 'Modifiée') : cyc ? cyc.label : K.deload.active(p) ? 'Allégée' : wish ? K.tweaks.wish(wish).label : '';
     const pills = String(day.focus || '').split(/\s*[,·+]\s*/).filter(Boolean).slice(0, 4).map((x) => '<span class="pill">' + esc(x.replace(/^./, (c) => c.toUpperCase())) + '</span>').join('');
     const opts = JSON.stringify({ minutes: m || 0, adapt: lvl || '' }).replace(/"/g, '&quot;');
     return '<div class="hero">' + this.figure(pv.items.map((it) => it.exId))
@@ -278,9 +283,10 @@ K.tabs.today = {
         + '<p class="note" style="margin:0 0 6px;">' + (rawLvl === 'easy' ? 'Adaptée : moitié des séries, charges habituelles.' : 'Adaptée : 1 répétition de plus en réserve, 1 série de moins sur les secondaires.') + '</p>' : '')
       + '<div class="label-xs" style="margin-top:14px;">Exercices</div>'
       + '<div class="card" style="padding:4px 14px;margin-bottom:8px;">' + list + '</div>'
-      + (day.edited ? '<p class="note" style="margin:0 0 8px;">' + (day.editedBy === 'coach' ? 'Modifiée avec le coach IA' : 'Modifiée par toi') + (day.edited === 'once' ? ', pour cette fois seulement.' : ', pour cette semaine.') + ' <button type="button" class="link-btn" onclick="K.tweaksUI.reset(\'' + esc(day.id) + '\')">Rétablir la séance prévue</button></p>' : '')
+      + (day.edited ? '<p class="note" style="margin:0 0 8px;">' + (day.editedBy === 'coach' ? 'Modifiée avec le coach IA' : day.editedBy === 'ami' ? 'Séance proposée par ' + esc(day.with || 'un ami') : 'Modifiée par toi') + (day.edited === 'once' ? ', pour cette fois seulement.' : ', pour cette semaine.') + ' <button type="button" class="link-btn" onclick="K.tweaksUI.reset(\'' + esc(day.id) + '\')">Rétablir la séance prévue</button></p>' : '')
       + '<div class="adj-grid">'
       + '<button type="button" class="btn-secondary" onclick="K.tweaksUI.openEdit(' + di + ')">' + K.icon('repeat') + 'Modifier</button>'
+      + '<button type="button" class="btn-secondary" onclick="closeSheet();K.togetherUi.open(\'' + esc(day.id) + '\')">' + K.icon('users') + 'Avec un ami</button>'
       + '<button type="button" class="btn-secondary" onclick="K.mobility.start(\'' + wk + '\')">' + K.icon('stretch-horizontal') + 'Échauffement' + (K.mobility.doneToday(p) ? ' ' + K.icon('check', 'ico-accent') : '') + '</button>'
       + (K.FEATURES.coachIA ? '<button type="button" class="btn-secondary" onclick="K.coach.open()">' + K.icon('sparkles') + 'Coach IA</button>' : '')
       + '<button type="button" class="btn-secondary" onclick="K.tabs.today.adj(\'muscles\')">' + K.icon('accessibility') + 'Muscles</button></div>'

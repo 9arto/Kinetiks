@@ -1,5 +1,11 @@
 # Suivi
 
+## 07/12/2026 — v0.18.4 : réglages plus pratiques
+- Profil : « Mes préférences d'entraînement » en premier (résumé + gros bouton « Modifier mes préférences »).
+- Mes préférences : changer une valeur ne fait plus remonter la fenêtre en haut (`K.ui.openSheet(html, { keepScroll })`).
+- Exercices aimés / à éviter dans un menu repliable (« 2 aimés, 1 évité »), qui reste ouvert quand on change une valeur.
+- Vérifié : 13 suites, audit 4 passes (53 écrans, seul l'ancien bouton « Moins »). Pas testé sur l'iPhone.
+
 ## 07/12/2026 — v0.18.3 : repas enregistrés
 - Journal (Nutrition) : « Enregistrer ce repas » sous chaque repas noté → on lui donne un nom (« Petit-déjeuner habituel » par défaut), avec les mêmes aliments et quantités.
 - Ensuite : raccourci en haut de Nutrition (à côté des favoris et « comme hier »), et section « Mes repas enregistrés » dans Ajouter un aliment (avec retrait). Ajout en 1 toucher dans le bon repas, annulable. 12 repas au maximum.

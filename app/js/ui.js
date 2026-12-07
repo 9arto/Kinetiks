@@ -25,9 +25,10 @@ K.ui = {
   _runSheetHook() { const f = this._sheetHook; this._sheetHook = null; if (f) try { f(); } catch (e) {} },
   openSheet(html, opts) {
     this._runSheetHook();
-    document.getElementById('sheetContent').innerHTML = html;
     const panel = document.querySelector('#sheetBackdrop .sheet-panel');
-    if (panel) { panel.classList.toggle('sheet-fit', !!(opts && opts.fit)); panel.classList.toggle('sheet-tall', !!(opts && opts.tall)); panel.scrollTop = 0; }
+    const keep = opts && opts.keepScroll && panel ? panel.scrollTop : 0; // même fenêtre redessinée : on reste au même endroit
+    document.getElementById('sheetContent').innerHTML = html;
+    if (panel) { panel.classList.toggle('sheet-fit', !!(opts && opts.fit)); panel.classList.toggle('sheet-tall', !!(opts && opts.tall)); panel.scrollTop = keep; }
     document.getElementById('sheetBackdrop').classList.add('open');
   },
   closeSheet() {

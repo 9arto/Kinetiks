@@ -1212,3 +1212,10 @@ body.live .run .steps { margin: 0 0 2px; }
 .saved-meal { flex: 1; min-width: 0; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: none; border: none; padding: 0; text-align: left; color: inherit; font: inherit; }
 .save-meal { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; }
 .save-meal svg { width: 16px; height: 16px; }
+/* v0.18.4 : exercices aimés/évités repliables */
+.pref-ex { margin: 10px 0 12px; border: 1px solid var(--border); border-radius: 14px; padding: 0 12px; }
+.pref-ex > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; cursor: pointer; }
+.pref-ex > summary::-webkit-details-marker { display: none; }
+.pref-ex > summary svg { width: 18px; height: 18px; transition: transform .2s; flex-shrink: 0; color: var(--text-2); }
+.pref-ex[open] > summary svg { transform: rotate(90deg); }
+.pref-ex[open] { padding-bottom: 12px; }

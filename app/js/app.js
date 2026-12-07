@@ -49,6 +49,7 @@ K.app = {
       } else app.classList.remove('tab-enter');
       this._lastTab = K.state.tab;
       if (tab.mounted) tab.mounted(p);
+      if (K.motion) K.motion.counts(app); // v0.18.7 : chiffres qui défilent
       if (K.timer) K.timer.sync();
     } catch (e) {
       // Un onglet en erreur ne doit pas bloquer toute l'appli.

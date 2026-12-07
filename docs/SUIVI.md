@@ -1,5 +1,13 @@
 # Suivi
 
+## 07/12/2026 — v0.18.7 : petites animations
+- Module `js/motion.js`. Deux familles seulement : réponse à un geste, et moments de victoire (rares). Tout coupé par « Réduire les animations ».
+- Gestes : boutons qui s'enfoncent ; série cochée = coche qui se dessine et puce qui rebondit (seulement celle qu'on vient de cocher) ; chiffres qui défilent jusqu'à leur nouvelle valeur (pesée, protéines, eau) avec l'anneau qui suit ; changement d'onglet en fondu court (plus de cartes une par une).
+- Repos : anneau qui se vide en continu, 3 dernières secondes qui battent en orange, éclair orange + vibration (si l'iPhone l'accepte) à la fin.
+- Victoires : bandeau « Nouveau record » dès la série validée (1RM estimé meilleur que toutes les séances d'avant et que les séries du jour, jamais la 1re fois sur un exercice), « Objectif atteint » (une fois), fin de séance qui se construit (chiffres qui montent l'un après l'autre, records qui apparaissent), « Ma semaine · Complète » (pastilles une à une la 1re fois).
+- « Déjà fêté » gardé dans une petite clé locale du téléphone, rien dans le profil.
+- Vérifié : 13 suites (+ record en direct dans `v018_test.js`), audit 4 passes (54 écrans, seul l'ancien bouton « Moins »), séance simulée (record, repos, fin), captures (`app/_apercu/captures_v0187/`). Pas testé sur l'iPhone (vibration, fluidité).
+
 ## 07/12/2026 — v0.18.6 : carte Nutrition « A+ »
 - Les 4 anneaux de Nutrition remplacés par une carte : grand anneau « kcal restantes » découpé par repas (rouge si dépassé), 3 barres protéines / glucides / lipides avec repère à 80 % et coche quand c'est atteint, ligne des repas, 1 seul conseil (ampoule). Chip « Jour d'entraînement · +150 kcal » les jours de séance.
 - Couleurs des macros : bleu (protéines), violet (glucides), vert (lipides), réglées séparément en sombre et en clair (`--m-prot/--m-carb/--m-fat`).

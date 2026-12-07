@@ -22,7 +22,7 @@ K.suppUi = {
     const S = K.supp, ml = S.water(p, date), goal = S.waterTarget(p, date);
     const L = (v) => K.ui.fmtNum(Math.round(v / 100) / 10, 1);
     const pct = Math.min(100, Math.round(ml / goal * 100));
-    return '<div class="food-bar" style="margin-top:0;"><div class="food-bar-top"><span>' + K.icon('droplet') + ' Eau</span><span class="num"><b>' + L(ml) + '</b> / ' + L(goal) + ' L</span></div>'
+    return '<div class="food-bar" style="margin-top:0;"><div class="food-bar-top"><span>' + K.icon('droplet') + ' Eau</span><span class="num"><b' + (K.motion ? K.motion.attrs(p.id + '|' + date + '|eau', Math.round(ml / 100) / 10, 1) : '') + '>' + L(ml) + '</b> / ' + L(goal) + ' L</span></div>'
       + '<div class="food-bar-track" role="img" aria-label="Eau : ' + L(ml) + ' litre sur ' + L(goal) + '"><div class="food-bar-fill supp-water" style="width:' + pct + '%"></div></div></div>'
       + '<div class="supp-water-btns">'
       + '<button type="button" class="btn-secondary" onclick="K.suppUi.addWater(250,\'' + date + '\')">+ 25 cl</button>'

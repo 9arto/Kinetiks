@@ -84,7 +84,11 @@ K.timer = {
       t.textContent = Math.floor(left / 60) + ':' + ss;
       const arc = document.getElementById('restArc');
       const C = 2 * Math.PI * 112;
-      if (arc) arc.setAttribute('stroke-dashoffset', (C * (1 - left / Math.max(1, this.total))).toFixed(1));
+      // v0.18.7 : l'anneau se vide en continu (au 1/4 de seconde, lissé en CSS) ; les 3 dernières secondes pulsent.
+      const ms = Math.max(0, this.endAt - Date.now());
+      if (arc) arc.setAttribute('stroke-dashoffset', (C * (1 - ms / 1000 / Math.max(1, this.total))).toFixed(1));
+      const ring = t.parentElement;
+      if (ring) ring.classList.toggle('ending', left > 0 && left <= 3);
     }
     if (left === 0) this.finish();
   },
@@ -92,6 +96,8 @@ K.timer = {
   finish() {
     this.stop();
     this._beep();
+    if (K.motion) K.motion.flash();
+    K.ui.haptic && K.ui.haptic();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]); // Android uniquement (l'iPhone ne vibre pas depuis le web)
     K.ui.toast('Repos terminé, série suivante !', 3500);
   },

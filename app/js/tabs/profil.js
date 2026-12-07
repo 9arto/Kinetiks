@@ -37,7 +37,8 @@ K.tabs.profil = {
       : '<span class="tag">aucune clé</span>';
 
     return ''
-      + '<p class="section-sub">Tes infos, ta clé IA et tes sauvegardes.</p>'
+      + '<p class="section-sub">Tes préférences d\'entraînement, tes infos et tes sauvegardes.</p>'
+      + this.prefsCard(p)
 
       + '<div class="card">'
       +   '<div class="card-header"><div class="label-xs" style="margin:0;">Mon profil</div>' + (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '') + '</div>'
@@ -82,7 +83,6 @@ K.tabs.profil = {
       +   '<p class="note">Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme, tes séances, tes repères nutrition et des moyennes Santé (pas, sommeil, FC au repos), rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
       + '</div>')
 
-      + this.prefsCard(p)
       + K.persoUi.card(p)
       + this.nutriCard(p)
       + K.health.card(p)
@@ -111,7 +111,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.18.3</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.18.4</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
@@ -127,8 +127,9 @@ K.tabs.profil = {
       pr.pains.length ? 'précautions : ' + pr.pains.map((k) => K.program.PAINS[k].label.toLowerCase()).join(', ') : 'aucune précaution',
       pr.like.length + ' aimé' + (pr.like.length > 1 ? 's' : '') + ', ' + pr.avoid.length + ' évité' + (pr.avoid.length > 1 ? 's' : '')];
     return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Mes préférences d\'entraînement</div>'
-      + '<button type="button" class="btn-secondary" onclick="K.prefs.open()">Modifier</button></div>'
-      + '<p class="note" style="margin:0;">' + esc(bits.join(' · ')) + '</p></div>';
+      + '</div>'
+      + '<p class="note" style="margin:0 0 10px;">' + esc(bits.join(' · ')) + '</p>'
+      + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.prefs.open()">' + K.icon('sliders-horizontal') + 'Modifier mes préférences</button></div>';
   },
 
   nutriCard(p) {

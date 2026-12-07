@@ -11,9 +11,10 @@ K.prefs = {
   open() {
     const p = K.profiles.active();
     this._draft = K.program.prefs(p);
-    this.render();
+    this._exOpen = false;
+    this.render(true);
   },
-  render() {
+  render(first) {
     const p = K.profiles.active();
     const d = this._draft;
     const esc = K.ui.esc;
@@ -64,13 +65,14 @@ K.prefs = {
       + K.program.painChips(d.pains, chip, (k) => 'K.prefs.togglePain(\'' + k + '\')', 'K.prefs.set(\'pains\',null)')
       + (d.pains.length ? '<div class="rationale-box" style="margin-top:0;">' + d.pains.map((k) => '<b>' + esc(K.program.PAINS[k].label) + '</b> : ' + esc(K.program.PAINS[k].tip)).join('<br>')
         + '<br><span class="note" style="margin:0;">Les exercices à risque sont remplacés. Ce n\'est pas un avis médical. Une douleur qui dure plus de 2 semaines, qui réveille la nuit ou qui augmente : médecin ou kiné.</span></div>' : '')
-      + '<div class="label-xs" style="margin-top:10px;">Exercices aimés ou à éviter</div>'
-      + '<div class="card" style="padding:4px 12px;">' + (rows || '<p class="note">Pas encore de programme.</p>') + '</div>'
-      + '<p class="note" style="margin-top:0;">Aimé = proposé en priorité. Éviter = jamais proposé (un équivalent le remplace).</p>'
+      + '<details class="pref-ex"' + (this._exOpen ? ' open' : '') + ' ontoggle="K.prefs._exOpen=this.open">'
+      + '<summary><span><b>Exercices aimés ou à éviter</b><br><span class="note" style="margin:0;">' + d.like.length + ' aimé' + (d.like.length > 1 ? 's' : '') + ', ' + d.avoid.length + ' évité' + (d.avoid.length > 1 ? 's' : '') + '</span></span>' + K.icon('chevron-right') + '</summary>'
+      + '<p class="note" style="margin:4px 0 6px;">Aimé = proposé en priorité. Éviter = jamais proposé (un équivalent le remplace).</p>'
+      + '<div class="card" style="padding:4px 12px;margin-bottom:0;">' + (rows || '<p class="note">Pas encore de programme.</p>') + '</div></details>'
       + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.prefs.save(true);K.persoUi.open()">Matériel, sport et cardio</button>'
       + '<div class="btn-row" style="margin-bottom:8px;"><button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.food.openGoals()">Objectif nutrition</button>'
       + '<button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.health.openImport()">Données Santé</button></div>'
-      + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.prefs.save()">Enregistrer</button>');
+      + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.prefs.save()">Enregistrer</button>', { keepScroll: !first });
   },
   set(k, v) {
     if (k === 'minutes') this._draft.minutes = v || null;

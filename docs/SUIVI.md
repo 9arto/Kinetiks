@@ -1,5 +1,13 @@
 # Suivi
 
+## 07/12/2026 — v0.19.0 : « Haut du corps en priorité » (4 jours)
+- Remarque de l'ami : 4 séances, hypertrophie, priorités pecs + biceps → l'appli proposait 2 séances jambes (Haut/Bas × 2). Les priorités n'ajoutaient que des séries.
+- Nouveau type de programme « Haut du corps en priorité » (4 jours) : Pecs & dos · Jambes complètes · Pecs & épaules · Dos & biceps. Pecs, dos, épaules et bras 2 fois par semaine, jambes 1 fois. Auto le choisit quand toutes les priorités sont en haut du corps (pecs, dos, épaules, biceps, triceps, trapèzes, avant-bras).
+- Dans ce type : +1 série sur les exercices des muscles prioritaires, plafond 20 séries/semaine, aucun exercice ajouté (avant : un écarté le jour des jambes, biceps à 28 séries). Exemple avancé salle : pecs 11 → 17 séries, biceps 15 → 20, quadriceps 14 → 7.
+- Jours fixes : « Pecs & dos » jamais la veille de « Pecs & épaules » ou « Dos & biceps ».
+- Profils existants : rien ne change tout seul. Carte dans Aujourd'hui « Un programme mieux adapté à tes priorités » : Passer au nouveau programme / Garder 2 séances jambes (fixe Haut/bas).
+- Vérifié : 13 suites (section 9 de `v015_test.js`), audit 4 passes (56 écrans, seul « Moins »), parcours proposition → nouveau programme → garder, captures `app/_apercu/captures_v0190/`.
+
 ## 07/12/2026 — v0.18.9 : semaine au-dessus des chiffres du jour
 - Aujourd'hui : séance du jour → Ma semaine → chiffres du jour (poids, protéines, pas, sommeil). Vérifié : 13 suites, audit 4 passes (56 écrans, seul l'ancien « Moins »), capture `app/_apercu/captures_v0189/`.
 

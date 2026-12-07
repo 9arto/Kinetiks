@@ -122,3 +122,7 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 ## 07/12/2026 — Pas depuis Santé (v0.18.8)
 - Pas d'import automatique à l'ouverture : une appli web ne peut pas lire HealthKit et iOS exige un toucher pour lire le presse-papiers. Solution retenue : raccourci « Pas → Kinetiks » (lancé à la main ou par automatisation) + 1 toucher sur la case Pas. Pour vraiment automatique, il faudrait une appli native (App Store, compte développeur 99 €/an).
 - Vue « Détaillée » par défaut, « Classique » dans Profil → Apparence.
+
+## 07/12/2026 — Priorités du haut du corps sur 4 jours (v0.19.0)
+- Auto + priorités toutes en haut du corps + 4 jours → « Haut du corps en priorité » (1 séance jambes). Raison : à volume égal, 1 ou 2 séances par muscle donnent des résultats proches (méta-analyses Schoenfeld 2019, Pelland 2024) ; on met le temps sur les muscles choisis. Contrepartie dite à l'utilisateur : jambes qui progressent moins vite.
+- Jamais imposé à un programme existant : proposition dans Aujourd'hui, avec « Garder 2 séances jambes ».

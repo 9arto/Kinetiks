@@ -34,7 +34,7 @@ K.prefs = {
     // v0.15 : jours, type de programme, muscles prioritaires, style.
     const W = K.program.WEEKDAYS;
     const n = d.days.length || p.freq;
-    const opts = K.program.splitOptions(n);
+    const opts = K.program.splitOptions(n, d.priority);
     const cur = opts.find((o) => o.id === d.split) || opts[0];
     const seg = (key, list) => '<div class="chip-row">' + list.map(([v, l]) => chip(d[key] === v, l, 'K.prefs.set(\'' + key + '\',\'' + v + '\')')).join('') + '</div>';
     const prog = '<div class="label-xs">Mes jours d\'entraînement</div><div class="chip-row day-row">'

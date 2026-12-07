@@ -473,6 +473,16 @@ K.tabs.programme = {
     this._commit(ex.n + ' ajouté.');
   },
 
+  /* v0.19 : garder « Haut / bas » (2 séances jambes) au lieu de l'organisation « haut du corps en
+     priorité » proposée : le type est fixé dans les préférences, le programme ne change pas. */
+  keepUpperLower() {
+    const p = K.profiles.active();
+    p.prefs = Object.assign({}, p.prefs, { split: 'haut_bas' });
+    if (p.program) p.program.basis = K.program.basis(p);
+    K.db.save();
+    K.app.render();
+    K.ui.toast('Programme gardé. Modifiable dans Mes préférences → Type de programme.', 3500);
+  },
   regenerate() {
     const p = K.profiles.active();
     if (p.program && p.program.customized && !window.confirm('Tes modifications du programme (exercices changés, ajoutés, retirés) seront perdues. Continuer ?')) return;

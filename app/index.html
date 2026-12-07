@@ -33,10 +33,10 @@
 
 <!-- Floating Rest Timer -->
 <div id="timerPill" class="timer-pill">
-  <div>
-    <div class="label-xs" style="margin:0;">Repos</div>
-    <div id="timerDisplay" class="mono" style="font-size:22px;font-weight:700;color:var(--accent);">01:30</div>
-  </div>
+  <button type="button" class="pill-open" onclick="K.timer.expand()" aria-label="Repos : agrandir le chrono">
+    <span class="label-xs" style="margin:0;display:block;">Repos</span>
+    <span id="timerDisplay" class="mono" style="display:block;font-size:22px;font-weight:700;color:var(--accent);">01:30</span>
+  </button>
   <div style="display:flex;gap:6px;">
     <button type="button" class="btn-secondary" style="padding:8px 10px;" onclick="adjustTimer(-15)">-15s</button>
     <button type="button" class="btn-secondary" style="padding:8px 10px;" onclick="adjustTimer(15)">+15s</button>

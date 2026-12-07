@@ -1421,3 +1421,18 @@ button { transition: transform .12s ease, background-color .15s ease, color .15s
 .react-bar .react-btn { flex: 1; height: 44px; border-radius: 12px; padding: 0; font-size: 20px; }
 @media (prefers-reduced-motion: no-preference) { .feed-item.open .react-bar { animation: kBarIn .18s ease; } }
 @keyframes kBarIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+/* v0.23 — Séance en cours : résultat dans les séries, menu de l'exercice, repos réductible */
+.set-chip { height: auto; min-height: 50px; flex-direction: column; gap: 1px; padding: 4px 2px; line-height: 1.15; }
+.set-chip .sc-t { display: flex; align-items: center; gap: 3px; }
+.set-chip .sc-r { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.rest-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.rest-pick .chip { min-width: 64px; min-height: 44px; justify-content: center; }
+button.rest-next { border: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+button.rest-next > div { flex: 1; min-width: 0; }
+button.rest-next > .ico { width: 20px; height: 20px; color: var(--text-2); flex: none; }
+.rest-mini { margin-top: 14px; background: none; border: none; color: var(--text-2); font-weight: 600; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.rest-mini .ico { width: 18px; height: 18px; }
+.pill-open { background: none; border: none; padding: 0; text-align: left; min-height: 44px; color: inherit; font: inherit; }
+body.live .run .stage { max-height: 380px; max-width: 380px; }
+/* v0.23 : la pastille du repos réduite ne cache pas le bouton « Série faite » */
+body.live:has(.timer-pill.visible) .run { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }

@@ -431,7 +431,10 @@ K.program = {
     return slots;
   },
 
-  generate(p) {
+  /* opts.shift (v0.23) : « Régénérer » décale le choix des secondaires et accessoires
+     (sinon le même profil redonnait exactement le même programme). Les principaux ne bougent pas. */
+  generate(p, opts) {
+    const shift = Math.max(0, Math.floor(Number(opts && opts.shift) || 0));
     const split = this.splitFor(p);
     const pr = this.prefs(p);
     const place = this.placeDays(split.days, pr.days, K.perso ? K.perso.legSport(pr) : []);
@@ -461,7 +464,7 @@ K.program = {
           const fresh = pool.filter((e) => !weekUsed.has(e.id));
           if (fresh.length) pool = fresh;
         }
-        const ex = pool[(variant + repeat) % pool.length];
+        const ex = pool[(variant + repeat + (role === 'M' ? 0 : shift)) % pool.length];
         used.add(ex.id);
         weekUsed.add(ex.id);
         exercises.push(Object.assign({ exId: ex.id, role }, this.scheme(p, role, ex)));
@@ -497,6 +500,7 @@ K.program = {
       basis: this.basis(p),
       generatedAt: new Date().toISOString(),
       customized: false,
+      shift: shift || undefined,
       why: split.why + (pr.priority.length ? ' Priorité : ' + pr.priority.map((m) => K.MUSCLES[m].toLowerCase()).join(' et ') + ' (séries en plus, placés tôt dans la séance).' : ''),
       days
     };

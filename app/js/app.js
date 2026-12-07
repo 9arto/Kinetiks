@@ -171,7 +171,7 @@ K.update = {
   },
   later() {
     const bar = document.getElementById('updateBar');
-    if (bar) bar.remove(); // reviendra au prochain retour dans l'appli
+    if (bar) bar.remove(); // reviendra au prochain lancement de l'appli (ou à la version suivante)
     document.body.classList.remove('has-update');
   }
 };

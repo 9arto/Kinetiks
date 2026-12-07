@@ -1,5 +1,9 @@
 # Suivi
 
+## 07/12/2026 — v0.21.4 : bandeau de mise à jour caché pendant les fenêtres
+- Choix de Jérémy (option 3) : le bandeau « Nouvelle version » reste jusqu'à Installer ou la croix, mais se cache tant qu'une fenêtre du bas ou l'accueil est ouvert (il en masquait les boutons) et revient à la fermeture. CSS `body:has(...)` (iOS 15.4+).
+- Vérifié : bandeau visible → caché fenêtre ouverte → revenu à la fermeture ; 15 suites ; audit 4 passes (60 écrans, seul « Moins »).
+
 ## 07/12/2026 — v0.21.3 : plats Gamelle & Panier plus justes
 - Les 443 plats de « Ajouter un aliment » sont recalculés depuis Gamelle v83 : valeurs Ciqual 2025 (ANSES) et poids réels (partie mangée, feuilles de brick, camembert, nouilles fraîches…). Écart moyen avec les valeurs Jow : 11 % sur les calories (14 % avant).
 - Vérifié : 15 suites de tests OK. Pas d'audit d'écran (aucun changement visuel).

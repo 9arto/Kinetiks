@@ -92,6 +92,12 @@ K.tabs.seance = {
       const m = K.program.prefs(p).minutes;
       if (m) opts = { minutes: m };
     }
+    // v0.18.2 : séance d'un autre jour faite aujourd'hui → la semaine est réorganisée.
+    const mvDay = K.tweaks.effective(p).days[di];
+    if (mvDay && mvDay.weekday !== K.tabs.today.weekday()) {
+      const r = K.tweaks.moveToday(p, mvDay.id);
+      if (r) K.ui.toast(K.tabs.today.moveText(r), 4500);
+    }
     K.sessions.start(p, di, opts);
     K.state.liveIdx = null; K.state.liveSet = null; K.state.liveList = false;
     K.ui.haptic();

@@ -1,5 +1,11 @@
 # Suivi
 
+## 07/12/2026 — v0.18.2 : faire la séance d'un autre jour
+- Aujourd'hui : « Faire une autre séance » sous Démarrer (et « Faire une séance quand même » un jour de repos) ouvre la liste des séances de la semaine. La séance choisie passe à aujourd'hui ; celle prévue aujourd'hui prend sa place (ou le 1er jour libre après aujourd'hui si la séance choisie était en retard). Une séance déjà faite ne bouge pas.
+- Démarrer depuis l'onglet Entraînement une séance d'un autre jour fait la même chose. Entraînement, Aujourd'hui et « Ma semaine » suivent les jours déplacés ; « Remettre la semaine prévue » annule. Lundi, tout revient au programme normal.
+- Données : `p.weekMove = { monday, set: { idSéance: jour } }` (`js/engine/tweaks.js` : `moveToday`, `clearMoves`), le programme n'est jamais modifié.
+- Vérifié : 13 suites (tests ajoutés dans `v018_test.js`), audit 4 passes (51 écrans, seul l'ancien bouton « Moins »), capture. Pas testé sur l'iPhone.
+
 ## 07/12/2026 — v0.18.1 : coach IA, GymFit et compteur caméra retirés + marge de temps (en ligne le 07/12)
 - Retirés de l'appli, code gardé pour plus tard (`js/features.js` : `K.FEATURES`, idées dans `docs/IDEES.md`) : coach IA (Ajuster, conseil du jour, fin de séance, menu nutrition, carte du profil), exercices GymFit (carte du profil), compteur de répétitions à la caméra.
 - Clé Gemini effacée du profil et de la mémoire du téléphone ; clé GymFit et images GymFit en cache effacées. Historique des échanges et séances modifiées par le coach gardés.

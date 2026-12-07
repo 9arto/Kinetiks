@@ -851,6 +851,7 @@ body.live .container { padding-top: calc(10px + var(--safe-top)); padding-bottom
 .hero-note .ico { color: var(--accent); width: 18px; height: 18px; flex: none; }
 .hero-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; position: relative; margin-top: 16px; }
 .hero-muscles + .hero-actions, .hero-note + .hero-actions { margin-top: 0; }
+.hero-swap { margin-top: 6px; min-height: 44px; font-size: 14px; }
 .hero-actions.one { grid-template-columns: 1fr; }
 .btn-go { background: var(--accent); color: var(--on-accent); border-radius: 18px; min-height: 58px; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; }
 .btn-go .ico { width: 20px; height: 20px; }

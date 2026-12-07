@@ -66,5 +66,41 @@ K4.db.load();
 const rawAfter = K4.SafeStorage.getItem(K4.STORAGE_KEY);
 ok(!/AIzaSECRET/.test(rawAfter) && /Ancien/.test(rawAfter) && /salut/.test(rawAfter), 'clé effacée de la mémoire du téléphone, données gardées');
 
+// 4. v0.18.2 : faire la séance d'un autre jour → la semaine est réorganisée, données gardées.
+const KM = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/engine/tweaks.js']);
+KM.db.load();
+const mkP = () => { const q = KM.profiles.create({ name: 'M', sex: 'H', age: 30, height: 180, weight: 80, level: 'intermediaire', freq: 3, style: 'hypertrophie', equip: 'salle_complete' }); q.program = KM.program.generate(q); q.sessions = []; return q; };
+const wdOf = (q, id) => KM.tweaks.effective(q).days.find((d) => d.id === id).weekday;
+let M = mkP();
+const ds = M.program.days.filter((d) => d.exercises.length).sort((a, b) => a.weekday - b.weekday);
+const [d0, d1, d2] = ds;
+// Séance du 2e jour faite le jour du 1er : échange simple.
+let r = KM.tweaks.moveToday(M, d1.id, d0.weekday);
+ok(r && wdOf(M, d1.id) === d0.weekday && wdOf(M, d0.id) === d1.weekday, 'échange : la séance prévue aujourd\'hui prend la place de l\'autre');
+ok(M.program.days.find((d) => d.id === d1.id).weekday === d1.weekday, 'le programme de base n\'est pas modifié');
+ok(KM.tweaks.effective(M).days.find((d) => d.id === d1.id).movedFrom === d1.weekday, 'séance marquée « déplacée »');
+// Revenir en arrière en refaisant l'inverse : plus rien n'est « déplacé ».
+{ const Q = mkP(); KM.tweaks.moveToday(Q, d1.id, d0.weekday); KM.tweaks.moveToday(Q, d0.id, d0.weekday); ok(Q.weekMove === null && KM.tweaks.moves(Q) === null, 'semaine revenue au programme : plus de déplacement enregistré'); }
+// Un jour de repos : la séance vient sans en déplacer d'autre.
+M = mkP();
+const rest = [0, 1, 2, 3, 4, 5, 6].find((w) => !M.program.days.some((d) => d.weekday === w && d.exercises.length) && w < d2.weekday);
+if (rest != null) { r = KM.tweaks.moveToday(M, d2.id, rest); ok(r && !r.displaced && wdOf(M, d2.id) === rest, 'jour de repos : rien d\'autre ne bouge'); }
+// Séance en retard (jour passé) faite plus tard : celle du jour va au prochain jour libre.
+M = mkP();
+r = KM.tweaks.moveToday(M, d0.id, d1.weekday);
+const busy = new Set(KM.tweaks.effective(M).days.filter((d) => d.exercises.length).map((d) => d.weekday));
+ok(r && r.displaced && r.displaced.id === d1.id && (r.to > d1.weekday || r.to === d0.weekday), 'séance du jour reportée plus tard : ' + JSON.stringify(r && { to: r.to }));
+ok(busy.size === ds.length, 'jamais deux séances le même jour');
+// Déjà faite aujourd'hui : elle reste.
+M = mkP(); M.sessions.push({ date: KM.ui.today(), dayId: d0.id, items: [] });
+r = KM.tweaks.moveToday(M, d1.id, d0.weekday);
+ok(r && !r.displaced && wdOf(M, d0.id) === d0.weekday, 'séance déjà faite : pas déplacée');
+// Annuler, semaine suivante, sauvegarde.
+KM.tweaks.clearMoves(M); ok(wdOf(M, d1.id) === d1.weekday, 'annuler remet la semaine prévue');
+M.weekMove = { monday: '2020-01-06', set: { [d1.id]: 0 } }; ok(wdOf(M, d1.id) === d1.weekday, 'la semaine d\'après, tout revient au programme normal');
+const nm = KM.profiles.normalize(JSON.parse(JSON.stringify(Object.assign({}, M, { weekMove: { monday: KM.tweaks.monday(), set: { [d1.id]: 2, bad: 9, 'x y': 1 } } }))));
+ok(nm.weekMove && nm.weekMove.set[d1.id] === 2 && !('bad' in nm.weekMove.set) && Object.keys(nm.weekMove.set).length === 1, 'déplacements gardés et vérifiés à l\'enregistrement');
+ok(KM.profiles.normalize({ name: 'a', weekMove: 'n' }).weekMove === null, 'ancienne donnée sans déplacement : rien');
+
 console.log(fails ? fails + ' échec(s)' : 'v0.18 : tout est OK');
 process.exit(fails ? 1 : 0);

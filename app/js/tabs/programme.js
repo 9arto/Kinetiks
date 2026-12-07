@@ -49,10 +49,17 @@ K.tabs.programme = {
   dayIndex(prog) {
     if (K.state.selectedDay != null && K.state.selectedDay < prog.days.length) return K.state.selectedDay;
     const today = (new Date().getDay() + 6) % 7; // 0 = lundi
-    const i = prog.days.findIndex((d) => d.weekday === today);
+    const wdOf = this._wd(prog);
+    const i = prog.days.findIndex((d) => wdOf(d) === today);
     return i >= 0 ? i : 0;
   },
 
+  /* Jour de la semaine réellement suivi (séance déplacée cette semaine, v0.18.2). */
+  _wd(prog) {
+    const p = K.profiles.active(), eff = p && K.tweaks ? K.tweaks.effective(p) : null;
+    const m = {}; if (eff && eff !== prog && eff.days) eff.days.forEach((d) => { m[d.id] = d.weekday; });
+    return (d) => (m[d.id] != null ? m[d.id] : d.weekday);
+  },
   fmtRest(sec) {
     return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   },
@@ -79,9 +86,10 @@ K.tabs.programme = {
     const day = prog.days[di];
     const outdated = prog.basis !== K.program.basis(p);
 
-    const pills = prog.days.map((d, i) =>
+    const wdOf = this._wd(prog);
+    const pills = prog.days.map((d, i) => ({ d, i })).sort((a, b) => wdOf(a.d) - wdOf(b.d)).map(({ d, i }) =>
       '<button type="button" class="day-pill day-pill-2' + (i === di ? ' active' : '') + '" onclick="K.app.selectDay(' + i + ')">'
-      + '<b>' + this.dayLabel(d.weekday) + '</b><small>' + esc(d.name) + '</small></button>');
+      + '<b>' + this.dayLabel(wdOf(d)) + '</b><small>' + esc(d.name) + '</small></button>');
 
     let html = ''
       + '<h1 class="section-title">Programme de la semaine</h1>'

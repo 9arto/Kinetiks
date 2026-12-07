@@ -188,7 +188,7 @@ K.tabs.today = {
           + '<div class="nb-m">' + pv.items.length + ' exercices, ~' + pv.est + ' min</div></div>'
           + '<div class="nb-d">' + n.when + '<small>' + n.date + '</small></div></div>' : '')
         + '<div class="hero-actions one rest-go"><button type="button" class="btn-go" onclick="K.mobility.start(\'recup\')">' + K.icon('stretch-horizontal') + 'Mobilité guidée <span class="btn-sub">' + K.mobility.minutes('recup') + ' min</span></button>'
-        + '<button type="button" class="btn-link" onclick="switchTab(\'seance\')">Faire une séance quand même</button></div></div>';
+        + '<button type="button" class="btn-link" onclick="K.tabs.today.openSwap()">Faire une séance quand même</button></div></div>';
     }
     const day = prog.days[di];
     const m = this.minutes(p);
@@ -206,8 +206,43 @@ K.tabs.today = {
       + '<div class="hero-muscles">' + (day.editedBy === 'coach' ? '<span class="pill pill-ai">' + K.icon('sparkles') + 'Coach IA</span>' : '') + (tag ? '<span class="pill pill-on">' + esc(tag) + '</span>' : '') + pills + '</div>'
       + (lvl ? '<p class="hero-note">' + K.icon('battery-medium') + (lvl === 'easy' ? 'Forme basse : version allégée (moitié des séries).' : 'Forme moyenne : version adaptée (1 rép. de plus en réserve).') + '</p>' : '')
       + '<div class="hero-actions"><button type="button" class="btn-go" onclick="K.tabs.seance.start(' + di + ', JSON.parse(this.dataset.o))" data-o="' + opts + '">' + K.icon('play') + 'Démarrer</button>'
-      + '<button type="button" class="btn-soft" onclick="K.tabs.today.openAdjust()">' + K.icon('sliders-horizontal') + 'Ajuster</button></div></div>';
+      + '<button type="button" class="btn-soft" onclick="K.tabs.today.openAdjust()">' + K.icon('sliders-horizontal') + 'Ajuster</button></div>'
+      + '<button type="button" class="btn-link hero-swap" onclick="K.tabs.today.openSwap()">' + (day.movedFrom != null ? 'Séance de ' + this.DAYNAMES[day.movedFrom] + ' · changer' : 'Faire une autre séance') + '</button></div>';
   },
+
+  /* ---------- v0.18.2 : faire la séance d'un autre jour aujourd'hui ---------- */
+  DAYNAMES: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
+  moveText(r) {
+    const W = this.DAYNAMES;
+    if (r.day.movedFrom != null && r.day.movedFrom === this.weekday()) return r.day.name + ' revient aujourd\'hui, comme prévu' + (r.displaced ? ' ; ' + r.displaced.name + ' repasse ' + W[r.to] : '') + '.';
+    return 'Séance de ' + W[r.from] + ' faite aujourd\'hui' + (r.displaced ? ' ; ' + r.displaced.name + ' passe ' + W[r.to] : '') + '.';
+  },
+  openSwap() {
+    const p = K.profiles.active(), esc = K.ui.esc, W = K.program.WEEKDAYS;
+    const prog = K.tweaks.effective(p), wd = this.weekday();
+    const mon = K.tweaks.monday();
+    const done = new Set(p.sessions.filter((s) => s.date >= mon).map((s) => s.dayId));
+    const rows = prog.days.map((d, i) => ({ d, i })).filter((x) => x.d.exercises.length).sort((a, b) => a.d.weekday - b.d.weekday).map(({ d }) => {
+      const isToday = d.weekday === wd, isDone = done.has(d.id);
+      const pv = this.preview(p, d, this.minutes(p));
+      return '<button type="button" class="mob-pick' + (isToday ? ' active' : '') + '"' + (isToday || isDone ? ' disabled aria-disabled="true"' : ' onclick="K.tabs.today.swap(\'' + esc(d.id) + '\')"') + '>'
+        + '<span><b>' + esc(d.name) + '</b><br><span class="note" style="margin:0;">' + esc(W[d.weekday]) + (d.movedFrom != null ? ' (prévue ' + this.DAYNAMES[d.movedFrom] + ')' : '') + ' · ' + pv.items.length + ' exercices</span></span>'
+        + '<span class="mono mob-min">' + (isDone ? 'faite' : isToday ? 'aujourd\'hui' : '~' + pv.est + ' min') + '</span></button>';
+    }).join('');
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Quelle séance aujourd\'hui ?</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + '<p class="note" style="margin:0 0 10px;">La séance choisie passe à aujourd\'hui ; celle prévue aujourd\'hui prend sa place plus tard dans la semaine. Lundi, tout revient au programme normal.</p>'
+      + rows
+      + (K.tweaks.moves(p) ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="K.tabs.today.unswap()">Remettre la semaine prévue</button>' : ''));
+  },
+  swap(id) {
+    const p = K.profiles.active();
+    const r = K.tweaks.moveToday(p, id);
+    K.ui.closeSheet();
+    K.app.render();
+    if (r) K.ui.toast(this.moveText(r), 4500);
+  },
+  unswap() { K.tweaks.clearMoves(K.profiles.active()); K.ui.closeSheet(); K.app.render(); K.ui.toast('Semaine remise comme prévu.'); },
 
   /* ---------- Feuille « Ajuster » : tout ce qui règle la séance du jour ---------- */
   openAdjust() {

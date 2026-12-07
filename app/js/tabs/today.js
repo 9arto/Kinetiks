@@ -79,7 +79,8 @@ K.tabs.today = {
     const st = K.sleep.advice(p);
     if (st) add('sleep', 'moon', st.n + ' nuits courtes de suite', 'Moyenne ' + K.ui.fmtNum(st.avg, 1) + ' h (repère : 7 h ou plus). Le manque de sommeil baisse la force et la récupération.',
       [['Conseils sommeil', 'K.sleep.open()', 1], ['Compris', 'K.sleep.dismiss()']], true);
-    if (prog.basis !== K.program.basis(p)) add('basis', 'refresh-cw', 'Ton profil a changé', 'Le programme correspond encore à tes anciens réglages.', [['Mettre à jour le programme', 'K.tabs.programme.regenerate()', 1]]);
+    if (prog.basis + '|hp' === K.program.basis(p)) add('basis', 'refresh-cw', 'Un programme mieux adapté à tes priorités', 'Avec ' + K.program.prefs(p).priority.map((m) => K.MUSCLES[m].toLowerCase()).join(' et ') + ' en priorité : 1 séance de jambes au lieu de 2, et le haut du corps 2 fois par semaine. Ton programme actuel reste tant que tu ne changes pas.', [['Passer au nouveau programme', 'K.tabs.programme.regenerate()', 1], ['Garder 2 séances jambes', 'K.tabs.programme.keepUpperLower()']]);
+    else if (prog.basis !== K.program.basis(p)) add('basis', 'refresh-cw', 'Ton profil a changé', 'Le programme correspond encore à tes anciens réglages.', [['Mettre à jour le programme', 'K.tabs.programme.regenerate()', 1]]);
     if (!K.health.readiness(p) && this.todayIndex(prog) >= 0 && !p.activeSession)
       add('feel', 'activity', 'Comment tu te sens ?', 'La séance s\'adapte à ta forme du jour.', [['En forme', 'K.health.setFeel(1)', 1], ['Moyen', 'K.health.setFeel(2)', 1], ['Fatigué', 'K.health.setFeel(3)', 1]]);
     const pr = K.program.prefs(p);

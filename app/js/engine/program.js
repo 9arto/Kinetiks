@@ -61,6 +61,8 @@ const SPLITS = {
 
 /* Type de programme choisi (prefs.split) : séances possibles selon le nombre de jours.
    « auto » = SPLITS ci-dessus. Une combinaison absente est grisée, avec la raison. */
+const HP_TXT = 'pecs, dos, épaules et bras 2 fois par semaine, jambes en 1 séance complète. Les jambes progressent moins vite qu\'avec 2 séances.';
+const HP_AUTO = 'Auto, avec tes priorités en haut du corps : ' + HP_TXT;
 const SPLIT_TYPES = {
   full: { label: 'Corps entier', days: {
     2: ['full_a', 'full_b'], 3: ['full_a', 'full_b', 'full_c'], 4: ['full_a', 'full_b', 'full_c', 'full_a'] },
@@ -70,6 +72,10 @@ const SPLIT_TYPES = {
     2: ['upper_a', 'lower_a'], 4: ['upper_a', 'lower_a', 'upper_b', 'lower_b'], 6: ['upper_a', 'lower_a', 'upper_b', 'lower_b', 'upper_a', 'lower_a'] },
     why: 'Haut / bas du corps en alternance : bonne récupération entre deux séances du même muscle.',
     no: 'Haut / bas demande un nombre pair de jours (2, 4 ou 6).' },
+  haut_plus: { label: 'Haut du corps en priorité', days: {
+    4: ['upper_a', 'legs', 'push', 'pull'] },
+    why: 'Haut du corps en priorité : ' + HP_TXT,
+    no: 'Haut du corps en priorité se fait sur 4 jours.' },
   ppl: { label: 'Poussée / tirage / jambes', days: {
     3: ['push', 'pull', 'legs'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
     why: 'Poussée / tirage / jambes : séances ciblées et volume élevé par muscle.',
@@ -82,10 +88,13 @@ const SPLIT_NOTE = { 'haut_bas|2': ' Avec 2 jours, chaque muscle n\'est travaill
 const WEEKDAYS = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
 const DAY_PLACEMENT = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
 const LEG_TPL = /^(full|lower|legs)/;
+/* Muscles du haut du corps : si toutes les priorités en font partie, « Auto » sur 4 jours
+   passe à « Haut du corps en priorité » (1 séance jambes au lieu de 2). */
+const UPPER = ['pecs', 'dos', 'epaules', 'biceps', 'triceps', 'trapezes', 'avant_bras'];
 
 /* Repos : multiplicateur selon la préférence. Matériel préféré : bonus de score. */
 const REST_MULT = { court: 0.75, normal: 1, long: 1.25 };
-const PREF_VALUES = { split: ['auto', 'full', 'haut_bas', 'ppl'], supersets: ['auto', 'oui', 'non'], rest: ['court', 'normal', 'long'], tools: ['auto', 'libre', 'machines'] };
+const PREF_VALUES = { split: ['auto', 'full', 'haut_bas', 'haut_plus', 'ppl'], supersets: ['auto', 'oui', 'non'], rest: ['court', 'normal', 'long'], tools: ['auto', 'libre', 'machines'] };
 
 /* Si aucun exercice n'existe pour un mouvement avec ce matériel, on se rabat sur un mouvement proche. */
 const FALLBACK = {
@@ -193,19 +202,24 @@ K.program = {
   },
 
   /* Types de programme possibles pour un nombre de jours : [{id, label, ok, why}]. */
-  splitOptions(freq) {
+  splitOptions(freq, priority) {
     freq = Number(freq);
-    return [{ id: 'auto', label: 'Auto', ok: true, why: (SPLITS[freq] || SPLITS[4]).why }].concat(Object.keys(SPLIT_TYPES).map((id) => {
+    const hp = freq === 4 && Array.isArray(priority) && priority.length > 0 && priority.every((m) => UPPER.includes(m));
+    return [{ id: 'auto', label: 'Auto', ok: true, why: hp ? HP_AUTO : (SPLITS[freq] || SPLITS[4]).why }].concat(Object.keys(SPLIT_TYPES).map((id) => {
       const t = SPLIT_TYPES[id];
       const ok = !!t.days[freq];
       return { id, label: t.label, ok, why: ok ? t.why + (SPLIT_NOTE[id + '|' + freq] || '') : t.no };
     }));
   },
   /* Modèles de séance et explication pour ce profil (type choisi s'il est possible, sinon auto). */
+  upperAuto(p) {
+    const pr = this.prefs(p);
+    return pr.split === 'auto' && Number(p.freq) === 4 && pr.priority.length > 0 && pr.priority.every((m) => UPPER.includes(m));
+  },
   splitFor(p) {
     const pr = this.prefs(p);
-    const t = SPLIT_TYPES[pr.split];
-    if (t && t.days[p.freq]) return { days: t.days[p.freq], why: t.why + (SPLIT_NOTE[pr.split + '|' + p.freq] || '') };
+    const t = SPLIT_TYPES[this.upperAuto(p) ? 'haut_plus' : pr.split];
+    if (t && t.days[p.freq]) return { days: t.days[p.freq], why: this.upperAuto(p) ? HP_AUTO : t.why + (SPLIT_NOTE[pr.split + '|' + p.freq] || '') };
     return SPLITS[p.freq] || SPLITS[4];
   },
 
@@ -234,6 +248,7 @@ K.program = {
         if (gap === 1) {
           if (LEG_TPL.test(a) && LEG_TPL.test(b)) c += 10;
           else if (fam(a) === fam(b)) c += 4;
+          else if (/^upper/.test(a) && /^(push|pull)$/.test(b) || /^upper/.test(b) && /^(push|pull)$/.test(a)) c += 3;
           else if (!LEG_TPL.test(a) && !LEG_TPL.test(b)) c += 1;
         } else if (gap === 2 && LEG_TPL.test(a) && LEG_TPL.test(b)) c += 2;
         // Sport « jambes » le lendemain d'une séance de jambes (ou le jour même) : à éviter.
@@ -294,6 +309,8 @@ K.program = {
     const v15 = [pr.priority.slice().sort().join(','), pr.days.length === Number(p.freq) ? pr.days.join(',') : '',
       pr.split !== 'auto' ? pr.split : '', pr.rest !== 'normal' ? pr.rest : '', pr.tools !== 'auto' ? pr.tools : ''];
     if (v15.some(Boolean)) out += '|v15:' + v15.join('|');
+    // v0.19 : Auto + priorités du haut du corps sur 4 jours = autre organisation.
+    if (this.upperAuto(p)) out += '|hp';
     // v0.15.2 : matériel, sport « jambes », métier physique (rien si non réglé).
     const c = K.perso ? K.perso.basis(p, pr) : '';
     if (c) out += '|c:' + c;
@@ -474,7 +491,7 @@ K.program = {
         exercises
       };
     });
-    if (pr.priority.length) this.applyPriority(p, days, pr.priority, weekUsed);
+    if (pr.priority.length) this.applyPriority(p, days, pr.priority, weekUsed, split.days.join() === SPLIT_TYPES.haut_plus.days[4].join());
     return {
       engine: K.ENGINE_VERSION,
       basis: this.basis(p),
@@ -489,21 +506,24 @@ K.program = {
      placés juste après les principaux. Puis, si le muscle est travaillé moins de
      2 jours par semaine ou si ses séries n'ont pas augmenté d'environ 30 %, un
      accessoire est ajouté (2 au maximum par muscle), de préférence un autre jour. */
-  applyPriority(p, days, priority, weekUsed) {
+  /* upperPlus (organisation « Haut du corps en priorité ») : chaque muscle prioritaire est déjà
+     travaillé 2 fois : seulement +1 série sur ses exercices, sans dépasser 20 séries par semaine
+     (au-delà, la récupération ne suit plus), et aucun exercice ajouté. */
+  applyPriority(p, days, priority, weekUsed, upperPlus) {
     const hits = (it, m) => { const ex = K.exById[it.exId]; return !!ex && ex.m.includes(m); };
     const isMain = (it) => it.role === 'M' || it.role === 'power';
     const vol = (m) => this.weeklyVolume({ days })[m] || 0;
     const base = {};
     priority.forEach((m) => { base[m] = vol(m); });
     days.forEach((d) => d.exercises.forEach((it) => {
-      if (!isMain(it) && priority.some((m) => hits(it, m))) { it.sets += 1; it.priority = true; }
+      if (!isMain(it) && priority.some((m) => hits(it, m) && (!upperPlus || vol(m) < 20))) { it.sets += 1; it.priority = true; }
     }));
     const eq = this.allowedEq(p);
     const no = this.blocked(p);
     priority.forEach((m) => {
       const added = [];
       const goal = Math.max(base[m] * 1.3, base[m] + 3);
-      while (added.length < 2 && (days.filter((d) => d.exercises.some((it) => hits(it, m))).length < Math.min(2, days.length) || vol(m) < goal)) {
+      while (!upperPlus && added.length < 2 && (days.filter((d) => d.exercises.some((it) => hits(it, m))).length < Math.min(2, days.length) || vol(m) < goal)) {
         // Jour d'ajout : sans ce muscle d'abord, puis sans ajout déjà fait, puis le moins chargé.
         const target = days.slice().sort((a, b) => (a.exercises.some((it) => hits(it, m)) - b.exercises.some((it) => hits(it, m)))
           || (added.includes(a) - added.includes(b)) || (a.exercises.length - b.exercises.length))[0];

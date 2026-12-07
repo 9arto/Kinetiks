@@ -1,6 +1,6 @@
 // Vérifie : sauvegarde en ligne v0.17.0 (compression, état, retour en arrière après restauration).
 const load = require('./load');
-const K = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/tabs/stats.js', 'js/body.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/food.js', 'js/health.js', 'js/engine/supp.js', 'js/backup.js', 'js/mydishes.js', 'js/data/gamelle.js']);
+const K = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/tabs/stats.js', 'js/body.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/food.js', 'js/health.js', 'js/engine/supp.js', 'js/backup.js', 'js/mydishes.js', 'js/data/gamelle.js', 'js/engine/goals.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 K.ui.toast = () => {};
@@ -80,6 +80,58 @@ K.ui.toast = () => {};
   K.db.data.profiles[q.id] = q; K.db.save();
   const j2 = JSON.stringify(K.db.data);
   ok(JSON.parse(j2).profiles[q.id].food.dishes.length === 29, 'plats dans la sauvegarde');
+
+  // ---------- v0.17.2 : objectifs chiffrés ----------
+  const G = K.goals;
+  const add = (d, n) => G._addDays(d, n);
+  const r = K.profiles.create({ name: 'Objectif', sex: 'M', age: 30, height: 180, weight: 90, bf: null, level: 'intermediaire', freq: 3, style: 'force', equip: 'salle_complete' });
+  ok(Array.isArray(K.profiles.normalize(JSON.parse(JSON.stringify(r))).goals) && K.profiles.normalize(JSON.parse(JSON.stringify(r))).goals.length === 0, 'profil sans objectif : liste vide');
+  ok(typeof G.add(r, { kind: 'lift', exId: 'dc_barre', name: 'Développé couché', kg: 100, reps: 1 }, today) === 'string', 'objectif refusé sans séance sur l\'exercice');
+  // Développé couché : 80 kg × 5 il y a 6 semaines, +1,25 kg par semaine (2 séances / semaine).
+  const sess = (date, kg, reps) => ({ id: 'b' + date, date, startedAt: date + 'T18:00:00.000Z', endedAt: date + 'T19:00:00.000Z', dayName: 'Haut',
+    items: [{ exId: 'dc_barre', name: 'Développé couché', log: [{ kg, reps, done: true }, { kg: kg - 10, reps: 8, done: true }] }] });
+  r.sessions = [];
+  for (let w = 6; w >= 1; w--) { r.sessions.push(sess(add(today, -w * 7), 80 + (6 - w) * 1.25, 5)); r.sessions.push(sess(add(today, -w * 7 + 3), 80 + (6 - w) * 1.25, 5)); }
+  ok(G.est(100, 1) === 100 && G.est(80, 5) === K.sessions.e1rm(80, 5), '1RM estimé : 1 rep = charge réelle');
+  const g1 = G.add(r, { kind: 'lift', exId: 'dc_barre', name: 'Développé couché', kg: 110, reps: 1, due: add(today, 120) }, today);
+  ok(typeof g1 === 'object' && g1.target === 110 && Math.abs(g1.start - G.est(86.25, 5)) < 0.2, 'objectif 110 × 1 enregistré, départ = record : ' + JSON.stringify(g1));
+  let st = G.status(r, g1, today);
+  ok(st.state === 'ontrack' && st.eta > today && st.eta < add(today, 200) && st.perWeek > 1 && st.perWeek < 2, 'projection : date estimée ' + JSON.stringify(st));
+  // Vérif. de la droite : ~1,46 kg/sem de 1RM estimé (1,25 × 1,167) → (100 − record) / pente.
+  const expDays = Math.ceil((110 - g1.start) / (1.25 * (1 + 5 / 30) / 7));
+  ok(Math.abs(G._days(today, st.eta) - expDays) <= 10, 'date cohérente avec la pente : ' + G._days(today, st.eta) + ' j vs ' + expDays);
+  ok(!st.late, 'dans les temps pour la date choisie');
+  const tight = G.normalize([Object.assign({}, g1, { due: add(today, 20) })])[0];
+  ok(G.status(r, tight, today).late, 'date trop proche : signalée');
+  // Moins de 4 semaines de données : pas de date.
+  const young = JSON.parse(JSON.stringify(r)); young.sessions = young.sessions.slice(-5);
+  ok(G.status(young, g1, today).state === 'early' && !G.status(young, g1, today).eta, 'moins de 4 semaines : pas de date');
+  // Stagnation : 4 semaines au même niveau.
+  const flat = JSON.parse(JSON.stringify(r));
+  flat.sessions = [sess(add(today, -50), 85, 5), sess(add(today, -40), 86, 5), sess(add(today, -20), 85, 5), sess(add(today, -12), 85, 5), sess(add(today, -4), 84, 5)];
+  const sf = G.status(flat, g1, today);
+  ok(sf.stalled && (sf.state === 'flat' || sf.state === 'far'), 'stagnation détectée : ' + JSON.stringify(sf));
+  // Objectif atteint.
+  ok(G.check(r, today).length === 0, 'pas encore atteint');
+  r.sessions.push(sess(today, 110, 1));
+  const fresh = G.check(r, today);
+  ok(fresh.length === 1 && fresh[0].doneAt === today && G.unseen(r).length === 1 && G.status(r, g1, today).state === 'done', 'objectif atteint détecté');
+  // 3 objectifs en cours max ; poids de corps.
+  r.weightLog = [];
+  for (let i = 42; i >= 0; i -= 3) r.weightLog.push({ date: add(today, -i), kg: Math.round((90 - (42 - i) * 0.07) * 10) / 10 }); // −0,5 kg/sem
+  const gw = G.add(r, { kind: 'weight', target: 85 }, today);
+  ok(typeof gw === 'object' && G.down(gw) && gw.start < 87.5 && gw.start > 86.5, 'objectif de poids : départ = moyenne 7 j : ' + gw.start);
+  const sw = G.status(r, gw, today);
+  ok(sw.state === 'ontrack' && Math.abs(sw.perWeek + 0.49) < 0.1, 'poids : ~−0,5 kg/sem ' + JSON.stringify(sw));
+  ok(typeof G.add(r, { kind: 'weight', target: 89 }, today) === 'object' && typeof G.add(r, { kind: 'weight', target: 80 }, today) === 'object', '2e et 3e objectifs');
+  ok(typeof G.add(r, { kind: 'weight', target: 70 }, today) === 'string', '4e objectif en cours refusé');
+  ok(typeof G.add(r, { kind: 'weight', target: 86 }, today) === 'string' || G.active(r).length === 3, 'toujours 3 en cours');
+  // Rechargement + données piégées.
+  const rb = K.profiles.normalize(JSON.parse(JSON.stringify(r)));
+  ok(JSON.stringify(rb.goals) === JSON.stringify(r.goals), 'objectifs gardés au rechargement');
+  const ev = G.normalize([{ kind: 'lift', exId: '<x>', kg: 100 }, { kind: 'weight', target: 9999 }, { kind: 'hack' }, { kind: 'lift', exId: 'sq', kg: 120, reps: 99, name: '<b>Squat</b>' }, null]);
+  ok(ev.length === 1 && ev[0].reps === 1 && ev[0].name === 'bSquat/b' && ev[0].target === 120, 'objectifs piégés nettoyés : ' + JSON.stringify(ev));
+  ok(G.remove(r, gw.id) && G.active(r).length === 2, 'objectif retiré');
 
   console.log(fails ? fails + ' échec(s)' : 'v017 : tout est OK');
   process.exit(fails ? 1 : 0);

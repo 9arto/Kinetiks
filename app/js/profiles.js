@@ -116,6 +116,8 @@ K.profiles = {
       cardioLog: K.perso ? K.perso.normalizeLog(raw.cardioLog) : (Array.isArray(raw.cardioLog) ? raw.cardioLog : []),
       // Compléments et eau (engine/supp.js).
       supp: K.supp ? K.supp.normalize(raw.supp) : (raw.supp || null),
+      // Objectifs chiffrés (engine/goals.js).
+      goals: K.goals ? K.goals.normalize(raw.goals) : (Array.isArray(raw.goals) ? raw.goals : []),
       // Journal alimentaire (food.js).
       food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),
       // Objectifs nutrition (engine/nutrition.js) et données de l'appli Santé (health.js).

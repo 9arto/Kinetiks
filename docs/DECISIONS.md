@@ -117,3 +117,4 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Échauffement ouvert automatiquement au démarrage (désactivable dans Mes préférences).
 - Coach IA, GymFit et compteur caméra retirés de l'appli mais gardés dans le code (`K.FEATURES`) pour plus tard.
 - Séance d'un autre jour (v0.18.2) : déplacement pour la semaine en cours seulement ; la séance prévue ce jour-là est reportée, jamais supprimée ; le programme de base reste intact.
+- Tuto (v0.18.5) : pas de bulles d'aide superposées (lourd, fragile sur iPhone) ; une seule carte « Complète ton profil » sur Aujourd'hui, une étape à la fois, jamais bloquante.

@@ -1,5 +1,12 @@
 # Suivi
 
+## 07/12/2026 — v0.18.5 : « Complète ton profil »
+- Carte sur Aujourd'hui (`js/setup.js`), une étape à la fois avec barre d'avancement (« 2 sur 7 ») : jours et temps, objectif nutrition, matériel et records, mensurations, objectif chiffré, sauvegarde en ligne, appli Santé. Toucher l'étape ouvre le bon réglage ; « Passer cette étape » ; × = masquée 7 jours. Disparaît quand tout est fait. Aussi pour les profils déjà créés (une étape déjà remplie compte comme faite). Remplace l'ancien rappel « Complète ton profil (1 min) ».
+- Données : `p.setup = { done, hideUntil }` (ajouté à `profiles.normalize`).
+- Correction v0.18.2 : une séance d'un autre jour démarrée puis abandonnée remet la semaine comme avant.
+- Le premier accueil (7 écrans) reste tel quel : il remplit déjà l'essentiel ; la carte prend le relais pour le reste.
+- Vérifié : 13 suites (tests dans `v018_test.js`), audit 4 passes (53 écrans, seul l'ancien bouton « Moins »), capture. Pas testé sur l'iPhone.
+
 ## 07/12/2026 — v0.18.4 : réglages plus pratiques
 - Profil : « Mes préférences d'entraînement » en premier (résumé + gros bouton « Modifier mes préférences »).
 - Mes préférences : changer une valeur ne fait plus remonter la fenêtre en haut (`K.ui.openSheet(html, { keepScroll })`).

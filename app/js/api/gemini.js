@@ -43,7 +43,7 @@ const err = (code, msg) => { const e = new Error(msg); e.code = code; return e; 
 
 K.gemini = {
   key() { const p = K.profiles.active(); return p ? p.geminiKey : ''; },
-  enabled() { return !!this.key(); },
+  enabled() { return !!(K.FEATURES && K.FEATURES.coachIA) && !!this.key(); },
 
   async _fetch(path, opts) {
     let res;
@@ -222,4 +222,6 @@ K.gemini = {
     return text + (cand.finishReason === 'MAX_TOKENS' ? '\n\n(réponse coupée, demande la suite)' : '');
   }
 };
+// v0.18.1 : coach IA retiré → modèle mémorisé effacé (la clé l'est dans K.profiles.normalize).
+if (K.FEATURES && !K.FEATURES.coachIA && K.SafeStorage) { try { K.SafeStorage.removeItem(MODEL_KEY); } catch (e) {} }
 })();

@@ -693,7 +693,7 @@ K.food = {
         + '<button type="button" class="link-btn" style="margin-top:4px;" onclick="K.food.copyPlan(' + i + ')">' + K.icon('check') + 'J\'ai mangé ça (noter dans mon journal)</button></div>').join('')
       + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.food.copyPlan()">' + K.icon('check') + 'Noter toute la journée type</button>'
       + '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.food.openPlan(true)">' + K.icon('repeat') + 'Autre proposition</button>'
-      + '<button type="button" class="btn-secondary" onclick="closeSheet();K.coach.open(K.food.coachQuestion(), true)">Menu par le coach</button></div>'
+      + (K.FEATURES.coachIA ? '<button type="button" class="btn-secondary" onclick="closeSheet();K.coach.open(K.food.coachQuestion(), true)">Menu par le coach</button>' : '') + '</div>'
       + '<p class="note">Aliments de base de la table Ciqual (ANSES), filtrés selon ton régime et ce que tu évites. Poids des aliments cuits, sauf flocons d\'avoine. Assaisonnement : herbes, épices, citron à volonté.</p>');
   },
   coachQuestion() {

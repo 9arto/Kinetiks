@@ -75,7 +75,8 @@ K.profiles = {
       freq: Number(this._pick(K.OPTIONS.freq, String(raw.freq), '4')),
       style: this._pick(K.OPTIONS.style, raw.style, 'hypertrophie'),
       equip: this._pick(K.OPTIONS.equip, raw.equip, 'salle_complete'),
-      geminiKey: typeof raw.geminiKey === 'string' ? raw.geminiKey.trim().slice(0, 200) : '',
+      // v0.18.1 : coach IA retiré → clé effacée (le reste des données est gardé).
+      geminiKey: K.FEATURES && !K.FEATURES.coachIA ? '' : typeof raw.geminiKey === 'string' ? raw.geminiKey.trim().slice(0, 200) : '',
       isDemo: !!raw.isDemo,
       createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
       weightLog,

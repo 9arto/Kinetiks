@@ -412,7 +412,7 @@ K.health = {
       + (has ? '<p class="note" style="margin-top:0;">Dernier import : ' + K.ui.fmtDate((h.importedAt || '').slice(0, 10)) + '<br>' + counts + '</p>' : '<p class="note" style="margin-top:0;">Récupère ton historique (poids, % de gras, tour de taille, pas, sommeil, cœur) pour des repères plus justes et la « forme du jour ».</p>')
       + '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.health.openImport()">' + (has ? 'Mettre à jour' : 'Importer') + '</button>'
       + (has ? '<button type="button" class="btn-danger" onclick="K.health.askClear()">Effacer</button>' : '') + '</div>'
-      + '<p class="note">Restent sur ce téléphone : jamais envoyées au Club ni à la sauvegarde en ligne. Le coach IA ne reçoit que des moyennes (pas, sommeil, FC au repos).</p></div>';
+      + '<p class="note">Restent sur ce téléphone : jamais envoyées au Club ni à la sauvegarde en ligne.</p></div>';
   },
   askClear() {
     if (!window.confirm('Effacer les données Santé importées ? (Les pesées et mensurations déjà ajoutées restent dans ton historique.)')) return;

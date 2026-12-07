@@ -579,14 +579,13 @@ rect.ch-hit.on { fill: rgba(255, 255, 255, 0.05); }
 .ob-nav { margin-top: 16px; }
 .ob-nav .btn-primary { flex: 1; padding: 13px 16px; font-size: 15px; }
 @keyframes kFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.tab-enter > *, .ob-enter { animation: kFadeUp 0.22s ease both; }
-.tab-enter > *:nth-child(2) { animation-delay: 0.03s; }
-.tab-enter > *:nth-child(3) { animation-delay: 0.06s; }
-.tab-enter > *:nth-child(n+4) { animation-delay: 0.09s; }
-.set-check.checked { animation: kPop 0.25s ease; }
+.ob-enter { animation: kFadeUp 0.22s ease both; }
+.tab-enter { animation: kFade 0.16s ease-out both; }
+@keyframes kFade { from { opacity: 0; } to { opacity: 1; } }
+.set-check.just { animation: kPop 0.3s ease; }
 @keyframes kPop { 50% { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) {
-  .tab-enter > *, .ob-enter, .set-check.checked { animation: none; }
+  .tab-enter, .ob-enter, .set-check.just { animation: none; }
   .ob-progress span { transition: none; }
 }
 
@@ -1271,3 +1270,46 @@ body.live .run .steps { margin: 0 0 2px; }
 .np-anim .np-bar { transition: width .7s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .np-anim .np-arc, .np-anim .np-bar { transition: none; } }
 
+/* v0.18.7 : petites animations (js/motion.js). Tout est coupé par « Réduire les animations ». */
+button { transition: transform .12s ease, background-color .15s ease, color .15s ease; }
+.btn-primary:active, .btn-secondary:active, .done-btn:active, .chip:active, .ring-tile:active, .np-main:active { transform: scale(.97); }
+/* Série cochée : la coche se dessine, la puce rebondit */
+.set-chip.just, .set-check.just { animation: kPop .32s ease; }
+.set-chip.just .ico path, .set-chip.just .ico polyline, .set-check.just .ico path, .set-check.just .ico polyline { stroke-dasharray: 24; stroke-dashoffset: 24; animation: kDraw .35s .05s ease-out forwards; }
+@keyframes kDraw { to { stroke-dashoffset: 0; } }
+/* Repos : anneau lissé, 3 dernières secondes qui battent, éclair à la fin */
+#restArc { transition: stroke-dashoffset .25s linear; }
+.rest-ring.ending .t { animation: kBeat 1s ease-in-out infinite; color: var(--accent); }
+@keyframes kBeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.08); } }
+.k-flash { position: fixed; inset: 0; z-index: 9998; pointer-events: none; background: radial-gradient(circle at 50% 45%, var(--accent) 0%, transparent 70%); opacity: 0; animation: kFlash .65s ease-out; }
+@keyframes kFlash { 0% { opacity: .45; } 100% { opacity: 0; } }
+/* Bandeau de victoire (record, objectif) */
+.k-win { position: fixed; left: 12px; right: 12px; top: calc(var(--safe-top, env(safe-area-inset-top)) + 8px); z-index: 9999; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 14px 40px rgba(0,0,0,.35); transform: translateY(calc(-100% - 40px)); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.25,1.15), opacity .3s ease; }
+.k-win.in { transform: none; opacity: 1; }
+.k-win-ico { position: relative; flex-shrink: 0; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.k-win-ico > .ico { width: 26px; height: 26px; }
+.k-win.in .k-win-ico > .ico { animation: kPop .5s .25s ease; }
+.k-win-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.k-win-txt small { font-size: 12px; font-weight: 700; color: var(--accent); }
+.k-win-txt b { font-size: 16px; color: var(--text); line-height: 1.25; }
+.k-win-txt span { font-size: 12px; color: var(--text-2); }
+.k-burst { position: absolute; inset: 0; pointer-events: none; }
+.k-burst i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--accent); opacity: 0; }
+.k-win.in .k-burst i { animation: kBurst .7s .2s ease-out; }
+.k-burst i:nth-child(1) { --a: 0deg; } .k-burst i:nth-child(2) { --a: 45deg; } .k-burst i:nth-child(3) { --a: 90deg; } .k-burst i:nth-child(4) { --a: 135deg; }
+.k-burst i:nth-child(5) { --a: 180deg; } .k-burst i:nth-child(6) { --a: 225deg; } .k-burst i:nth-child(7) { --a: 270deg; } .k-burst i:nth-child(8) { --a: 315deg; }
+@keyframes kBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(40px) scale(.4); } }
+/* Fin de séance : icône qui apparaît, records qui montent */
+.sum-ico .ico { animation: kPop .5s .1s ease both; }
+.k-rise { animation: kFadeUp .35s ease both; }
+/* Semaine complète : badge ; la 1re fois, pastilles une à une */
+.wk-full { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--accent); }
+.wk-full .ico { width: 14px; height: 14px; stroke-width: 3; }
+.wk-anim .wd.done i { animation: kPop .4s ease both; animation-delay: calc(var(--i) * 90ms + 150ms); }
+.wk-anim .wk-full { animation: kFadeUp .35s .85s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  button, #restArc { transition: none; }
+  .set-chip.just, .set-check.just, .set-chip.just .ico path, .set-check.just .ico path, .set-chip.just .ico polyline, .set-check.just .ico polyline,
+  .rest-ring.ending .t, .k-win-ico > .ico, .k-burst i, .sum-ico .ico, .k-rise, .wk-anim .wd.done i, .wk-anim .wk-full { animation: none !important; stroke-dashoffset: 0; }
+  .k-win { transition: none; }
+}

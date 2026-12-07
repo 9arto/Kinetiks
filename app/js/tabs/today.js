@@ -70,6 +70,7 @@ K.tabs.today = {
     const list = [];
     const add = (key, ico, title, text, actions, own) => list.push({ key, ico, title, text, actions, own });
     const gc = K.goalsUi ? K.goalsUi.congrats(p) : null;
+    if (gc && K.motion && K.motion.once('objectif_' + gc.id)) setTimeout(() => K.motion.celebrate('Objectif atteint', gc.text.split(' : ')[0], 'Bravo, c\'est noté dans tes progrès.'), 400);
     if (gc) add('goal', 'trophy', gc.title, esc(gc.text), [['Super', 'K.goalsUi.seen(\'' + gc.id + '\')', 1]]
       .concat(K.monthUi && K.monthUi.canClub(p) ? [['Partager au Club', 'K.monthUi.shareGoal(\'' + gc.id + '\')']] : []));
     const mo = K.month ? K.month.due(p) : null; // bilan du mois, du 1er au 7
@@ -299,12 +300,13 @@ K.tabs.today = {
   /* ---------- Anneaux du jour : pesée, protéines, pas, sommeil ---------- */
   rings(p) {
     const d = K.ui.today();
-    const tile = (frac, v, l, js, aria) => '<button type="button" class="ring-tile" aria-label="' + aria + '" onclick="' + js + '">' + K.ui.ring(frac) + '<div class="v num">' + v + '</div><div class="l">' + l + '</div></button>';
+    const tile = (frac, v, l, js, aria, cnt) => '<button type="button" class="ring-tile" data-ringbox aria-label="' + aria + '" onclick="' + js + '">' + K.ui.ring(frac) + '<div class="v num"' + (cnt || '') + '>' + v + '</div><div class="l">' + l + '</div></button>';
+    const M = K.motion, ck = (k, v, dec, suf) => M ? M.attrs(p.id + '|' + d + '|' + k, v, dec, suf) : '';
     const w = p.weightLog.find((e) => e.date === d);
-    let html = tile(w ? 1 : 0, w ? K.ui.fmtNum(w.kg, 1) : '—', w ? 'kg' : 'Pesée', 'K.tabs.today.openWeight()', w ? 'Pesée du jour : ' + K.ui.fmtNum(w.kg, 1) + ' kilos. Modifier' : 'Noter ma pesée');
+    let html = tile(w ? 1 : 0, w ? K.ui.fmtNum(w.kg, 1) : '—', w ? 'kg' : 'Pesée', 'K.tabs.today.openWeight()', w ? 'Pesée du jour : ' + K.ui.fmtNum(w.kg, 1) + ' kilos. Modifier' : 'Noter ma pesée', w ? ck('kg', w.kg, 1) : '');
     let prot = 0, tProt = 0;
     try { prot = K.food.totals(K.food.entries(p, d)).prot; tProt = K.nutrition.targets(p, d).protein; } catch (e) { /* objectifs absents */ }
-    html += tile(tProt ? prot / tProt : 0, prot + ' g', 'Protéines', 'switchTab(\'nutrition\')', 'Protéines : ' + prot + ' sur ' + tProt + ' grammes');
+    html += tile(tProt ? prot / tProt : 0, prot + ' g', 'Protéines', 'switchTab(\'nutrition\')', 'Protéines : ' + prot + ' sur ' + tProt + ' grammes', ck('prot', prot, 0, ' g'));
     const st = K.cardio.steps(p);
     const goal = K.cardio.stepGoal(p);
     const recent = st && st.lastDate >= K.nutrition.addDays(d, -1);
@@ -369,14 +371,18 @@ K.tabs.today = {
       const plan = prog.days.find((d) => d.weekday === i && d.exercises.length);
       const done = doneDays.has(date);
       const cls = done ? 'done' : plan ? (i < wd ? 'missed' : 'planned') : 'off';
-      return '<div class="wd ' + cls + (i === wd ? ' today' : '') + (plan && plan.editedBy === 'coach' && !done ? ' ai' : '') + '" title="' + esc(plan ? plan.name + (plan.editedBy === 'coach' ? ' (modifiée par le coach IA)' : '') : 'Repos') + '"><span class="wd-l">' + K.program.WEEKDAYS[i].slice(0, 1) + '</span><span class="wd-n num">' + this.dateParts(date).day + '</span>'
+      return '<div class="wd ' + cls + (i === wd ? ' today' : '') + (plan && plan.editedBy === 'coach' && !done ? ' ai' : '') + '" style="--i:' + i + '" title="' + esc(plan ? plan.name + (plan.editedBy === 'coach' ? ' (modifiée par le coach IA)' : '') : 'Repos') + '"><span class="wd-l">' + K.program.WEEKDAYS[i].slice(0, 1) + '</span><span class="wd-n num">' + this.dateParts(date).day + '</span>'
         + '<i>' + (done ? K.icon('check') : plan ? esc(K.program.abbr(plan.name)) : '') + '</i></div>';
     }).join('');
     const nDone = p.sessions.filter((s) => s.date >= monday).length;
     const nPlan = prog.days.filter((d) => d.exercises.length).length;
     const a = this.dateParts(monday), b = this.dateParts(K.nutrition.addDays(monday, 6));
     const range = a.month === b.month ? a.day + ' au ' + b.day + ' ' + b.month : a.day + ' ' + a.month + ' au ' + b.day + ' ' + b.month;
-    return '<div class="week-card"><div class="week-head"><span>Ma semaine <b class="num">' + nDone + '/' + nPlan + '</b><span class="week-range">' + range + '</span></span>'
+    // v0.18.7 : semaine complète = badge ; la 1re fois, les pastilles se remplissent une à une.
+    const full = nPlan > 0 && nDone >= nPlan;
+    const fete = full && K.motion && K.motion.once('semaine_' + p.id + '_' + monday) && !K.motion.reduced();
+    return '<div class="week-card' + (fete ? ' wk-anim' : '') + '"><div class="week-head"><span>Ma semaine <b class="num">' + nDone + '/' + nPlan + '</b>'
+      + (full ? '<span class="wk-full">' + K.icon('check') + 'Complète</span>' : '<span class="week-range">' + range + '</span>') + '</span>'
       + '<button type="button" class="link-btn" onclick="K.tabs.today.openReview()">Bilan</button></div>'
       + '<div class="week-strip">' + cells + '</div></div>';
   },

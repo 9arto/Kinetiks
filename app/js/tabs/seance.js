@@ -158,7 +158,7 @@ K.tabs.seance = {
       const cls = x.log.length && d === x.log.length ? 'done' : k === i ? 'cur' : d ? 'part' : '';
       return '<button type="button" class="' + cls + '" aria-label="Exercice ' + (k + 1) + ' : ' + esc(x.name) + '" onclick="K.tabs.seance.go(' + k + ')"></button>';
     }).join('');
-    const sets = it.log.map((y, k) => '<button type="button" class="set-chip' + (y.done ? ' done' : '') + (k === j ? ' cur' : '') + '" onclick="K.tabs.seance.pickSet(' + k + ')">'
+    const sets = it.log.map((y, k) => '<button type="button" class="set-chip' + (y.done ? ' done' : '') + (k === j ? ' cur' : '') + (this._just(i, k) ? ' just' : '') + '" onclick="K.tabs.seance.pickSet(' + k + ')">'
       + (y.done ? K.icon('check') : '') + 'Série ' + (k + 1) + '</button>').join('');
     const slug = K.exImages.drawing(it.exId);
     const stage = slug
@@ -327,7 +327,7 @@ K.tabs.seance = {
       +     '<button type="button" aria-label="Plus" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',1)">+</button>'
       +   '</div>'
       +   '<input id="reps_' + i + '_' + j + '" type="text" inputmode="numeric" autocomplete="off" style="text-align:center;padding:10px 4px;" placeholder="' + reps + '" value="' + (l.reps == null ? '' : l.reps) + '" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'reps\',this)">'
-      +   '<button type="button" class="set-check' + (l.done ? ' checked' : '') + '" aria-label="Série faite" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">' + K.icon('check') + '</button>'
+      +   '<button type="button" class="set-check' + (l.done ? ' checked' : '') + (this._just(i, j) ? ' just' : '') + '" aria-label="Série faite" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">' + K.icon('check') + '</button>'
       + '</div>').join('');
 
     return ''
@@ -414,7 +414,7 @@ K.tabs.seance = {
   },
 
   toggle(i, j) {
-    const { s } = this._cur();
+    const { p, s } = this._cur();
     if (!s) return;
     const it = s.items[i];
     const l = it.log[j];
@@ -430,6 +430,9 @@ K.tabs.seance = {
     if (l.done && !K.state.liveList) { K.state.liveIdx = this.nextIdx(s, i); }
     if (l.done) {
       K.ui.haptic();
+      this._justDone = i + '_' + j;
+      const pr = this.liveRecord(p, s, it, l);
+      if (pr && K.motion) K.motion.celebrate('Nouveau record', it.name + ' · ' + K.ui.fmtNum(l.kg) + ' kg × ' + l.reps, '1RM estimé ' + K.ui.fmtNum(pr.e1rm) + ' kg (avant ' + K.ui.fmtNum(pr.prev) + ')');
       const isLast = i === s.items.length - 1 && it.log.every((x) => x.done);
       // Superset : après le 1er exercice de la paire, on enchaîne (15 s pour s'installer).
       const partner = it.ssPos === 1 ? s.items.find((x) => x !== it && x.ss === it.ss) : null;
@@ -437,6 +440,22 @@ K.tabs.seance = {
       else if (!isLast) K.timer.start(it.rest);
     }
     K.app.render();
+    this._justDone = null;
+  },
+  /* v0.18.7 : la série qu'on vient de cocher (pour dessiner sa coche une seule fois). */
+  _just(i, j) { return this._justDone === i + '_' + j; },
+  /* Record battu pendant la séance : meilleur 1RM estimé que toutes les séances d'avant
+     ET que les autres séries déjà faites aujourd'hui sur cet exercice. Pas de record
+     la première fois qu'on fait un exercice (comme le bilan de fin de séance). */
+  liveRecord(p, s, it, l) {
+    if (it.unit === 's') return null;
+    const S = K.sessions, e = S.e1rm(l.kg, l.reps);
+    if (!e) return null;
+    const before = S.records(p)[it.exId];
+    if (!before || e <= before.e1rm) return null;
+    let today = 0;
+    s.items.forEach((x) => { if (x.exId === it.exId) x.log.forEach((y) => { if (y !== l && y.done) today = Math.max(today, S.e1rm(y.kg, y.reps)); }); });
+    return e > today ? { e1rm: e, prev: Math.max(before.e1rm, today) } : null;
   },
 
   addSet(i) {
@@ -508,15 +527,16 @@ K.tabs.seance = {
     const p = K.profiles.active();
     const sm = K.sessions.summary(s);
     const prs = K.sessions.newRecords(p, s);
-    const box = (v, l) => '<div class="macro-box"><div class="macro-val">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
+    // v0.18.7 : les chiffres montent l'un après l'autre, puis les records apparaissent.
+    const box = (v, l, to, dec, suf) => '<div class="macro-box"><div class="macro-val num" data-to="' + to + '"' + (dec ? ' data-dec="' + dec + '"' : '') + ' data-suf="' + suf + '">' + v + '</div><div class="macro-lbl">' + l + '</div></div>';
     K.ui.openSheet(''
       + ''
-      + '<div style="text-align:center;margin-top:6px;">' + K.icon(prs.length ? 'trophy' : 'circle-check', 'ico-xl') + '</div>'
+      + '<div class="sum-ico" style="text-align:center;margin-top:6px;">' + K.icon(prs.length ? 'trophy' : 'circle-check', 'ico-xl') + '</div>'
       + '<div class="section-title" style="text-align:center;">Séance enregistrée</div>'
-      + '<div class="grid-3" style="margin:12px 0;">' + box(sm.minutes + ' min', 'durée') + box(sm.sets, 'séries') + box(K.ui.fmtNum(sm.volume / 1000, 1) + ' t', 'volume') + '</div>'
+      + '<div class="grid-3" style="margin:12px 0;">' + box(sm.minutes + ' min', 'durée', sm.minutes, 0, ' min') + box(sm.sets, 'séries', sm.sets, 0, '') + box(K.ui.fmtNum(sm.volume / 1000, 1) + ' t', 'volume', Math.round(sm.volume / 100) / 10, 1, ' t') + '</div>'
       + (prs.length
         ? '<div class="card"><div class="label-xs" style="color:var(--green);">Nouveaux records (1RM estimé)</div>'
-          + prs.map((r) => '<div class="list-row"><span>' + K.ui.esc(r.name) + '</span><span class="mono"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b> <span class="note">(' + K.ui.fmtNum(r.prev) + ')</span></span></div>').join('') + '</div>'
+          + prs.map((r, k) => '<div class="list-row k-rise" style="animation-delay:' + (0.75 + k * 0.12).toFixed(2) + 's"><span>' + K.ui.esc(r.name) + '</span><span class="mono"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b> <span class="note">(' + K.ui.fmtNum(r.prev) + ')</span></span></div>').join('') + '</div>'
         : '<p class="note" style="text-align:center;">La prochaine séance proposera les charges à partir de celle-ci.</p>')
       + (s.cardio ? '<div class="chip-row" style="justify-content:center;margin-bottom:8px;">' + K.persoUi.cardioBtn(s) + '</div>' : '')
       + '<div class="label-xs" style="text-align:center;margin-top:4px;">Cette séance était…</div>'
@@ -525,6 +545,7 @@ K.tabs.seance = {
       + (K.gemini.enabled() ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.coach.open(K.coach.QUICK[0][1], true)">Analyser avec le coach IA</button>' : '')
       + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.story.share(\'' + s.id + '\')">' + K.icon('share') + 'Partager l\'image (story)</button>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet()">Fermer</button>');
+    if (K.motion) K.motion.summary(document.querySelector('.sheet-panel'));
   },
   rate(id, v) {
     const p = K.profiles.active();

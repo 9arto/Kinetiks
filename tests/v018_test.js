@@ -160,5 +160,20 @@ ok(legacy.name === 'Ancien' && legacy.setup && !Object.keys(legacy.setup.done).l
 ok(!KS.setup.visible(Object.assign({}, legacy, { isDemo: true })), 'pas de guide en démo');
 ok(Object.keys(KS.setup.normalize({ done: { prefs: 1, pirate: 1 }, hideUntil: '<x>' }).done).join() === 'prefs', 'valeurs inconnues ignorées');
 
+// 7. v0.18.7 : record battu pendant la séance (bandeau) et chiffres animés.
+const KR = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/motion.js', 'js/tabs/seance.js']);
+const RP = { sessions: [{ id: 's1', date: '2026-12-01', items: [{ exId: 'dc', name: 'Développé couché', log: [{ kg: 80, reps: 5, done: true }] }] }] };
+const RS = { items: [{ exId: 'dc', name: 'Développé couché', log: [{ kg: 80, reps: 5, done: true }, { kg: 82.5, reps: 5, done: true }, { kg: 82.5, reps: 5, done: false }] }, { exId: 'neuf', name: 'Nouveau', log: [{ kg: 40, reps: 8, done: true }] }] };
+const LR = (it, l) => KR.tabs.seance.liveRecord(RP, RS, it, l);
+ok(!LR(RS.items[0], RS.items[0].log[0]), 'même charge qu\'avant : pas de record');
+const r1 = LR(RS.items[0], RS.items[0].log[1]);
+ok(r1 && r1.prev === KR.sessions.e1rm(80, 5) && r1.e1rm === KR.sessions.e1rm(82.5, 5), 'charge plus lourde : record (avant / après)');
+RS.items[0].log[2].done = true;
+ok(!LR(RS.items[0], RS.items[0].log[2]), 'même record une 2e fois dans la séance : pas de 2e bandeau');
+ok(!LR(RS.items[1], RS.items[1].log[0]), '1re fois sur un exercice : pas de record');
+ok(!KR.tabs.seance.liveRecord(RP, RS, { exId: 'dc', unit: 's', log: [] }, { kg: 200, reps: 5 }), 'exercice en secondes ignoré');
+ok(KR.motion.fmt(82.46, 1, ' kg') === '82,5 kg' && KR.motion.fmt(12.6, 0, ' g') === '13 g', 'format des chiffres animés');
+ok(/data-count="a\|b" data-v="3" data-dec="1" data-suf=" g"/.test(KR.motion.attrs('a|b', 3, 1, ' g')), 'attributs des chiffres animés');
+
 console.log(fails ? fails + ' échec(s)' : 'v0.18 : tout est OK');
 process.exit(fails ? 1 : 0);

@@ -53,7 +53,9 @@ K.db = {
         K.SafeStorage.setItem(K.STORAGE_KEY + '_illisible_' + Date.now(), raw);
       }
     }
+    this._migrated = false;
     this.data = this.normalize(parsed);
+    if (raw && this._migrated) this.save();
     // v0.18.1 : clé du coach IA retirée → l'effacer aussi de la mémoire du téléphone (une seule fois).
     if (raw && K.FEATURES && !K.FEATURES.coachIA && /"geminiKey":"[^"]/.test(raw)) this.save();
     return this.data;
@@ -70,6 +72,8 @@ K.db = {
     Object.keys(obj.profiles).forEach((id) => {
       const p = K.profiles.normalize(obj.profiles[id]);
       if (p) out.profiles[p.id] = p;
+      // v0.20 : nouveau calcul des calories (une fois, sans rien perdre).
+      if (p && K.nutrition && K.nutrition.migrate && K.nutrition.migrate(p)) this._migrated = true;
     });
     out.activeProfileId = out.profiles[obj.activeProfileId] ? obj.activeProfileId : (Object.keys(out.profiles)[0] || null);
     // Dates des dernières sauvegardes (pour le rappel d'export).

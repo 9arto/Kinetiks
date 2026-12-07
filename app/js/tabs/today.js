@@ -61,7 +61,7 @@ K.tabs.today = {
   render(p) {
     K.tabs.programme.ensure(p);
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
-    return this.hero(p, prog) + this.rings(p) + this.weekCard(p, prog) + this.nudge(p, prog) + (K.suppUi ? K.suppUi.todayCard(p) : '') + (K.persoUi ? K.persoUi.todayCard(p) : '');
+    return this.hero(p, prog) + this.rings(p) + this.weekCard(p, prog) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) + (K.suppUi ? K.suppUi.todayCard(p) : '') + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
 
   /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */
@@ -82,7 +82,7 @@ K.tabs.today = {
     if (!K.health.readiness(p) && this.todayIndex(prog) >= 0 && !p.activeSession)
       add('feel', 'activity', 'Comment tu te sens ?', 'La séance s\'adapte à ta forme du jour.', [['En forme', 'K.health.setFeel(1)', 1], ['Moyen', 'K.health.setFeel(2)', 1], ['Fatigué', 'K.health.setFeel(3)', 1]]);
     const pr = K.program.prefs(p);
-    if (!pr.done && !p.isDemo) add('prefs', 'sliders-horizontal', 'Complète ton profil (1 min)', 'Temps disponible, douleurs, exercices aimés ou évités, objectif nutrition : tout s\'adapte.', [['Compléter', 'K.prefs.open()', 1], ['Plus tard', 'K.prefs.skip()']], true);
+    if (!K.setup && !pr.done && !p.isDemo) add('prefs', 'sliders-horizontal', 'Complète ton profil (1 min)', 'Temps disponible, douleurs, exercices aimés ou évités, objectif nutrition : tout s\'adapte.', [['Compléter', 'K.prefs.open()', 1], ['Plus tard', 'K.prefs.skip()']], true);
     const rv = K.review.due(p);
     if (rv) add('review', 'chart-column', 'Ton bilan de la semaine est prêt', 'Séances, records, poids, nutrition et 3 actions pour la semaine qui vient.', [['Voir mon bilan', 'K.tabs.today.openReview(\'' + rv + '\')', 1]]);
     const cb = K.club && K.cloud && K.cloud.configured() ? K.club.backupState() : null;

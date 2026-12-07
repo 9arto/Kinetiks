@@ -94,11 +94,14 @@ K.tabs.seance = {
     }
     // v0.18.2 : séance d'un autre jour faite aujourd'hui → la semaine est réorganisée.
     const mvDay = K.tweaks.effective(p).days[di];
+    let undoMove = null;
     if (mvDay && mvDay.weekday !== K.tabs.today.weekday()) {
+      const prev = p.weekMove ? JSON.parse(JSON.stringify(p.weekMove)) : null;
       const r = K.tweaks.moveToday(p, mvDay.id);
-      if (r) K.ui.toast(K.tabs.today.moveText(r), 4500);
+      if (r) { K.ui.toast(K.tabs.today.moveText(r), 4500); undoMove = { wm: prev }; }
     }
     K.sessions.start(p, di, opts);
+    this._moveUndo = undoMove && p.activeSession ? Object.assign(undoMove, { s: p.activeSession }) : null; // séance abandonnée → semaine remise
     K.state.liveIdx = null; K.state.liveSet = null; K.state.liveList = false;
     K.ui.haptic();
     K.club.onSessionStart(p);
@@ -490,6 +493,8 @@ K.tabs.seance = {
   },
   _drop() {
     const { p } = this._cur();
+    if (this._moveUndo && this._moveUndo.s === p.activeSession) p.weekMove = this._moveUndo.wm;
+    this._moveUndo = null;
     p.activeSession = null;
     K.db.save();
     K.club.onSessionEnd(p, null);

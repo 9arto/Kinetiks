@@ -136,5 +136,29 @@ ok(bad.meals.length === 1 && bad.meals[0].items[0].prod.per.kcal === 0 && bad.me
 KF.food.removeSaved(sm[0].id);
 ok(!KF.food.savedMeals(FP).length && KF.food.entries(FP, today).length === before0, 'repas enregistré retiré, journal inchangé');
 
+// 6. v0.18.5 : « Complète ton profil » (une étape à la fois, jamais bloquant).
+const KS = load(['js/storage.js', 'js/ui.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/perso.js', 'js/engine/nutrition.js', 'js/setup.js', 'js/profiles.js']);
+KS.db.load();
+const SP = KS.profiles.create({ name: 'S', sex: 'H', age: 30, height: 180, weight: 80, level: 'debutant', freq: 3, style: 'hypertrophie', equip: 'salle_complete' });
+KS.db.data.profiles[SP.id] = SP; KS.db.data.activeProfileId = SP.id;
+KS.icon = () => ''; KS.app = { render() {} }; KS.ui.toast = () => {};
+let st = KS.setup.state(SP);
+ok(st.total === 7 && st.left.length === 7 && st.left[0].key === 'prefs', 'nouveau profil : 7 étapes, préférences en premier');
+ok(KS.setup.visible(SP) && /Complète ton profil/.test(KS.setup.card(SP)) && /0 sur 7/.test(KS.setup.card(SP)), 'carte affichée');
+KS.setup.skip('prefs'); st = KS.setup.state(SP);
+ok(st.done === 1 && st.left[0].key === 'nutri', 'passer une étape → la suivante');
+SP.goals = [{ id: 'g_1', kind: 'weight', target: 75 }];
+ok(KS.setup.state(SP).done === 2, 'étape faite ailleurs (objectif créé) comptée');
+KS.setup.later(); ok(!KS.setup.visible(SP) && KS.setup.card(SP) === '', 'masquée 7 jours');
+ok(KS.setup.visible(SP, KS.nutrition.addDays(KS.ui.today(), 8)), 'revient après 7 jours');
+SP.setup.hideUntil = null; KS.setup.STEPS.forEach((x) => KS.setup.skip(x.key));
+ok(!KS.setup.visible(SP), 'tout fait : la carte disparaît');
+const ns = KS.profiles.normalize(JSON.parse(JSON.stringify(SP)));
+ok(Object.keys(ns.setup.done).length === 7 && ns.setup.hideUntil === null, 'avancement gardé à l\'enregistrement');
+const legacy = KS.profiles.normalize({ name: 'Ancien', sex: 'H', age: 30, height: 180, weight: 80, level: 'debutant', freq: 3, style: 'hypertrophie', equip: 'salle_complete', sessions: [] });
+ok(legacy.name === 'Ancien' && legacy.setup && !Object.keys(legacy.setup.done).length, 'profil existant sans guide : guide proposé, profil intact');
+ok(!KS.setup.visible(Object.assign({}, legacy, { isDemo: true })), 'pas de guide en démo');
+ok(Object.keys(KS.setup.normalize({ done: { prefs: 1, pirate: 1 }, hideUntil: '<x>' }).done).join() === 'prefs', 'valeurs inconnues ignorées');
+
 console.log(fails ? fails + ' échec(s)' : 'v0.18 : tout est OK');
 process.exit(fails ? 1 : 0);

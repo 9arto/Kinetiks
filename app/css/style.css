@@ -1219,3 +1219,12 @@ body.live .run .steps { margin: 0 0 2px; }
 .pref-ex > summary svg { width: 18px; height: 18px; transition: transform .2s; flex-shrink: 0; color: var(--text-2); }
 .pref-ex[open] > summary svg { transform: rotate(90deg); }
 .pref-ex[open] { padding-bottom: 12px; }
+/* v0.18.5 : Complète ton profil */
+.setup-bar { height: 6px; border-radius: 3px; background: var(--surface-2, rgba(127,127,127,.18)); overflow: hidden; margin-bottom: 10px; }
+.setup-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.setup-step { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2, rgba(127,127,127,.12)); border: none; color: inherit; font: inherit; text-align: left; }
+.setup-step > svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-2); }
+.setup-ico { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--accent-soft, rgba(229,160,13,.15)); color: var(--accent); }
+.setup-ico svg { width: 20px; height: 20px; }
+.setup-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.setup-skip { margin-top: 2px; font-size: 14px; }

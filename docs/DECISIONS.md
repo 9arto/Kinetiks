@@ -131,3 +131,6 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Ten Haaf pour les pratiquants (Mifflin sous-estime d'environ 10 % les gens musclés), Mifflin pour les débutants, Katch si gras élevé. Estimation à ±10 % quoi qu'il arrive : la balance reste juge (ajustement toutes les 2 semaines).
 - Pas de passage silencieux : un total déjà ajusté reste identique ; sinon une carte explique le changement.
 - Lot 5 (calibrer sur le journal alimentaire) pas fait : à décider plus tard.
+
+## 07/12/2026 — Calcul simple quand les données manquent (v0.20.1)
+- Sans mesures, un calcul détaillé n'est pas plus juste, il empile des hypothèses : on reste sur Mifflin × facteur classique, et on bascule sur le calcul détaillé dès 2 données mesurées. Le niveau déclaré règle protéines, surplus et rythme.

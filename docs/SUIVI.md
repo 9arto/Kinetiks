@@ -1,5 +1,13 @@
 # Suivi
 
+## 07/12/2026 — v0.20.1 : calcul simple si peu de données, recommandations selon le niveau
+- Remarque de Jérémy : kcal « bancales », à adapter au niveau, modèle plus simple si peu d'infos.
+- Moins de 2 données mesurées (% de gras, pas Santé, ≥ 4 séances sur 28 jours, pesées régulières) → calcul simple : Mifflin (ou Katch si % de gras) × facteur d'activité classique selon les séances prévues (+0,15 métier physique). Le détail dit quoi ajouter pour l'affiner.
+- Selon le niveau : protéines (prise 1,6 / 1,8 / 2,0 g/kg ; sèche 2,0 / 2,2 / 2,4), surplus max 15 / 12 / 10 %, rythme de prise 0,4 / 0,3 / 0,2 % du poids.
+- Exemple 80 kg, 30 ans, prise, peu de données : débutant 3 090, intermédiaire 3 030 (avant 3 240), avancé 2 920 (avant 3 130).
+- Profils déjà passés en v0.20 : un total ajusté reste identique ; sinon carte « recalculé » (une carte pas encore vue part du total d'origine).
+- Vérifié : 14 suites (section 6 de `v020_test.js`), audit 4 passes (56 écrans, seul « Moins »), détail affiché dans l'aperçu.
+
 ## 07/12/2026 — v0.20.0 : calories calculées plus finement (lots 1 à 4 du rapport)
 - Formule selon le profil : Ten Haaf & Weijs (2014) pour les pratiquants intermédiaires/avancés (par masse maigre si le % de gras est connu et pas élevé), Katch-McArdle si % de gras connu sinon, Mifflin pour les débutants.
 - Dépense détaillée poste par poste : métabolisme et vie courante (×1,35) + marche (pas Santé, sans paliers) + séances réellement faites sur 28 jours (sinon prévues) + métier physique.

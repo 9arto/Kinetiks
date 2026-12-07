@@ -1,5 +1,9 @@
 # Suivi
 
+## 07/12/2026 — v0.21.3 : plats Gamelle & Panier plus justes
+- Les 443 plats de « Ajouter un aliment » sont recalculés depuis Gamelle v83 : valeurs Ciqual 2025 (ANSES) et poids réels (partie mangée, feuilles de brick, camembert, nouilles fraîches…). Écart moyen avec les valeurs Jow : 11 % sur les calories (14 % avant).
+- Vérifié : 15 suites de tests OK. Pas d'audit d'écran (aucun changement visuel).
+
 ## 07/12/2026 — v0.21.2 : invitation sur un seul écran
 - Remarque de Jérémy : heure plus petite que le mot, tout sur 1 écran sans défiler, exercices dans un menu.
 - Jours sur 1 ligne (7 cases : jour + date), heure en colonne étroite (104 px), titre court « Séance avec un ami », marges resserrées, « ta séance passe aussi ce jour-là » à côté de « Quand ». Exercices et mention de confidentialité derrière « Voir les N exercices » (2e écran avec Retour, le formulaire est gardé).

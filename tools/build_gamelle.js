@@ -31,7 +31,7 @@ recipes.forEach((r) => {
 out.sort((a, b) => a[0].localeCompare(b[0], 'fr'));
 const head = '/* ============================================================================\n'
   + '   Kinetiks — PLATS DE GAMELLE & PANIER (généré par tools/build_gamelle.js, ne pas modifier à la main)\n'
-  + '   Valeurs par portion estimées par Gamelle (ingrédients crus, valeurs moyennes) : ordre de grandeur.\n'
+  + '   Valeurs par portion calculées par Gamelle (table Ciqual 2025 ANSES, ingrédients pesés tels qu\'achetés) : estimation.\n'
   + '   [nom, kcal, protéines g, glucides g, lipides g] — ' + out.length + ' plats, ' + new Date().toISOString().slice(0, 10) + '.\n'
   + '   ============================================================================ */\n'
   + 'window.K = window.K || {};\nK.gamelleData = ' + JSON.stringify(out).replace(/\],\[/g, '],\n[') + ';\n';

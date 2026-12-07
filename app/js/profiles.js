@@ -120,6 +120,8 @@ K.profiles = {
       learn: K.learn ? K.learn.normalize(raw.learn) : (raw.learn || null),
       // v0.21 : invitations à une séance ensemble (réponses, séances d'amis à faire).
       together: K.together ? K.together.normalize(raw.together) : (Array.isArray(raw.together) ? raw.together : []),
+      // v0.22 : médailles déjà montrées (null = pas encore initialisé : les médailles méritées seront données d'un coup).
+      medals: K.medals ? K.medals.normalize(raw.medals) : (raw.medals || null),
       cardioLog: K.perso ? K.perso.normalizeLog(raw.cardioLog) : (Array.isArray(raw.cardioLog) ? raw.cardioLog : []),
       // Compléments et eau (engine/supp.js).
       supp: K.supp ? K.supp.normalize(raw.supp) : (raw.supp || null),

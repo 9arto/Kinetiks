@@ -154,7 +154,10 @@ K.club = {
 
   statsOf(p) {
     const w = K.tabs.scanstats.weeks(p, 1)[0];
-    return { sessions: w.count, volume: Math.round(w.volume), sets: w.sets, streak: K.tabs.scanstats.streak(p), freq: p.freq };
+    const o = { sessions: w.count, volume: Math.round(w.volume), sets: w.sets, streak: K.tabs.scanstats.streak(p), freq: p.freq };
+    // v0.22.1 : chiffres du mois en cours et du mois d'avant (trophées du Club).
+    if (K.medals) { const ym = K.ui.today().slice(0, 7); o.month = K.medals.monthStats(p, ym); o.prevMonth = K.medals.monthStats(p, K.medals.prevMonth(ym)); }
+    return o;
   },
 
   async pushStats() {

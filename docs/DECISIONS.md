@@ -132,6 +132,12 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Pas de passage silencieux : un total déjà ajusté reste identique ; sinon une carte explique le changement.
 - Lot 5 (calibrer sur le journal alimentaire) pas fait : à décider plus tard.
 
+## 07/12/2026 — Médailles et trophées (v0.22.0, option B)
+- On gagne en tenant SON plan (semaines/mois complets, % du plan), jamais au volume brut ni au poids : sinon les mêmes gagnent toujours et les débutants décrochent. Faire plus que son plan ne bat pas 100 %.
+- Trophées au mois (pas à la semaine) : plus de valeur, une semaine ratée ne gâche pas tout. Calculés pareil sur chaque téléphone à partir des fiches membres : pas de serveur.
+- Pas de niveaux / points d'expérience (option C écartée pour l'instant : pousse à faire du nombre).
+- Limite : semaines/mois complets comptés avec les séances prévues actuelles du profil.
+
 ## 07/12/2026 — Séance ensemble (v0.21.0)
 - Invitation = post du fil de type 'invite', réponse = réaction 'oui'/'non' : aucune règle Firebase à changer. Écoute séparée des invitations (sans orderBy, pas d'index).
 - Pas de notification push (il faudrait un serveur payant et la permission iOS) : la carte apparaît à l'ouverture. Les invitations sont visibles par tout le club (le fil est commun).

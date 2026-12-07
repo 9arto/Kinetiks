@@ -100,6 +100,7 @@ K.tabs.scanstats = {
       +   kpi('Séances', String(p.sessions.length), 'enregistrées au total')
       + '</div>';
     if (K.goalsUi) html += K.goalsUi.card(p); // objectifs chiffrés (v0.17.2)
+    if (K.medalsUi) html += K.medalsUi.card(p); // médailles (v0.22)
     if (K.monthUi && p.sessions.length) html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:12px;" onclick="K.monthUi.open()">' + K.icon('calendar') + 'Bilan du mois</button>';
 
     if (!p.sessions.length) {

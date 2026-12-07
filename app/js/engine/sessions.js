@@ -103,6 +103,7 @@ K.sessions = {
       dayId: day.id,
       dayName: day.name,
       byCoach: day.editedBy === 'coach' || undefined, // séance modifiée par le coach IA
+      with: day.editedBy === 'ami' && day.with ? String(day.with).slice(0, 40) : undefined, // v0.22 : séance faite avec un ami (médailles)
       note: '',
       items: day.exercises.map((it) => {
         const inf = this.info(it);
@@ -356,6 +357,7 @@ K.sessions = {
       dayId: str(raw.dayId, 20),
       dayName: str(raw.dayName, 60) || 'Séance',
       byCoach: raw.byCoach ? true : undefined,
+      with: raw.with ? str(raw.with, 40) : undefined,
       note: str(raw.note, 500),
       deload: !!raw.deload,
       adapted: raw.adapted === 'moderate' || raw.adapted === 'easy' ? raw.adapted : undefined,

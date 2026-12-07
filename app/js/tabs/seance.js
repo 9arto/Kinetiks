@@ -538,6 +538,7 @@ K.tabs.seance = {
         ? '<div class="card"><div class="label-xs" style="color:var(--green);">Nouveaux records (1RM estimé)</div>'
           + prs.map((r, k) => '<div class="list-row k-rise" style="animation-delay:' + (0.75 + k * 0.12).toFixed(2) + 's"><span>' + K.ui.esc(r.name) + '</span><span class="mono"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b> <span class="note">(' + K.ui.fmtNum(r.prev) + ')</span></span></div>').join('') + '</div>'
         : '<p class="note" style="text-align:center;">La prochaine séance proposera les charges à partir de celle-ci.</p>')
+      + (K.medalsUi ? K.medalsUi.afterSession(p) : '') // v0.22 : nouvelles médailles
       + (s.cardio ? '<div class="chip-row" style="justify-content:center;margin-bottom:8px;">' + K.persoUi.cardioBtn(s) + '</div>' : '')
       + '<div class="label-xs" style="text-align:center;margin-top:4px;">Cette séance était…</div>'
       + '<div class="segmented seg-3 rate-row" role="group" aria-label="Difficulté de la séance">' + K.learn.RATINGS.map(([v, l]) => '<button type="button" class="' + (s.rating === v ? 'active' : '') + '" aria-pressed="' + (s.rating === v) + '" onclick="K.tabs.seance.rate(\'' + s.id + '\',\'' + v + '\')">' + l + '</button>').join('') + '</div>'

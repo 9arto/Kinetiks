@@ -1,5 +1,13 @@
 # Suivi
 
+## 07/12/2026 — v0.22.0 : médailles et trophées du Club (option B)
+- Médailles perso (`js/engine/medals.js`, `js/medals_ui.js`) : séances (1→500), semaines complètes d'affilée (4→52), mois complets (1→12), records (1→500), retours après 3 semaines (1, 3), séances avec un ami (1→10), objectifs atteints (1→5). Bronze / argent / or. Calculées sur l'historique, rien n'est modifié.
+- 1re ouverture : les médailles déjà méritées sont données d'un coup (carte « Nouveau : les médailles »). Ensuite : bandeau de victoire + bloc dans le bilan de fin de séance, carte dans Aujourd'hui si gagnée hors séance (objectif). Progrès : carte Médailles + fenêtre complète. Partage au Club au toucher (post `medal`).
+- Trophées du Club du mois précédent (Classement + icône à côté du nom + carte « Trophées de novembre » chez le gagnant) : le plus régulier (% de son plan, plafonné à 100 %), la plus longue série, le plus de records, le plus de séances ensemble. Égalité = plusieurs gagnants. Fiche membre : `stats.month` / `stats.prevMonth`, aucune règle Firebase changée.
+- Séance d'un ami : `s.with` enregistré (médailles « ensemble », à partir d'aujourd'hui seulement).
+- Paliers de records relevés après test : le profil test avait 166 records en 37 séances (+1 répétition compte).
+- Vérifié : 16 suites (nouvelle `tests/v022_test.js`, ajoutée à la publication), audit 4 passes (62 écrans, seul « Moins »), parcours dans l'aperçu (carte Nouveau, fenêtre, fin de séance, partage au fil, trophées avec un faux Club), captures `app/_apercu/captures_v0220/`. Pas testé sur un vrai Firebase ni sur iPhone.
+
 ## 07/12/2026 — v0.21.4 : bandeau de mise à jour caché pendant les fenêtres
 - Choix de Jérémy (option 3) : le bandeau « Nouvelle version » reste jusqu'à Installer ou la croix, mais se cache tant qu'une fenêtre du bas ou l'accueil est ouvert (il en masquait les boutons) et revient à la fermeture. CSS `body:has(...)` (iOS 15.4+).
 - Vérifié : bandeau visible → caché fenêtre ouverte → revenu à la fermeture ; 15 suites ; audit 4 passes (60 écrans, seul « Moins »).

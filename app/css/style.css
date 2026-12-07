@@ -1372,3 +1372,30 @@ button { transition: transform .12s ease, background-color .15s ease, color .15s
 .tg-sheet .tg-when { margin: 0 0 2px; }
 .tg-when-lab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .tg-move { font-weight: 500; color: var(--accent-text, var(--accent)); text-transform: none; letter-spacing: 0; }
+
+/* v0.22 — Médailles : pastille couleur du palier, icône foncée (même rendu en clair et en sombre) */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.md-disc { width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; color: #16171A; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.md-disc .ico, .md-disc svg { width: 20px; height: 20px; }
+.md-big { width: 56px; height: 56px; } .md-big svg { width: 26px; height: 26px; }
+.md-b { background: linear-gradient(160deg, #E2A577, #B87444); }
+.md-a { background: linear-gradient(160deg, #E9EDF1, #A9B2BC); }
+.md-o { background: linear-gradient(160deg, #F7D25C, #D9A21B); }
+.md-off { background: var(--surface-2); color: var(--text-3); box-shadow: inset 0 0 0 1.5px var(--border-strong); }
+.md-last { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.md-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 12px; line-height: 1.2; color: var(--text); }
+.md-fam { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.md-fam:last-of-type { border-bottom: none; }
+.md-fam-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 15px; }
+.md-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.md-lvl { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 42px; }
+.md-lvl .md-disc { width: 36px; height: 36px; } .md-lvl .md-disc svg { width: 18px; height: 18px; }
+.md-n { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
+.md-lvl.off .md-n { color: var(--text-2); }
+.md-new { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.md-feed { display: flex; align-items: center; gap: 10px; }
+/* v0.22.1 — Trophées du Club */
+.tr-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.tr-row:last-of-type { border-bottom: none; }
+.tr-mark { display: inline-flex; vertical-align: -2px; color: #D9A21B; }
+.tr-mark svg { width: 15px; height: 15px; }

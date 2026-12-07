@@ -1436,3 +1436,5 @@ button.rest-next > .ico { width: 20px; height: 20px; color: var(--text-2); flex:
 body.live .run .stage { max-height: 380px; max-width: 380px; }
 /* v0.23 : la pastille du repos réduite ne cache pas le bouton « Série faite » */
 body.live:has(.timer-pill.visible) .run { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+/* v0.23.1 : petit écran + pastille de repos : plus la place pour le dessin (il reste dans le menu « … ») */
+@media (max-height: 700px) { body.live:has(.timer-pill.visible) .run .stage { display: none; } }

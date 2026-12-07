@@ -264,7 +264,6 @@ K.tabs.seance = {
       + row('timer', 'Lancer le repos (' + K.tabs.programme.fmtRest(it.rest) + ')', 'closeSheet();K.timer.start(' + it.rest + ')')
       + (it.log.some((y) => y.done) ? row('rotate-ccw', 'Remettre cet exercice à zéro', 'K.tabs.seance.resetItem(' + i + ')') : '')
       + (s.items.length > 1 ? row('x', 'Retirer cet exercice de la séance', 'K.tabs.seance.removeItem(' + i + ')') : '')
-      + row('music', 'Musique (Spotify)', 'openSpotify()')
       + '</div>'
       + '<label class="label-xs" for="sessNote" style="margin-top:14px;">Notes de séance</label>'
       + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea>'
@@ -424,7 +423,6 @@ K.tabs.seance = {
       + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea></div>'
       + (s.cardio ? '<div class="chip-row" style="justify-content:center;margin-bottom:10px;">' + K.persoUi.cardioBtn(s) + '</div>' : '')
       + '<button type="button" class="btn-primary btn-big" style="margin-bottom:10px;" onclick="K.tabs.seance.finish()">Terminer et enregistrer</button>'
-      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="openSpotify()">' + K.icon('music') + 'Musique (Spotify)</button>'
       + '<div style="text-align:center;margin-bottom:12px;"><button type="button" class="btn-ghost" onclick="K.tabs.seance.abandon()">Abandonner la séance</button></div>';
     return html;
   },

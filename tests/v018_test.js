@@ -17,13 +17,19 @@ for (const style of ['force', 'hypertrophie', 'mixte', 'endurance', 'remise_form
     K.sessions.fit(s, min, false, 1);
     const after = K.program.duration(s, true) + (s.cardio ? s.cardio.min : 0);
     n++;
-    if (after > min) { const k = min + ''; worst[k] = Math.max(worst[k] || 0, after); }
+    if (after > min + Math.max(3, Math.round(min * 0.1))) { const k = min + ''; worst[k] = Math.max(worst[k] || 0, after); }
     ok(s.items.length >= 2 && s.items.every((it) => it.log.length === it.sets && it.sets >= 2), 'au moins 2 exercices de 2 séries, journal cohérent');
     ok(s.items.every((it) => it.rest >= ((it.role === 'M' || it.role === 'power') ? Math.min(90, day.exercises.find((x) => x.exId === it.exId).rest) : Math.min(60, day.exercises.find((x) => x.exId === it.exId).rest))), 'repos jamais sous 90 s / 60 s');
   });
 }
-ok(!worst['45'] && !worst['60'] && !worst['75'] && !worst['90'], 'temps respecté de 45 à 90 min : ' + JSON.stringify(worst));
-ok(!worst['30'] || worst['30'] <= 33, '30 min : au pire 33 min ' + JSON.stringify(worst));
+ok(!Object.keys(worst).length, 'temps respecté (marge de 10 %, au moins 3 min) de 30 à 90 min : ' + JSON.stringify(worst));
+// Marge : une séance qui dépasse de 2 min garde tous ses exercices.
+const mk = (n, rest) => ({ items: new Array(n).fill(0).map((x, i) => ({ exId: 'e' + i, name: 'E' + i, role: i < 2 ? 'M' : 'A', sets: 3, rest, log: [{}, {}, {}] })) });
+const s62 = mk(5, 90); const full = K.program.duration(s62, true);
+K.sessions.fit(s62, full - 2, false, 1);
+ok(s62.items.length === 5, '2 min de trop : aucun exercice retiré (' + full + ' min pour ' + (full - 2) + ')');
+const s80 = mk(10, 180); K.sessions.fit(s80, 30, true, 1);
+ok(s80.items.length < 10 && K.program.duration(s80, true) <= 33, 'beaucoup trop long : exercices retirés jusqu\'à la marge');
 console.log('  ' + n + ' séances simulées, dépassements : ' + JSON.stringify(worst));
 
 // 2. Échauffement : liste selon les muscles, dessins présents, durée courte.
@@ -43,6 +49,22 @@ ok(K.warmup.dose({ reps: 6, side: true }) === '6 par côté' && K.warmup.dose({ 
 ok(K.program.normalizePrefs({ warm: 'off' }).warm === 'off' && K.program.normalizePrefs({ warm: 'x' }).warm === 'auto' && K.program.normalizePrefs({}).warm === 'auto', 'réglage échauffement');
 const before = K.program.basis(P); P.prefs = K.program.normalizePrefs({ warm: 'off' });
 ok(K.program.basis(P) === before, 'changer l\'échauffement ne demande pas de refaire le programme');
+
+// 3. v0.18.1 : coach IA et GymFit mis de côté : clés effacées, le reste des données gardé.
+const K2 = load(['js/features.js', 'js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js']);
+K2.SafeStorage.setItem('kinetiks_gymfit_key', 'abc');
+const K3 = load(['js/features.js', 'js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/api/gymfit.js', 'js/api/gemini.js']);
+ok(K2.FEATURES.coachIA === false && K2.FEATURES.gymfit === false, 'coach IA et GymFit désactivés');
+ok(!K3.gymfit.enabled() && !K3.gemini.enabled(), 'aucun appel possible');
+const old = { name: 'Ancien', sex: 'H', age: 30, height: 180, weight: 80, level: 'debutant', freq: 3, style: 'hypertrophie', equip: 'salle_complete', geminiKey: 'AIzaSECRET', coachLog: [{ role: 'user', text: 'salut', at: 1 }], sessions: [] };
+const nk = K2.profiles.normalize(JSON.parse(JSON.stringify(old)));
+ok(nk.geminiKey === '' && nk.name === 'Ancien' && Array.isArray(nk.coachLog) && nk.coachLog.length === 1, 'clé Gemini effacée, historique et profil gardés : ' + JSON.stringify(nk.coachLog));
+
+const K4 = load(['js/features.js', 'js/storage.js', 'js/ui.js', 'js/profiles.js']);
+K4.SafeStorage.setItem(K4.STORAGE_KEY, JSON.stringify({ profiles: { a: Object.assign({ id: 'a' }, old) }, activeProfileId: 'a' }));
+K4.db.load();
+const rawAfter = K4.SafeStorage.getItem(K4.STORAGE_KEY);
+ok(!/AIzaSECRET/.test(rawAfter) && /Ancien/.test(rawAfter) && /salut/.test(rawAfter), 'clé effacée de la mémoire du téléphone, données gardées');
 
 console.log(fails ? fails + ' échec(s)' : 'v0.18 : tout est OK');
 process.exit(fails ? 1 : 0);

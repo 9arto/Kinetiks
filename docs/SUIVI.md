@@ -1,5 +1,10 @@
 # Suivi
 
+## 07/12/2026 — v0.18.1 : coach IA, GymFit et compteur caméra retirés + marge de temps (en ligne le 07/12)
+- Retirés de l'appli, code gardé pour plus tard (`js/features.js` : `K.FEATURES`, idées dans `docs/IDEES.md`) : coach IA (Ajuster, conseil du jour, fin de séance, menu nutrition, carte du profil), exercices GymFit (carte du profil), compteur de répétitions à la caméra.
+- Clé Gemini effacée du profil et de la mémoire du téléphone ; clé GymFit et images GymFit en cache effacées. Historique des échanges et séances modifiées par le coach gardés.
+- Temps choisi plus souple : séries et repos visent le temps choisi, mais un exercice n'est retiré que si la séance dépasse de plus de 10 % (au moins 3 min).
+
 ## 07/12/2026 — v0.18.0 : durée respectée + échauffement automatique (en ligne le 07/12)
 - Cause du « 60 min → 85 min » : l'onglet Entraînement affichait la durée de la séance complète, sans le temps choisi (la séance démarrée était, elle, raccourcie). Il affiche maintenant la durée réelle, avec « raccourcie pour tenir en X min ».
 - Le temps choisi est un plafond, échauffement (8 min) et cardio de fin compris : repos raccourcis (≥ 90 s principaux, ≥ 60 s autres) avant de retirer des exercices ; jusqu'à 2 exercices en 30 min. 3000 séances simulées : aucun dépassement.

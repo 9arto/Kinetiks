@@ -180,11 +180,15 @@ K.sessions = {
     }
   },
 
+  FIT_MARGIN: 0.1,
   fit(s, minutes, noSupersets, pace) {
     // Le cardio de fin (s.cardio.min) compte dans le temps disponible.
     const est = () => K.program.duration(s, true) * (pace > 1 ? pace : 1) + (s.cardio && s.cardio.min ? s.cardio.min : 0);
     const before = est();
     if (before <= minutes) return;
+    // Marge (v0.18.1) : séries et repos visent le temps choisi, mais on ne retire un exercice
+    // que si la séance dépasse de plus de 10 % (au moins 3 min) : 2 min de plus valent mieux qu'un exercice en moins.
+    const limit = minutes + Math.max(3, Math.round(minutes * this.FIT_MARGIN));
     const removed = [], removedIds = [];
     const secondary = () => s.items.filter((it) => it.role !== 'M' && it.role !== 'power');
     const trim = (it, min) => { if (it.sets > min) { it.sets--; it.log = it.log.slice(0, it.sets); return true; } return false; };
@@ -200,7 +204,7 @@ K.sessions = {
     }
     // 4. On retire des accessoires (puis secondaires) depuis la fin, en gardant au moins 2 exercices.
     for (const role of ['A', 'S']) {
-      for (let i = s.items.length - 1; i >= 0 && est() > minutes && s.items.length > 2; i--) {
+      for (let i = s.items.length - 1; i >= 0 && est() > limit && s.items.length > 2; i--) {
         const it = s.items[i];
         if (it.role !== role) continue;
         removed.push(it.name);
@@ -211,8 +215,8 @@ K.sessions = {
       }
     }
     // 5. Dernier recours : une série de moins sur les principaux (minimum 2), puis cardio de fin raccourci.
-    for (let k = 0; k < 4 && est() > minutes; k++) s.items.filter((it) => it.role === 'M' || it.role === 'power').forEach((it) => { if (est() > minutes) trim(it, 2); });
-    if (s.cardio && est() > minutes) s.cardio.min = Math.max(5, s.cardio.min - Math.ceil(est() - minutes));
+    for (let k = 0; k < 4 && est() > limit; k++) s.items.filter((it) => it.role === 'M' || it.role === 'power').forEach((it) => { if (est() > limit) trim(it, 2); });
+    if (s.cardio && est() > limit) s.cardio.min = Math.max(5, s.cardio.min - Math.ceil(est() - limit));
     s.fit = { minutes, before: Math.round(before), after: Math.round(est()), removed, removedIds };
   },
 

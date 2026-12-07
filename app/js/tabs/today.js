@@ -110,7 +110,7 @@ K.tabs.today = {
       }
     }
     if (K.learn) K.learn.suggestions(p).forEach((sg) => add(sg.key, sg.ico, sg.title, sg.text, sg.actions, true));
-    add('tip', 'lightbulb', 'Conseil du jour', esc(this.tip(p)), [['Demander au coach IA', 'K.coach.open()', 1]]);
+    add('tip', 'lightbulb', 'Conseil du jour', esc(this.tip(p)), K.FEATURES.coachIA ? [['Demander au coach IA', 'K.coach.open()', 1]] : []);
     return list;
   },
   nudge(p, prog) {
@@ -242,7 +242,7 @@ K.tabs.today = {
       + '<div class="adj-grid">'
       + '<button type="button" class="btn-secondary" onclick="K.tweaksUI.openEdit(' + di + ')">' + K.icon('repeat') + 'Modifier</button>'
       + '<button type="button" class="btn-secondary" onclick="K.mobility.start(\'' + wk + '\')">' + K.icon('stretch-horizontal') + 'Échauffement' + (K.mobility.doneToday(p) ? ' ' + K.icon('check', 'ico-accent') : '') + '</button>'
-      + '<button type="button" class="btn-secondary" onclick="K.coach.open()">' + K.icon('sparkles') + 'Coach IA</button>'
+      + (K.FEATURES.coachIA ? '<button type="button" class="btn-secondary" onclick="K.coach.open()">' + K.icon('sparkles') + 'Coach IA</button>' : '')
       + '<button type="button" class="btn-secondary" onclick="K.tabs.today.adj(\'muscles\')">' + K.icon('accessibility') + 'Muscles</button></div>'
       + '<div id="adjMuscles" hidden>' + K.bodymap.forIds(pv.items.map((it) => it.exId), 170) + '</div>'
       + '<div style="margin-top:14px;">' + K.tweaksUI.wishCard(p) + '</div>'

@@ -113,7 +113,7 @@ K.gymfit = {
     const k = String(v || '').trim();
     if (k) K.SafeStorage.setItem(KEY_STORAGE, k); else K.SafeStorage.removeItem(KEY_STORAGE);
   },
-  enabled() { return !!this.getKey(); },
+  enabled() { return !!(K.FEATURES && K.FEATURES.gymfit) && !!this.getKey(); },
 
   /* ----- Compteur local (estimation : les en-têtes de quota ne sont pas lisibles depuis le web) ----- */
   usage() {
@@ -234,5 +234,11 @@ K.gymfit = {
     try { if (window.caches) await caches.delete(CACHE_NAME); } catch (e) {}
   }
 };
+
+// v0.18.1 : GymFit retiré → clé et images en cache effacées du téléphone.
+if (K.FEATURES && !K.FEATURES.gymfit && K.SafeStorage) {
+  try { K.SafeStorage.removeItem(KEY_STORAGE); K.SafeStorage.removeItem(USAGE_STORAGE); } catch (e) {}
+  if (typeof window !== 'undefined' && window.caches) K.gymfit.clearCache().catch(() => {});
+}
 
 })();

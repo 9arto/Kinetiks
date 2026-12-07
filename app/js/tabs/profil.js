@@ -68,6 +68,7 @@ K.tabs.profil = {
       +   '<p class="note">Auto suit le réglage du téléphone (clair le jour, sombre le soir si l\'iPhone est réglé ainsi).</p>'
       + '</div>'
 
+      + (!K.FEATURES.coachIA ? '' : ''
       + '<div class="card">'
       +   '<div class="card-header"><div class="label-xs" style="margin:0;">Coach IA (Google Gemini)</div>' + keyState + '</div>'
       +   '<input id="pf_key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle ta clé API Gemini" value="' + esc(p.geminiKey) + '">'
@@ -79,14 +80,14 @@ K.tabs.profil = {
       +   '<div id="gmTest" class="note"></div>'
       +   '<p class="note">Clé gratuite sur aistudio.google.com (« Get API key »). Elle reste sur ce téléphone et n\'est jamais incluse dans les sauvegardes exportées.</p>'
       +   '<p class="note">Avec la clé gratuite, Google peut relire les échanges pour améliorer ses services : le coach reçoit ton profil sportif (sans prénom), ton programme, tes séances, tes repères nutrition et des moyennes Santé (pas, sommeil, FC au repos), rien d\'autre. N\'y écris pas d\'infos médicales personnelles.</p>'
-      + '</div>'
+      + '</div>')
 
       + this.prefsCard(p)
       + K.persoUi.card(p)
       + this.nutriCard(p)
       + K.health.card(p)
 
-      + this.gymfitCard()
+      + (K.FEATURES.gymfit ? this.gymfitCard() : '')
 
       + '<div class="card">'
       +   '<div class="label-xs">Sauvegarde</div>'
@@ -110,7 +111,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.18.0</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.18.1</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 

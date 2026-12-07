@@ -54,6 +54,8 @@ K.db = {
       }
     }
     this.data = this.normalize(parsed);
+    // v0.18.1 : clé du coach IA retirée → l'effacer aussi de la mémoire du téléphone (une seule fois).
+    if (raw && K.FEATURES && !K.FEATURES.coachIA && /"geminiKey":"[^"]/.test(raw)) this.save();
     return this.data;
   },
 

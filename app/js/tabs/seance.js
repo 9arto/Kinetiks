@@ -243,7 +243,7 @@ K.tabs.seance = {
       + row('list', 'Voir toute la séance (liste)', 'K.tabs.seance.setView(true)')
       + (s.sportLight ? row('rotate-ccw', 'Séance normale (annuler l\'allègement)', 'K.persoUi.normal()') : '')
       + row('image', 'Voir le mouvement et les muscles', 'K.exImages.open(\'' + it.exId + '\')')
-      + (K.repcam.supports(it.exId) && it.unit !== 's' ? row('camera', 'Compter mes répétitions (caméra)', 'closeSheet();K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')') : '')
+      + (K.FEATURES.repcam && K.repcam.supports(it.exId) && it.unit !== 's' ? row('camera', 'Compter mes répétitions (caméra)', 'closeSheet();K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')') : '')
       + (it.k === 'barre' ? row('weight', 'Disques à mettre sur la barre', 'closeSheet();K.tabs.seance.plates(' + i + ')') : '')
       + row('plus', 'Ajouter une série', 'K.tabs.seance.addSet(' + i + ');closeSheet()')
       + (it.log.length > 1 ? row('minus', 'Retirer la dernière série', 'closeSheet();K.tabs.seance.removeSet(' + i + ')') : '')
@@ -332,7 +332,7 @@ K.tabs.seance = {
       +   '</div>'
       +   '<div class="note" style="margin:4px 0 8px;">' + esc(lastTxt) + '</div>'
       +   K.exImages.button(it.exId)
-      +   (K.repcam.supports(it.exId) && !timed && !allDone ? ' <button type="button" class="link-btn" style="margin-left:12px;" onclick="K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')">Compter mes reps</button>' : '')
+      +   (K.FEATURES.repcam && K.repcam.supports(it.exId) && !timed && !allDone ? ' <button type="button" class="link-btn" style="margin-left:12px;" onclick="K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')">Compter mes reps</button>' : '')
       +   (warm ? '<div class="warmup-line"><b>Échauffement</b> ' + warm.map((w) => K.ui.fmtNum(w.kg) + '×' + w.reps).join(' · ') + '</div>' : '')
       +   '<div class="set-row set-head"><span>#</span><span>' + (bw ? 'Lest (kg)' : 'Charge (kg)') + '</span><span>' + (timed ? 'Secondes' : 'Reps') + '</span><span></span></div>'
       +   rows

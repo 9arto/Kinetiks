@@ -111,3 +111,8 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 
 ## 07/12/2026 — Plats Gamelle
 - Quand Gamelle reçoit de nouveaux plats : régénérer `js/data/gamelle.js` (`tools/build_gamelle.js`) et publier directement dans Kinetiks, sans redemander (après les vérifications habituelles).
+
+## 07/12/2026 — v0.18
+- Temps par séance : échauffement compris ; marge de 10 % (au moins 3 min) avant de retirer un exercice.
+- Échauffement ouvert automatiquement au démarrage (désactivable dans Mes préférences).
+- Coach IA, GymFit et compteur caméra retirés de l'appli mais gardés dans le code (`K.FEATURES`) pour plus tard.

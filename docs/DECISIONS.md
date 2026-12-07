@@ -132,5 +132,10 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Pas de passage silencieux : un total déjà ajusté reste identique ; sinon une carte explique le changement.
 - Lot 5 (calibrer sur le journal alimentaire) pas fait : à décider plus tard.
 
+## 07/12/2026 — Séance ensemble (v0.21.0)
+- Invitation = post du fil de type 'invite', réponse = réaction 'oui'/'non' : aucune règle Firebase à changer. Écoute séparée des invitations (sans orderBy, pas d'index).
+- Pas de notification push (il faudrait un serveur payant et la permission iOS) : la carte apparaît à l'ouverture. Les invitations sont visibles par tout le club (le fil est commun).
+- La séance reçue remplace celle du jour une seule fois, avec les charges de chacun ; le programme de base ne change pas. Pas de séance « en direct » synchronisée (écartée au plan).
+
 ## 07/12/2026 — Calcul simple quand les données manquent (v0.20.1)
 - Sans mesures, un calcul détaillé n'est pas plus juste, il empile des hypothèses : on reste sur Mifflin × facteur classique, et on bascule sur le calcul détaillé dès 2 données mesurées. Le niveau déclaré règle protéines, surplus et rythme.

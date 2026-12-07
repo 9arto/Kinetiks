@@ -1,5 +1,12 @@
 # Suivi
 
+## 07/12/2026 — v0.21.0 : séance ensemble
+- Inviter un ou plusieurs membres du Club (ou tout le club) à faire une séance ensemble : Aujourd'hui → Ajuster → « Avec un ami », ou Club → « Faire une séance avec un ami ». On choisit la séance, le jour (7 jours), l'heure et un mot.
+- Envoyé : exercices, séries, reps, repos. Jamais les charges, le poids du corps ni la santé.
+- Celui qui reçoit : carte dans Aujourd'hui (J'y vais / Voir la séance / Pas dispo) et dans le fil. « J'y vais » remplace sa séance de ce jour-là pour cette fois seulement (ou y déplace une séance pas encore faite si c'est un jour de repos), avec ses propres charges ; exercices évités ou à risque pour ses douleurs remplacés. Nom « X avec Max ». Invitation pour la semaine suivante : mise en place le lundi.
+- Celui qui invite : sa séance est déplacée au jour choisi (cette semaine). Le fil montre qui vient.
+- Vérifié : 15 suites (nouvelle `tests/v021_test.js`), audit 4 passes (59 écrans, seul « Moins » ; corrigés : réactions et interrupteurs à 44 px, nom des interrupteurs, sous-titre des membres 11 px), parcours complet avec un faux Club (Max invite, Léa accepte), captures `app/_apercu/captures_v0210/`. Pas testé sur un vrai Firebase ni sur iPhone.
+
 ## 07/12/2026 — v0.20.1 : calcul simple si peu de données, recommandations selon le niveau
 - Remarque de Jérémy : kcal « bancales », à adapter au niveau, modèle plus simple si peu d'infos.
 - Moins de 2 données mesurées (% de gras, pas Santé, ≥ 4 séances sur 28 jours, pesées régulières) → calcul simple : Mifflin (ou Katch si % de gras) × facteur d'activité classique selon les séances prévues (+0,15 métier physique). Le détail dit quoi ajouter pour l'affiner.

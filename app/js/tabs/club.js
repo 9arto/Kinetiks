@@ -230,12 +230,15 @@ K.tabs.club = {
     const esc = K.ui.esc;
     const uid = K.cloud.user.uid;
     let html = '<div class="card"><div class="coach-input"><textarea id="clubPost" rows="1" maxlength="280" placeholder="Un message pour le club…">' + esc(c.draft) + '</textarea>'
-      + '<button type="button" class="btn-primary" onclick="K.tabs.club.postText()">Publier</button></div></div>';
+      + '<button type="button" class="btn-primary" onclick="K.tabs.club.postText()">Publier</button></div>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="K.togetherUi.open()">' + K.icon('users') + 'Faire une séance avec un ami</button></div>';
     if (!c.feed.length) return html + this.box('megaphone', 'Rien pour l\'instant', 'Les séances terminées des membres apparaîtront ici automatiquement.');
     html += c.feed.map((f) => {
       const d = f.data || {};
       let body = '';
-      if (f.type === 'session') {
+      if (f.type === 'invite') {
+        body = K.togetherUi.feedBody(f);
+      } else if (f.type === 'session') {
         body = '<div>a terminé <b>' + esc(d.dayName) + '</b></div>'
           + '<div class="mono note" style="margin:3px 0 0;">' + esc(d.minutes) + ' min · ' + esc(d.sets) + ' séries · ' + K.ui.fmtNum((Number(d.volume) || 0) / 1000, 1) + ' t</div>'
           + (Array.isArray(d.prs) && d.prs.length ? '<div class="feed-prs">' + d.prs.map((r) => '' + esc(r.name) + ' <b class="mono">' + K.ui.fmtNum(Number(r.kg) || 0) + ' × ' + esc(r.reps) + '</b>').join('<br>') + '</div>' : '');
@@ -261,7 +264,7 @@ K.tabs.club = {
         + '<div style="display:flex;gap:10px;align-items:center;min-width:0;">' + this.avatar(f.uid, this.realName(f.uid, f.pseudo))
         + '<div style="min-width:0;"><b>' + esc(this.nameOf(f.uid, f.pseudo)) + '</b><div class="note" style="margin:0;">' + this.ago(f.at) + '</div></div></div>'
         + (f.uid === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.club.delPost(\'' + esc(f.id) + '\')">' + K.icon('x') + '</button>' : '')
-        + '</div>' + body + '<div class="react-row">' + react + '</div></div>';
+        + '</div>' + body + (f.type === 'invite' ? '' : '<div class="react-row">' + react + '</div>') + '</div>';
     }).join('');
     return html;
   },
@@ -445,14 +448,14 @@ K.tabs.club = {
     const esc = K.ui.esc;
     const linked = K.club.linkedProfile();
     const last = K.db.data.lastCloudBackupAt;
-    const sw = (on, fn) => '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" onclick="' + fn + '"><span></span></button>';
+    const sw = (on, fn, label) => '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-label="' + label + '" aria-checked="' + on + '" onclick="' + fn + '"><span></span></button>';
     // Replié par défaut ; reste ouvert si on l'a ouvert (le fil se redessine souvent).
     return '<details class="card club-settings"' + (this._setOpen ? ' open' : '') + ' ontoggle="K.tabs.club._setOpen=this.open">'
       + '<summary><span>' + K.icon('sliders-horizontal') + 'Mes réglages du Club</span>' + K.icon('chevron-right', 'fold-chev') + '</summary>'
       + '<div class="list-row"><span>Mon pseudo</span><span>' + esc((K.club.me && K.club.me.pseudo) || '—')
       +   ' <button type="button" class="link-btn" style="padding:0 0 0 6px;" onclick="K.tabs.club.rename()">changer</button></span></div>'
-      + '<div class="list-row"><span>Partager mes séances dans le fil</span>' + sw(s.share, 'K.tabs.club.toggle(\'share\')') + '</div>'
-      + '<div class="list-row"><span>Sauvegarde en ligne automatique</span>' + sw(s.autoBackup, 'K.tabs.club.toggle(\'autoBackup\')') + '</div>'
+      + '<div class="list-row"><span>Partager mes séances dans le fil</span>' + sw(s.share, 'K.tabs.club.toggle(\'share\')', 'Partager mes séances dans le fil') + '</div>'
+      + '<div class="list-row"><span>Sauvegarde en ligne automatique</span>' + sw(s.autoBackup, 'K.tabs.club.toggle(\'autoBackup\')', 'Sauvegarde en ligne automatique') + '</div>'
       + '<div class="list-row"><span>Profil partagé</span><span>' + (linked ? esc(linked.name) : '—')
       +   (p && (!linked || linked.id !== p.id) ? ' <button type="button" class="link-btn" style="padding:0 0 0 6px;" onclick="K.tabs.club.link()">utiliser « ' + esc(p.name) + ' »</button>' : '') + '</span></div>'
       + '<div class="btn-row" style="margin-top:10px;">'

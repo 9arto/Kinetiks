@@ -10,6 +10,7 @@
    clubs/{id}                      name, ownerUid, members [uids], createdAt
    clubs/{id}/members/{uid}        pseudo, live, liveDay, week, stats, plan
    clubs/{id}/feed/{postId}        uid, pseudo, type, at, data, text, reactions
+                                   (type « invite » : séance ensemble, réponse = réaction oui/non)
    ============================================================================ */
 window.K = window.K || {};
 
@@ -171,7 +172,7 @@ K.cloud = {
   },
 
   /* Écoute en direct les membres et le fil d'un club. Renvoie une fonction pour arrêter. */
-  watch(id, onMembers, onFeed, onError, onChallenges) {
+  watch(id, onMembers, onFeed, onError, onChallenges, onInvites) {
     const offs = [];
     this.init().then(() => {
       const fail = (e) => onError && onError(nice(e));
@@ -179,6 +180,12 @@ K.cloud = {
         (qs) => onMembers(qs.docs.map((d) => Object.assign({ uid: d.id }, d.data()))), fail));
       offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'feed'), fb.F.orderBy('at', 'desc'), fb.F.limit(30)),
         (qs) => onFeed(qs.docs.map((d) => Object.assign({ id: d.id }, d.data(), { at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
+      // Invitations à une séance (v0.21) : écoutées à part pour ne pas disparaître du fil (30 derniers messages).
+      // Égalité seule, sans tri : pas d'index à créer dans Firebase.
+      if (onInvites) {
+        offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'feed'), fb.F.where('type', '==', 'invite'), fb.F.limit(30)),
+          (qs) => onInvites(qs.docs.map((d) => Object.assign({ id: d.id }, d.data(), { at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
+      }
       if (onChallenges) {
         offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'challenges'), fb.F.orderBy('end', 'desc'), fb.F.limit(20)),
           (qs) => onChallenges(qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id }))), fail));

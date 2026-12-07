@@ -38,29 +38,42 @@ K.togetherUi = {
     const prog = K.tweaks.effective(p);
     const days = prog.days.filter((d) => d.exercises && d.exercises.length);
     const day = days.find((d) => d.id === st.dayId) || days[0];
-    const chip = (on, label, js) => '<button type="button" class="chip' + (on ? ' active' : '') + '" onclick="' + js + '">' + label + '</button>';
+    const chip = (on, label, js, aria) => '<button type="button" class="chip' + (on ? ' active' : '') + '"' + (aria ? ' aria-label="' + aria + '"' : '') + ' onclick="' + js + '">' + label + '</button>';
     const dates = [];
     for (let i = 0; i < 7; i++) dates.push(T().addDays(K.ui.today(), i));
-    const lab = (iso, i) => (i === 0 ? 'Aujourd\'hui' : i === 1 ? 'Demain' : T().DAYS[T().weekday(iso)].slice(0, 3) + '. ' + Number(iso.slice(8)));
+    // Semaine sur une ligne : jour en haut, date en dessous (« Auj. » pour aujourd'hui).
+    const lab = (iso, i) => '<span class="tg-d1">' + (i === 0 ? 'Auj.' : T().DAYS[T().weekday(iso)].slice(0, 3) + '.') + '</span><span class="tg-d2">' + Number(iso.slice(8)) + '</span>';
+    const dlab = (iso, i) => (i === 0 ? 'Aujourd\'hui' : i === 1 ? 'Demain' : T().dateLabel(iso));
     const others = K.club.members.filter((m) => m.uid !== K.cloud.user.uid);
     const who = others.length
       ? chip(!st.to.length, 'Tout le club', 'K.togetherUi.set(\'to\',\'\')') + others.map((m) => chip(st.to.includes(m.uid), esc(K.tabs.club.nameOf(m.uid, m.pseudo)), 'K.togetherUi.set(\'to\',\'' + esc(m.uid) + '\')')).join('')
       : '<p class="note" style="margin:0;">Personne d\'autre dans le club pour l\'instant : invite tes amis depuis l\'onglet Club.</p>';
-    const list = day.exercises.map((it) => '<div class="today-ex"><span>' + esc(K.sessions.info(it).name) + '</span><span class="num note" style="margin:0;">' + it.sets + '×' + (it.min === it.max ? it.min : it.min + '-' + it.max) + (it.unit === 's' ? ' s' : '') + '</span></div>').join('');
     const moveNote = day.weekday !== T().weekday(st.date) && T().monday(st.date) === K.tweaks.monday()
-      ? '<p class="note" style="margin:0 0 8px;">Pour toi aussi, cette séance passera ' + esc(T().dateLabel(st.date)) + '.</p>' : '';
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Faire une séance avec un ami</div>'
+      ? '<span class="tg-move">ta séance passe aussi ce jour-là</span>' : '';
+    K.ui.openSheet('<div class="tg-sheet"><div class="card-header"><div class="section-title" style="margin:0;">Séance avec un ami</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="label-xs">Séance</div><div class="chip-row">' + days.map((d) => chip(d.id === day.id, esc(d.name), 'K.togetherUi.set(\'dayId\',\'' + esc(d.id) + '\')')).join('') + '</div>'
-      + '<div class="label-xs" style="margin-top:12px;">Quand</div><div class="chip-row">' + dates.map((d, i) => chip(d === st.date, lab(d, i), 'K.togetherUi.set(\'date\',\'' + d + '\')')).join('') + '</div>'
-      + '<div class="grid-2 form-row" style="margin-top:8px;"><div><label class="label-xs" for="tg_time">Heure (facultatif)</label><input id="tg_time" type="time" value="' + esc(st.time) + '" oninput="K.togetherUi.st.time=this.value"></div>'
+      + '<div class="label-xs tg-when-lab" style="margin-top:4px;"><span>Quand</span>' + moveNote + '</div><div class="chip-row day-row tg-days">' + dates.map((d, i) => chip(d === st.date, lab(d, i), 'K.togetherUi.set(\'date\',\'' + d + '\')', esc(dlab(d, i)))).join('') + '</div>'
+      + '<div class="form-row tg-when"><div><label class="label-xs" for="tg_time">Heure</label><input id="tg_time" type="time" value="' + esc(st.time) + '" oninput="K.togetherUi.st.time=this.value"></div>'
       + '<div><label class="label-xs" for="tg_note">Un mot (facultatif)</label><input id="tg_note" type="text" maxlength="120" autocomplete="off" placeholder="Salle habituelle ?" value="' + esc(st.note) + '" oninput="K.togetherUi.st.note=this.value"></div></div>'
-      + '<div class="label-xs" style="margin-top:12px;">Avec qui</div><div class="chip-row">' + who + '</div>'
-      + '<div class="label-xs" style="margin-top:12px;">Exercices partagés</div>'
+      + '<div class="label-xs" style="margin-top:10px;">Avec qui</div><div class="chip-row">' + who + '</div>'
+      // Exercices repliés : la fenêtre tient sur un écran ; dépliés, ils défilent dans leur cadre.
+      // Exercices dans un 2e écran (bouton) : la fenêtre tient sur un écran sans défiler.
+      + '<button type="button" class="tg-ex" onclick="K.togetherUi.exList()"><span>Voir les ' + day.exercises.length + ' exercices</span>' + K.icon('chevron-right') + '</button>'
+      + '<button type="button" class="btn-primary btn-big" onclick="K.togetherUi.send()"' + (others.length ? '' : ' disabled') + '>' + K.icon('users') + 'Envoyer l\'invitation</button></div>', { keepScroll: true });
+  },
+  // Liste des exercices partagés, avec retour au formulaire (rien n'est perdu : tout est dans st).
+  exList() {
+    const p = K.profiles.active(), esc = K.ui.esc, st = this.st;
+    if (!st) return;
+    const day = K.tweaks.effective(p).days.find((d) => d.id === st.dayId);
+    if (!day) return;
+    const list = day.exercises.map((it) => '<div class="today-ex"><span>' + esc(K.sessions.info(it).name) + '</span><span class="num note" style="margin:0;">' + it.sets + '×' + (it.min === it.max ? it.min : it.min + '-' + it.max) + (it.unit === 's' ? ' s' : '') + '</span></div>').join('');
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + esc(day.name) + '</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="card" style="padding:4px 14px;margin-bottom:8px;">' + list + '</div>'
-      + '<p class="note" style="margin:0 0 8px;">Chacun la fait avec ses propres charges. Partagé avec le club : le nom de la séance, les exercices, séries et répétitions. Ton poids et tes charges restent sur ton téléphone.</p>'
-      + moveNote
-      + '<button type="button" class="btn-primary btn-big" onclick="K.togetherUi.send()"' + (others.length ? '' : ' disabled') + '>' + K.icon('users') + 'Envoyer l\'invitation</button>');
+      + '<p class="note" style="margin:0 0 10px;">Chacun avec ses propres charges. Ton poids et tes charges ne sont pas partagés.</p>'
+      + '<button type="button" class="btn-secondary" style="width:100%;" onclick="K.togetherUi.render()">' + K.icon('chevron-left') + 'Retour à l\'invitation</button>');
   },
   set(k, v) {
     const st = this.st;

@@ -37,7 +37,7 @@ K.tabs.club = {
     let i = ((K.club.club && K.club.club.members) || []).indexOf(uid);
     if (i < 0) { i = 0; for (const ch of String(uid || name)) i = (i * 31 + ch.charCodeAt(0)) >>> 0; }
     const hue = HUES[i % HUES.length];
-    return '<div class="club-av" style="background:hsl(' + hue + ' 50% 42%);">'
+    return '<div class="club-av" style="background:hsl(' + hue + ' 50% 30%);">'
       + (ini ? K.ui.esc(ini.charAt(0).toUpperCase() + ini.slice(1).toLowerCase()) : K.icon('user'))
       + (extra || '') + '</div>';
   },

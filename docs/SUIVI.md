@@ -1,5 +1,11 @@
 # Suivi
 
+## 07/12/2026 — v0.21.2 : invitation sur un seul écran
+- Remarque de Jérémy : heure plus petite que le mot, tout sur 1 écran sans défiler, exercices dans un menu.
+- Jours sur 1 ligne (7 cases : jour + date), heure en colonne étroite (104 px), titre court « Séance avec un ami », marges resserrées, « ta séance passe aussi ce jour-là » à côté de « Quand ». Exercices et mention de confidentialité derrière « Voir les N exercices » (2e écran avec Retour, le formulaire est gardé).
+- Pastilles des membres plus foncées (contraste des initiales ≥ 5 pour toutes les couleurs ; avant, certaines teintes jaune-vert à 3,2).
+- Vérifié : tient sans défiler en 375×667 avec 5 amis et 3 séances (600/600 px) et en 390×844 ; 15 suites ; audit 4 passes (60 écrans, seul « Moins »). Capture `app/_apercu/captures_v0212/`.
+
 ## 07/12/2026 — v0.21.1 : champs Heure et Un mot alignés sur iPhone
 - Sur iPhone, le champ heure (et date) gardait sa taille native, plus haute et plus large que sa colonne : « Un mot » paraissait décalé. Champs heure/date ramenés à la taille des autres (40 px, pleine largeur de colonne). Aussi utile pour l'agenda (.ics).
 - Vérifié : 15 suites, audit 4 passes (59 écrans, seul « Moins »), mesure dans l'aperçu (même hauteur, même ligne). À revoir sur l'iPhone.

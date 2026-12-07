@@ -1356,3 +1356,17 @@ button { transition: transform .12s ease, background-color .15s ease, color .15s
 .rt-s.good { color: var(--green); font-weight: 600; }
 .gt:active, .rt:active { transform: scale(.97); }
 
+/* v0.21.2 — Fenêtre « Faire une séance avec un ami » sur un écran : jours sur 1 ligne, heure étroite, exercices repliés */
+.tg-days { margin-bottom: 6px !important; }
+.tg-days .chip { min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.1; padding-top: 4px; padding-bottom: 4px; }
+.tg-d1 { font-size: 12px; } .tg-d2 { font-size: 15px; font-weight: 700; }
+.tg-when { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; }
+.tg-when input[type="time"] { padding-left: 10px; padding-right: 8px; }
+.tg-ex { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; margin: 2px 0 6px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.tg-ex .ico { width: 18px; height: 18px; color: var(--text-2); }
+.tg-sheet .card-header { margin-bottom: 2px; }
+.tg-sheet .chip-row { margin: 2px 0 4px; }
+.tg-sheet .label-xs { margin-top: 4px !important; }
+.tg-sheet .tg-when { margin: 0 0 2px; }
+.tg-when-lab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tg-move { font-weight: 500; color: var(--accent-text, var(--accent)); text-transform: none; letter-spacing: 0; }

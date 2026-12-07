@@ -108,3 +108,6 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Le poids de corps n'est jamais envoyé au Club, même pour un objectif de poids atteint (message sans chiffre). Rien n'est publié sans un toucher sur le bouton.
 - Un exercice fait pour la 1re fois dans le mois ne compte pas comme record du mois.
 - Bilan proposé du 1er au 7 seulement, puis disponible à tout moment depuis Progrès.
+
+## 07/12/2026 — Plats Gamelle
+- Quand Gamelle reçoit de nouveaux plats : régénérer `js/data/gamelle.js` (`tools/build_gamelle.js`) et publier directement dans Kinetiks, sans redemander (après les vérifications habituelles).

@@ -1,5 +1,9 @@
 # Suivi
 
+## 07/12/2026 — v0.23.1
+- Boutons « Musique (Spotify) » retirés de la séance (menu et liste), à la demande. Fonction `openSpotify` gardée dans `app.js`, plus appelée.
+- Petit écran (iPhone SE) avec la pastille de repos : le dessin du mouvement est masqué (il devenait minuscule). Audit 4 passes : seul « Moins ».
+
 ## 07/12/2026 — v0.23.0 : séance en cours plus souple, Régénérer réparé
 - Menu « … » de la séance : remplacer par un équivalent (mêmes muscles, ton matériel), temps de repos (0:30 à 5:00), superset séparer / changer de partenaire / créer, remettre l'exercice à zéro (charges gardées), retirer l'exercice. Tout vaut pour cette séance seulement ; le programme n'est pas touché.
 - Repos : « Voir les exercices (le repos continue) » et carte « Ensuite » touchable réduisent le chrono en pastille ; toucher la pastille le rouvre. Le chrono n'est jamais arrêté.

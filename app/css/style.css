@@ -1189,3 +1189,19 @@ body.live .run .steps { margin: 0 0 2px; }
 .goal-fill { display: block; height: 100%; border-radius: 4px; background: var(--green); }
 .goal-note { display: block; margin: 0; }
 .goal-key { display: inline-block; width: 18px; border-top: 2px dashed var(--green); vertical-align: middle; margin-right: 4px; }
+
+/* ---------- v0.18.0 : échauffement de début de séance ---------- */
+.warm-list { display: flex; flex-direction: column; gap: 8px; }
+.warm-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px; border-radius: 16px; background: var(--surface-2); border: 1.5px solid transparent; color: var(--text); font: inherit; cursor: pointer; }
+.warm-row.done { border-color: var(--green); }
+.warm-row.done .warm-txt b { text-decoration: line-through; color: var(--text-2); }
+.warm-pic { flex: 0 0 76px; width: 76px; height: 76px; max-width: 76px; border-radius: 14px; margin: 0; }
+.warm-ico { display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--accent); }
+.warm-ico .ico { width: 34px; height: 34px; }
+.warm-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.warm-txt b { font-size: 17px; line-height: 1.25; }
+.warm-dose { font-size: 16px; font-weight: 800; color: var(--accent); margin: 2px 0; }
+.warm-txt .note { margin: 0; font-size: 13px; }
+.warm-check { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; color: transparent; }
+.warm-check .ico { width: 18px; height: 18px; }
+.warm-row.done .warm-check { background: var(--green); border-color: var(--green); color: #fff; }

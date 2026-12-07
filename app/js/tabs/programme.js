@@ -94,13 +94,15 @@ K.tabs.programme = {
         + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
     }
 
+    const dpv = K.tabs.today.preview(p, day, K.program.prefs(p).minutes); // durée réelle (temps disponible, cardio)
     html += this.pillRows(pills)
       + '<div class="card" style="padding:14px 16px;">'
       +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name)
       +   ' <button type="button" class="link-btn rename-btn" aria-label="Renommer cette séance" onclick="K.tabs.programme.rename(' + di + ')">' + K.icon('pencil') + '</button></div>'
       +   '<div class="note" style="margin:2px 0 0;">' + esc(day.focus) + '</div></div>'
-      +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + K.program.duration(day) + ' min</div>'
-      +   '<div class="note" style="margin:0;">' + day.exercises.length + ' exercices</div></div></div>'
+      +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + dpv.est + ' min</div>'
+      +   '<div class="note" style="margin:0;">' + dpv.items.length + ' exercices</div></div></div>'
+      +   (dpv.fit ? '<p class="note" style="margin:6px 0 0;">Raccourcie pour tenir en ' + dpv.fit.minutes + ' min, échauffement compris (complète : ~' + dpv.full + ' min). Réglage : ton profil → Mes préférences.</p>' : '')
       +   (day.adapted ? '<p class="note" style="margin:6px 0 0;">Séance complétée avec des exercices sans risque pour tes douleurs (ton profil → Mes préférences).</p>' : '')
       +   '<details class="why"><summary>Pourquoi ce programme ?</summary>'
       +     '<p>' + esc(prog.why) + '</p><p>' + esc(K.program.STYLE_WHY[p.style]) + '</p>'

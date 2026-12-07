@@ -49,10 +49,13 @@ K.tabs.today = {
   preview(p, day, minutes) {
     const items = day.exercises.map((it) => ({ exId: it.exId, name: K.sessions.info(it).name, role: it.role, unit: it.unit, sets: it.sets, min: it.min, max: it.max, rest: it.rest, rir: it.rir, log: [] }));
     const s = { items };
+    const cardio = K.perso && K.perso.cardioPref(p) === 'fin' ? 10 : 0; // cardio de fin compté dans la durée
+    if (cardio) s.cardio = { min: cardio };
     const ss = K.program.prefs(p).supersets;
     if (minutes) K.sessions.fit(s, minutes, ss === 'non', K.learn ? K.learn.pace(p) : 1);
     if (ss === 'oui') K.sessions.pairSupersets(s);
-    return { full: K.program.duration(day), est: s.fit ? s.fit.after : ss === 'oui' ? K.program.duration(s) : K.program.duration(day), fit: s.fit || null, items: s.items };
+    const full = K.program.duration(day) + cardio;
+    return { full, est: s.fit ? s.fit.after : ss === 'oui' ? K.program.duration(s) + cardio : full, fit: s.fit || null, items: s.items };
   },
 
   render(p) {

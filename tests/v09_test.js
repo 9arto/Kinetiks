@@ -54,7 +54,7 @@ for (const style of styles) for (const freq of [2, 4, 6]) for (const equip of eq
     fitN++;
     const mains = day.exercises.filter((e) => e.role === 'M').map((e) => e.exId);
     mains.forEach((id) => ok(s.items.some((it) => it.exId === id), 'principal gardé ' + id));
-    ok(s.items.length >= Math.min(3, day.exercises.length), 'au moins 3 exercices');
+    ok(s.items.length >= Math.min(minutes >= 45 ? 3 : 2, day.exercises.length), 'au moins 3 exercices (2 en 30 min) : ' + minutes + ' min, ' + s.items.length);
     s.items.filter((it) => it.ss).forEach((it) => ok(s.items.filter((x) => x.ss === it.ss).length === 2, 'superset par paire'));
     s.items.forEach((it) => ok(it.log.length === it.sets, 'séries = lignes ' + it.name));
     if (K.program.duration(s, true) > minutes + 5) over++;

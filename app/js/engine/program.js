@@ -186,6 +186,7 @@ K.program = {
       rest: pick('rest'),
       tools: pick('tools'),
       done: !!r.done,
+      warm: r.warm === 'off' ? 'off' : 'auto', // v0.18.0 : échauffement ouvert au démarrage
       // v0.15.2 (lot C) : matériel maison, records connus, sport, métier, cardio (vides par défaut).
       ...(K.perso ? K.perso.normalize(r) : {})
     };

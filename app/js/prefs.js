@@ -57,7 +57,9 @@ K.prefs = {
       + prog
       + '<div class="label-xs">Temps habituel par séance</div><div class="chip-row">'
       + [null].concat(K.program.MINUTES).map((m) => chip(d.minutes === m, m ? m + ' min' : 'Pas de limite', 'K.prefs.set(\'minutes\',' + (m || 0) + ')')).join('') + '</div>'
-      + '<p class="note" style="margin:0 0 12px;">Si une séance dure plus longtemps, elle est compressée : principaux gardés, secondaires en supersets. Modifiable chaque jour.</p>'
+      + '<p class="note" style="margin:0 0 12px;">Échauffement compris. Si la séance est plus longue, elle est raccourcie : principaux gardés, repos un peu plus courts, secondaires en supersets ou retirés. Modifiable chaque jour.</p>'
+      + '<div class="label-xs">Échauffement au démarrage</div>' + seg('warm', [['auto', 'S\'ouvre tout seul'], ['off', 'Seulement si je le demande']])
+      + '<div style="height:8px;"></div>'
       + '<div class="label-xs">Douleurs ou problèmes de santé</div>'
       + K.program.painChips(d.pains, chip, (k) => 'K.prefs.togglePain(\'' + k + '\')', 'K.prefs.set(\'pains\',null)')
       + (d.pains.length ? '<div class="rationale-box" style="margin-top:0;">' + d.pains.map((k) => '<b>' + esc(K.program.PAINS[k].label) + '</b> : ' + esc(K.program.PAINS[k].tip)).join('<br>')
@@ -73,7 +75,7 @@ K.prefs = {
   set(k, v) {
     if (k === 'minutes') this._draft.minutes = v || null;
     if (k === 'pains') this._draft.pains = [];
-    if (k === 'split' || k === 'supersets' || k === 'rest' || k === 'tools') this._draft[k] = v;
+    if (k === 'split' || k === 'supersets' || k === 'rest' || k === 'tools' || k === 'warm') this._draft[k] = v;
     K.ui.haptic();
     this.render();
   },

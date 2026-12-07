@@ -22,7 +22,8 @@ K.tabs.nutrition = {
         + '<div class="v num">' + v + '<small>' + (unit || ' kcal') + '</small></div><div class="l">' + label + '</div></div>';
     const f = F.data(p);
     const y = d === ui.today() ? F.yesterdayMeal(p) : null;
-    const quick = (y ? '<button type="button" class="chip" onclick="K.food.likeYesterday()">' + K.icon('repeat') + esc(y.name) + ' comme hier</button>' : '')
+    const quick = (d === ui.today() ? F.savedMeals(p).map((m) => '<button type="button" class="chip" onclick="K.food.addSaved(\'' + m.id + '\')">' + K.icon('utensils') + esc(m.name.length > 24 ? m.name.slice(0, 23) + '…' : m.name) + '</button>').join('') : '')
+      + (y ? '<button type="button" class="chip" onclick="K.food.likeYesterday()">' + K.icon('repeat') + esc(y.name) + ' comme hier</button>' : '')
       + f.fav.map((x, i) => '<button type="button" class="chip" onclick="K.food.addFav(' + i + ')">' + K.icon('star') + esc(x.name.length > 22 ? x.name.slice(0, 21) + '…' : x.name) + '</button>').join('');
     return ''
       + (n.set ? '' : '<div class="rationale-box"><strong>Règle ton objectif nutrition</strong> : perdre, maintenir ou prendre, poids visé, régime, allergies. Les repères s\'adaptent.'

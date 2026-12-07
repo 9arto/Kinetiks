@@ -67,6 +67,9 @@ K.tabs.profil = {
       +   '<div class="label-xs">Apparence</div>'
       +   '<div class="segmented seg-3" id="pf_theme">' + ['auto', 'dark', 'light'].map((m) => '<button type="button" class="' + (K.theme.get() === m ? 'active' : '') + '" onclick="K.tabs.profil.setTheme(\'' + m + '\')">' + K.theme.LABELS[m] + '</button>').join('') + '</div>'
       +   '<p class="note">Auto suit le réglage du téléphone (clair le jour, sombre le soir si l\'iPhone est réglé ainsi).</p>'
+      +   '<div class="label-xs" style="margin-top:12px;">Chiffres du jour (Aujourd\'hui)</div>'
+      +   '<div class="segmented" id="pf_rings">' + [['detail', 'Détaillée'], ['classic', 'Classique']].map(([m, l]) => '<button type="button" class="' + (K.tabs.today.ringView(p) === m ? 'active' : '') + '" onclick="K.tabs.profil.setRings(\'' + m + '\')">' + l + '</button>').join('') + '</div>'
+      +   '<p class="note">Détaillée : 4 cartes avec la courbe du poids. Classique : une ligne compacte.</p>'
       + '</div>'
 
       + (!K.FEATURES.coachIA ? '' : ''
@@ -111,10 +114,17 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.18.7</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.18.8</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
+  setRings(m) {
+    const p = K.profiles.active();
+    p.ringView = m === 'classic' ? 'classic' : null;
+    K.db.save();
+    K.ui.haptic();
+    document.querySelectorAll('#pf_rings button').forEach((b, i) => b.classList.toggle('active', ['detail', 'classic'][i] === m));
+  },
   setTheme(m) {
     K.theme.set(m);
     document.querySelectorAll('#pf_theme button').forEach((b, i) => b.classList.toggle('active', ['auto', 'dark', 'light'][i] === m));

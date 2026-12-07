@@ -175,5 +175,10 @@ ok(!KR.tabs.seance.liveRecord(RP, RS, { exId: 'dc', unit: 's', log: [] }, { kg: 
 ok(KR.motion.fmt(82.46, 1, ' kg') === '82,5 kg' && KR.motion.fmt(12.6, 0, ' g') === '13 g', 'format des chiffres animés');
 ok(/data-count="a\|b" data-v="3" data-dec="1" data-suf=" g"/.test(KR.motion.attrs('a|b', 3, 1, ' g')), 'attributs des chiffres animés');
 
+// 8. v0.18.8 : vue des chiffres du jour gardée (classique / détaillée), profils existants intacts.
+const base8 = { name: 'R', sex: 'H', age: 30, height: 180, weight: 80, level: 'debutant', freq: 3, style: 'hypertrophie', equip: 'salle_complete', sessions: [] };
+ok(KR.profiles.normalize(Object.assign({ ringView: 'classic' }, base8)).ringView === 'classic', 'vue classique gardée');
+ok(KR.profiles.normalize(Object.assign({ ringView: '<x>' }, base8)).ringView === null && KR.profiles.normalize(base8).ringView === null, 'valeur inconnue ou absente = vue détaillée');
+
 console.log(fails ? fails + ' échec(s)' : 'v0.18 : tout est OK');
 process.exit(fails ? 1 : 0);

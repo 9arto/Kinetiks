@@ -184,6 +184,14 @@ K.update = {
   setTimeout(() => K.progShare.check(), 300); // lien « programme partagé » ouvert
   setTimeout(() => K.club.checkInvite(), 350); // lien d'invitation au Club
   window.addEventListener('hashchange', () => { K.progShare.check(); K.club.checkInvite(); });
+  // v0.18.8 : retour dans l'appli → l'écran Aujourd'hui se remet à jour (nouveau jour, pas à mettre à jour).
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || K.state.tab !== 'today') return;
+    const sh = document.getElementById('sheetBackdrop');
+    if (sh && sh.classList.contains('open')) return;
+    if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    K.app.render();
+  });
 
   if (!K.SafeStorage.persistent) {
     setTimeout(() => K.ui.toast('Navigation privée : rien ne sera gardé après fermeture.', 6000), 600);

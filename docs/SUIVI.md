@@ -1,5 +1,12 @@
 # Suivi
 
+## 07/12/2026 — v0.18.8 : chiffres du jour refaits, pas en 1 toucher
+- Aujourd'hui : 2 vues au choix (Profil → Apparence → « Chiffres du jour ») : **Détaillée** (par défaut, 4 cases 2×2 : poids + courbe 13 jours + évolution sur ~7 j, protéines, pas, sommeil avec anneau de couleur) ou **Classique** (une ligne, chiffre dans l'anneau). Champ `p.ringView` ('classic' ou null).
+- Pas : seulement ceux du jour ; sinon la case affiche « Mettre à jour » (hier en rappel). Un toucher lit le presse-papiers rempli par le raccourci « Pas → Kinetiks » (`pas;aujourd'hui;N`), sinon ouvre l'aide pour créer le raccourci (`K.health.quickUpdate/openQuick`, `docs/RACCOURCI_SANTE.md` §2). Heure de mise à jour affichée.
+- L'écran Aujourd'hui se redessine quand on revient dans l'appli.
+- Limite assumée : une appli web ne peut pas lire Santé toute seule à chaque ouverture (réservé aux applis de l'App Store) et iOS demande un toucher pour coller.
+- Vérifié : 13 suites (+ `aujourd'hui/hier` dans `nutrition_test.js`, `ringView` dans `v018_test.js`), audit 4 passes (56 écrans dont vue classique et aide Pas, seul l'ancien « Moins »), poids à 3 chiffres sur 375 px, captures `app/_apercu/captures_v0188/`. Pas testé sur l'iPhone : le raccourci et le collage.
+
 ## 07/12/2026 — v0.18.7 : petites animations
 - Module `js/motion.js`. Deux familles seulement : réponse à un geste, et moments de victoire (rares). Tout coupé par « Réduire les animations ».
 - Gestes : boutons qui s'enfoncent ; série cochée = coche qui se dessine et puce qui rebondit (seulement celle qu'on vient de cocher) ; chiffres qui défilent jusqu'à leur nouvelle valeur (pesée, protéines, eau) avec l'anneau qui suit ; changement d'onglet en fondu court (plus de cartes une par une).

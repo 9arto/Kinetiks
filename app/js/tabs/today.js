@@ -298,23 +298,81 @@ K.tabs.today = {
   },
 
   /* ---------- Anneaux du jour : pesée, protéines, pas, sommeil ---------- */
-  rings(p) {
-    const d = K.ui.today();
-    const tile = (frac, v, l, js, aria, cnt) => '<button type="button" class="ring-tile" data-ringbox aria-label="' + aria + '" onclick="' + js + '">' + K.ui.ring(frac) + '<div class="v num"' + (cnt || '') + '>' + v + '</div><div class="l">' + l + '</div></button>';
-    const M = K.motion, ck = (k, v, dec, suf) => M ? M.attrs(p.id + '|' + d + '|' + k, v, dec, suf) : '';
-    const w = p.weightLog.find((e) => e.date === d);
-    let html = tile(w ? 1 : 0, w ? K.ui.fmtNum(w.kg, 1) : '—', w ? 'kg' : 'Pesée', 'K.tabs.today.openWeight()', w ? 'Pesée du jour : ' + K.ui.fmtNum(w.kg, 1) + ' kilos. Modifier' : 'Noter ma pesée', w ? ck('kg', w.kg, 1) : '');
+  /* ---------- Mes chiffres du jour (v0.18.8) : poids, protéines, pas, sommeil ----------
+     Deux vues au choix (profil → Apparence) : « détaillée » (grille 2 × 2, courbe du poids)
+     ou « classique » (une ligne, chiffre dans l'anneau). Une couleur par donnée. */
+  ringData(p) {
+    const d = K.ui.today(), ui = K.ui, A = [];
+    // Poids : pesée du jour + écart sur ~7 jours, vert s'il va dans le sens de l'objectif.
+    const log = p.weightLog || [], w = log.find((e) => e.date === d), last = log[log.length - 1];
+    let trend = null;
+    if (w) {
+      const from = log.filter((e) => e.date < d && e.date >= K.nutrition.addDays(d, -8));
+      if (from.length) {
+        const diff = Math.round((w.kg - from[0].kg) * 10) / 10, days = Math.round((Date.parse(d) - Date.parse(from[0].date)) / 864e5);
+        let gk = 'maintien'; try { gk = K.nutrition.settings(p).goalKey; } catch (e) { /* pas d'objectif */ }
+        const good = gk === 'perte' ? diff < 0 : gk === 'prise' ? diff > 0 : Math.abs(diff) <= 0.3;
+        trend = { txt: (diff > 0 ? '+' : diff < 0 ? '−' : '') + ui.fmtNum(Math.abs(diff), 1) + ' kg en ' + days + ' j', short: (diff > 0 ? '+' : diff < 0 ? '−' : '') + ui.fmtNum(Math.abs(diff), 1) + ' en ' + days + ' j', good };
+      }
+    }
+    A.push({ k: 'kg', l: 'Poids', col: 'var(--d-kg)', js: 'K.tabs.today.openWeight()',
+      v: w ? ui.fmtNum(w.kg, 1) : null, n: w ? w.kg : null, dec: 1, u: 'kg', frac: w ? 1 : 0,
+      sub: trend ? trend.txt : w ? 'pesée du jour' : last ? 'dernière : ' + ui.fmtNum(last.kg, 1) + ' kg' : 'pesée du matin', ssub: trend ? trend.short : w ? 'du jour' : 'Noter', good: trend && trend.good,
+      spark: w ? log.filter((e) => e.date >= K.nutrition.addDays(d, -13)).map((e) => e.kg) : null,
+      empty: { ico: 'plus', t: 'Noter' }, aria: w ? 'Pesée du jour : ' + ui.fmtNum(w.kg, 1) + ' kilos. Modifier' : 'Noter ma pesée' });
+    // Protéines
     let prot = 0, tProt = 0;
     try { prot = K.food.totals(K.food.entries(p, d)).prot; tProt = K.nutrition.targets(p, d).protein; } catch (e) { /* objectifs absents */ }
-    html += tile(tProt ? prot / tProt : 0, prot + ' g', 'Protéines', 'switchTab(\'nutrition\')', 'Protéines : ' + prot + ' sur ' + tProt + ' grammes', ck('prot', prot, 0, ' g'));
-    const st = K.cardio.steps(p);
-    const goal = K.cardio.stepGoal(p);
-    const recent = st && st.lastDate >= K.nutrition.addDays(d, -1);
-    const sv = st ? (recent ? st.last : st.avg) : null;
-    html += tile(sv ? sv / goal : 0, sv != null ? (sv >= 1000 ? K.ui.fmtNum(sv / 1000, 1) + ' k' : sv) : '—', 'Pas', st ? 'switchTab(\'scanstats\')' : 'K.health.openImport()', st ? 'Pas : ' + sv + ' sur ' + goal : 'Importer mes pas depuis Santé');
-    const sl = K.health.latest(p, 'sleep', 2);
-    html += tile(sl ? sl.v / K.sleep.TARGET : 0, sl ? K.ui.fmtNum(sl.v, 1) + ' h' : '—', 'Sommeil', sl ? 'K.sleep.open()' : 'K.health.openImport()', sl ? 'Sommeil : ' + K.ui.fmtNum(sl.v, 1) + ' heures' : 'Importer mon sommeil depuis Santé');
-    return '<div class="ring-row">' + html + '</div>';
+    A.push({ k: 'prot', l: 'Protéines', col: 'var(--d-prot)', js: 'switchTab(\'nutrition\')', v: String(prot), n: prot, u: 'g', frac: tProt ? prot / tProt : 0,
+      done: tProt && prot >= tProt, sub: tProt ? (prot >= tProt ? 'objectif atteint' : 'sur ' + tProt + ' g') : 'objectif à régler', ssub: tProt ? (prot >= tProt ? 'atteint' : 'sur ' + tProt) : '', good: tProt && prot >= tProt,
+      aria: 'Protéines : ' + prot + ' sur ' + tProt + ' grammes' });
+    // Pas : ceux d'aujourd'hui seulement ; sinon « Mettre à jour » (raccourci Santé en 1 toucher).
+    const goal = K.cardio.stepGoal(p), sd = p.health && p.health.series && p.health.series.steps, sv = sd && sd[d] != null ? sd[d] : null;
+    const at0 = p.health && p.health.importedAt ? new Date(p.health.importedAt) : null;
+    const at = at0 && !isNaN(at0) && at0.getFullYear() + '-' + String(at0.getMonth() + 1).padStart(2, '0') + '-' + String(at0.getDate()).padStart(2, '0') === d ? at0 : null;
+    const prev = sd && sd[K.nutrition.addDays(d, -1)];
+    A.push({ k: 'pas', l: 'Pas', col: 'var(--d-pas)', js: 'K.health.quickUpdate()', v: sv != null ? Math.round(sv).toLocaleString('fr-FR') : null, n: sv, u: '', frac: sv ? sv / goal : 0,
+      cv: sv != null ? (sv >= 1000 ? ui.fmtNum(sv / 1000, 1) + ' k' : String(Math.round(sv))) : null, cu: 'pas',
+      done: sv >= goal, sub: sv != null ? (sv >= goal ? 'objectif atteint' : 'sur ' + goal.toLocaleString('fr-FR')) + (at ? ' · ' + at.getHours() + ' h ' + String(at.getMinutes()).padStart(2, '0') : '') : prev != null ? 'hier ' + Math.round(prev).toLocaleString('fr-FR') : 'depuis Santé',
+      ssub: sv != null ? (sv >= goal ? 'atteint' : 'sur ' + (goal / 1000) + ' k') : 'Santé', good: sv >= goal,
+      empty: { ico: 'refresh-cw', t: 'Mettre à jour' }, aria: sv != null ? 'Pas : ' + Math.round(sv) + ' sur ' + goal + '. Mettre à jour depuis Santé' : 'Mettre à jour mes pas depuis Santé' });
+    // Sommeil (nuit dernière, import Santé)
+    const sl = K.health.latest(p, 'sleep', 2), T = K.sleep.TARGET;
+    A.push({ k: 'som', l: 'Sommeil', col: 'var(--d-som)', js: sl ? 'K.sleep.open()' : 'K.health.openImport()', v: sl ? ui.fmtNum(sl.v, 1) : null, n: sl ? sl.v : null, dec: 1, u: 'h', frac: sl ? sl.v / T : 0,
+      done: sl && sl.v >= T, sub: sl ? (sl.v >= T ? T + ' h : atteint' : 'objectif ' + T + ' h') : 'depuis Santé', ssub: sl ? (sl.v >= T ? 'atteint' : 'sur ' + T + ' h') : 'Santé', good: sl && sl.v >= T,
+      empty: { ico: 'refresh-cw', t: 'Importer' }, aria: sl ? 'Sommeil : ' + ui.fmtNum(sl.v, 1) + ' heures' : 'Importer mon sommeil depuis Santé' });
+    return A;
+  },
+  /* Anneau coloré (même principe que K.ui.ring, couleur au choix, coche quand c'est atteint). */
+  _ring(z, w, frac, col, check) {
+    const f = Math.max(0, Math.min(1, frac || 0)), r = (z - w) / 2, c = 2 * Math.PI * r, m = z / 2;
+    return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 ' + z + ' ' + z + '" aria-hidden="true"><circle cx="' + m + '" cy="' + m + '" r="' + r + '" fill="none" stroke="var(--surface-3)" stroke-width="' + w + '"/>'
+      + (f > 0 ? '<circle cx="' + m + '" cy="' + m + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - f)).toFixed(1) + '" transform="rotate(-90 ' + m + ' ' + m + ')"/>' : '')
+      + (check ? '<path d="M' + (m - 6) + ' ' + (m + 0.5) + 'l4 4 8-8" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' : '') + '</svg>';
+  },
+  _spark(vals, col) {
+    if (!vals || vals.length < 3) return '';
+    const W = 64, H = 34, mn = Math.min(...vals), mx = Math.max(...vals), sx = W / (vals.length - 1);
+    const pts = vals.map((v, i) => [Math.round(i * sx * 10) / 10, Math.round((4 + (H - 8) * (1 - (v - mn) / (mx - mn || 1))) * 10) / 10]);
+    const l = pts[pts.length - 1];
+    return '<svg class="gt-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map((q) => q.join(',')).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + l[0] + '" cy="' + l[1] + '" r="3.2" fill="' + col + '"/></svg>';
+  },
+  ringView(p) { return p.ringView === 'classic' ? 'classic' : 'detail'; },
+  rings(p) {
+    const d = K.ui.today(), esc = K.ui.esc, M = K.motion;
+    const ck = (x) => x.n != null && M ? M.attrs(p.id + '|' + d + '|' + x.k, x.n, x.dec, '') : '';
+    const A = this.ringData(p);
+    if (this.ringView(p) === 'classic') {
+      return '<div class="r4">' + A.map((x) => '<button type="button" class="rt" data-ringbox aria-label="' + esc(x.aria) + '" onclick="' + x.js + '"><span class="rt-r">' + this._ring(64, 6, x.frac, x.col)
+        + '<span class="rt-in">' + (x.v == null ? '<span class="rt-plus">' + K.icon(x.empty ? x.empty.ico : 'plus') + '</span>' : '<b class="num"' + (x.cv ? '' : ck(x)) + '>' + esc(x.cv || x.v) + '</b>' + (x.cu || x.u ? '<small>' + esc(x.cu || x.u) + '</small>' : '')) + '</span></span>'
+        + '<span class="rt-l">' + x.l + '</span>' + (x.ssub ? '<span class="rt-s' + (x.good ? ' good' : '') + '">' + esc(x.ssub) + '</span>' : '') + '</button>').join('') + '</div>';
+    }
+    return '<div class="g4">' + A.map((x) => {
+      const right = x.v == null ? '' : x.spark ? this._spark(x.spark, x.col) : '<span class="gt-r">' + this._ring(46, 6, x.frac, x.col, x.done) + '</span>';
+      return '<button type="button" class="gt' + (x.v == null ? ' empty' : '') + (x.v != null && x.spark && x.spark.length >= 3 ? ' sp' : '') + '" data-ringbox aria-label="' + esc(x.aria) + '" onclick="' + x.js + '"><span class="gt-l"><i style="background:' + x.col + '"></i>' + x.l + '</span>'
+        + (x.v == null ? '<span class="gt-v">' + K.icon(x.empty.ico) + x.empty.t + '</span>' : '<span class="gt-v"><span class="num"' + ck(x) + '>' + esc(x.v) + '</span>' + (x.u ? '<small>' + x.u + '</small>' : '') + '</span>')
+        + right + '<span class="gt-s' + (x.good ? ' good' : '') + '">' + esc(x.sub) + '</span></button>';
+    }).join('') + '</div>';
   },
 
   /* ---------- Pesée (feuille, + / − avec appui long) ---------- */

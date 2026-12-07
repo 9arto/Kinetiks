@@ -118,3 +118,7 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Coach IA, GymFit et compteur caméra retirés de l'appli mais gardés dans le code (`K.FEATURES`) pour plus tard.
 - Séance d'un autre jour (v0.18.2) : déplacement pour la semaine en cours seulement ; la séance prévue ce jour-là est reportée, jamais supprimée ; le programme de base reste intact.
 - Tuto (v0.18.5) : pas de bulles d'aide superposées (lourd, fragile sur iPhone) ; une seule carte « Complète ton profil » sur Aujourd'hui, une étape à la fois, jamais bloquante.
+
+## 07/12/2026 — Pas depuis Santé (v0.18.8)
+- Pas d'import automatique à l'ouverture : une appli web ne peut pas lire HealthKit et iOS exige un toucher pour lire le presse-papiers. Solution retenue : raccourci « Pas → Kinetiks » (lancé à la main ou par automatisation) + 1 toucher sur la case Pas. Pour vraiment automatique, il faudrait une appli native (App Store, compte développeur 99 €/an).
+- Vue « Détaillée » par défaut, « Classique » dans Profil → Apparence.

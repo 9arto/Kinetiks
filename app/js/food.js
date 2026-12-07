@@ -22,6 +22,7 @@ K.food = {
   FIELDS: 'code,product_name,product_name_fr,brands,nutriments,serving_quantity,categories_tags,nutriscore_grade',
   BARCODE_LIB: 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.5/dist/es/ponyfill.js/+esm',
   KEEP_DAYS: 60,
+  MAX_MEALS: 12,
   NUTR: ['kcal', 'prot', 'carb', 'fat', 'fib', 'sug', 'salt'],
   _day: null,      // jour affiché (par défaut aujourd'hui)
   _prod: null,     // produit en cours d'ajout
@@ -110,6 +111,15 @@ K.food = {
     out.recent = prods(raw.recent, 20);
     out.fav = prods(raw.fav, 15);
     if (Array.isArray(raw.dishes) && raw.dishes.length && K.myDishes) out.dishes = K.myDishes.normalize(raw.dishes); // Mes plats (v0.17.1)
+    // Repas enregistrés (v0.18.3) : [{ id, name, meal, items: [{ prod, g }] }]
+    if (Array.isArray(raw.meals) && raw.meals.length) {
+      out.meals = raw.meals.filter((m) => m && typeof m.name === 'string' && Array.isArray(m.items)).slice(0, this.MAX_MEALS).map((m) => ({
+        id: typeof m.id === 'string' && /^m_\w{1,16}$/.test(m.id) ? m.id : 'm_' + Math.random().toString(36).slice(2, 10),
+        name: m.name.replace(/[<>]/g, '').slice(0, 40) || 'Mon repas',
+        meal: Number.isInteger(m.meal) && m.meal >= 0 && m.meal < 5 ? m.meal : 0,
+        items: prods(m.items.filter((x) => x && x.prod).map((x) => x.prod), 20).map((prod, i) => ({ prod, g: num(m.items.filter((x) => x && x.prod)[i].g, 5000) || 100 }))
+      })).filter((m) => m.items.length);
+    }
     return out;
   },
 
@@ -234,7 +244,7 @@ K.food = {
       const l = list.filter((e) => Math.min(e.meal || 0, meals.length - 1) === i);
       const tt = this.totals(l);
       return '<div class="label-xs" style="margin-top:12px;display:flex;justify-content:space-between;"><span>' + esc(m.name) + '</span><span class="mono">' + tt.kcal + (goalSet ? ' / ' + m.kcal : '') + ' kcal</span></div>'
-        + (l.length ? l.map(row).join('') : '<p class="note" style="margin:2px 0;">—</p>');
+        + (l.length ? l.map(row).join('') + '<button type="button" class="link-btn save-meal" onclick="K.food.openSaveMeal(' + i + ')">' + K.icon('save') + 'Enregistrer ce repas</button>' : '<p class="note" style="margin:2px 0;">—</p>');
     }).join('');
     const icon = { ok: '', info: '', warn: '' };
     return '<div class="day-nav"><button type="button" class="btn-icon-close" aria-label="Jour précédent" onclick="K.food.shiftDay(-1)">' + K.icon('chevron-left') + '</button>'
@@ -304,9 +314,9 @@ K.food = {
     K.app.render();
   },
   /* Ajoute des aliments au journal d'aujourd'hui, avec annulation possible. */
-  _addMany(list, label) {
+  _addMany(list, label, date) {
     const p = K.profiles.active();
-    const d = K.ui.today();
+    const d = date || K.ui.today();
     const ids = list.map((x) => this.add(p, x.prod, x.g, d, x.meal).id);
     this._undo = { date: d, ids };
     K.ui.haptic();
@@ -329,6 +339,67 @@ K.food = {
     const x = this.data(p).fav[i];
     if (!x) return;
     this._addMany([{ prod: x, g: x.lastG || x.serving || 100, meal: this.mealNow(p) }], x.name + ' (' + (K.foods.count(x.lastG || x.serving, x.serving, x.unit) || K.ui.fmtNum(x.lastG || x.serving || 100) + ' g') + ')');
+  },
+  /* ---------- Repas enregistrés (v0.18.3) : un repas habituel ajouté en 1 toucher ---------- */
+  savedMeals(p) { const f = this.data(p); if (!Array.isArray(f.meals)) f.meals = []; return f.meals; },
+  _mealName(p, i) { const l = K.nutrition.MEALS[K.nutrition.settings(p).meals]; return l[Math.min(i, l.length - 1)][0]; },
+  /* Ouvre la fenêtre pour nommer le repas (aliments du repas i du jour affiché). */
+  openSaveMeal(i) {
+    const p = K.profiles.active(), esc = K.ui.esc;
+    const n = K.nutrition.MEALS[K.nutrition.settings(p).meals].length;
+    const list = this.entries(p).filter((e) => Math.min(e.meal || 0, n - 1) === i);
+    if (!list.length) return;
+    this._saveMeal = { meal: i, list };
+    const t = this.totals(list);
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Enregistrer ce repas</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + '<p class="note" style="margin:0 0 8px;">Tu pourras l\'ajouter ensuite en 1 toucher, avec les mêmes quantités.</p>'
+      + list.map((e) => '<div class="list-row"><span style="min-width:0;">' + esc(e.name) + '</span><span class="mono" style="white-space:nowrap;">' + esc(this.qtyLabel(e)) + '</span></div>').join('')
+      + '<p class="note">' + t.kcal + ' kcal · ' + t.prot + ' g de protéines</p>'
+      + '<label class="label-xs" for="mealName">Nom</label>'
+      + '<input id="mealName" type="text" maxlength="40" value="' + esc(this._mealName(p, i) + ' habituel') + '">'
+      + '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="K.food.saveMeal()">' + K.icon('save') + 'Enregistrer</button>');
+  },
+  saveMeal(typed) {
+    const p = K.profiles.active(), x = this._saveMeal;
+    if (!x) return;
+    if (typed == null) { const el = document.getElementById('mealName'); typed = el ? el.value : ''; }
+    const name = String(typed || '').replace(/[<>]/g, '').trim().slice(0, 40) || this._mealName(p, x.meal);
+    const l = this.savedMeals(p);
+    if (l.length >= this.MAX_MEALS) { K.ui.toast(this.MAX_MEALS + ' repas enregistrés au maximum : supprime-en un (Ajouter un aliment).'); return; }
+    const nm = (this.normalize({ meals: [{ id: 'm_' + Date.now().toString(36), name, meal: x.meal, items: x.list.map((e) => ({ prod: this._prodOf(e), g: e.g })) }] }).meals || [])[0];
+    if (!nm) return;
+    l.push(nm);
+    K.db.save();
+    this._saveMeal = null;
+    K.ui.closeSheet();
+    K.app.render();
+    K.ui.toast('« ' + name + ' » enregistré : il est dans les raccourcis de Nutrition.', 3500);
+  },
+  addSaved(id) {
+    const p = K.profiles.active(), m = this.savedMeals(p).find((x) => x.id === id);
+    if (!m) return;
+    K.ui.closeSheet();
+    const n = K.nutrition.MEALS[K.nutrition.settings(p).meals].length;
+    this._addMany(m.items.map((x) => ({ prod: x.prod, g: x.g, meal: Math.min(m.meal, n - 1) })), m.name + ' (' + m.items.length + ' aliment' + (m.items.length > 1 ? 's' : '') + ')', this.day());
+  },
+  removeSaved(id) {
+    const p = K.profiles.active(), l = this.savedMeals(p), i = l.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    const m = l.splice(i, 1)[0];
+    K.db.save();
+    this.openAdd();
+    K.ui.toast('« ' + m.name + ' » retiré des repas enregistrés (ton journal ne change pas).', 3500);
+  },
+  savedSection(p) {
+    const l = this.savedMeals(p), esc = K.ui.esc;
+    if (!l.length) return '';
+    return '<div class="label-xs" style="margin-top:12px;">Mes repas enregistrés</div>' + l.map((m) => {
+      const t = this.totals(m.items.map((x) => this.portion(x.prod.per, x.g)));
+      return '<div class="list-row"><button type="button" class="hist-row saved-meal" onclick="K.food.addSaved(\'' + m.id + '\')"><span style="min-width:0;"><b>' + esc(m.name) + '</b><br><span class="note" style="margin:0;">'
+        + esc(m.items.map((x) => x.prod.name.split(',')[0]).join(', ').slice(0, 70)) + '</span></span><span class="note" style="margin:0;flex-shrink:0;">' + t.kcal + ' kcal</span></button>'
+        + '<button type="button" class="btn-icon-close" aria-label="Supprimer ' + esc(m.name) + '" onclick="K.food.removeSaved(\'' + m.id + '\')">' + K.icon('x') + '</button></div>';
+    }).join('');
   },
   /* Repas « comme hier » : le même repas noté la veille (repas en cours selon l'heure). */
   yesterdayMeal(p) {
@@ -402,6 +473,7 @@ K.food = {
       + '<div class="btn-row" style="margin-bottom:10px;"><input id="foodQ" type="search" placeholder="Rechercher (ex. poulet, riz, skyr)" autocomplete="off" oninput="K.food.localSearch()" onkeydown="if(event.key===\'Enter\')K.food.localSearch()">'
       + '</div>'
       + '<div id="foodResults"></div>'
+      + (!pick ? this.savedSection(p) : '')
       + (!pick && K.myDishes ? '<div id="myDishesBox">' + K.myDishes.section(p) + '</div>' : '')
       + (rec.length ? '<div class="label-xs" style="margin-top:12px;">Récents</div>' + rec.map((r, i) =>
         '<button type="button" class="list-row hist-row" onclick="K.food.pickRecent(' + i + ')"><span style="min-width:0;"><b>' + esc(r.name) + '</b>'

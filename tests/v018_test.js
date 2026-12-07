@@ -102,5 +102,39 @@ const nm = KM.profiles.normalize(JSON.parse(JSON.stringify(Object.assign({}, M, 
 ok(nm.weekMove && nm.weekMove.set[d1.id] === 2 && !('bad' in nm.weekMove.set) && Object.keys(nm.weekMove.set).length === 1, 'déplacements gardés et vérifiés à l\'enregistrement');
 ok(KM.profiles.normalize({ name: 'a', weekMove: 'n' }).weekMove === null, 'ancienne donnée sans déplacement : rien');
 
+// 5. v0.18.3 : repas enregistrés (petit-déj habituel en 1 toucher).
+const KF = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/food.js', 'js/mydishes.js']);
+KF.db.load();
+const FP = KF.profiles.create({ name: 'F', sex: 'H', age: 30, height: 180, weight: 80, level: 'debutant', freq: 3, style: 'hypertrophie', equip: 'salle_complete' });
+KF.db.data.profiles[FP.id] = FP; KF.db.data.activeProfileId = FP.id;
+KF.icon = () => ''; KF.ui.openSheet = () => {}; KF.ui.closeSheet = () => {}; KF.ui.toast = () => {}; KF.ui.haptic = () => {}; KF.app = { render() {} };
+const today = KF.ui.today();
+KF.food.add(FP, { name: 'Flocons d\'avoine', per: { kcal: 370, prot: 13, carb: 60, fat: 7 } }, 80, today, 0);
+KF.food.add(FP, { name: 'Whey', per: { kcal: 380, prot: 78, carb: 6, fat: 5 } }, 30, today, 0);
+KF.food.add(FP, { name: 'Beurre de cacahuète', per: { kcal: 600, prot: 25, carb: 15, fat: 50 } }, 20, today, 0);
+KF.food.add(FP, { name: 'Poulet', per: { kcal: 120, prot: 23, carb: 0, fat: 2 } }, 150, today, 1);
+KF.food._saveMeal = null; KF.food.openSaveMeal(0);
+ok(KF.food._saveMeal && KF.food._saveMeal.list.length === 3, 'seuls les aliments du petit-déjeuner sont pris');
+KF.food.saveMeal('Petit-déj <b>habituel</b>');
+const sm = KF.food.savedMeals(FP);
+ok(sm.length === 1 && sm[0].meal === 0 && sm[0].items.length === 3 && sm[0].items[1].g === 30, 'repas enregistré avec les quantités : ' + JSON.stringify(sm[0] && sm[0].items.map((x) => x.g)));
+ok(!/[<>]/.test(sm[0].name), 'nom nettoyé');
+const before0 = KF.food.entries(FP, today).length;
+KF.food.addSaved(sm[0].id);
+const after = KF.food.entries(FP, today);
+ok(after.length === before0 + 3 && after.slice(-3).every((e) => e.meal === 0), 'ajouté en 1 toucher dans le petit-déjeuner');
+ok(Math.round(after.slice(-3).reduce((a, e) => a + e.kcal, 0)) === Math.round(370 * 0.8 + 380 * 0.3 + 600 * 0.2), 'mêmes calories');
+KF.food.undo(); ok(KF.food.entries(FP, today).length === before0, 'annulable');
+// Enregistrement : gardé, vérifié, anciennes données sans repas intactes.
+const nf = KF.food.normalize(JSON.parse(JSON.stringify(FP.food)));
+ok(nf.meals && nf.meals.length === 1 && nf.meals[0].items[0].prod.per.kcal === 370, 'repas enregistrés gardés à l\'enregistrement');
+const oldF = { days: { [today]: [{ name: 'Pain', g: 50, kcal: 130, prot: 4, carb: 25, fat: 1, meal: 0 }] }, recent: [], fav: [] };
+const no = KF.food.normalize(oldF);
+ok(!no.meals && no.days[today].length === 1, 'ancienne sauvegarde sans repas enregistrés : inchangée');
+const bad = KF.food.normalize({ meals: [{ name: 'x', items: [{ prod: { name: 'a', per: { kcal: 99999 } }, g: -5 }] }, { name: 'vide', items: [] }, 'n'] });
+ok(bad.meals.length === 1 && bad.meals[0].items[0].prod.per.kcal === 0 && bad.meals[0].items[0].g === 100, 'valeurs aberrantes corrigées, repas vides ignorés');
+KF.food.removeSaved(sm[0].id);
+ok(!KF.food.savedMeals(FP).length && KF.food.entries(FP, today).length === before0, 'repas enregistré retiré, journal inchangé');
+
 console.log(fails ? fails + ' échec(s)' : 'v0.18 : tout est OK');
 process.exit(fails ? 1 : 0);

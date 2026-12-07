@@ -1,5 +1,11 @@
 # Suivi
 
+## 07/12/2026 — v0.18.3 : repas enregistrés
+- Journal (Nutrition) : « Enregistrer ce repas » sous chaque repas noté → on lui donne un nom (« Petit-déjeuner habituel » par défaut), avec les mêmes aliments et quantités.
+- Ensuite : raccourci en haut de Nutrition (à côté des favoris et « comme hier »), et section « Mes repas enregistrés » dans Ajouter un aliment (avec retrait). Ajout en 1 toucher dans le bon repas, annulable. 12 repas au maximum.
+- Données : `p.food.meals = [{ id, name, meal, items: [{ prod, g }] }]`, vérifiées à l'enregistrement (`K.food.normalize`), comprises dans la sauvegarde en ligne. Anciennes données sans repas enregistrés inchangées.
+- Vérifié : 13 suites (tests dans `v018_test.js`), audit 4 passes (52 écrans, seul l'ancien bouton « Moins »). Pas testé sur l'iPhone.
+
 ## 07/12/2026 — v0.18.2 : faire la séance d'un autre jour
 - Aujourd'hui : « Faire une autre séance » sous Démarrer (et « Faire une séance quand même » un jour de repos) ouvre la liste des séances de la semaine. La séance choisie passe à aujourd'hui ; celle prévue aujourd'hui prend sa place (ou le 1er jour libre après aujourd'hui si la séance choisie était en retard). Une séance déjà faite ne bouge pas.
 - Démarrer depuis l'onglet Entraînement une séance d'un autre jour fait la même chose. Entraînement, Aujourd'hui et « Ma semaine » suivent les jours déplacés ; « Remettre la semaine prévue » annule. Lundi, tout revient au programme normal.

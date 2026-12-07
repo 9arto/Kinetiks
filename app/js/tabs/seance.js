@@ -57,7 +57,7 @@ K.tabs.seance = {
       +   (day.editedBy === 'coach' ? '<p class="note ai-note">' + K.icon('sparkles') + 'Séance modifiée par le coach IA' + (day.edited === 'once' ? ', pour cette fois.' : ', pour cette semaine.') + '</p>' : '')
       +   '<div style="margin:10px 0 12px;">' + (preview || '<p class="note">Aucun exercice ce jour-là.</p>') + '</div>'
       +   '<button type="button" class="btn-primary" style="width:100%;font-size:16px;padding:14px;"' + (day.exercises.length ? '' : ' disabled')
-      +     ' onclick="K.tabs.seance.start(' + di + ')">' + K.icon('play') + 'Démarrer la séance (~' + K.program.duration(day) + ' min)</button>'
+      +     ' onclick="K.tabs.seance.start(' + di + ')">' + K.icon('play') + 'Démarrer la séance (~' + K.tabs.today.preview(p, day, K.program.prefs(p).minutes).est + ' min)</button>'
       +   '<p class="note">↑ = charge augmentée : la dernière fois, tu as atteint le haut de la fourchette sur toutes les séries.</p>'
       + '</div>'
       + this.historyCard(p)
@@ -100,6 +100,7 @@ K.tabs.seance = {
     K.state.tab = 'seance';
     K.app.render();
     window.scrollTo(0, 0);
+    if (K.warmup) K.warmup.auto(p); // v0.18.0 : échauffement guidé
   },
 
   /* ---------- Pendant la séance (v0.13) : un exercice à la fois, plein écran ----------

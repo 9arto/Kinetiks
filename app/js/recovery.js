@@ -68,7 +68,7 @@ K.mobility = {
   forDay(day) {
     const low = ['quadriceps', 'ischios', 'fessiers', 'mollets'];
     let lo = 0, hi = 0;
-    (day ? day.exercises : []).forEach((it) => { const ex = K.exById[it.exId]; if (ex) ex.m.forEach((m) => { if (low.includes(m)) lo++; else hi++; }); });
+    (day ? day.exercises || day.items || [] : []).forEach((it) => { const ex = K.exById[it.exId]; if (ex) ex.m.forEach((m) => { if (low.includes(m)) lo++; else hi++; }); });
     if (!lo && !hi) return 'complet';
     return lo > hi * 2 ? 'bas' : hi > lo * 2 ? 'haut' : 'complet';
   },
@@ -114,7 +114,8 @@ K.mobility = {
     const next = s.list[s.i + 1];
     const shown = s.rest ? m : m; // pendant la transition on montre déjà le mouvement à venir
     K.ui._sheetHook = null; // on remplace la fenêtre sans arrêter le lecteur
-    const photo = shown.ex && K.exImages.has(shown.ex) ? K.exImages.html(shown.ex).replace(/<p class="note"[\s\S]*<\/p>$/, '') : '';
+    const photo = shown.wg ? '<div class="wg wg-big" role="img" aria-label="Démonstration du mouvement">' + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(shown.wg, n) + '"></i>').join('') + '</div>'
+      : shown.ex && K.exImages.has(shown.ex) ? K.exImages.html(shown.ex).replace(/<p class="note"[\s\S]*<\/p>$/, '') : '';
     K.ui.openSheet('<div class="card-header"><div class="label-xs" style="margin:0;">' + esc(r.name) + '</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Arrêter" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="mob-progress"><i style="width:' + Math.round(s.i / s.list.length * 100) + '%"></i></div>'

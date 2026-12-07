@@ -1,5 +1,11 @@
 # Suivi
 
+## 07/12/2026 — v0.18.0 : durée respectée + échauffement automatique (en ligne le 07/12)
+- Cause du « 60 min → 85 min » : l'onglet Entraînement affichait la durée de la séance complète, sans le temps choisi (la séance démarrée était, elle, raccourcie). Il affiche maintenant la durée réelle, avec « raccourcie pour tenir en X min ».
+- Le temps choisi est un plafond, échauffement (8 min) et cardio de fin compris : repos raccourcis (≥ 90 s principaux, ≥ 60 s autres) avant de retirer des exercices ; jusqu'à 2 exercices en 30 min. 3000 séances simulées : aucun dépassement.
+- Échauffement (`js/warmup.js`) ouvert tout seul au démarrage : cardio léger 2 min + 4 mouvements selon les muscles (dessins animés) + séries montantes ; on coche, ou « Minuteur guidé ». Réglage « Échauffement au démarrage » dans Mes préférences (`prefs.warm`).
+- Tests : `tests/v018_test.js` (ajouté à la publication).
+
 ## 07/12/2026 — v0.17.3 : bilan du mois et partages au Club (en ligne le 07/12)
 - Bilan du mois (`js/engine/month.js`, `js/month_ui.js`) : séances, semaines actives, temps, tonnage, records battus dans le mois (pas les 1res fois), objectifs atteints ; mois précédent/suivant ; bouton dans Progrès.
 - Proposé sur Aujourd'hui du 1er au 7 du mois (« Voir mon bilan » / « Pas maintenant »), une seule fois par mois (`monthSeen`).

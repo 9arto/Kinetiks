@@ -181,7 +181,8 @@ K.sessions = {
   },
 
   fit(s, minutes, noSupersets, pace) {
-    const est = () => K.program.duration(s, true) * (pace > 1 ? pace : 1);
+    // Le cardio de fin (s.cardio.min) compte dans le temps disponible.
+    const est = () => K.program.duration(s, true) * (pace > 1 ? pace : 1) + (s.cardio && s.cardio.min ? s.cardio.min : 0);
     const before = est();
     if (before <= minutes) return;
     const removed = [], removedIds = [];
@@ -191,9 +192,15 @@ K.sessions = {
     for (const it of secondary().reverse()) { if (est() <= minutes) break; trim(it, 2); }
     // 2. Supersets : exercices non principaux voisins, deux par deux.
     if (est() > minutes && !noSupersets) this.pairSupersets(s, () => est() <= minutes);
-    // 3. On retire des accessoires (puis secondaires) depuis la fin, en gardant au moins 3 exercices.
+    // 3. Repos raccourcis (pas moins de 90 s sur les principaux, 60 s sur les autres), par paliers de 15 s.
+    for (let k = 0; k < 12 && est() > minutes; k++) {
+      let moved = false;
+      s.items.forEach((it) => { const lo = it.role === 'M' || it.role === 'power' ? 90 : 60; if (est() > minutes && it.rest > lo) { it.rest = Math.max(lo, it.rest - 15); moved = true; } });
+      if (!moved) break;
+    }
+    // 4. On retire des accessoires (puis secondaires) depuis la fin, en gardant au moins 2 exercices.
     for (const role of ['A', 'S']) {
-      for (let i = s.items.length - 1; i >= 0 && est() > minutes && s.items.length > 3; i--) {
+      for (let i = s.items.length - 1; i >= 0 && est() > minutes && s.items.length > 2; i--) {
         const it = s.items[i];
         if (it.role !== role) continue;
         removed.push(it.name);
@@ -203,8 +210,9 @@ K.sessions = {
         s.items.splice(i, 1);
       }
     }
-    // 4. Dernier recours : une série de moins sur les principaux (minimum 2).
-    s.items.filter((it) => it.role === 'M').forEach((it) => { if (est() > minutes) trim(it, 2); });
+    // 5. Dernier recours : une série de moins sur les principaux (minimum 2), puis cardio de fin raccourci.
+    for (let k = 0; k < 4 && est() > minutes; k++) s.items.filter((it) => it.role === 'M' || it.role === 'power').forEach((it) => { if (est() > minutes) trim(it, 2); });
+    if (s.cardio && est() > minutes) s.cardio.min = Math.max(5, s.cardio.min - Math.ceil(est() - minutes));
     s.fit = { minutes, before: Math.round(before), after: Math.round(est()), removed, removedIds };
   },
 

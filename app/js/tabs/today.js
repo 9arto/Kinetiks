@@ -74,6 +74,7 @@ K.tabs.today = {
     if (gc && K.motion && K.motion.once('objectif_' + gc.id)) setTimeout(() => K.motion.celebrate('Objectif atteint', gc.text.split(' : ')[0], 'Bravo, c\'est noté dans tes progrès.'), 400);
     if (gc) add('goal', 'trophy', gc.title, esc(gc.text), [['Super', 'K.goalsUi.seen(\'' + gc.id + '\')', 1]]
       .concat(K.monthUi && K.monthUi.canClub(p) ? [['Partager au Club', 'K.monthUi.shareGoal(\'' + gc.id + '\')']] : []));
+    if (K.medalsUi) { K.medalsUi.nudge(p, add); K.medalsUi.trophyNudge(p, add); } // v0.22 : médailles, trophées du Club
     const mo = K.month ? K.month.due(p) : null; // bilan du mois, du 1er au 7
     if (mo) add('month', 'calendar', 'Ton bilan de ' + K.month.NAMES[Number(mo.slice(5, 7)) - 1] + ' est prêt', 'Séances, temps, tonnage, records et objectifs du mois, avec une image à partager.',
       [['Voir mon bilan', 'K.monthUi.open(\'' + mo + '\')', 1], ['Pas maintenant', 'K.monthUi.dismiss(\'' + mo + '\')']], true);

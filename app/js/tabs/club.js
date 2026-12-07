@@ -236,7 +236,9 @@ K.tabs.club = {
     html += c.feed.map((f) => {
       const d = f.data || {};
       let body = '';
-      if (f.type === 'invite') {
+      if (f.type === 'medal' && K.medalsUi) {
+        body = K.medalsUi.feedBody(f);
+      } else if (f.type === 'invite') {
         body = K.togetherUi.feedBody(f);
       } else if (f.type === 'session') {
         body = '<div>a terminé <b>' + esc(d.dayName) + '</b></div>'
@@ -349,10 +351,11 @@ K.tabs.club = {
       return { m, st };
     }).sort((a, b) => (b.st.sessions - a.st.sessions) || (b.st.volume - a.st.volume));
     const medal = [];
-    return '<div class="card"><div class="label-xs">Semaine du ' + K.ui.fmtDate(wk).slice(0, 5) + '</div>'
+    const tw = K.medalsUi ? K.medalsUi.winnersMap() : {};
+    return (K.medalsUi ? K.medalsUi.trophiesBlock() : '') + '<div class="card"><div class="label-xs">Semaine du ' + K.ui.fmtDate(wk).slice(0, 5) + '</div>'
       + rows.map((r, i) => '<div class="list-row rank-row' + (r.m.uid === uid ? ' me' : '') + '">'
         + '<span class="mono rank-num">' + (r.st.sessions ? (medal[i] || (i + 1)) : '–') + '</span>'
-        + '<span style="flex:1;min-width:0;"><b>' + esc(r.m.pseudo || '…') + '</b>' + (r.m.live && now - r.m.live < 3 * 3600000 ? ' <span class="live-dot"></span>' : '')
+        + '<span style="flex:1;min-width:0;"><b>' + esc(r.m.pseudo || '…') + '</b>' + (tw[r.m.uid] ? ' <span class="tr-mark" role="img" aria-label="Trophée : ' + esc(tw[r.m.uid].join(', ')) + '">' + K.icon('trophy') + '</span>' : '') + (r.m.live && now - r.m.live < 3 * 3600000 ? ' <span class="live-dot"></span>' : '')
         + '<br><span class="note" style="margin:0;">' + (Number(r.st.streak) || 0) + ' sem. d\'affilée</span></span>'
         + '<span class="mono" style="text-align:right;white-space:nowrap;"><b>' + (Number(r.st.sessions) || 0) + (r.st.freq ? '/' + r.st.freq : '') + '</b> séances<br><span class="note" style="margin:0;">' + K.ui.fmtNum((Number(r.st.volume) || 0) / 1000, 1) + ' t · ' + (Number(r.st.sets) || 0) + ' séries</span></span>'
         + '</div>').join('')

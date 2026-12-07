@@ -49,3 +49,4 @@
 - Pas d'emoji décoratif dans l'interface (titres, boutons, bandeaux). Utiliser texte, pastilles CSS ou symboles typographiques (★ ✓ ✕ → ↻). Seule exception : réactions du Club.
 - Accessibilité et vérifications avant publication : voir `docs/VERIFS.md` (seuils et outil d'audit).
 - Club : un post de type 'invite' (`data: {dayName, date, time, to, note, items}`) est une invitation à une séance ensemble ; `K.cloud.watch` a une 5e écoute `onInvites`. La réponse passe par `react` ('oui'/'non').
+- Club : post `type: 'medal'` (`data: {id, title, tier}`) = médaille partagée. Fiche membre `stats.month` et `stats.prevMonth` = `{key, sessions, planned, records, together, streak}` pour les trophées (jamais le poids).

@@ -1,5 +1,14 @@
 # Suivi
 
+## 07/12/2026 — v0.18.6 : carte Nutrition « A+ »
+- Les 4 anneaux de Nutrition remplacés par une carte : grand anneau « kcal restantes » découpé par repas (rouge si dépassé), 3 barres protéines / glucides / lipides avec repère à 80 % et coche quand c'est atteint, ligne des repas, 1 seul conseil (ampoule). Chip « Jour d'entraînement · +150 kcal » les jours de séance.
+- Couleurs des macros : bleu (protéines), violet (glucides), vert (lipides), réglées séparément en sombre et en clair (`--m-prot/--m-carb/--m-fat`).
+- Animation courte (anneau, barres, chiffre qui compte) seulement quand les calories changent ; coupée si l'iPhone demande « réduire les animations ».
+- Toucher l'anneau : détail par repas (kcal / repère du repas, macros).
+- Sans objectif réglé : totaux du jour + bouton « Régler mon objectif ».
+- Conseils calories/protéines rangés dans la carte (balise `k` dans `K.nutrition.advice`), plus de doublon dans le journal.
+- Vérifié : 13 suites, audit 4 passes (54 écrans, seul l'ancien bouton « Moins »), cas 5 repas et objectif dépassé, captures (`app/_apercu/captures_v0186/`). Pas testé sur l'iPhone.
+
 ## 07/12/2026 — v0.18.5 : « Complète ton profil »
 - Carte sur Aujourd'hui (`js/setup.js`), une étape à la fois avec barre d'avancement (« 2 sur 7 ») : jours et temps, objectif nutrition, matériel et records, mensurations, objectif chiffré, sauvegarde en ligne, appli Santé. Toucher l'étape ouvre le bon réglage ; « Passer cette étape » ; × = masquée 7 jours. Disparaît quand tout est fait. Aussi pour les profils déjà créés (une étape déjà remplie compte comme faite). Remplace l'ancien rappel « Complète ton profil (1 min) ».
 - Données : `p.setup = { done, hideUntil }` (ajouté à `profiles.normalize`).

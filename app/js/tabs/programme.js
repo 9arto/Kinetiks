@@ -102,6 +102,13 @@ K.tabs.programme = {
         + '<div style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Mettre à jour le programme</button></div></div>';
     }
 
+    const gain = outdated ? '' : this.gainText(p);
+    if (gain) {
+      html += '<div class="rationale-box"><strong>Un programme mieux équilibré</strong><br>' + gain
+        + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Passer au nouveau</button>'
+        + '<button type="button" class="btn-secondary" onclick="K.tabs.programme.keepEngine()">Garder le mien</button></div></div>';
+    }
+
     const dpv = K.tabs.today.preview(p, day, K.program.prefs(p).minutes); // durée réelle (temps disponible, cardio)
     html += this.pillRows(pills)
       + '<div class="card" style="padding:14px 16px;">'
@@ -124,9 +131,16 @@ K.tabs.programme = {
         : '')
       + '</div>';
 
-    html += day.exercises.map((it, i) => this.exerciseCard(p, di, it, i, day.exercises.length)).join('');
-
-    html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">' + K.icon('plus') + 'Ajouter un exercice</button>';
+    // v0.24 : le rappel (PPL 4 jours) est recomposé selon la semaine : on montre celui de cette semaine, sans retouche.
+    const rap = day.template === 'rappel' && K.tweaks ? K.tweaks.effective(p).days.find((d) => d.id === day.id) : null;
+    if (rap) {
+      html += '<div class="rationale-box"><strong>Séance de rappel</strong><br>Composée à chaque fois selon ta semaine : la séance pas faite, sinon les muscles les moins travaillés.'
+        + (rap.rappel ? '<br>' + esc(rap.rappel.why) : '') + '</div>';
+      html += rap.exercises.map((it, i) => this.exerciseCard(p, di, it, i, rap.exercises.length, true)).join('');
+    } else {
+      html += day.exercises.map((it, i) => this.exerciseCard(p, di, it, i, day.exercises.length)).join('');
+      html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">' + K.icon('plus') + 'Ajouter un exercice</button>';
+    }
 
     html += this.volumeCard(p, prog);
     // Entraînement = programme + historique des séances + minuteur libre (v0.13).
@@ -137,7 +151,7 @@ K.tabs.programme = {
     return html;
   },
 
-  exerciseCard(p, di, it, i, count) {
+  exerciseCard(p, di, it, i, count, ro) {
     const esc = K.ui.esc;
     const ex = this.exOf(it);
     if (!ex) {
@@ -164,18 +178,19 @@ K.tabs.programme = {
         ? '<button type="button" class="name-link" aria-label="Voir le mouvement : ' + esc(ex.n) + '" onclick="' + (gfOn ? 'K.tabs.programme.openFiche(' + di + ',' + i + ')' : 'K.exImages.open(\'' + it.exId + '\')') + '">' + esc(ex.n) + '</button>'
         : esc(ex.n)) + '</div>'
       +       '<div class="tag-row"><span class="tag ' + roleClass + '">' + roleLabel + '</span>' + muscles + '</div></div>'
-      +     '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">' + K.icon('x') + '</button>'
+      +     (ro ? '' : '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">' + K.icon('x') + '</button>')
       +   '</div>'
-      +   '<div class="scheme-line mono"><b>' + it.sets + ' × ' + reps + '</b>' + unit
-      +     ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div>'
-      +   '<div class="exo-toolbar-3">'
+      +   (ro ? '<div class="scheme-line mono"><b>' + it.sets + ' × ' + reps + '</b>' + unit + ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div>'
+        : '<button type="button" class="scheme-line scheme-btn mono" aria-label="Régler séries, répétitions et repos" onclick="K.tabs.programme.openTune(' + di + ',' + i + ')"><span><b>' + it.sets + ' × ' + reps + '</b>' + unit
+        +   ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</span>' + K.icon('pencil') + '</button>')
+      +   (ro ? '' : '<div class="exo-toolbar-3">'
       +     '<button type="button" class="btn-secondary" onclick="K.timer.start(' + it.rest + ')">Repos ' + this.fmtRest(it.rest) + '</button>'
       +     '<div class="order-pair">'
       +       '<button type="button" class="btn-secondary" aria-label="Monter"' + (i === 0 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',-1)">↑</button>'
       +       '<button type="button" class="btn-secondary" aria-label="Descendre"' + (i === count - 1 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',1)">↓</button>'
       +     '</div>'
       +     '<button type="button" class="btn-secondary" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ')">' + K.icon('repeat') + 'Changer</button>'
-      +   '</div>'
+      +   '</div>')
       +   '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Technique</div>'
       +     (ex.cue ? '<div style="font-size:13px;">' + esc(ex.cue) + '</div>' : '')
       +     K.exImages.button(it.exId)
@@ -475,6 +490,73 @@ K.tabs.programme = {
 
   /* v0.19 : garder « Haut / bas » (2 séances jambes) au lieu de l'organisation « haut du corps en
      priorité » proposée : le type est fixé dans les préférences, le programme ne change pas. */
+  /* v0.24 : réglage durable d'un exercice du programme (séries, répétitions, repos). */
+  TUNE_REPS: { reps: [[4, 6], [5, 8], [6, 10], [8, 12], [10, 15], [12, 20], [15, 25]], s: [[15, 30], [20, 40], [30, 45], [45, 60]] },
+  TUNE_REST: [30, 45, 60, 75, 90, 120, 150, 180, 240, 300],
+  openTune(di, i) {
+    const p = K.profiles.active();
+    const it = p.program.days[di] && p.program.days[di].exercises[i];
+    if (!it) return;
+    this._tune = { di, i, sets: it.sets, min: it.min, max: it.max, rest: it.rest };
+    this.renderTune(true);
+  },
+  renderTune(first) {
+    const t = this._tune, p = K.profiles.active();
+    const it = p.program.days[t.di].exercises[t.i];
+    const ex = this.exOf(it);
+    const unit = it.unit === 's' ? 's' : 'reps';
+    const chip = (on, label, js, aria) => '<button type="button" class="chip' + (on ? ' active' : '') + '"' + (aria ? ' aria-label="' + aria + '"' : '') + ' onclick="' + js + '">' + label + '</button>';
+    const ranges = this.TUNE_REPS[unit === 's' ? 's' : 'reps'].slice();
+    if (!ranges.some((r) => r[0] === t.min && r[1] === t.max)) ranges.unshift([t.min, t.max]);
+    K.ui.openSheet('<div class="card-header"><div><div class="section-title" style="margin:0;">Régler l\'exercice</div>'
+      + '<p class="note" style="margin:2px 0 0;">' + K.ui.esc(ex ? ex.n : '') + '</p></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + '<div class="label-xs">Séries</div><div class="tune-sets">'
+      + '<button type="button" class="btn-secondary" aria-label="Une série de moins"' + (t.sets <= 1 ? ' disabled' : '') + ' onclick="K.tabs.programme.tune(\'sets\',-1)">' + K.icon('minus') + '</button>'
+      + '<b class="mono">' + t.sets + '</b>'
+      + '<button type="button" class="btn-secondary" aria-label="Une série de plus"' + (t.sets >= 8 ? ' disabled' : '') + ' onclick="K.tabs.programme.tune(\'sets\',1)">' + K.icon('plus') + '</button></div>'
+      + '<div class="label-xs">' + (unit === 's' ? 'Durée (secondes)' : 'Répétitions') + '</div><div class="chip-row">'
+      + ranges.map((r) => chip(r[0] === t.min && r[1] === t.max, r[0] === r[1] ? String(r[0]) : r[0] + '-' + r[1], 'K.tabs.programme.tune(\'reps\',\'' + r[0] + '-' + r[1] + '\')')).join('') + '</div>'
+      + '<div class="label-xs">Repos</div><div class="chip-row">'
+      + this.TUNE_REST.map((r) => chip(r === t.rest, this.fmtRest(r), 'K.tabs.programme.tune(\'rest\',' + r + ')', 'Repos ' + this.fmtRest(r))).join('') + '</div>'
+      + '<p class="note">Gardé dans ton programme pour cette séance de la semaine, jusqu\'au prochain « Régénérer ».</p>'
+      + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.tabs.programme.saveTune()">Enregistrer</button>', { keepScroll: !first });
+  },
+  tune(k, v) {
+    const t = this._tune;
+    if (!t) return;
+    if (k === 'sets') t.sets = Math.max(1, Math.min(8, t.sets + v));
+    if (k === 'rest' && this.TUNE_REST.includes(v)) t.rest = v;
+    if (k === 'reps') { const [a, b] = String(v).split('-').map(Number); if (a > 0 && b >= a && b <= 120) { t.min = a; t.max = b; } }
+    K.ui.haptic();
+    this.renderTune();
+  },
+  saveTune() {
+    const t = this._tune, p = K.profiles.active();
+    const it = t && p.program.days[t.di] && p.program.days[t.di].exercises[t.i];
+    if (!it) return;
+    Object.assign(it, { sets: t.sets, min: t.min, max: t.max, rest: t.rest });
+    this._tune = null;
+    K.ui.closeSheet();
+    this._commit('Réglages enregistrés dans ton programme.');
+  },
+
+  /* v0.24 : texte de la carte « Programme mieux équilibré » (vide si rien à gagner). */
+  gainText(p) {
+    const g = p.program ? K.program.balanceGain(p) : [];
+    if (!g.length) return '';
+    const f = (n) => String(n).replace('.', ',');
+    return 'Séries par semaine : ' + g.map((x) => K.MUSCLES[x.m].toLowerCase() + ' ' + f(x.from) + ' → ' + f(x.to)).join(', ')
+      + ' (repère : 10 à 20). Les exercices principaux restent.' + (p.program.customized ? ' Tes modifications du programme seraient remplacées.' : '');
+  },
+  keepEngine() {
+    const p = K.profiles.active();
+    if (!p.program) return;
+    p.program.keepEngine = K.ENGINE_VERSION;
+    K.db.save();
+    K.app.render();
+    K.ui.toast('Programme gardé. « Régénérer le programme » donne la version équilibrée quand tu veux.', 3500);
+  },
   keepUpperLower() {
     const p = K.profiles.active();
     p.prefs = Object.assign({}, p.prefs, { split: 'haut_bas' });

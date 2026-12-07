@@ -90,6 +90,7 @@ K.tabs.today = {
       [['Voir le détail', 'K.food.ackRecalc(true)', 1], ['Compris', 'K.food.ackRecalc()']]);
     if (prog.basis + '|hp' === K.program.basis(p)) add('basis', 'refresh-cw', 'Un programme mieux adapté à tes priorités', 'Avec ' + K.program.prefs(p).priority.map((m) => K.MUSCLES[m].toLowerCase()).join(' et ') + ' en priorité : 1 séance de jambes au lieu de 2, et le haut du corps 2 fois par semaine. Ton programme actuel reste tant que tu ne changes pas.', [['Passer au nouveau programme', 'K.tabs.programme.regenerate()', 1], ['Garder 2 séances jambes', 'K.tabs.programme.keepUpperLower()']]);
     else if (prog.basis !== K.program.basis(p)) add('basis', 'refresh-cw', 'Ton profil a changé', 'Le programme correspond encore à tes anciens réglages.', [['Mettre à jour le programme', 'K.tabs.programme.regenerate()', 1]]);
+    else if (K.tabs.programme.gainText(p)) add('balance', 'target', 'Un programme mieux équilibré', K.tabs.programme.gainText(p), [['Passer au nouveau', 'K.tabs.programme.regenerate()', 1], ['Garder le mien', 'K.tabs.programme.keepEngine()']]);
     if (!K.health.readiness(p) && this.todayIndex(prog) >= 0 && !p.activeSession)
       add('feel', 'activity', 'Comment tu te sens ?', 'La séance s\'adapte à ta forme du jour.', [['En forme', 'K.health.setFeel(1)', 1], ['Moyen', 'K.health.setFeel(2)', 1], ['Fatigué', 'K.health.setFeel(3)', 1]]);
     const pr = K.program.prefs(p);

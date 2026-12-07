@@ -137,7 +137,8 @@ K.sessions = {
     // v0.15.1 : durée prévue (à son rythme) et exercices prévus, pour apprendre des séances.
     s.planned = Math.round(K.program.duration(s, true) * (K.learn ? K.learn.pace(p) : 1));
     const plan = !(K.tweaks && K.tweaks.activeWish(p)) && day.editedBy !== 'coach' && p.program && p.program.days[dayIndex];
-    if (plan && plan.id === day.id) s.plannedIds = plan.exercises.map((it) => it.exId);
+    if (day.rappel) s.plannedIds = day.exercises.map((it) => it.exId); // v0.24 : rappel recomposé = ce qui est prévu
+    else if (plan && plan.id === day.id) s.plannedIds = plan.exercises.map((it) => it.exId);
     p.activeSession = s;
     K.db.save();
     return s;

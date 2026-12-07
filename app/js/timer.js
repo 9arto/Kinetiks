@@ -14,11 +14,16 @@ K.timer = {
 
   /* Pendant la séance plein écran : grand écran de repos (anneau, +30 s, Passer, série suivante).
      Ailleurs (vue liste, minuteur libre) : petit bandeau en bas. */
-  big() { return document.body.classList.contains('live') && !K.state.liveList; },
+  big() { return document.body.classList.contains('live') && !K.state.liveList && !this.mini; },
+  /* v0.23 : réduire le grand écran de repos pour revenir aux exercices (le chrono continue dans le bandeau). */
+  mini: false,
+  minimize(i) { this.mini = true; if (i != null && K.tabs.seance) { K.state.liveIdx = i; K.state.liveSet = null; K.app.render(); } this.sync(); },
+  expand() { if (!this.endAt) return; this.mini = false; this.sync(); },
 
   start(seconds) {
     this.endAt = Date.now() + seconds * 1000;
     this.total = seconds;
+    this.mini = false;
     this._unlockSound();
     if (this.big()) this._showRest(); else document.getElementById('timerPill').classList.add('visible');
     clearInterval(this.tick);
@@ -37,6 +42,7 @@ K.timer = {
     clearInterval(this.tick);
     this.tick = null;
     this.endAt = 0;
+    this.mini = false;
     document.getElementById('timerPill').classList.remove('visible');
     const ov = document.getElementById('restOverlay');
     if (ov) ov.hidden = true;
@@ -60,8 +66,9 @@ K.timer = {
       + '<circle id="restArc" cx="125" cy="125" r="112" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0" transform="rotate(-90 125 125)"/></svg>'
       + '<div class="t num" id="restT" aria-live="off">0:00</div></div>'
       + '<div class="rest-actions"><button type="button" onclick="K.timer.adjust(-15)">−15 s</button><button type="button" onclick="K.timer.adjust(30)">+30 s</button><button type="button" class="primary" onclick="K.timer.skip()">Passer</button></div>'
-      + (n ? '<div class="rest-next">' + (slug ? '<span class="ex-thumb wg" style="width:52px;height:52px;"><i style="' + K.exImages.mask(slug, 1) + '"></i></span>' : '')
-        + '<div><small>Ensuite · ' + K.ui.esc(n.name) + '</small><b class="num">' + K.ui.esc(n.txt) + '</b></div></div>' : '');
+      + (n ? '<button type="button" class="rest-next" aria-label="Voir ' + K.ui.esc(n.name) + ' (le repos continue)" onclick="K.timer.minimize(' + n.i + ')">' + (slug ? '<span class="ex-thumb wg" style="width:52px;height:52px;"><i style="' + K.exImages.mask(slug, 1) + '"></i></span>' : '')
+        + '<div><small>Ensuite · ' + K.ui.esc(n.name) + '</small><b class="num">' + K.ui.esc(n.txt) + '</b></div>' + K.icon('chevron-right') + '</button>' : '')
+      + '<button type="button" class="rest-mini" onclick="K.timer.minimize()">' + K.icon('list') + 'Voir les exercices (le repos continue)</button>';
     ov.hidden = false;
   },
   skip() { this.stop(); K.ui.haptic(); },
@@ -113,15 +120,19 @@ K.timer = {
     if (!this.audio) return;
     try {
       const t = this.audio.currentTime;
-      [0, 0.25].forEach((offset) => {
+      // v0.23 : plus fort (3 bips, volume au maximum, onde carrée plus perçante, dernier bip plus aigu).
+      [[0, 988], [0.3, 988], [0.6, 1319]].forEach(([offset, f]) => {
         const osc = this.audio.createOscillator();
         const gain = this.audio.createGain();
-        osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.25, t + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.2);
+        osc.type = 'square';
+        osc.frequency.value = f;
+        gain.gain.setValueAtTime(0.0001, t + offset);
+        gain.gain.exponentialRampToValueAtTime(0.9, t + offset + 0.01);
+        gain.gain.setValueAtTime(0.9, t + offset + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.26);
         osc.connect(gain).connect(this.audio.destination);
         osc.start(t + offset);
-        osc.stop(t + offset + 0.2);
+        osc.stop(t + offset + 0.27);
       });
     } catch (e) {}
   }

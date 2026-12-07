@@ -1,5 +1,14 @@
 # Suivi
 
+## 07/12/2026 — v0.23.0 : séance en cours plus souple, Régénérer réparé
+- Menu « … » de la séance : remplacer par un équivalent (mêmes muscles, ton matériel), temps de repos (0:30 à 5:00), superset séparer / changer de partenaire / créer, remettre l'exercice à zéro (charges gardées), retirer l'exercice. Tout vaut pour cette séance seulement ; le programme n'est pas touché.
+- Repos : « Voir les exercices (le repos continue) » et carte « Ensuite » touchable réduisent le chrono en pastille ; toucher la pastille le rouvre. Le chrono n'est jamais arrêté.
+- Pastilles de série : résultat affiché (« 70 × 9 ») une fois la série faite.
+- Bip de fin de repos plus fort (3 bips carrés). Le bouton silencieux de l'iPhone coupe toujours le son d'une appli web.
+- Écran de séance : dessin limité en taille ; correctif du vide en bas sur iPhone installé après fermeture du clavier (bug iOS 26) : retour en haut à la fermeture du clavier. Pas vérifié sur l'iPhone.
+- Régénérer : le programme était recalculé à l'identique. Maintenant `program.shift` décale les exercices secondaires et accessoires ; les principaux restent (suivi des progrès).
+- Vérifié : 17 suites (nouvelle `tests/v023_test.js`), audit 4 passes (68 écrans, seul « Moins »), parcours dans l'aperçu, captures `app/_apercu/captures_v0230/`.
+
 ## 07/12/2026 — v0.22.1 : écussons dessinés, coupes du Club, réactions au toucher
 - Médailles en écussons (choix de Jérémy sur maquettes `app/_apercu/maquette_ecussons.html`) : couleur par famille (séances orange, semaines rouge, mois bleu, records violet, retours turquoise, ami rose, objectifs vert), bord en métal du palier ; bronze = écusson, argent = + ailettes, or = + laurier et gemme ; bandeau avec étoiles, ou le chiffre en grand. Dessinés en SVG dans `K.medalsUi.badge` (aucune image à télécharger). Aussi dans le bandeau de victoire (`K.motion.celebrate`, 4e paramètre).
 - Trophées du Club : coupes dorées, plaque à la couleur du trophée et mois gravé (`K.medalsUi.cup`).

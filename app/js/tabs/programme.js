@@ -132,7 +132,7 @@ K.tabs.programme = {
     // Entraînement = programme + historique des séances + minuteur libre (v0.13).
     html += K.tabs.seance.historyCard(p) + K.tabs.seance.timerCard();
 
-    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.progShare.share()">' + K.icon('share') + 'Partager le programme</button> <button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate()">' + K.icon('rotate-ccw') + 'Régénérer le programme</button></div>'
+    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.progShare.share()">' + K.icon('share') + 'Partager le programme</button> <button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate(true)">' + K.icon('rotate-ccw') + 'Régénérer le programme</button></div>'
       + '';
     return html;
   },
@@ -483,14 +483,22 @@ K.tabs.programme = {
     K.app.render();
     K.ui.toast('Programme gardé. Modifiable dans Mes préférences → Type de programme.', 3500);
   },
-  regenerate() {
+  /* vary = bouton « Régénérer » : autres exercices secondaires et accessoires (les principaux restent).
+     Sans vary (profil changé) : on garde la variante choisie. */
+  regenerate(vary) {
     const p = K.profiles.active();
     if (p.program && p.program.customized && !window.confirm('Tes modifications du programme (exercices changés, ajoutés, retirés) seront perdues. Continuer ?')) return;
-    p.program = K.program.generate(p);
+    const before = p.program ? JSON.stringify(p.program.days.map((d) => d.exercises.map((e) => e.exId))) : '';
+    let shift = (p.program && Number(p.program.shift)) || 0;
+    let prog = K.program.generate(p, { shift: vary ? ++shift : shift });
+    // Si ce décalage redonne la même semaine (peu d'options avec ce matériel), on essaie les suivants.
+    for (let k = 0; vary && k < 5 && JSON.stringify(prog.days.map((d) => d.exercises.map((e) => e.exId))) === before; k++) prog = K.program.generate(p, { shift: ++shift });
+    const same = vary && JSON.stringify(prog.days.map((d) => d.exercises.map((e) => e.exId))) === before;
+    p.program = prog;
     K.db.save();
     K.state.selectedDay = null;
     K.app.render();
     window.scrollTo(0, 0);
-    K.ui.toast('Programme mis à jour.');
+    K.ui.toast(!vary ? 'Programme mis à jour.' : same ? 'Pas d\'autre exercice possible avec ton matériel : programme inchangé.' : 'Nouveaux exercices secondaires et accessoires. Les principaux restent pour suivre ta progression.', 4000);
   }
 };

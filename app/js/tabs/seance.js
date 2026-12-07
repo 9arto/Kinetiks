@@ -159,7 +159,8 @@ K.tabs.seance = {
       return '<button type="button" class="' + cls + '" aria-label="Exercice ' + (k + 1) + ' : ' + esc(x.name) + '" onclick="K.tabs.seance.go(' + k + ')"></button>';
     }).join('');
     const sets = it.log.map((y, k) => '<button type="button" class="set-chip' + (y.done ? ' done' : '') + (k === j ? ' cur' : '') + (this._just(i, k) ? ' just' : '') + '" onclick="K.tabs.seance.pickSet(' + k + ')">'
-      + (y.done ? K.icon('check') : '') + 'Série ' + (k + 1) + '</button>').join('');
+      + '<span class="sc-t">' + (y.done ? K.icon('check') : '') + 'Série ' + (k + 1) + '</span>'
+      + (y.done ? '<span class="sc-r num">' + (y.kg ? K.ui.fmtNum(y.kg) + ' × ' : '') + (y.reps == null ? '' : y.reps) + (timed ? ' s' : '') + '</span>' : '') + '</button>').join('');
     const slug = K.exImages.drawing(it.exId);
     const stage = slug
       ? '<button type="button" class="stage wg wg-big" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(slug, n) + '"></i>').join('') + '</button>'
@@ -224,7 +225,7 @@ K.tabs.seance = {
     const j = it.log.findIndex((y) => !y.done);
     if (j < 0) return null;
     const l = it.log[j];
-    return { exId: it.exId, name: it.name, txt: 'Série ' + (j + 1) + ' : ' + (l.kg ? K.ui.fmtNum(l.kg) + ' kg × ' : '') + (l.reps == null ? it.min : l.reps) + (it.unit === 's' ? ' s' : '') };
+    return { i, exId: it.exId, name: it.name, txt: 'Série ' + (j + 1) + ' : ' + (l.kg ? K.ui.fmtNum(l.kg) + ' kg × ' : '') + (l.reps == null ? it.min : l.reps) + (it.unit === 's' ? ' s' : '') };
   },
 
   stepReps(i, j, dir) {
@@ -254,15 +255,140 @@ K.tabs.seance = {
       + row('image', 'Voir le mouvement et les muscles', 'K.exImages.open(\'' + it.exId + '\')')
       + (K.FEATURES.repcam && K.repcam.supports(it.exId) && it.unit !== 's' ? row('camera', 'Compter mes répétitions (caméra)', 'closeSheet();K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')') : '')
       + (it.k === 'barre' ? row('weight', 'Disques à mettre sur la barre', 'closeSheet();K.tabs.seance.plates(' + i + ')') : '')
+      + (K.exById[it.exId] ? row('repeat', 'Remplacer par un équivalent', 'K.tabs.seance.openReplace(' + i + ')') : '')
+      + row('clock', 'Temps de repos : ' + K.tabs.programme.fmtRest(it.rest), 'K.tabs.seance.openRest(' + i + ')')
+      + (it.ss ? row('ban', 'Séparer le superset (machines éloignées)', 'K.tabs.seance.unlinkSs(' + i + ')') : '')
+      + (s.items.length > 1 ? row('link', it.ss ? 'Changer de partenaire de superset' : 'Faire un superset avec…', 'K.tabs.seance.openSs(' + i + ')') : '')
       + row('plus', 'Ajouter une série', 'K.tabs.seance.addSet(' + i + ');closeSheet()')
       + (it.log.length > 1 ? row('minus', 'Retirer la dernière série', 'closeSheet();K.tabs.seance.removeSet(' + i + ')') : '')
       + row('timer', 'Lancer le repos (' + K.tabs.programme.fmtRest(it.rest) + ')', 'closeSheet();K.timer.start(' + it.rest + ')')
+      + (it.log.some((y) => y.done) ? row('rotate-ccw', 'Remettre cet exercice à zéro', 'K.tabs.seance.resetItem(' + i + ')') : '')
+      + (s.items.length > 1 ? row('x', 'Retirer cet exercice de la séance', 'K.tabs.seance.removeItem(' + i + ')') : '')
       + row('music', 'Musique (Spotify)', 'openSpotify()')
       + '</div>'
       + '<label class="label-xs" for="sessNote" style="margin-top:14px;">Notes de séance</label>'
       + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea>'
       + '<button type="button" class="btn-primary btn-big" style="margin-top:12px;" onclick="closeSheet();K.tabs.seance.finish()">Terminer et enregistrer</button>'
       + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;color:var(--red, #E5484D);" onclick="closeSheet();K.tabs.seance.abandon()">Abandonner la séance</button>');
+  },
+
+  /* ---------- v0.23 : changer la séance en cours (cette séance seulement, le programme ne bouge pas) ---------- */
+  _sheetHead(title, sub) {
+    return '<div class="card-header"><div style="min-width:0;"><div class="section-title" style="margin:0;">' + title + '</div>'
+      + (sub ? '<div class="note" style="margin:2px 0 0;">' + sub + '</div>' : '') + '</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+;
+  },
+  _back(i) { return '<button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" onclick="K.tabs.seance.openMenu(' + i + ')">' + K.icon('chevron-left') + 'Retour</button>'; },
+  _after(msg) { K.db.save(); K.ui.closeSheet(); K.app.render(); if (msg) K.ui.toast(msg); },
+
+  /* Remplacer par un exercice qui travaille les mêmes muscles, avec le matériel du profil. */
+  openReplace(i) {
+    const { p, s } = this._cur();
+    if (!s || !s.items[i]) return;
+    const it = s.items[i], esc = K.ui.esc;
+    const day = { exercises: s.items.map((x) => ({ exId: x.exId, role: x.role })) };
+    const alts = K.program.alternatives(p, day, i).slice(0, 15);
+    const rows = alts.map((e) => '<div class="list-row">' + K.exImages.thumb(e.id, 48, false) + '<div style="min-width:0;flex:1;"><div style="font-weight:600;">' + esc(e.n) + '</div>'
+      + '<div class="note" style="margin:0;">' + e.m.map((m) => esc(K.MUSCLES[m])).join(', ') + '</div></div>'
+      + '<button type="button" class="btn-secondary" onclick="K.tabs.seance.replace(' + i + ',\'' + e.id + '\')">Choisir</button></div>').join('');
+    K.ui.openSheet(this._sheetHead('Remplacer', esc(it.name) + ' · mêmes muscles, ton matériel')
+      + '<div class="card" style="padding:4px 14px;">' + (rows || '<p class="note">Aucune autre option avec ton matériel.</p>') + '</div>'
+      + '<p class="note">Pour cette séance seulement. Pour changer ton programme : onglet Entraînement.</p>' + this._back(i), { keepScroll: true });
+  },
+  replace(i, exId) {
+    const { p, s } = this._cur();
+    const ex = K.exById[exId], it = s && s.items[i];
+    if (!ex || !it) return;
+    if (it.log.some((y) => y.done) && !window.confirm('Les séries déjà faites sur ' + it.name + ' seront effacées. Remplacer ?')) return;
+    const sc = K.program.scheme(p, it.role, ex);
+    const n = Math.max(1, it.log.length);
+    const base = { exId, name: ex.n, k: ex.k, role: it.role, unit: sc.unit === 's' ? 's' : 'reps', sets: n, min: sc.min, max: sc.max, rest: it.ss ? it.rest : sc.rest, rir: sc.rir };
+    const sug = K.sessions.suggest(p, base);
+    base.log = [];
+    for (let k = 0; k < n; k++) base.log.push({ kg: sug.kg, reps: sug.reps, done: false });
+    if (sug.up) base.up = true;
+    if (sug.trial) base.trial = true;
+    if (sug.start) base.start = sug.start;
+    if (it.ss) { base.ss = it.ss; base.ssPos = it.ssPos; }
+    if (K.learn && K.learn.noteSwap) K.learn.noteSwap(p, it.exId, exId);
+    s.items[i] = base;
+    K.state.liveIdx = i; K.state.liveSet = null;
+    this._after('Remplacé par ' + ex.n + ' (cette séance).');
+  },
+
+  /* Temps de repos de cet exercice (cette séance). */
+  RESTS: [30, 45, 60, 75, 90, 120, 150, 180, 240, 300],
+  openRest(i) {
+    const { s } = this._cur();
+    const it = s && s.items[i];
+    if (!it) return;
+    const f = K.tabs.programme.fmtRest;
+    K.ui.openSheet(this._sheetHead('Temps de repos', K.ui.esc(it.name))
+      + '<div class="rest-pick">' + this.RESTS.map((r) => '<button type="button" class="chip' + (r === it.rest ? ' active' : '') + '" aria-pressed="' + (r === it.rest) + '" onclick="K.tabs.seance.setRest(' + i + ',' + r + ')">' + f(r) + '</button>').join('') + '</div>'
+      + (it.ss ? '<p class="note">Superset : le même repos s\'applique aux 2 exercices.</p>' : '<p class="note">Pour cette séance seulement.</p>') + this._back(i), { keepScroll: true });
+  },
+  setRest(i, r) {
+    const { s } = this._cur();
+    const it = s && s.items[i];
+    if (!it || !this.RESTS.includes(r)) return;
+    s.items.forEach((x) => { if (x === it || (it.ss && x.ss === it.ss)) x.rest = r; });
+    this._after('Repos : ' + K.tabs.programme.fmtRest(r) + '.');
+  },
+
+  /* Supersets */
+  unlinkSs(i) {
+    const { s } = this._cur();
+    const it = s && s.items[i];
+    if (!it || !it.ss) return;
+    const tag = it.ss;
+    s.items.forEach((x) => { if (x.ss === tag) { delete x.ss; delete x.ssPos; } });
+    this._after('Superset séparé : repos normal après chaque série.');
+  },
+  openSs(i) {
+    const { s } = this._cur();
+    const it = s && s.items[i];
+    if (!it) return;
+    const esc = K.ui.esc;
+    const rows = s.items.map((x, k) => (k === i || (it.ss && x.ss === it.ss) || x.log.every((y) => y.done)) ? ''
+      : '<button type="button" class="menu-row" onclick="K.tabs.seance.linkSs(' + i + ',' + k + ')">' + K.exImages.thumb(x.exId, 36, false) + '<span>' + esc(x.name) + (x.ss ? ' <span class="note" style="margin:0;">(déjà en superset)</span>' : '') + '</span></button>').join('');
+    K.ui.openSheet(this._sheetHead('Superset avec…', esc(it.name) + ' : les 2 exercices s\'enchaînent, repos après le 2e')
+      + '<div class="menu-list">' + (rows || '<p class="note">Aucun autre exercice à faire dans cette séance.</p>') + '</div>' + this._back(i), { keepScroll: true });
+  },
+  linkSs(i, k) {
+    const { s } = this._cur();
+    const a = s && s.items[i], b = s && s.items[k];
+    if (!a || !b || a === b) return;
+    [a, b].forEach((x) => { if (x.ss) { const t = x.ss; s.items.forEach((y) => { if (y.ss === t) { delete y.ss; delete y.ssPos; } }); } });
+    const used = new Set(s.items.map((x) => x.ss).filter(Boolean));
+    let tag = 'A';
+    for (let c = 65; c <= 72; c++) { if (!used.has(String.fromCharCode(c))) { tag = String.fromCharCode(c); break; } }
+    if (used.has(tag)) return K.ui.toast('Trop de supersets dans cette séance.');
+    const first = Math.min(i, k), second = Math.max(i, k);
+    s.items[first].ss = s.items[second].ss = tag;
+    s.items[first].ssPos = 1; s.items[second].ssPos = 2;
+    s.items[first].rest = s.items[second].rest = Math.max(a.rest || 60, b.rest || 60);
+    this._after('Superset : ' + s.items[first].name + ' puis ' + s.items[second].name + '.');
+  },
+
+  /* Remettre à zéro (séries non faites, valeurs gardées) ou retirer l'exercice de la séance. */
+  resetItem(i) {
+    const { s } = this._cur();
+    const it = s && s.items[i];
+    if (!it || !window.confirm('Remettre ' + it.name + ' à zéro ? Les séries cochées seront décochées.')) return;
+    it.log.forEach((y) => { y.done = false; });
+    K.state.liveIdx = i; K.state.liveSet = null;
+    this._after('Exercice remis à zéro.');
+  },
+  removeItem(i) {
+    const { s } = this._cur();
+    const it = s && s.items[i];
+    if (!it || s.items.length < 2) return;
+    if (!window.confirm('Retirer ' + it.name + ' de cette séance ?' + (it.log.some((y) => y.done) ? ' Ses séries faites ne seront pas enregistrées.' : ''))) return;
+    if (it.ss) { const t = it.ss; s.items.forEach((x) => { if (x.ss === t) { delete x.ss; delete x.ssPos; } }); }
+    s.items.splice(i, 1);
+    K.state.liveIdx = Math.min(i, s.items.length - 1); K.state.liveSet = null;
+    this._after('Exercice retiré de la séance.');
   },
 
   /* Vue liste (toutes les séries d'un coup, comme avant). */
@@ -581,3 +707,10 @@ K.tabs.seance = {
     K.app.render();
   }
 };
+
+/* v0.23 : sur iPhone (appli installée, iOS 26), après la saisie d'une charge le clavier se ferme
+   mais la page reste décalée : une grande bande vide apparaît sous la séance. On remet la page en place. */
+if (typeof document !== 'undefined') document.addEventListener('focusout', (e) => {
+  if (!document.body.classList.contains('live') || !e.target || !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  setTimeout(() => { if (!document.activeElement || !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) window.scrollTo(0, 0); }, 80);
+});

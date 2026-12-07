@@ -50,3 +50,4 @@
 - Accessibilité et vérifications avant publication : voir `docs/VERIFS.md` (seuils et outil d'audit).
 - Club : un post de type 'invite' (`data: {dayName, date, time, to, note, items}`) est une invitation à une séance ensemble ; `K.cloud.watch` a une 5e écoute `onInvites`. La réponse passe par `react` ('oui'/'non').
 - Club : post `type: 'medal'` (`data: {id, title, tier}`) = médaille partagée. Fiche membre `stats.month` et `stats.prevMonth` = `{key, sessions, planned, records, together, streak}` pour les trophées (jamais le poids).
+- `program.shift` (entier, absent = 0) : décalage des exercices secondaires/accessoires choisi par « Régénérer » ; gardé quand le programme est recalculé après un changement de profil.

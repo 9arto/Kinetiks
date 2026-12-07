@@ -98,11 +98,51 @@ K.tweaks = {
     if (!base || !Array.isArray(base.days)) return base;
     const key = this.activeWish(p);
     const eds = this.edits(p);
-    if (!key && !Object.keys(eds).length) return base;
+    const mv = this.moves(p);
+    if (!key && !Object.keys(eds).length && !mv) return base;
     let days = key ? this.applyWish(p, key) : base.days.map((d) => Object.assign({}, d, { exercises: d.exercises.map((e) => Object.assign({}, e)) }));
     days = days.map((d) => (eds[d.id] ? Object.assign({}, d, { exercises: eds[d.id].exercises.map((e) => Object.assign({}, e)), edited: eds[d.id].scope, editedBy: eds[d.id].source }) : d));
+    if (mv) days = days.map((d) => (mv[d.id] != null && mv[d.id] !== d.weekday ? Object.assign({}, d, { weekday: mv[d.id], movedFrom: d.weekday }) : d));
     return Object.assign({}, base, { days, wish: key || null, temp: true });
   },
+
+  /* ---------- Faire une autre séance aujourd'hui (v0.18.2) ----------
+     p.weekMove = { monday, set: { idDuJour: jourDeLaSemaine } } : valable jusqu'au dimanche.
+     La séance choisie passe à aujourd'hui ; celle d'aujourd'hui (si pas encore faite)
+     prend la place libérée si elle est à venir, sinon le prochain jour libre de la semaine. */
+  moves(p) {
+    const m = p.weekMove;
+    return m && m.monday === this.monday() && m.set && Object.keys(m.set).length ? m.set : null;
+  },
+  moveToday(p, dayId, wd) {
+    wd = wd == null ? (new Date().getDay() + 6) % 7 : wd;
+    const eff = this.effective(p);
+    const d = eff && eff.days.find((x) => x.id === dayId);
+    if (!d || d.weekday === wd) return null;
+    const set = Object.assign({}, this.moves(p) || {});
+    const from = d.weekday;
+    set[d.id] = wd;
+    const here = eff.days.find((x) => x.weekday === wd && x.id !== d.id && x.exercises.length);
+    let to = null;
+    if (here) {
+      const mon = this.monday();
+      const doneIds = new Set((p.sessions || []).filter((s) => s.date >= mon).map((s) => s.dayId));
+      if (!doneIds.has(here.id)) {
+        const busy = new Set(eff.days.filter((x) => x.id !== d.id && x.id !== here.id && x.exercises.length).map((x) => x.weekday));
+        if (from > wd) to = from;
+        else for (let i = wd + 1; i <= 6; i++) if (!busy.has(i)) { to = i; break; }
+        set[here.id] = to == null ? from : to;
+      } // déjà faite aujourd'hui : elle reste à aujourd'hui
+    }
+    const moved = !!here && set[here.id] != null;
+    const ret = { day: d, from, displaced: moved ? here : null, to: moved ? set[here.id] : null };
+    // Une séance revenue à son jour prévu n'est plus « déplacée ».
+    (p.program.days || []).forEach((x) => { if (set[x.id] === x.weekday) delete set[x.id]; });
+    p.weekMove = Object.keys(set).length ? { monday: this.monday(), set } : null;
+    K.db.save();
+    return ret;
+  },
+  clearMoves(p) { p.weekMove = null; K.db.save(); },
 
   _type(day) {
     const t = day.template || '';

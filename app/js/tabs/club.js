@@ -239,6 +239,16 @@ K.tabs.club = {
         body = '<div>a terminé <b>' + esc(d.dayName) + '</b></div>'
           + '<div class="mono note" style="margin:3px 0 0;">' + esc(d.minutes) + ' min · ' + esc(d.sets) + ' séries · ' + K.ui.fmtNum((Number(d.volume) || 0) / 1000, 1) + ' t</div>'
           + (Array.isArray(d.prs) && d.prs.length ? '<div class="feed-prs">' + d.prs.map((r) => '' + esc(r.name) + ' <b class="mono">' + K.ui.fmtNum(Number(r.kg) || 0) + ' × ' + esc(r.reps) + '</b>').join('<br>') + '</div>' : '');
+      } else if (f.type === 'goal') {
+        body = d.kind === 'lift'
+          ? '<div>' + K.icon('trophy', 'ico-accent') + ' a atteint son objectif : <b class="mono">' + K.ui.fmtNum(Number(d.kg) || 0) + ' kg × ' + (Math.round(Number(d.reps)) || 1) + '</b> · ' + esc(d.name) + '</div>'
+          : '<div>' + K.icon('trophy', 'ico-accent') + ' a atteint son objectif de poids</div>';
+      } else if (f.type === 'month') {
+        const ym = /^\d{4}-\d{2}$/.test(d.month || '') ? d.month : '', mins = Number(d.minutes) || 0;
+        body = '<div>' + K.icon('calendar', 'ico-accent') + ' a publié son bilan' + (ym && K.month ? ' de <b>' + esc(K.month.label(ym)) + '</b>' : ' du mois') + '</div>'
+          + '<div class="mono note" style="margin:3px 0 0;">' + (Number(d.sessions) || 0) + ' séances · ' + (Number(d.weeks) || 0) + ' sem. actives · ' + Math.floor(mins / 60) + ' h ' + String(mins % 60).padStart(2, '0') + ' · ' + K.ui.fmtNum((Number(d.volume) || 0) / 1000, 1) + ' t'
+          + (Number(d.goals) ? ' · ' + Number(d.goals) + ' objectif' + (Number(d.goals) > 1 ? 's' : '') : '') + '</div>'
+          + (Array.isArray(d.prs) && d.prs.length ? '<div class="feed-prs">' + d.prs.slice(0, 3).map((r) => esc(r.name) + ' <b class="mono">' + K.ui.fmtNum(Number(r.kg) || 0) + ' × ' + (Math.round(Number(r.reps)) || 0) + '</b>').join('<br>') + '</div>' : '');
       } else {
         body = '<div style="white-space:pre-wrap;">' + esc(f.text) + '</div>';
       }

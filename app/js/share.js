@@ -103,19 +103,24 @@ K.story = {
     if (!s) return;
     K.ui.toast('Préparation de l\'image…', 1500);
     const blob = await this.build(s);
+    await this.shareBlob(blob, 'kinetiks-seance-' + s.date + '.png', s.dayName, 'Image de la séance', 'Résumé de la séance');
+  },
+
+  /* Partage d'une image : feuille de partage du téléphone, sinon image + téléchargement. */
+  async shareBlob(blob, name, title, head, alt) {
     if (!blob) { K.ui.toast('Image impossible à créer sur cet appareil.'); return; }
-    const file = new File([blob], 'kinetiks-seance-' + s.date + '.png', { type: 'image/png' });
+    const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: s.dayName }); return; }
+      try { await navigator.share({ files: [file], title }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     // Repli : afficher l'image (appui long → Enregistrer dans Photos) + téléchargement.
-    const url = URL.createObjectURL(blob);
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('image', 'ico-accent') + 'Image de la séance</div>'
+    const url = URL.createObjectURL(blob), esc = K.ui.esc;
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + K.icon('image', 'ico-accent') + esc(head || title) + '</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
-      + '<img src="' + url + '" alt="Résumé de la séance" style="width:100%;border-radius:14px;display:block;">'
+      + '<img src="' + url + '" alt="' + esc(alt || title) + '" style="width:100%;border-radius:14px;display:block;">'
       + '<p class="note">Sur iPhone : appui long sur l\'image → « Enregistrer dans Photos », puis publie-la en story.</p>'
-      + '<a class="btn-primary" style="display:block;text-align:center;text-decoration:none;" href="' + url + '" download="' + file.name + '">' + K.icon('download') + 'Télécharger</a>');
+      + '<a class="btn-primary" style="display:block;text-align:center;text-decoration:none;" href="' + url + '" download="' + name + '">' + K.icon('download') + 'Télécharger</a>');
   }
 };
 

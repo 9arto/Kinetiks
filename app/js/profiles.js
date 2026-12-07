@@ -118,6 +118,7 @@ K.profiles = {
       supp: K.supp ? K.supp.normalize(raw.supp) : (raw.supp || null),
       // Objectifs chiffrés (engine/goals.js).
       goals: K.goals ? K.goals.normalize(raw.goals) : (Array.isArray(raw.goals) ? raw.goals : []),
+      monthSeen: /^\d{4}-\d{2}$/.test(raw.monthSeen || '') ? raw.monthSeen : null,
       // Journal alimentaire (food.js).
       food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),
       // Objectifs nutrition (engine/nutrition.js) et données de l'appli Santé (health.js).

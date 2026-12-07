@@ -67,7 +67,11 @@ K.tabs.today = {
     const list = [];
     const add = (key, ico, title, text, actions, own) => list.push({ key, ico, title, text, actions, own });
     const gc = K.goalsUi ? K.goalsUi.congrats(p) : null;
-    if (gc) add('goal', 'trophy', gc.title, esc(gc.text), [['Super', 'K.goalsUi.seen(\'' + gc.id + '\')', 1]]);
+    if (gc) add('goal', 'trophy', gc.title, esc(gc.text), [['Super', 'K.goalsUi.seen(\'' + gc.id + '\')', 1]]
+      .concat(K.monthUi && K.monthUi.canClub(p) ? [['Partager au Club', 'K.monthUi.shareGoal(\'' + gc.id + '\')']] : []));
+    const mo = K.month ? K.month.due(p) : null; // bilan du mois, du 1er au 7
+    if (mo) add('month', 'calendar', 'Ton bilan de ' + K.month.NAMES[Number(mo.slice(5, 7)) - 1] + ' est prêt', 'Séances, temps, tonnage, records et objectifs du mois, avec une image à partager.',
+      [['Voir mon bilan', 'K.monthUi.open(\'' + mo + '\')', 1], ['Pas maintenant', 'K.monthUi.dismiss(\'' + mo + '\')']], true);
     const st = K.sleep.advice(p);
     if (st) add('sleep', 'moon', st.n + ' nuits courtes de suite', 'Moyenne ' + K.ui.fmtNum(st.avg, 1) + ' h (repère : 7 h ou plus). Le manque de sommeil baisse la force et la récupération.',
       [['Conseils sommeil', 'K.sleep.open()', 1], ['Compris', 'K.sleep.dismiss()']], true);

@@ -1,5 +1,13 @@
 # Suivi
 
+## 07/12/2026 — v0.17.3 : bilan du mois et partages au Club (en ligne le 07/12)
+- Bilan du mois (`js/engine/month.js`, `js/month_ui.js`) : séances, semaines actives, temps, tonnage, records battus dans le mois (pas les 1res fois), objectifs atteints ; mois précédent/suivant ; bouton dans Progrès.
+- Proposé sur Aujourd'hui du 1er au 7 du mois (« Voir mon bilan » / « Pas maintenant »), une seule fois par mois (`monthSeen`).
+- Image 1080 × 1920 à partager (même style que l'image de séance, `K.story.shareBlob`).
+- Club : « Publier au Club » (bilan) et « Partager au Club » sur la félicitation d'objectif ; nouveaux messages « objectif atteint » et « bilan du mois » dans le fil. Jamais le poids de corps (objectif de poids = « a atteint son objectif de poids »), envoi seulement sur un toucher.
+- Correction : nom de l'exercice dans un nouvel objectif (nom officiel de la bibliothèque).
+- Vérifié : 12 suites, audit 4 passes (49 écrans, seul l'ancien bouton « Moins » de la liste en séance), captures `app/_apercu/captures_v0173/`. Pas testé : vrai Firebase, feuille de partage de l'iPhone.
+
 ## 07/12/2026 — v0.17.2 : objectifs chiffrés (en ligne le 07/12)
 - Progrès : carte **Mes objectifs** (3 en cours max) : sur un exercice (« 100 kg × 1 au développé couché », comparé au 1RM estimé ; une série de 1 compte pour sa charge réelle) ou sur le poids de corps (moyenne des pesées des 7 derniers jours), avec une date facultative.
 - Barre de progression, et « Au rythme actuel : atteint vers le … » (droite des 8 dernières semaines) ; **aucune date avant 4 semaines de données** ; « dans les temps » / « difficile à tenir » par rapport à la date choisie ; « plus d'un an » ; alerte douce si l'exercice stagne 4 semaines ; rythme de perte > 1 kg/sem signalé.

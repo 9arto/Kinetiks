@@ -105,7 +105,7 @@ K.goalsUi = {
     let r;
     if (this._kind === 'lift') {
       const exId = v('gl_ex'), rec = K.sessions.records(p)[exId];
-      r = G.add(p, { kind: 'lift', exId, name: (K.exById && K.exById[exId] && K.exById[exId].name) || (rec ? rec.name : exId), kg: K.profiles._num(v('gl_kg')), reps: K.profiles._num(v('gl_reps') || '1'), due });
+      r = G.add(p, { kind: 'lift', exId, name: (K.exById && K.exById[exId] && K.exById[exId].n) || (rec ? rec.name : exId), kg: K.profiles._num(v('gl_kg')), reps: K.profiles._num(v('gl_reps') || '1'), due });
     } else r = G.add(p, { kind: 'weight', target: K.profiles._num(v('gl_target')), due });
     if (typeof r === 'string') { K.ui.toast(r); return; }
     K.db.save();

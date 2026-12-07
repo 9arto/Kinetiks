@@ -20,20 +20,30 @@ const sw = F.swapsFor({ name: 'Pâte à tartiner noisettes', grp: '0702', per: {
 ok(sw.why && sw.items.length >= 1, 'alternatives pâte à tartiner');
 
 // --- Repères
-let p = mk({ style: 'longevite' });
-let t = N.targets(p);
+// v0.20 : débutant → Mifflin ; intermédiaire/avancé → Ten Haaf (sportifs).
 const mif = 10 * 80 + 6.25 * 180 - 5 * 30 + 5;
-ok(t.bmr === Math.round(mif) && t.goalKey === 'maintien' && t.delta === 0, 'maintien Mifflin : ' + t.bmr);
-ok(Math.abs(t.kcal - mif * 1.55) <= 10, 'kcal = BMR × 1,55 : ' + t.kcal);
+const tenH = 11.936 * 80 + 587.728 * 1.8 - 8.129 * 30 + 191.027 + 29.279;
+let p = mk({ style: 'longevite', level: 'debutant' });
+let t = N.targets(p);
+ok(t.bmr === Math.round(mif) && /Mifflin/.test(t.bmrMethod) && t.goalKey === 'maintien' && t.delta === 0, 'débutant : Mifflin : ' + t.bmr);
+// Dépense = base × 1,35 + marche (5 500 pas supposés) + 4 séances de 60 min (4 kcal/kg/h nets).
+const walk0 = 3000 * (180 * 0.415 / 100) / 1000 * 0.55 * 80, train0 = 4 * 4 * 80 / 7;
+ok(Math.abs(t.tdee - (mif * 1.35 + walk0 + train0)) <= 2, 'dépense poste par poste : ' + t.tdee);
+p = mk({ style: 'longevite' });
+t = N.targets(p);
+ok(t.bmr === Math.round(tenH) && /Ten Haaf/.test(t.bmrMethod), 'intermédiaire : Ten Haaf : ' + t.bmr);
+ok(Math.abs(t.kcal - (tenH * 1.35 + walk0 + train0)) <= 10, 'kcal maintien : ' + t.kcal);
 ok(t.protein === 128 && t.fat >= 64 && t.carbs > 0 && t.fiber >= 25, 'macros maintien : ' + JSON.stringify([t.protein, t.fat, t.carbs, t.fiber]));
 ok(Math.abs(t.protein * 4 + t.fat * 9 + t.carbs * 4 - t.kcal) <= 6, 'macros = calories');
 p.bf = 15;
 t = N.targets(p);
-ok(t.bmr === Math.round(370 + 21.6 * 68) && /Katch/.test(t.bmrMethod), 'Katch-McArdle avec % de gras : ' + t.bmr);
+ok(t.bmr === Math.round(22.771 * 68 + 484.264) && /Ten Haaf/.test(t.bmrMethod), 'Ten Haaf masse maigre avec % de gras : ' + t.bmr);
+ok(N.bmrInfo(Object.assign({}, p, { level: 'debutant' })).method.indexOf('Katch') === 0, 'débutant avec % de gras : Katch-McArdle');
+ok(N.bmrInfo(Object.assign({}, p, { bf: 30 })).method.indexOf('Katch') === 0, 'gras élevé : Katch-McArdle (pas de formule sportifs)');
 p.nutri = { set: true, goal: 'perte', rate: 1 };
 t = N.targets(p);
 ok(Math.abs(t.delta - Math.max(-0.8 * 7700 / 7, -t.tdee * 0.25)) <= 2 && t.notes.length, 'perte plafonnée (1 %/sem et 25 % de la dépense) : ' + t.delta);
-ok(t.protein === 160, 'protéines 2 g/kg en perte : ' + t.protein);
+ok(t.protein === Math.round(2.4 * 68) && /masse maigre/.test(t.protTxt), 'sèche (15 %) : 2,4 g/kg de masse maigre : ' + t.protein);
 const small = mk({ sex: 'F', age: 60, height: 150, weight: 45, freq: 2, style: 'longevite' });
 small.nutri = { goal: 'perte', rate: 1 };
 ok(N.targets(small).kcal >= 1200, 'plancher 1200 kcal : ' + N.targets(small).kcal);
@@ -174,8 +184,8 @@ const zfile = new File([zip([['apple_health_export/export_cda.xml', Buffer.from(
   ok(m.waistAdded === 1 && hp.measures.find((x) => x.date === ago(3)).waist === 86, 'tour de taille → mensurations');
   ok(m.bfSet === 18 && hp.bf === 18, '% de gras rempli');
   const act = N.activity(hp);
-  ok(/Santé/.test(act.src) && act.pal === 1.5 + 0.1, 'activité d\'après les pas : ' + JSON.stringify(act));
-  ok(/Katch/.test(N.targets(hp).bmrMethod), 'Katch après import');
+  ok(/Santé/.test(act.src) && act.parts.walk > 0 && act.pal > 1.4 && act.pal < 1.8, 'activité d\'après les pas : ' + JSON.stringify(act));
+  ok(/Ten Haaf/.test(N.targets(hp).bmrMethod), 'masse maigre après import');
   const rd = H.readiness(hp, today);
   ok(rd && rd.level === 'easy' && rd.reasons.length === 3, 'forme du jour : récupération : ' + JSON.stringify(rd));
   ok(H.readiness(hp, ago(5)).level === 'go', 'forme normale un jour ordinaire');

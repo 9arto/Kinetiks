@@ -126,3 +126,8 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 ## 07/12/2026 — Priorités du haut du corps sur 4 jours (v0.19.0)
 - Auto + priorités toutes en haut du corps + 4 jours → « Haut du corps en priorité » (1 séance jambes). Raison : à volume égal, 1 ou 2 séances par muscle donnent des résultats proches (méta-analyses Schoenfeld 2019, Pelland 2024) ; on met le temps sur les muscles choisis. Contrepartie dite à l'utilisateur : jambes qui progressent moins vite.
 - Jamais imposé à un programme existant : proposition dans Aujourd'hui, avec « Garder 2 séances jambes ».
+
+## 07/12/2026 — Calcul des calories (v0.20.0)
+- Ten Haaf pour les pratiquants (Mifflin sous-estime d'environ 10 % les gens musclés), Mifflin pour les débutants, Katch si gras élevé. Estimation à ±10 % quoi qu'il arrive : la balance reste juge (ajustement toutes les 2 semaines).
+- Pas de passage silencieux : un total déjà ajusté reste identique ; sinon une carte explique le changement.
+- Lot 5 (calibrer sur le journal alimentaire) pas fait : à décider plus tard.

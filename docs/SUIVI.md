@@ -1,5 +1,13 @@
 # Suivi
 
+## 07/12/2026 — v0.20.0 : calories calculées plus finement (lots 1 à 4 du rapport)
+- Formule selon le profil : Ten Haaf & Weijs (2014) pour les pratiquants intermédiaires/avancés (par masse maigre si le % de gras est connu et pas élevé), Katch-McArdle si % de gras connu sinon, Mifflin pour les débutants.
+- Dépense détaillée poste par poste : métabolisme et vie courante (×1,35) + marche (pas Santé, sans paliers) + séances réellement faites sur 28 jours (sinon prévues) + métier physique.
+- Objectif : rythme en % du poids (prise 0,4/0,3/0,2 % selon le niveau, perte 0,5-0,8 % selon le gras) ; en Auto, hypertrophie avec gras élevé → perte d'abord, moyen → recomposition (sur le % de gras ou le tour de taille). Surplus plafonné à 10 % pour les avancés.
+- Garde-fous : jamais sous le métabolisme de base ; énergie disponible ≥ 30 (F) / 25 (H) kcal par kg de masse maigre + séances ; protéines sur la masse maigre en sèche quand on est sec ; remarque si glucides < 3 g/kg.
+- Profils existants : conversion une seule fois (`p.nutri.engine = 2`). Ajustement déjà accepté → même total qu'avant. Sinon, si historique et écart ≥ 50 kcal : carte « Tes calories ont été recalculées » (avant → après, Voir le détail / Compris), et pas de nouvelle correction de balance pendant 14 jours (les pesées d'avant suivaient l'ancien total).
+- Vérifié : 14 suites (nouvelle `tests/v020_test.js`, ajoutée à la publication), conversion sur le profil test (2 820 → 3 150 kcal, enregistrée), audit 4 passes (56 écrans, seul « Moins »), captures `app/_apercu/captures_v0200/`.
+
 ## 07/12/2026 — v0.19.0 : « Haut du corps en priorité » (4 jours)
 - Remarque de l'ami : 4 séances, hypertrophie, priorités pecs + biceps → l'appli proposait 2 séances jambes (Haut/Bas × 2). Les priorités n'ajoutaient que des séries.
 - Nouveau type de programme « Haut du corps en priorité » (4 jours) : Pecs & dos · Jambes complètes · Pecs & épaules · Dos & biceps. Pecs, dos, épaules et bras 2 fois par semaine, jambes 1 fois. Auto le choisit quand toutes les priorités sont en haut du corps (pecs, dos, épaules, biceps, triceps, trapèzes, avant-bras).

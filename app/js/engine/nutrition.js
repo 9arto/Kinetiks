@@ -5,9 +5,21 @@
    objectif nutrition (p.nutri) et tendance réelle du poids.
 
    Sources :
-   - Métabolisme de base : Katch-McArdle (370 + 21,6 × masse maigre) si le
-     % de gras est connu, sinon Mifflin-St Jeor (1990), ±10 % (Frankenfield 2005).
-   - Activité : pas/jour (Tudor-Locke 2004) ou fréquence d'entraînement.
+   - Métabolisme de base (v0.20) selon le profil :
+     · pratiquant (intermédiaire/avancé) : Ten Haaf & Weijs 2014 (80 % des
+       sportifs à ±10 %, méta-analyse 2023), version masse maigre si le % de
+       gras est connu ;
+     · débutant, ou % de gras élevé : Mifflin-St Jeor 1990 / Katch-McArdle
+       (les formules « sportifs » surestiment les sédentaires de ~15 %).
+   - Activité (v0.20) : base × 1,35 (vie courante + digestion) + pas au-delà de
+     2 500/jour (≈ 0,55 kcal/kg/km net, foulée ≈ 41,5 % de la taille) + séances
+     réellement faites (musculation ≈ 5 METs, coût net = 4 kcal/kg/h) + métier
+     physique. Rien n'est compté deux fois.
+   - Objectif (v0.20) : rythme en % du poids par semaine (Helms 2014, Garthe
+     2011, Iraki 2019) selon le niveau et le gras ; « auto » ne propose pas de
+     prise de masse si le gras est élevé.
+   - Garde-fous : jamais sous le métabolisme de base ; énergie disponible
+     ≥ 30 (femme) / 25 (homme) kcal par kg de masse maigre (CIO 2023).
    - 1 kg de graisse ≈ 7 700 kcal (approximation classique ; la perte réelle
      ralentit avec le temps, d'où l'ajustement sur la balance).
    - Protéines : 1,6 g/kg suffit en moyenne (méta-analyse Morton 2018),
@@ -36,6 +48,11 @@ const MEALS = {
   5: [['Petit-déjeuner', 0.20], ['Collation matin', 0.10], ['Déjeuner', 0.30], ['Collation', 0.15], ['Dîner', 0.25]]
 };
 const KCAL_PER_KG = 7700;
+const ENGINE = 2; // v0.20 : nouveau calcul (migration des profils existants : migrate)
+/* Repères de gras (%) : sec, milieu, élevé (ACE, Helms 2014, rapport v0.20). */
+const LEAN = { H: 15, F: 23 }, MID = { H: 20, F: 28 }, HIGH = { H: 25, F: 32 };
+const sx = (p) => (p.sex === 'F' ? 'F' : 'H');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r10 = (v) => Math.round(v / 10) * 10;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(y, m - 1, d + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
@@ -43,7 +60,7 @@ const dayNum = (iso) => { const [y, m, d] = iso.split('-').map(Number); return D
 const today = () => (K.ui && K.ui.today ? K.ui.today() : new Date().toISOString().slice(0, 10));
 
 K.nutrition = {
-  GOALS, DIETS, AVOID, MEALS, addDays,
+  GOALS, DIETS, AVOID, MEALS, addDays, ENGINE,
 
   /* Réglages nutrition du profil, nettoyés. */
   normalize(raw) {
@@ -58,15 +75,75 @@ K.nutrition = {
       diet: DIETS[r.diet] ? r.diet : 'omni',
       avoid: Array.isArray(r.avoid) ? r.avoid.filter((a) => AVOID[a]).slice(0, 8) : [],
       adjust: num(r.adjust, -600, 600) || 0,
-      adjustAt: ISO.test(r.adjustAt || '') ? r.adjustAt : null
+      adjustAt: ISO.test(r.adjustAt || '') ? r.adjustAt : null,
+      engine: Number(r.engine) === ENGINE ? ENGINE : null,
+      recalc: r.recalc && isFinite(r.recalc.from) && isFinite(r.recalc.to) && ISO.test(r.recalc.at || '') ? { from: Number(r.recalc.from), to: Number(r.recalc.to), at: r.recalc.at } : null
     };
   },
   settings(p) {
     const n = this.normalize(p.nutri);
     n.goalKey = n.goal === 'auto' ? (AUTO[p.style] || 'maintien') : n.goal;
-    if (n.rate == null) n.rate = GOALS[n.goalKey].rate;
+    n.autoWhy = null;
+    if (n.goal === 'auto' && n.goalKey === 'prise') {
+      // Prise de masse proposée seulement si le gras est raisonnable.
+      const f = this.fatness(p);
+      if (f && f.level === 'high') { n.goalKey = 'perte'; n.autoWhy = 'Objectif auto : perdre du gras d\'abord (' + f.why + '), la prise de masse viendra ensuite.'; }
+      else if (f && f.level === 'mid') { n.goalKey = 'recompo'; n.autoWhy = 'Objectif auto : recomposition plutôt que prise de masse (' + f.why + ').'; }
+    }
+    if (n.rate == null) n.rate = this.defaultRate(p, n.goalKey);
     if (n.goalKey === 'maintien' || n.goalKey === 'recompo') n.rate = 0;
     return n;
+  },
+
+  /* Niveau de gras pour choisir l'objectif : % de gras, sinon tour de taille / taille. */
+  fatness(p) {
+    const s = sx(p), bf = this.bodyFat(p);
+    if (bf) return { level: bf.v > HIGH[s] ? 'high' : bf.v > MID[s] ? 'mid' : bf.v <= LEAN[s] ? 'lean' : 'ok', why: Math.round(bf.v) + ' % de gras' };
+    const m = (p.measures || []).filter((x) => x && x.waist > 0 && x.date).sort((a, b) => a.date.localeCompare(b.date)).pop();
+    if (m && p.height > 0) {
+      const r = m.waist / p.height;
+      return { level: r >= 0.55 ? 'high' : r >= 0.5 ? 'mid' : 'ok', why: 'tour de taille ' + Math.round(m.waist) + ' cm, plus de la moitié de ta taille' };
+    }
+    return null;
+  },
+  /* Rythme conseillé (kg/semaine) quand rien n'est choisi : en % du poids. */
+  defaultRate(p, goalKey) {
+    const w = p.weight || 70, r05 = (x) => Math.round(Math.round(x / 0.05) * 5) / 100;
+    if (goalKey === 'perte') {
+      const f = this.fatness(p);
+      const pct = f && f.level === 'high' ? 0.8 : f && f.level === 'lean' ? 0.5 : 0.6;
+      return Math.max(0.25, r05(w * pct / 100));
+    }
+    if (goalKey === 'prise') {
+      const pct = p.level === 'debutant' ? 0.4 : p.level === 'avance' ? 0.2 : 0.3;
+      return Math.max(0.1, r05(w * pct / 100));
+    }
+    return 0;
+  },
+  /* Métabolisme de base : formule choisie selon le profil. */
+  bmrInfo(p) {
+    const s = sx(p), bf = this.bodyFat(p), w = p.weight, h = p.height, a = p.age;
+    const lbm = bf ? w * (1 - bf.v / 100) : null;
+    const trained = !!p.level && p.level !== 'debutant';
+    const bfTxt = bf ? ' (masse maigre ' + Math.round(lbm) + ' kg, gras ' + (Math.round(bf.v * 10) / 10) + ' % via ' + bf.src + ')' : '';
+    if (lbm && trained && bf.v <= HIGH[s]) return { bmr: 22.771 * lbm + 484.264, lbm, bf, method: 'Ten Haaf, pour sportifs' + bfTxt };
+    if (lbm) return { bmr: 370 + 21.6 * lbm, lbm, bf, method: 'Katch-McArdle' + bfTxt };
+    if (trained) return { bmr: 11.936 * w + 587.728 * h / 100 - 8.129 * a + (s === 'H' ? 191.027 : 0) + 29.279, lbm: null, bf: null, method: 'Ten Haaf, pour sportifs (âge, taille, poids, sexe)' };
+    return { bmr: 10 * w + 6.25 * h - 5 * a + (s === 'F' ? -161 : 5), lbm: null, bf: null, method: 'Mifflin-St Jeor (âge, taille, poids, sexe)' };
+  },
+  /* Séances : réellement faites (28 derniers jours) si au moins 2, sinon prévues. */
+  training(p) {
+    const from = addDays(today(), -27);
+    const all = (p.sessions || []).filter((x) => x && x.date && x.date <= today());
+    const done = all.filter((x) => x.date >= from);
+    if (done.length >= 2) {
+      const first = all[0].date > from ? all[0].date : from;
+      const weeks = clamp((dayNum(today()) - dayNum(first) + 1) / 7, 1, 4);
+      const mins = done.map((x) => { const m = x.startedAt && x.endedAt ? (Date.parse(x.endedAt) - Date.parse(x.startedAt)) / 60000 : NaN; return isFinite(m) && m >= 10 ? Math.min(m, 150) : 60; });
+      return { perWeek: Math.round(done.length / weeks * 10) / 10, min: Math.round(mins.reduce((x, y) => x + y, 0) / mins.length), real: true };
+    }
+    const pr = K.program && K.program.prefs ? K.program.prefs(p) : {};
+    return { perWeek: Number(p.freq) || 3, min: pr.minutes || 60, real: false };
   },
 
   /* % de gras le plus fiable disponible : saisi au profil, sinon mesure US Navy, sinon Santé (< 90 jours). */
@@ -81,14 +158,26 @@ K.nutrition = {
     return null;
   },
 
-  /* Niveau d'activité : pas/jour de l'appli Santé (14 derniers jours) si dispo, sinon fréquence. */
-  activity(p) {
-    const steps = K.health && K.health.avg(p, 'steps', 14, 7);
-    if (steps != null) {
-      const base = steps < 5000 ? 1.3 : steps < 7500 ? 1.4 : steps < 10000 ? 1.5 : steps < 12500 ? 1.6 : 1.7;
-      return { pal: Math.round((base + p.freq * 0.025) * 1000) / 1000, src: Math.round(steps / 100) * 100 + ' pas/jour (Santé) + ' + p.freq + ' séances' };
-    }
-    return { pal: ACTIVITY[p.freq] || 1.5, src: p.freq + ' séances/semaine (pas/jour inconnus)' };
+  /* Dépense du jour, poste par poste (v0.20). bmr facultatif. */
+  activity(p, bmr) {
+    bmr = bmr || this.bmrInfo(p).bmr;
+    const w = p.weight, h = p.height || 175;
+    const job = !!(K.program && K.program.prefs && K.program.prefs(p).job === 'physique');
+    const known = K.health ? K.health.avg(p, 'steps', 14, 7) : null;
+    const steps = known != null ? known : job ? 9000 : 5500;
+    const walk = Math.max(0, steps - 2500) * (h * 0.415 / 100) / 1000 * 0.55 * w;
+    const tr = this.training(p);
+    const train = tr.perWeek * tr.min / 60 * 4 * w / 7;
+    const jobK = job ? bmr * (known != null ? 0.10 : 0.15) : 0;
+    const base = bmr * 1.35;
+    const tdee = base + walk + train + jobK;
+    const stepsTxt = known != null ? Math.round(known / 100) * 100 + ' pas/jour (Santé)' : '~' + steps.toLocaleString('fr-FR') + ' pas/jour supposés';
+    const trTxt = String(tr.perWeek).replace('.', ',') + ' séance' + (tr.perWeek > 1 ? 's' : '') + '/sem. de ~' + tr.min + ' min' + (tr.real ? ', faites' : ', prévues');
+    return {
+      pal: Math.round(tdee / bmr * 1000) / 1000, tdee, train,
+      parts: { base: Math.round(base), walk: Math.round(walk), train: Math.round(train), job: Math.round(jobK) },
+      src: 'métabolisme et vie courante ' + Math.round(base) + ' + marche ' + Math.round(walk) + ' (' + stepsTxt + ') + séances ' + Math.round(train) + ' (' + trTxt + ')' + (job ? ' + métier physique ' + Math.round(jobK) : '') + ' kcal'
+    };
   },
 
   /* Jours d'entraînement du programme : 0 = lundi. */
@@ -103,14 +192,13 @@ K.nutrition = {
   targets(p, date) {
     const n = this.settings(p);
     const g = GOALS[n.goalKey];
-    const bf = this.bodyFat(p);
-    const lbm = bf ? p.weight * (1 - bf.v / 100) : null;
-    const bmr = lbm ? 370 + 21.6 * lbm : K.profiles.metrics(p).bmr;
-    const act = this.activity(p);
-    const tdee = bmr * act.pal;
+    const bi = this.bmrInfo(p), bmr = bi.bmr, lbm = bi.lbm, bf = bi.bf;
+    const act = this.activity(p, bmr);
+    const tdee = act.tdee;
     // Écart calorique visé.
     let delta = 0;
     const notes = [];
+    if (n.autoWhy) notes.push(n.autoWhy);
     if (n.goalKey === 'perte') {
       let rate = Math.min(n.rate, p.weight * 0.01);
       if (rate < n.rate) notes.push('Rythme limité à 1 % du poids par semaine pour garder le muscle.');
@@ -118,11 +206,17 @@ K.nutrition = {
       if (-delta > tdee * 0.25) { delta = -tdee * 0.25; notes.push('Déficit plafonné à 25 % de ta dépense.'); }
     } else if (n.goalKey === 'prise') {
       delta = n.rate * KCAL_PER_KG / 7;
-      if (delta > tdee * 0.15) { delta = tdee * 0.15; notes.push('Surplus plafonné à 15 % : au-delà, c\'est surtout du gras.'); }
+      const cap = p.level === 'avance' ? 0.10 : 0.15;
+      if (delta > tdee * cap) { delta = tdee * cap; notes.push('Surplus plafonné à ' + Math.round(cap * 100) + ' % : au-delà, c\'est surtout du gras.'); }
     } else if (n.goalKey === 'recompo') delta = -tdee * 0.05;
-    const floor = p.sex === 'F' ? 1200 : 1500;
+    const floor = Math.max(p.sex === 'F' ? 1200 : 1500, Math.round(bmr));
     let base = tdee + delta + n.adjust;
-    if (base < floor) { base = floor; notes.push('Plancher de ' + floor + ' kcal : en dessous, consulte un professionnel.'); }
+    if (base < floor) { base = floor; notes.push('Plancher de ' + r10(floor) + ' kcal (ton métabolisme de base) : en dessous, consulte un professionnel.'); }
+    // Énergie disponible pour le corps une fois l'entraînement payé (CIO 2023).
+    if (lbm) {
+      const minEA = (p.sex === 'F' ? 30 : 25) * lbm + act.train;
+      if (base < minEA) { base = minEA; notes.push('Relevé à ' + r10(minEA) + ' kcal : en dessous, il ne resterait pas assez d\'énergie pour récupérer (hormones, os, immunité) une fois l\'entraînement payé.'); }
+    }
     // Jour d'entraînement : +150 kcal (glucides) ; jours de repos : compensation pour garder la même moyenne.
     const trainDays = p.program && p.program.days ? p.program.days.filter((d) => d.exercises && d.exercises.length).length : p.freq;
     const training = date ? this.isTraining(p, date) : null;
@@ -132,22 +226,69 @@ K.nutrition = {
     const kcal = r10(Math.max(floor, base + shift));
     // Protéines : sur le poids, ou sur un poids « corrigé » en cas de % de gras élevé.
     const refWeight = bf && bf.v > (p.sex === 'F' ? 32 : 25) ? lbm / (1 - (p.sex === 'F' ? 0.28 : 0.18)) : p.weight;
-    const protein = Math.round(refWeight * g.prot);
+    let protein = Math.round(refWeight * g.prot);
+    let protTxt = String(g.prot).replace('.', ',') + ' g/kg';
+    // Sèche d'une personne déjà sèche : protéines sur la masse maigre (Helms 2014 : 2,3-3,1 g/kg).
+    if (n.goalKey === 'perte' && lbm && bf.v <= LEAN[sx(p)] && Math.round(2.4 * lbm) > protein) { protein = Math.round(2.4 * lbm); protTxt = '2,4 g par kg de masse maigre (sèche)'; }
     const fat = Math.round(Math.max(p.weight * 0.8, kcal * 0.25 / 9));
     const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+    if (training !== false && carbs < 3 * p.weight) notes.push('Glucides sous 3 g/kg (' + carbs + ' g) : garde-les surtout autour des séances pour la performance et la récupération.');
     return {
       kcal, protein, fat, carbs,
       fiber: Math.max(25, Math.round(kcal / 1000 * 14)),
       sugarMax: Math.round(kcal * 0.10 / 4),
       salt: 5,
       water: Math.round((p.weight * 35 + (training ? 500 : 0)) / 100) / 10,
-      bmr: Math.round(bmr), bmrMethod: lbm ? 'Katch-McArdle (masse maigre ' + Math.round(lbm) + ' kg, gras ' + (Math.round(bf.v * 10) / 10) + ' % via ' + bf.src + ')' : 'Mifflin-St Jeor (âge, taille, poids, sexe)',
-      pal: act.pal, palSrc: act.src, tdee: Math.round(tdee),
+      bmr: Math.round(bmr), bmrMethod: bi.method,
+      pal: act.pal, palSrc: act.src, parts: act.parts, tdee: Math.round(tdee), protTxt,
       delta: Math.round(delta), adjust: n.adjust, training,
       goalKey: n.goalKey, goal: g.label + (n.rate ? ' (' + String(n.rate).replace('.', ',') + ' kg/sem.)' : ''),
       rate: n.rate, meals: n.meals, notes
     };
   },
+
+  /* Ancien calcul (jusqu'à v0.19), gardé uniquement pour la migration : moyenne du jour, ajustement compris. */
+  _legacyKcal(p) {
+    const n = this.normalize(p.nutri);
+    const goalKey = n.goal === 'auto' ? (AUTO[p.style] || 'maintien') : n.goal;
+    let rate = n.rate == null ? GOALS[goalKey].rate : n.rate;
+    if (goalKey === 'maintien' || goalKey === 'recompo') rate = 0;
+    const bf = this.bodyFat(p), lbm = bf ? p.weight * (1 - bf.v / 100) : null;
+    const bmr = lbm ? 370 + 21.6 * lbm : 10 * p.weight + 6.25 * p.height - 5 * p.age + (p.sex === 'F' ? -161 : 5);
+    const steps = K.health ? K.health.avg(p, 'steps', 14, 7) : null;
+    const pal = steps != null ? (steps < 5000 ? 1.3 : steps < 7500 ? 1.4 : steps < 10000 ? 1.5 : steps < 12500 ? 1.6 : 1.7) + p.freq * 0.025 : (ACTIVITY[p.freq] || 1.5);
+    const tdee = bmr * pal;
+    let delta = 0;
+    if (goalKey === 'perte') delta = Math.max(-Math.min(rate, p.weight * 0.01) * KCAL_PER_KG / 7, -tdee * 0.25);
+    else if (goalKey === 'prise') delta = Math.min(rate * KCAL_PER_KG / 7, tdee * 0.15);
+    else if (goalKey === 'recompo') delta = -tdee * 0.05;
+    return r10(Math.max(p.sex === 'F' ? 1200 : 1500, tdee + delta + n.adjust));
+  },
+  /* v0.20 : passage au nouveau calcul, une seule fois par profil, sans rien perdre.
+     - Ajustement déjà accepté (calé sur la balance) : on garde exactement le même total.
+     - Sinon : nouveau calcul, et une carte explique l'écart (from → to) s'il dépasse 50 kcal.
+     Renvoie true si le profil a changé. */
+  migrate(p) {
+    if (!p || typeof p !== 'object') return false;
+    const n = this.normalize(p.nutri);
+    if (n.engine === ENGINE) return false;
+    try {
+      if (p.weight > 0 && p.height > 0 && p.age > 0) {
+        const old = this._legacyKcal(p);
+        p.nutri = Object.assign({}, n, { engine: ENGINE });
+        const neu = this.targets(p).kcal;
+        const history = (p.sessions && p.sessions.length) || (p.weightLog && p.weightLog.length > 1);
+        if (n.adjust) p.nutri.adjust = clamp(Math.round(n.adjust + old - neu), -600, 600);
+        else if (history && !p.isDemo && Math.abs(neu - old) >= 50) {
+          p.nutri.recalc = { from: old, to: neu, at: today() };
+          p.nutri.adjustAt = today(); // les pesées d'avant suivaient l'ancien total : 14 jours avant de proposer une correction
+        }
+      } else p.nutri = Object.assign({}, n, { engine: ENGINE });
+    } catch (e) { p.nutri = Object.assign({}, n, { engine: ENGINE }); }
+    return true;
+  },
+  /* Carte « objectifs recalculés » vue. */
+  ackRecalc(p) { if (p && p.nutri && p.nutri.recalc) { p.nutri.recalc = null; return true; } return false; },
 
   /* Répartition par repas. */
   mealTargets(p, date) {
@@ -258,14 +399,14 @@ K.nutrition = {
       const ck = picks.find((k) => k[1] === 'C');
       if (ck) {
         const g = (m.kcal - sum('kcal')) / per(ck).kcal * 100;
-        if (g >= 40) items.push({ k: ck, g: round(ck, Math.min(ck[4] * (/morceau|tranche/.test(ck[3]) ? 3 : ck[3] === 'galette' ? 8 : 4), 450, g)) });
+        if (g >= 40) items.push({ k: ck, g: round(ck, Math.min(ck[4] * (/morceau|tranche/.test(ck[3]) ? 3 : ck[3] === 'galette' ? 8 : 5), 550, g)) });
 
       }
       // Gros besoins (ou pas de féculent possible) : on complète avec la matière grasse ou le fruit (≤ 3 portions).
       ['G', 'F'].forEach((role) => {
         const it = items.find((x) => x.k[1] === role);
         const miss = m.kcal - sum('kcal');
-        if (it && miss > m.kcal * 0.08) it.g = round(it.k, Math.min(it.k[4] * 3, it.g + miss / per(it.k).kcal * 100));
+        if (it && miss > m.kcal * 0.08) it.g = round(it.k, Math.min(it.k[4] * 4, it.g + miss / per(it.k).kcal * 100));
       });
       const tot = { kcal: 0, prot: 0, carb: 0, fat: 0 };
       const lines = items.map((it) => {

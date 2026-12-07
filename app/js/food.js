@@ -713,6 +713,13 @@ K.food = {
     this.openGoals();
     K.app.render();
   },
+  /* v0.20 : carte « calories recalculées » vue (et détail ouvert si demandé). */
+  ackRecalc(open) {
+    const p = K.profiles.active();
+    if (K.nutrition.ackRecalc(p)) K.db.save();
+    K.app.render();
+    if (open) this.openPlan();
+  },
   applyAdjust(kcal) {
     const p = K.profiles.active();
     K.nutrition.applyAdjust(p, kcal);
@@ -756,9 +763,9 @@ K.food = {
       + '<div class="grid-3" style="margin-top:6px;">' + box(t.fiber + ' g', 'fibres min.') + box('&lt; 5 g', 'sel') + box(ui.fmtNum(t.water, 1) + ' L', 'eau') + '</div>'
       + '<details class="why" style="margin-top:10px;"><summary>D\'où viennent ces chiffres ?</summary>'
       + '<p>1. Métabolisme de base : <b>' + t.bmr + ' kcal</b>, formule ' + esc(t.bmrMethod) + '.</p>'
-      + '<p>2. Activité : ×' + ui.fmtNum(t.pal, 2) + ' (' + esc(t.palSrc) + ') → dépense ≈ <b>' + t.tdee + ' kcal</b>.</p>'
-      + '<p>3. Objectif : ' + (t.delta ? (t.delta > 0 ? '+' : '') + t.delta + ' kcal/jour (1 kg de gras ≈ 7 700 kcal)' : 'pas d\'écart') + (t.adjust ? ', ajustement d\'après ta balance ' + (t.adjust > 0 ? '+' : '') + t.adjust + ' kcal' : '') + '.</p>'
-      + '<p>4. Protéines : ' + esc(N.GOALS[t.goalKey].prot.toString().replace('.', ',')) + ' g/kg. Lipides : au moins 0,8 g/kg et 25 % des calories. Glucides : le reste (carburant de l\'entraînement).</p>'
+      + '<p>2. Dépense du jour ≈ <b>' + t.tdee + ' kcal</b> (×' + ui.fmtNum(t.pal, 2) + ') : ' + esc(t.palSrc) + '.</p>'
+      + '<p>3. Objectif : ' + (t.delta ? (t.delta > 0 ? '+' : '') + t.delta + ' kcal/jour pour ' + (t.delta > 0 ? '+' : '−') + ui.fmtNum(t.rate) + ' kg/semaine, soit ' + ui.fmtNum(Math.round(t.rate / p.weight * 1000) / 10) + ' % de ton poids (1 kg ≈ 7 700 kcal)' : 'pas d\'écart') + (t.adjust ? ', ajustement d\'après ta balance ' + (t.adjust > 0 ? '+' : '') + t.adjust + ' kcal' : '') + '.</p>'
+      + '<p>4. Protéines : ' + esc(t.protTxt) + '. Lipides : au moins 0,8 g/kg et 25 % des calories. Glucides : le reste (carburant de l\'entraînement).</p>'
       + '<p>Jours d\'entraînement : +150 kcal en glucides ; jours de repos un peu moins, même moyenne sur la semaine.</p>'
       + t.notes.map((x) => '<p>' + esc(x) + '</p>').join('')
       + '<p>Estimation à ±10-15 % : c\'est la balance qui tranche. Ce n\'est pas un avis médical (grossesse, diabète, troubles alimentaires : voir un professionnel).</p></details>'

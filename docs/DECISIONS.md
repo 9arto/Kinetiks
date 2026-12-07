@@ -103,3 +103,8 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Sauvegarde en ligne compressée (gzip + base64 dans le même document Firebase) plutôt que découpée en plusieurs documents : aucune règle Firebase à recoller, 10 à 25 fois plus petit.
 - Pas plus d'une sauvegarde automatique par heure (quota gratuit Firebase, batterie) ; rien n'est envoyé si les données n'ont pas changé.
 - Toute restauration garde une copie locale 7 jours (retour en arrière possible).
+
+## 07/12/2026 — v0.17.3 bilan du mois / Club
+- Le poids de corps n'est jamais envoyé au Club, même pour un objectif de poids atteint (message sans chiffre). Rien n'est publié sans un toucher sur le bouton.
+- Un exercice fait pour la 1re fois dans le mois ne compte pas comme record du mois.
+- Bilan proposé du 1er au 7 seulement, puis disponible à tout moment depuis Progrès.

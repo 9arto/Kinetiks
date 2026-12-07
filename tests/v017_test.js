@@ -1,6 +1,6 @@
 // Vérifie : sauvegarde en ligne v0.17.0 (compression, état, retour en arrière après restauration).
 const load = require('./load');
-const K = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/tabs/stats.js', 'js/body.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/food.js', 'js/health.js', 'js/engine/supp.js', 'js/backup.js', 'js/mydishes.js', 'js/data/gamelle.js', 'js/engine/goals.js']);
+const K = load(['js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/gym_tools.js', 'js/data/exercises.js', 'js/engine/program.js', 'js/engine/sessions.js', 'js/engine/deload.js', 'js/tabs/stats.js', 'js/body.js', 'js/data/ciqual.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/food.js', 'js/health.js', 'js/engine/supp.js', 'js/backup.js', 'js/mydishes.js', 'js/data/gamelle.js', 'js/engine/goals.js', 'js/engine/month.js']);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 K.ui.toast = () => {};
@@ -132,6 +132,36 @@ K.ui.toast = () => {};
   const ev = G.normalize([{ kind: 'lift', exId: '<x>', kg: 100 }, { kind: 'weight', target: 9999 }, { kind: 'hack' }, { kind: 'lift', exId: 'sq', kg: 120, reps: 99, name: '<b>Squat</b>' }, null]);
   ok(ev.length === 1 && ev[0].reps === 1 && ev[0].name === 'bSquat/b' && ev[0].target === 120, 'objectifs piégés nettoyés : ' + JSON.stringify(ev));
   ok(G.remove(r, gw.id) && G.active(r).length === 2, 'objectif retiré');
+
+  // ---------- Bilan du mois + messages du Club (v0.17.3) ----------
+  const Mo = K.month;
+  ok(Mo.prev('2026-01-03') === '2025-12' && Mo.prev('2026-12-07') === '2026-11' && Mo.label('2026-11') === 'novembre 2026', 'mois précédent et nom');
+  const m = K.profiles.create({ name: 'Mois', sex: 'H', age: 30, height: 180, weight: 82, bf: null, level: 'intermediaire', freq: 3, style: 'hypertrophie', equip: 'salle_complete' });
+  const ms = (id, date, items) => ({ id, date, startedAt: date + 'T18:00:00.000Z', endedAt: date + 'T19:00:00.000Z', dayName: 'X', items });
+  const mit = (exId, name, kg, reps) => ({ exId, name, log: [{ kg, reps, done: true }, { kg, reps, done: false }] });
+  m.sessions = [ms('o1', '2026-10-20', [mit('dc_barre', 'Développé couché', 80, 5), mit('sq', 'Squat', 100, 5)]),
+    ms('n1', '2026-11-03', [mit('dc_barre', 'Développé couché', 85, 5), mit('sq', 'Squat', 95, 5)]),
+    ms('n2', '2026-11-05', [mit('dc_barre', 'Développé couché', 82.5, 5), mit('row', 'Rowing', 60, 10)]),
+    ms('n3', '2026-11-18', [mit('sq', 'Squat', 100, 5)]),
+    ms('d1', '2026-12-02', [mit('dc_barre', 'Développé couché', 90, 5)])];
+  m.goals = [{ id: 'g_a', kind: 'lift', exId: 'dc_barre', name: 'Développé couché', kg: 85, reps: 5, target: 99, start: 93, doneAt: '2026-11-03', seen: true },
+    { id: 'g_b', kind: 'weight', target: 80, start: 82, doneAt: '2026-10-01' }];
+  const su = Mo.summary(m, '2026-11');
+  ok(su.sessions === 3 && su.weeks === 2 && su.minutes === 180 && su.sets === 5 && su.volume === Math.round(85 * 5 + 95 * 5 + 82.5 * 5 + 60 * 10 + 100 * 5), 'chiffres du mois : ' + JSON.stringify(su));
+  ok(su.prs.length === 1 && su.prs[0].name === 'Développé couché barre' && su.prs[0].kg === 85, 'records : battus seulement (squat égalé et rowing nouveau exclus) ' + JSON.stringify(su.prs));
+  ok(su.goals.length === 1 && su.goals[0].id === 'g_a', 'objectifs atteints dans le mois');
+  ok(Mo.due(m, '2026-12-01') === '2026-11' && Mo.due(m, '2026-12-07') === '2026-11' && Mo.due(m, '2026-12-08') === null, 'bilan proposé du 1er au 7');
+  ok(Mo.due(m, '2026-10-03') === null, 'pas de bilan si aucune séance le mois d\'avant');
+  Mo.markSeen(m, '2026-11');
+  ok(Mo.due(m, '2026-12-02') === null && Mo.due(m, '2027-01-02') === '2026-12', 'bilan vu : plus proposé, le suivant oui');
+  const mr = K.profiles.normalize(JSON.parse(JSON.stringify(m)));
+  ok(mr.monthSeen === '2026-11' && K.profiles.normalize(JSON.parse(JSON.stringify(Object.assign({}, m, { monthSeen: '<x>' })))).monthSeen === null, 'mois vu gardé au rechargement, valeur piégée refusée');
+  const mp = Mo.monthPost(su), mpj = JSON.stringify(mp);
+  ok(mp.type === 'month' && mp.data.sessions === 3 && mp.data.prs.length === 1 && mp.data.goals === 1, 'message bilan du Club');
+  ok(!/weight|poids|82|bf/.test(mpj.replace(/"weeks"/, '')), 'bilan du Club sans poids de corps : ' + mpj);
+  const gw2 = Mo.goalPost(m.goals[1]), gl2 = Mo.goalPost(m.goals[0]);
+  ok(JSON.stringify(gw2) === JSON.stringify({ type: 'goal', data: { kind: 'weight' } }), 'objectif de poids partagé sans aucun chiffre');
+  ok(gl2.data.kind === 'lift' && gl2.data.kg === 85 && gl2.data.reps === 5 && gl2.data.name === 'Développé couché', 'objectif exercice partagé');
 
   console.log(fails ? fails + ' échec(s)' : 'v017 : tout est OK');
   process.exit(fails ? 1 : 0);

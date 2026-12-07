@@ -232,6 +232,7 @@ K.tabs.club = {
     let html = '<div class="card"><div class="coach-input"><textarea id="clubPost" rows="1" maxlength="280" placeholder="Un message pour le club…">' + esc(c.draft) + '</textarea>'
       + '<button type="button" class="btn-primary" onclick="K.tabs.club.postText()">Publier</button></div>'
       + '<button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="K.togetherUi.open()">' + K.icon('users') + 'Faire une séance avec un ami</button></div>';
+    if (c.feed.length) html += '<p class="note" style="margin:-4px 2px 10px;">Touche un message pour réagir.</p>';
     if (!c.feed.length) return html + this.box('megaphone', 'Rien pour l\'instant', 'Les séances terminées des membres apparaîtront ici automatiquement.');
     html += c.feed.map((f) => {
       const d = f.data || {};
@@ -261,12 +262,17 @@ K.tabs.club = {
       const counts = {};
       Object.values(reactions).forEach((e) => { counts[e] = (counts[e] || 0) + 1; });
       const mine = reactions[uid];
-      const react = this.EMOJIS.map((e) => '<button type="button" class="react-btn' + (mine === e ? ' on' : '') + '" onclick="K.tabs.club.react(\'' + esc(f.id) + '\',\'' + e + '\')">' + e + (counts[e] ? ' <span class="mono">' + counts[e] + '</span>' : '') + '</button>').join('');
-      return '<div class="card feed-item"><div class="card-header" style="margin-bottom:6px;align-items:flex-start;">'
+      // v0.22.1 : réactions cachées ; un toucher sur le message ouvre la barre (un 2e la referme).
+      const canReact = f.type !== 'invite', open = canReact && c.openPost === f.id, id = esc(f.id);
+      const shown = this.EMOJIS.filter((e) => counts[e]);
+      const sum = shown.length ? '<button type="button" class="react-sum" aria-expanded="' + open + '" aria-label="Réactions : ' + shown.map((e) => counts[e] + ' ' + e).join(', ') + (mine ? ', dont la tienne' : '') + '. Toucher pour réagir" onclick="K.tabs.club.togglePost(\'' + id + '\')">'
+        + shown.map((e) => '<span' + (mine === e ? ' class="on"' : '') + '>' + e + ' <span class="mono">' + counts[e] + '</span></span>').join('') + '</button>' : '';
+      const react = '<div class="react-bar">' + this.EMOJIS.map((e) => '<button type="button" class="react-btn' + (mine === e ? ' on' : '') + '" aria-pressed="' + (mine === e) + '" onclick="K.tabs.club.react(\'' + id + '\',\'' + e + '\')">' + e + '</button>').join('') + '</div>';
+      return '<div class="card feed-item' + (canReact ? ' fi-tap' : '') + (open ? ' open' : '') + '" data-post="' + id + '"' + (canReact ? ' onclick="K.tabs.club.tapPost(event, \'' + id + '\')"' : '') + '><div class="card-header" style="margin-bottom:6px;align-items:flex-start;">'
         + '<div style="display:flex;gap:10px;align-items:center;min-width:0;">' + this.avatar(f.uid, this.realName(f.uid, f.pseudo))
         + '<div style="min-width:0;"><b>' + esc(this.nameOf(f.uid, f.pseudo)) + '</b><div class="note" style="margin:0;">' + this.ago(f.at) + '</div></div></div>'
         + (f.uid === uid ? '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.club.delPost(\'' + esc(f.id) + '\')">' + K.icon('x') + '</button>' : '')
-        + '</div>' + body + (f.type === 'invite' ? '' : '<div class="react-row">' + react + '</div>') + '</div>';
+        + '</div>' + body + (canReact ? sum + react : '') + '</div>';
     }).join('');
     return html;
   },
@@ -282,9 +288,26 @@ K.tabs.club = {
     } catch (e) { K.ui.toast(e.message, 4000); }
   },
 
+  /* Toucher un message : ouvre / ferme sa barre de réactions (sans tout redessiner). */
+  tapPost(ev, postId) {
+    if (ev && ev.target && ev.target.closest('button, a, input, textarea, select, label')) return;
+    this.togglePost(postId);
+  },
+  togglePost(postId) {
+    const c = K.club;
+    c.openPost = c.openPost === postId ? null : postId;
+    document.querySelectorAll('.feed-item[data-post]').forEach((el) => {
+      const on = el.getAttribute('data-post') === c.openPost;
+      el.classList.toggle('open', on);
+      const s = el.querySelector('.react-sum');
+      if (s) s.setAttribute('aria-expanded', String(on));
+    });
+  },
+
   async react(postId, emoji) {
     const post = K.club.feed.find((f) => f.id === postId);
     const mine = post && post.reactions ? post.reactions[K.cloud.user.uid] : null;
+    this.togglePost(null); // on referme la barre une fois la réaction choisie
     try { await K.cloud.react(K.club.club.id, postId, mine === emoji ? null : emoji); }
     catch (e) { K.ui.toast(e.message, 4000); }
   },

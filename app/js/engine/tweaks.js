@@ -101,10 +101,17 @@ K.tweaks = {
     const key = this.activeWish(p);
     const eds = this.edits(p);
     const mv = this.moves(p);
-    if (!key && !Object.keys(eds).length && !mv) return base;
+    const rap = base.days.some((d) => d.template === 'rappel' && !eds[d.id]);
+    if (!key && !Object.keys(eds).length && !mv && !rap) return base;
     let days = key ? this.applyWish(p, key) : base.days.map((d) => Object.assign({}, d, { exercises: d.exercises.map((e) => Object.assign({}, e)) }));
     days = days.map((d) => (eds[d.id] ? Object.assign({}, d, { exercises: eds[d.id].exercises.map((e) => Object.assign({}, e)), edited: eds[d.id].scope, editedBy: eds[d.id].source }, eds[d.id].name ? { name: eds[d.id].name, with: eds[d.id].with } : {}) : d));
     if (mv) days = days.map((d) => (mv[d.id] != null && mv[d.id] !== d.weekday ? Object.assign({}, d, { weekday: mv[d.id], movedFrom: d.weekday }) : d));
+    // v0.24 : rappel (PPL 4 jours) recomposé selon la semaine : séance manquée, sinon muscles en retard.
+    if (rap && K.program && K.program.rappelFor) days = days.map((d) => {
+      if (d.template !== 'rappel' || eds[d.id]) return d;
+      const r = K.program.rappelFor(p, days, d);
+      return r.exercises.length ? Object.assign({}, d, { exercises: r.exercises, rappel: { reason: r.reason, why: r.why } }) : d;
+    });
     return Object.assign({}, base, { days, wish: key || null, temp: true });
   },
 

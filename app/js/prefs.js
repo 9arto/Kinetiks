@@ -7,6 +7,13 @@ window.K = window.K || {};
 
 K.prefs = {
   _draft: null,
+  REPS_TXT: {
+    auto: 'Selon ton objectif (par exemple 6-10 sur les principaux en prise de muscle).',
+    lourd: 'Principaux 4-6, secondaires 6-8, accessoires 8-12 : plus de force, séries plus courtes.',
+    moyen: 'Principaux 6-10, secondaires 8-12, accessoires 10-15 : le classique de la prise de muscle.',
+    leger: 'Principaux 10-15, secondaires 12-15, accessoires 15-20 : moins dur pour les articulations, même efficacité si tu vas près de l\'échec.',
+    mixte: 'Principaux 5-8, secondaires 8-12, accessoires 12-20 : lourd sur les gros mouvements, léger sur l\'isolation.'
+  },
 
   open() {
     const p = K.profiles.active();
@@ -50,7 +57,15 @@ K.prefs = {
       + Object.keys(K.MUSCLES).map((m) => chip(d.priority.includes(m), esc(K.MUSCLES[m]), 'K.prefs.togglePriority(\'' + m + '\')')).join('') + '</div>'
       + '<p class="note" style="margin:0 0 12px;">' + (d.priority.length ? 'Une série de plus sur leurs exercices, placés tôt dans la séance, et au moins 2 jours par semaine.' : 'Aucun : volume équilibré entre les muscles.') + '</p>'
       + '<div class="label-xs">Supersets (2 exercices enchaînés)</div>' + seg('supersets', [['auto', 'Si je manque de temps'], ['oui', 'Toujours'], ['non', 'Jamais']])
+      + '<div class="label-xs" style="margin-top:10px;">Répétitions</div>' + seg('reps', [['auto', 'Selon l\'objectif'], ['lourd', 'Lourd'], ['moyen', 'Moyen'], ['leger', 'Léger'], ['mixte', 'Mélange']])
+      + '<p class="note" style="margin:0 0 4px;">' + esc(this.REPS_TXT[d.reps] || '') + '</p>'
       + '<div class="label-xs" style="margin-top:10px;">Temps de repos</div>' + seg('rest', [['court', 'Courts'], ['normal', 'Normaux'], ['long', 'Longs']])
+      + '<details class="pref-ex"' + (this._restOpen ? ' open' : '') + ' ontoggle="K.prefs._restOpen=this.open" style="margin-top:8px;">'
+      + '<summary><span><b>Repos par type d\'exercice</b><br><span class="note" style="margin:0;">' + ['M', 'S', 'A'].map((r) => ({ M: 'principaux', S: 'secondaires', A: 'accessoires' })[r] + ' ' + (d['rest' + r] ? K.tabs.programme.fmtRest(d['rest' + r]) : 'auto')).join(', ') + '</span></span>' + K.icon('chevron-right') + '</summary>'
+      + ['M', 'S', 'A'].map((r) => '<div class="label-xs" style="margin-top:8px;">' + ({ M: 'Exercices principaux', S: 'Exercices secondaires', A: 'Accessoires' })[r] + '</div><div class="chip-row">'
+        + chip(!d['rest' + r], 'Auto', 'K.prefs.set(\'rest' + r + '\',0)')
+        + K.program.REST_CHOICES[r].map((v) => chip(d['rest' + r] === v, K.tabs.programme.fmtRest(v), 'K.prefs.set(\'rest' + r + '\',' + v + ')')).join('') + '</div>').join('')
+      + '<p class="note" style="margin:4px 0 0;">Auto = selon l\'objectif et le réglage Courts / Normaux / Longs.</p></details>'
       + '<div class="label-xs" style="margin-top:10px;">Matériel préféré</div>' + seg('tools', [['auto', 'Selon l\'objectif'], ['libre', 'Poids libres'], ['machines', 'Machines']])
       + '<p class="note" style="margin:0 0 12px;">Repos courts : −25 %, longs : +25 %. Le matériel préféré est proposé en priorité quand c\'est possible.</p>';
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mes préférences</div>'
@@ -77,7 +92,8 @@ K.prefs = {
   set(k, v) {
     if (k === 'minutes') this._draft.minutes = v || null;
     if (k === 'pains') this._draft.pains = [];
-    if (k === 'split' || k === 'supersets' || k === 'rest' || k === 'tools' || k === 'warm') this._draft[k] = v;
+    if (k === 'split' || k === 'supersets' || k === 'rest' || k === 'tools' || k === 'warm' || k === 'reps') this._draft[k] = v;
+    if (k === 'restM' || k === 'restS' || k === 'restA') this._draft[k] = v || null;
     K.ui.haptic();
     this.render();
   },

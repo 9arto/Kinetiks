@@ -20,7 +20,7 @@ window.K = window.K || {};
 (() => { // isolé : les constantes ci-dessous ne débordent pas sur les autres fichiers
 
 
-K.ENGINE_VERSION = 1;
+K.ENGINE_VERSION = 2; // v0.24 : séries par muscle équilibrées (voir balance)
 
 /* ---------- Modèles de séances : liste d'emplacements {mouvement, rôle, variante}
    Rôles : M = principal, S = secondaire, A = accessoire, power = explosif. */
@@ -44,7 +44,9 @@ const DAY_TEMPLATES = {
   pull: { name: 'Dos & biceps', focus: 'Dos, arrière d\'épaule, biceps', slots: [
     ['v_pull', 'M', 0], ['h_pull', 'S', 0], ['h_pull', 'S', 1], ['rear_delt', 'A', 0], ['biceps', 'A', 0], ['biceps', 'A', 1]] },
   legs: { name: 'Jambes complètes', focus: 'Quadriceps, ischios, fessiers, mollets', slots: [
-    ['squat', 'M', 0], ['hinge', 'S', 1], ['lunge', 'S', 0], ['knee_flexion', 'A', 0], ['calves', 'A', 0], ['core', 'A', 0]] }
+    ['squat', 'M', 0], ['hinge', 'S', 1], ['lunge', 'S', 0], ['knee_flexion', 'A', 0], ['calves', 'A', 0], ['core', 'A', 0]] },
+  // v0.24 : contenu calculé (K.program.rappelFor) : séance manquée de la semaine, sinon muscles en retard.
+  rappel: { name: 'Rappel', focus: 'Ce qui manque à ta semaine', slots: [] }
 };
 
 /* Anciens noms (avant v0.13.7) → modèle : pour renommer les programmes déjà créés. */
@@ -77,12 +79,15 @@ const SPLIT_TYPES = {
     why: 'Haut du corps en priorité : ' + HP_TXT,
     no: 'Haut du corps en priorité se fait sur 4 jours.' },
   ppl: { label: 'Poussée / tirage / jambes', days: {
-    3: ['push', 'pull', 'legs'], 6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
+    3: ['push', 'pull', 'legs'], 4: ['push', 'pull', 'legs', 'rappel'], 5: ['push', 'pull', 'legs', 'upper_a', 'lower_a'],
+    6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'] },
     why: 'Poussée / tirage / jambes : séances ciblées et volume élevé par muscle.',
-    no: 'Poussée / tirage / jambes se fait sur 3 ou 6 jours.' }
+    no: 'Poussée / tirage / jambes se fait sur 3 à 6 jours.' }
 };
 const SPLIT_NOTE = { 'haut_bas|2': ' Avec 2 jours, chaque muscle n\'est travaillé qu\'une fois par semaine : moins efficace que le corps entier.',
-  'ppl|3': ' Avec 3 jours, chaque muscle n\'est travaillé qu\'une fois par semaine : moins efficace que le corps entier.' };
+  'ppl|3': ' Avec 3 jours, chaque muscle n\'est travaillé qu\'une fois par semaine : moins efficace que le corps entier.',
+  'ppl|4': ' Le 4e jour est un rappel : la séance manquée de la semaine, sinon les muscles en retard.',
+  'ppl|5': ' Puis une séance haut du corps et une séance bas du corps : chaque muscle 2 fois par semaine.' };
 
 /* Jours conseillés dans la semaine (0 = lundi). */
 const WEEKDAYS = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
@@ -94,7 +99,26 @@ const UPPER = ['pecs', 'dos', 'epaules', 'biceps', 'triceps', 'trapezes', 'avant
 
 /* Repos : multiplicateur selon la préférence. Matériel préféré : bonus de score. */
 const REST_MULT = { court: 0.75, normal: 1, long: 1.25 };
-const PREF_VALUES = { split: ['auto', 'full', 'haut_bas', 'haut_plus', 'ppl'], supersets: ['auto', 'oui', 'non'], rest: ['court', 'normal', 'long'], tools: ['auto', 'libre', 'machines'] };
+
+/* v0.24 : équilibrage des séries par muscle et par semaine (muscle secondaire = ½ série).
+   Repères : ~10 séries ou plus par muscle, gains décroissants au-delà de ~20
+   (Schoenfeld 2017, Pelland 2024). Seulement pour les objectifs « muscle ». */
+const BAL_STYLES = ['hypertrophie', 'powerbuilding', 'perte_gras', 'calisthenie'];
+const BAL_MUSCLES = ['pecs', 'dos', 'epaules', 'biceps', 'triceps', 'quadriceps', 'ischios', 'fessiers'];
+const VOL_MIN = { debutant: 8, intermediaire: 10, avance: 12 };
+const VOL_MAX = { debutant: 20, intermediaire: 20, avance: 22 };
+const LOWER = ['quadriceps', 'ischios', 'fessiers', 'mollets', 'adducteurs'];
+
+/* v0.24 : répétitions choisies (p.prefs.reps) par rôle [min, max]. 'auto' = selon l'objectif. */
+const REPS = {
+  lourd: { M: [4, 6], S: [6, 8], A: [8, 12] },
+  moyen: { M: [6, 10], S: [8, 12], A: [10, 15] },
+  leger: { M: [10, 15], S: [12, 15], A: [15, 20] },
+  mixte: { M: [5, 8], S: [8, 12], A: [12, 20] }
+};
+/* Repos réglable par type d'exercice (secondes). */
+const REST_CHOICES = { M: [90, 120, 150, 180, 210, 240, 300], S: [60, 90, 120, 150, 180], A: [30, 45, 60, 75, 90, 120] };
+const PREF_VALUES = { split: ['auto', 'full', 'haut_bas', 'haut_plus', 'ppl'], supersets: ['auto', 'oui', 'non'], rest: ['court', 'normal', 'long'], tools: ['auto', 'libre', 'machines'], reps: ['auto', 'lourd', 'moyen', 'leger', 'mixte'] };
 
 /* Si aucun exercice n'existe pour un mouvement avec ce matériel, on se rabat sur un mouvement proche. */
 const FALLBACK = {
@@ -166,7 +190,7 @@ const PAIN_GROUPS = [['zone', 'Douleurs'], ['cond', 'Problèmes de santé']];
 const MINUTES = [30, 45, 60, 75, 90];
 
 K.program = {
-  WEEKDAYS, DAY_PLACEMENT, STYLE_WHY, PAINS, PAIN_GROUPS, MINUTES,
+  WEEKDAYS, DAY_PLACEMENT, STYLE_WHY, PAINS, PAIN_GROUPS, MINUTES, REPS, REST_CHOICES, BAL_MUSCLES,
   /* Pastilles de choix des douleurs, rangées par groupe. chip(actif, texte, action) fourni par l'écran. */
   painChips(selected, chip, toggle, none) {
     return '<div class="chip-row">' + chip(!selected.length, 'Aucune', none) + '</div>'
@@ -194,6 +218,11 @@ K.program = {
       supersets: pick('supersets'),
       rest: pick('rest'),
       tools: pick('tools'),
+      // v0.24 : répétitions et repos par type d'exercice (null = auto).
+      reps: pick('reps'),
+      restM: REST_CHOICES.M.includes(Number(r.restM)) ? Number(r.restM) : null,
+      restS: REST_CHOICES.S.includes(Number(r.restS)) ? Number(r.restS) : null,
+      restA: REST_CHOICES.A.includes(Number(r.restA)) ? Number(r.restA) : null,
       done: !!r.done,
       warm: r.warm === 'off' ? 'off' : 'auto', // v0.18.0 : échauffement ouvert au démarrage
       // v0.15.2 (lot C) : matériel maison, records connus, sport, métier, cardio (vides par défaut).
@@ -251,6 +280,8 @@ K.program = {
           else if (/^upper/.test(a) && /^(push|pull)$/.test(b) || /^upper/.test(b) && /^(push|pull)$/.test(a)) c += 3;
           else if (!LEG_TPL.test(a) && !LEG_TPL.test(b)) c += 1;
         } else if (gap === 2 && LEG_TPL.test(a) && LEG_TPL.test(b)) c += 2;
+        // v0.24 : le rappel se place en fin de semaine (il complète ce qui manque).
+        if (i === n - 1 && templates.includes('rappel') && templates[perm[i]] !== 'rappel') c += 20;
         // Sport « jambes » le lendemain d'une séance de jambes (ou le jour même) : à éviter.
         if (sport.length && LEG_TPL.test(templates[perm[i]])) {
           if (sport.includes((chosen[i] + 1) % 7)) c += 8;
@@ -311,6 +342,8 @@ K.program = {
     if (v15.some(Boolean)) out += '|v15:' + v15.join('|');
     // v0.19 : Auto + priorités du haut du corps sur 4 jours = autre organisation.
     if (this.upperAuto(p)) out += '|hp';
+    // v0.24 : répétitions / repos par type (rien si réglés sur auto).
+    if (pr.reps !== 'auto' || pr.restM || pr.restS || pr.restA) out += '|v24:' + [pr.reps, pr.restM || '', pr.restS || '', pr.restA || ''].join(',');
     // v0.15.2 : matériel, sport « jambes », métier physique (rien si non réglé).
     const c = K.perso ? K.perso.basis(p, pr) : '';
     if (c) out += '|c:' + c;
@@ -409,8 +442,14 @@ K.program = {
     if (p.level === 'debutant' && rir !== '0' && rir !== '3+') rir = rir.split('-').map((n) => Number(n) + 1).join('-');
     const unit = ex.u === 's' ? 's' : 'reps';
     if (unit === 's') { [min, max] = TIMED[role]; }
-    const mult = REST_MULT[p.prefs && p.prefs.rest] || 1;
-    if (mult !== 1) rest = Math.max(30, Math.round(rest * mult / 15) * 15);
+    const raw = p.prefs || {};
+    // v0.24 : répétitions choisies (sauf explosif et exercices en secondes).
+    const R = REPS[raw.reps];
+    if (R && R[role] && unit === 'reps') [min, max] = R[role];
+    const own = REST_CHOICES[role] && REST_CHOICES[role].includes(Number(raw['rest' + role])) ? Number(raw['rest' + role]) : 0;
+    const mult = REST_MULT[raw.rest] || 1;
+    if (own) rest = own;
+    else if (mult !== 1) rest = Math.max(30, Math.round(rest * mult / 15) * 15);
     return { sets, min, max, rest, rir, unit };
   },
 
@@ -494,7 +533,11 @@ K.program = {
         exercises
       };
     });
-    if (pr.priority.length) this.applyPriority(p, days, pr.priority, weekUsed, split.days.join() === SPLIT_TYPES.haut_plus.days[4].join());
+    // v0.24 : équilibrage d'abord, puis les priorités s'ajoutent par-dessus.
+    this.balance(p, days.filter((d) => d.template !== 'rappel'), weekUsed);
+    if (pr.priority.length) this.applyPriority(p, days.filter((d) => d.template !== 'rappel'), pr.priority, weekUsed, split.days.join() === SPLIT_TYPES.haut_plus.days[4].join());
+    // v0.24 : rappel enregistré = muscles les moins travaillés du reste de la semaine (recalculé chaque semaine).
+    days.forEach((d) => { if (d.template === 'rappel') d.exercises = this.rappelFor(p, days, d, { sessions: [] }).exercises; });
     return {
       engine: K.ENGINE_VERSION,
       basis: this.basis(p),
@@ -553,6 +596,146 @@ K.program = {
       const pri = rest.filter((it) => it.priority);
       d.exercises = mains.concat(pri, rest.filter((it) => !it.priority));
     });
+  },
+
+  /* v0.24 : équilibre les séries par muscle sur la semaine. Sous le minimum : +1 série sur
+     un secondaire/accessoire du muscle, puis un accessoire ajouté (2 au plus par muscle) le jour
+     qui travaille déjà ce muscle. Au-dessus du plafond : −1 série sur ses accessoires (2 au
+     minimum). Les muscles prioritaires ne sont jamais réduits. */
+  balance(p, days, weekUsed) {
+    if (!BAL_STYLES.includes(p.style) || !days.length) return;
+    const lo = this.volMin(p, days), hi = VOL_MAX[p.level] || 20;
+    const pri = this.prefs(p).priority;
+    const vol = () => this.weeklyVolume({ days });
+    const exOf = (it) => K.exById[it.exId];
+    const isMain = (it) => it.role === 'M' || it.role === 'power';
+    const eq = this.allowedEq(p), no = this.blocked(p);
+    weekUsed = weekUsed || new Set();
+    // 1. Trop de séries : on retire d'abord sur les accessoires d'isolation.
+    BAL_MUSCLES.forEach((m) => {
+      if (pri.includes(m)) return;
+      for (let k = 0; k < 12 && (vol()[m] || 0) > hi; k++) {
+        const c = [];
+        days.forEach((d) => d.exercises.forEach((it) => { const ex = exOf(it); if (ex && (it.role === 'A' || it.role === 'S') && it.sets > 2 && ex.m.includes(m)) c.push(it); }));
+        if (!c.length) break;
+        // Accessoires d'abord, puis secondaires ; isolation avant les exercices à plusieurs muscles.
+        c.sort((a, b) => (a.role === 'A' ? 0 : 1) - (b.role === 'A' ? 0 : 1) || exOf(a).m.length - exOf(b).m.length || b.sets - a.sets)[0].sets -= 1;
+      }
+    });
+    // 2. Pas assez : séries en plus, puis exercices ajoutés.
+    const order = BAL_MUSCLES.slice().sort((a, b) => (vol()[a] || 0) - (vol()[b] || 0));
+    order.forEach((m) => {
+      let added = 0;
+      for (let k = 0; k < 10 && (vol()[m] || 0) < lo; k++) {
+        const c = [];
+        days.forEach((d) => d.exercises.forEach((it) => { const ex = exOf(it); if (ex && !isMain(it) && it.sets < 4 && ex.m.includes(m) && it.unit !== 's') c.push(it); }));
+        // On évite de gonfler un muscle déjà au plafond (exercice qui travaille aussi un autre muscle).
+        const v = vol();
+        const ok = c.filter((it) => exOf(it).m.every((x) => x === m || (v[x] || 0) + 1 <= hi));
+        if (ok.length) { ok.sort((a, b) => exOf(a).m.length - exOf(b).m.length || a.sets - b.sets)[0].sets += 1; continue; }
+        if (added >= 2) break;
+        const lower = LOWER.includes(m);
+        const target = days.filter((d) => d.exercises.length < 8 && d.template !== 'rappel'
+          && (d.exercises.some((it) => exOf(it) && (exOf(it).m.includes(m) || exOf(it).m2.includes(m)))
+            || (lower ? /^(full|lower|legs)/.test(d.template || '') : !/^(lower|legs)/.test(d.template || ''))))
+          .sort((a, b) => a.exercises.length - b.exercises.length)[0];
+        if (!target) break;
+        const inDay = new Set(target.exercises.map((it) => it.exId));
+        const pool = K.EXERCISES.filter((ex) => ex.m.includes(m) && this.eqOk(ex, p, eq) && !no.has(ex.id) && !inDay.has(ex.id)
+          && ex.p !== 'power' && ex.u !== 's' && (p.level !== 'debutant' || ex.s < 3));
+        if (!pool.length) break;
+        const rank = (ex) => this.score(ex, p, 'A') - (ex.m.length + ex.m2.length) * 0.5 - (weekUsed.has(ex.id) ? 2 : 0);
+        pool.sort((a, b) => rank(b) - rank(a) || (a.id < b.id ? -1 : 1));
+        const ex = pool[0];
+        weekUsed.add(ex.id);
+        target.exercises.push(Object.assign({ exId: ex.id, role: 'A', bal: true }, this.scheme(p, 'A', ex)));
+        added++;
+      }
+    });
+  },
+
+  /* Minimum de séries par muscle : 8 / 10 / 12 selon le niveau ; 6 avec 2 séances par semaine
+     (10 séries pour 8 muscles en 2 séances = séances de près de 2 h). */
+  volMin(p, days) {
+    return (days && days.filter((d) => d.template !== 'rappel').length <= 2) ? 6 : (VOL_MIN[p.level] || 10);
+  },
+
+  /* v0.24 : contenu du rappel (4e jour du PPL). opts.sessions = séances déjà faites (défaut : p.sessions),
+     opts.today = AAAA-MM-JJ. 1) Une séance de la semaine dont le jour est passé et qui n'est pas faite.
+     2) Sinon : les 3 muscles les plus en retard (séries faites cette semaine, priorités en tête),
+     avec les exercices déjà dans le programme (les charges se suivent). */
+  rappelFor(p, days, rDay, opts) {
+    opts = opts || {};
+    const today = opts.today || (K.ui && K.ui.today ? K.ui.today() : new Date().toISOString().slice(0, 10));
+    const monday = K.tweaks ? K.tweaks.monday(today) : today;
+    const all = Array.isArray(opts.sessions) ? opts.sessions : (p.sessions || []);
+    const week = all.filter((s) => s && s.date >= monday && s.date <= today && s.dayId !== rDay.id);
+    const wdToday = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
+    const others = days.filter((d) => d.template !== 'rappel' && d.id !== rDay.id);
+    const done = new Set(week.map((s) => s.dayId));
+    const copy = (it) => Object.assign({}, it);
+    // Séance manquée : seulement si l'historique existe (un programme tout neuf n'a rien « manqué »).
+    if (all.length) {
+      const missed = others.filter((d) => !done.has(d.id) && d.weekday != null && d.weekday < wdToday).sort((a, b) => a.weekday - b.weekday)[0];
+      if (missed) return { reason: 'missed', from: missed.name, exercises: missed.exercises.map(copy), why: 'Séance pas faite cette semaine : ' + missed.name + '.' };
+    }
+    // Volume de la semaine : séries faites + séances encore prévues avant le rappel (pas encore faites).
+    const vol = {};
+    week.forEach((s) => (s.items || []).forEach((it) => {
+      const ex = K.exById[it.exId];
+      const n = (it.log || []).filter((l) => l && l.done).length;
+      if (!ex || !n) return;
+      ex.m.forEach((m) => { vol[m] = (vol[m] || 0) + n; });
+      ex.m2.forEach((m) => { vol[m] = (vol[m] || 0) + n * 0.5; });
+    }));
+    const todo = others.filter((d) => !done.has(d.id) && (!week.length || d.weekday == null || d.weekday >= wdToday));
+    const pv = this.weeklyVolume({ days: todo });
+    Object.keys(pv).forEach((m) => { vol[m] = (vol[m] || 0) + pv[m]; });
+    const lo = VOL_MIN[p.level] || 10;
+    const pri = this.prefs(p).priority;
+    const need = (m) => (lo - (vol[m] || 0)) + (pri.includes(m) ? 6 : 0);
+    const picked = BAL_MUSCLES.slice().sort((a, b) => need(b) - need(a) || BAL_MUSCLES.indexOf(a) - BAL_MUSCLES.indexOf(b)).slice(0, 4);
+    const eq = this.allowedEq(p), no = this.blocked(p);
+    const used = new Set();
+    const list = [];
+    picked.forEach((m, k) => {
+      const want = k === 0 && need(m) >= 6 ? 2 : 1;
+      for (let j = 0; j < want; j++) {
+        // D'abord un exercice du programme (secondaire / accessoire, mouvement isolé de préférence).
+        let it = null;
+        others.forEach((d) => d.exercises.forEach((x) => {
+          const ex = K.exById[x.exId];
+          if (!ex || used.has(x.exId) || x.role === 'power' || !ex.m.includes(m)) return;
+          const sc = (x.role === 'M' ? 2 : 0) + ex.m.length;
+          if (!it || sc < it.sc) it = { sc, x };
+        }));
+        if (it) { used.add(it.x.exId); list.push(Object.assign(copy(it.x), { role: it.x.role === 'M' ? 'S' : it.x.role }, it.x.role === 'M' ? this.scheme(p, 'S', K.exById[it.x.exId]) : {}, { sets: 3 })); continue; }
+        const pool = K.EXERCISES.filter((ex) => ex.m.includes(m) && this.eqOk(ex, p, eq) && !no.has(ex.id) && !used.has(ex.id) && ex.p !== 'power' && (p.level !== 'debutant' || ex.s < 3));
+        if (!pool.length) continue;
+        pool.sort((a, b) => this.score(b, p, 'A') - this.score(a, p, 'A') || (a.id < b.id ? -1 : 1));
+        used.add(pool[0].id);
+        list.push(Object.assign({ exId: pool[0].id, role: 'A' }, this.scheme(p, 'A', pool[0]), { sets: 3 }));
+      }
+    });
+    return { reason: 'lag', muscles: picked, exercises: list,
+      why: 'Muscles les moins travaillés cette semaine : ' + picked.map((m) => K.MUSCLES[m].toLowerCase()).join(', ') + '.' };
+  },
+
+  /* v0.24 : ce que gagnerait un programme existant (moteur 1) à être recalculé : [{m, from, to}]
+     pour les muscles sous le minimum qui l'atteignent. Mis en cache par profil et réglages. */
+  balanceGain(p) {
+    const prog = p.program;
+    if (!prog || (prog.engine || 1) >= 2 || prog.keepEngine >= 2 || !BAL_STYLES.includes(p.style) || prog.basis !== this.basis(p)) return [];
+    const key = (p.id || '') + '|' + prog.generatedAt + '|' + prog.basis;
+    this._gain = this._gain || {};
+    if (this._gain[key]) return this._gain[key];
+    const lo = this.volMin(p, prog.days);
+    const a = this.weeklyVolume(prog);
+    let b = {};
+    try { b = this.weeklyVolume(this.generate(p, { shift: prog.shift })); } catch (e) { b = a; }
+    const out = BAL_MUSCLES.filter((m) => (a[m] || 0) < lo && (b[m] || 0) >= lo).map((m) => ({ m, from: a[m] || 0, to: b[m] || 0 }));
+    this._gain[key] = out;
+    return out;
   },
 
   /* Noms de séance : renomme les anciens noms (« Haut du corps B »…) et applique

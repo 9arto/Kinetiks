@@ -46,7 +46,7 @@ for (const freq of [2, 3, 4, 5, 6]) {
         ok(prog.days.map((d) => d.weekday).join() === days.join(), 'jours choisis ' + tag);
         ok(prog.days.every((d) => d.exercises.length >= 3), 'séances non vides ' + tag);
         if (o.ok && t !== 'auto') {
-          const re = { full: /^full/, haut_bas: /^(upper|lower)/, ppl: /^(push|pull|legs)/, haut_plus: /^(upper|push|pull|legs)/ }[t];
+          const re = { full: /^full/, haut_bas: /^(upper|lower)/, ppl: /^(push|pull|legs|rappel|upper_a|lower_a)$/, haut_plus: /^(upper|push|pull|legs)/ }[t];
           ok(prog.days.every((d) => re.test(d.template)), 'type respecté ' + tag);
         }
         if (!o.ok) ok(strip(prog).includes('"why":"' + P.splitOptions(freq)[0].why), 'type impossible → auto ' + tag);
@@ -62,7 +62,7 @@ for (const freq of [2, 3, 4, 5, 6]) {
 }
 ok(combos === 5 * 5 * 3 * 2, 'combinaisons testées : ' + combos);
 // Exemples précis.
-ok(P.splitOptions(3).find((x) => x.id === 'ppl').ok && !P.splitOptions(4).find((x) => x.id === 'ppl').ok, 'PPL : 3 ou 6 jours');
+ok(P.splitOptions(3).find((x) => x.id === 'ppl').ok && P.splitOptions(4).find((x) => x.id === 'ppl').ok && !P.splitOptions(2).find((x) => x.id === 'ppl').ok, 'PPL : 3 à 6 jours (v0.24 : 4 jours avec rappel, 5 jours)');
 ok(!P.splitOptions(3).find((x) => x.id === 'haut_bas').ok && P.splitOptions(4).find((x) => x.id === 'haut_bas').ok, 'haut/bas : nombre pair');
 ok(!P.splitOptions(5).find((x) => x.id === 'full').ok, 'corps entier : 4 jours max');
 // 4 jours lun-mar-jeu-ven en haut/bas : alternance haut/bas (pas deux jambes à la suite).

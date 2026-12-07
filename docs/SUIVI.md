@@ -1,5 +1,12 @@
 # Suivi
 
+## 07/12/2026 — v0.24.0 : programmes équilibrés et plus personnalisés (plan `docs/PLAN_V024.md`)
+- Moteur 2 : séries par muscle équilibrées (8/10/12 selon le niveau, 6 avec 2 séances ; plafond 20, 22 avancé) pour volume, force + muscle, perte de gras, poids du corps. Équilibrage avant les priorités.
+- Programmes existants inchangés : carte « Un programme mieux équilibré » (Aujourd'hui + Entraînement) avec les muscles qui gagnent ; « Garder le mien » = `program.keepEngine`.
+- PPL 4 jours (Poussée, Tirage, Jambes, Rappel en fin de semaine) et PPL 5 jours (+ Haut, Bas). Rappel recomposé chaque semaine (`K.program.rappelFor`, `K.tweaks.effective`) : séance manquée, sinon 4 muscles en retard (fait + encore prévu), exercices du programme réutilisés.
+- Préférences : répétitions (selon l'objectif, lourd, moyen, léger, mélange), repos par type d'exercice. Entraînement : toucher « 4 × 6-10 · repos » → séries, répétitions, repos gardés dans le programme.
+- Vérifié : 18 suites (nouvelle `tests/v024_test.js`, `v015` mise à jour pour le PPL 4-5 jours), audit 4 passes (71 écrans, seul « Moins »), aperçu (carte, réglage, préférences, rappel). Limite : avec un temps max par séance, les exercices ajoutés peuvent être retirés le jour même.
+
 ## 07/12/2026 — v0.23.1
 - Boutons « Musique (Spotify) » retirés de la séance (menu et liste), à la demande. Fonction `openSpotify` gardée dans `app.js`, plus appelée.
 - Petit écran (iPhone SE) avec la pastille de repos : le dessin du mouvement est masqué (il devenait minuscule). Audit 4 passes : seul « Moins ».

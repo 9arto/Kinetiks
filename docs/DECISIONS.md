@@ -136,6 +136,13 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Écussons émaillés détaillés retenus (parmi ruban / écusson / jeton). Couleur = famille, métal = palier, détails qui s'ajoutent avec le palier.
 - Réactions du Club cachées derrière un toucher sur le message (demande de Jérémy) ; les réactions déjà données restent visibles en petit.
 
+## 07/12/2026 — Programmes équilibrés (v0.24.0)
+- Équilibrage seulement pour les objectifs « muscle » ; force, haute intensité, athlétique et santé gardent leur volume voulu.
+- Jamais appliqué en douce : un programme existant change seulement avec « Passer au nouveau », Régénérer ou un changement de réglage.
+- 2 séances par semaine : minimum 6 séries par muscle (10 × 8 muscles en 2 séances = près de 2 h).
+- Rappel : séance manquée d'abord (demande de Jérémy, choix par défaut accepté), sinon muscles en retard avec les exercices du programme (charges suivies).
+- PPL 5 jours = mêmes séances que « Auto » sur 5 jours, mais choisi explicitement.
+
 ## 07/12/2026 — Séance en cours modifiable (v0.23.0)
 - Remplacer, repos, superset, retirer : cette séance seulement (le programme reste celui choisi ; pour changer durablement, passer par Entraînement).
 - Régénérer garde les exercices principaux : sinon la progression et les records repartent de zéro à chaque clic.

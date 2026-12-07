@@ -57,6 +57,9 @@ const today = () => K.ui.today();
 /* « 2024-01-05 », « 05/01/2024 », « 5 janv. 2024 à 08:12 » → « 2024-01-05 ». */
 function parseDate(s) {
   s = norm(s);
+  // v0.18.8 : le raccourci simplifié écrit « aujourd'hui » ou « hier ».
+  if (/^aujourd.?hui$|^today$/.test(s)) return today();
+  if (/^hier$|^yesterday$/.test(s)) return addDays(today(), -1);
   let m = /(\d{4})-(\d{2})-(\d{2})/.exec(s);
   if (m) return m[1] + '-' + m[2] + '-' + m[3];
   m = /(\d{1,2})[/.](\d{1,2})[/.](\d{4})/.exec(s);
@@ -434,6 +437,39 @@ K.health = {
       + '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-secondary" onclick="K.health.pasteClip()">Coller</button>'
       + '<button type="button" class="btn-primary" onclick="K.health.importText()">Importer le texte</button></div>'
       + '<p class="note">Le fichier est lu sur le téléphone : rien n\'est envoyé sur internet.</p>');
+  },
+  /* v0.18.8 : « Mettre à jour » en 1 toucher (anneaux Pas / Sommeil d'Aujourd'hui).
+     Le raccourci « Pas → Kinetiks » a copié ses lignes ; on les lit et on les importe sans fenêtre.
+     Presse-papiers refusé, vide ou sans ligne reconnue : petite fenêtre qui explique quoi faire. */
+  async quickUpdate() {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch (e) { t = ''; }
+    const r = this.parseText(t);
+    if (!r.lines) { this.openQuick(!!String(t).trim()); return; }
+    const p = K.profiles.active();
+    this.merge(p, r.series);
+    K.db.save();
+    K.app.render();
+    const st = r.series.steps, d = K.ui.today();
+    const v = st && (st[d] != null ? st[d] : st[Object.keys(st).sort().pop()]);
+    K.ui.toast(v != null ? 'Pas mis à jour : ' + Math.round(v).toLocaleString('fr-FR') + (st[d] != null ? ' aujourd\'hui.' : '.') : r.lines + ' valeur' + (r.lines > 1 ? 's' : '') + ' Santé importée' + (r.lines > 1 ? 's' : '') + '.', 3000);
+  },
+  openQuick(hadText) {
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Pas depuis Santé</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + (hadText ? '<div class="error-box">Le presse-papiers ne contient pas de valeurs Santé. Lance d\'abord le raccourci « Pas → Kinetiks ».</div>' : '')
+      + '<p class="note" style="margin-top:0;">L\'iPhone ne laisse pas une appli web lire Santé toute seule. Un raccourci copie tes pas, puis un toucher ici les importe.</p>'
+      + '<div class="label-xs" style="margin-top:14px;">Créer le raccourci (une fois, 2 min)</div>'
+      + '<ol class="note" style="margin-top:0;padding-left:18px;">'
+      + '<li>Appli <b>Raccourcis</b> → <b>+</b>, nom « Pas → Kinetiks ».</li>'
+      + '<li>Action <b>Rechercher des échantillons de santé</b> : type <b>Pas</b>, Date de début <b>est aujourd\'hui</b>, Regrouper par <b>Jour</b>.</li>'
+      + '<li>Action <b>Texte</b> : écris <span class="mono">pas;aujourd\'hui;</span> puis ajoute la variable <b>Échantillons de santé</b>.</li>'
+      + '<li>Action <b>Copier dans le presse-papiers</b>.</li></ol>'
+      + '<div class="label-xs" style="margin-top:14px;">Chaque jour, tout seul (facultatif)</div>'
+      + '<p class="note" style="margin-top:0;">Raccourcis → <b>Automatisation</b> → <b>+</b> → <b>Heure de la journée</b> (ex. 20 h), <b>Exécuter immédiatement</b>, puis choisis « Pas → Kinetiks ». Il suffit ensuite de toucher la case Pas dans Aujourd\'hui, puis <b>Coller</b>.</p>'
+      + '<button type="button" class="btn-primary" style="width:100%;" onclick="closeSheet();K.health.quickUpdate()">J\'ai lancé le raccourci, importer</button>'
+      + '<button type="button" class="btn-link" style="width:100%;margin-top:4px;" onclick="K.health.openImport()">Importer tout l\'historique (export.zip)</button>'
+      + '<p class="note">Rien n\'est envoyé sur internet : tout reste sur ce téléphone.</p>');
   },
   async pasteClip() {
     try { document.getElementById('hkText').value = await navigator.clipboard.readText(); }

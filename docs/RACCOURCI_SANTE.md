@@ -26,7 +26,26 @@ Les pas comptés à la fois par l'iPhone et par la montre ne sont **pas addition
 
 ---
 
-## 2. Mises à jour rapides avec un Raccourci (facultatif)
+## 2. Les pas du jour en 1 toucher (v0.18.8, le plus simple)
+Le même guide est dans l'appli : toucher l'anneau **Pas** d'Aujourd'hui sans avoir lancé le raccourci.
+
+### Créer le raccourci (une fois, 2 min)
+1. Appli **Raccourcis** → **+**, nom « Pas → Kinetiks ».
+2. Action **Rechercher des échantillons de santé** : type **Pas**, filtre **Date de début est aujourd'hui**, **Regrouper par : Jour**.
+3. Action **Texte** : écrire `pas;aujourd'hui;` puis insérer la variable **Échantillons de santé** (l'unité « pas » et les espaces sont acceptés).
+4. Action **Copier dans le presse-papiers**.
+
+### Tout seul chaque jour (facultatif)
+Raccourcis → **Automatisation** → **+** → **Heure de la journée** (ex. 20 h) → **Exécuter immédiatement** → « Pas → Kinetiks ».
+
+### L'utiliser
+Dans Kinetiks, toucher l'anneau **Pas** → l'iPhone affiche une bulle **Coller** → toucher. Les pas sont importés sans autre fenêtre.
+
+À vérifier sur l'iPhone : le déclencheur « Quand l'app est ouverte » des automatisations accepte peut-être Kinetiks installée sur l'écran d'accueil (pas sûr pour une appli web) ; si oui, les pas seraient copiés à chaque ouverture.
+
+---
+
+## 3. Plusieurs valeurs avec un Raccourci complet (facultatif)
 Ce raccourci copie tes dernières valeurs ; tu les colles ensuite dans Kinetiks.
 Les noms des actions peuvent varier légèrement selon la version d'iOS.
 

@@ -207,6 +207,13 @@ const zfile = new File([zip([['apple_health_export/export_cda.xml', Buffer.from(
   const d0 = K.calendar.nextDate(0, '2026-12-03');
   ok(d0.getDay() === 1 && d0.getDate() === 7, 'prochain lundi après le jeudi 3/12');
 
+  // v0.18.8 : raccourci simplifié « pas;aujourd'hui;8 432 pas » (valeur avec unité et espaces insécables).
+  {
+    const td = K.ui.today(), hier = K.nutrition.addDays(td, -1);
+    const q = H.parseText('pas;aujourd\'hui;8\u202f432 pas\nPas;Aujourd’hui;100\npas;hier;6 001');
+    ok(q.lines === 3 && q.series.steps && q.series.steps[td] === 8532 && q.series.steps[hier] === 6001, 'aujourd\'hui / hier compris, unité ignorée (' + JSON.stringify(q.series.steps) + ')');
+    ok(H.parseText('du texte quelconque').lines === 0 && H.parseText('').lines === 0, 'presse-papiers sans valeurs Santé : rien importé');
+  }
   console.log(fails ? fails + ' échec(s)' : 'Nutrition & Santé : tout est OK');
   process.exitCode = fails ? 1 : 0;
 })();

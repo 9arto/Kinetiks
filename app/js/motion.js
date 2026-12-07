@@ -18,7 +18,7 @@ K.motion = {
      <b data-count="clé" data-v="12.5" data-dec="1" data-suf=" g">12,5 g</b>
      Animé seulement quand la valeur de la même clé change (pas au premier affichage). */
   _vals: {},
-  fmt(x, dec, suf) { return (dec ? K.ui.fmtNum(x, dec) : String(Math.round(x))) + (suf || ''); },
+  fmt(x, dec, suf) { return (dec ? K.ui.fmtNum(x, dec) : Math.round(x).toLocaleString('fr-FR')) + (suf || ''); },
   countUp(el, from, to, dec, suf, ms, delay) {
     const run = () => {
       const t0 = performance.now(), d = ms || 600;

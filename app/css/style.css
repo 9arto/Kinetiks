@@ -48,11 +48,14 @@ html, body {
 input, select, textarea {
   font-size: 16px !important; font-family: inherit; color: var(--text);
   background: var(--surface-2); border: 1px solid var(--border-strong);
-  border-radius: 10px; padding: 10px 12px; width: 100%; outline: none;
+  border-radius: 10px; padding: 10px 12px; width: 100%; outline: none; line-height: 20px;
   user-select: text; -webkit-user-select: text;
   transition: border-color 0.15s;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+/* v0.21.1 : sur iPhone, les champs heure/date gardent leur largeur et hauteur natives (plus hauts, débordent sur la colonne voisine) : on les aligne sur les autres champs (hauteur 20 + 2×10 = 40 px, bordure dessinée par une ombre). */
+input[type="time"], input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; height: 40px; line-height: 20px; text-align: left; }
+input[type="time"]::-webkit-date-and-time-value, input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 input[type="checkbox"] {
   width: 18px; height: 18px; accent-color: var(--accent);
   cursor: pointer; flex-shrink: 0; padding: 0;

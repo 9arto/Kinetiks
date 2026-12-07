@@ -1,5 +1,8 @@
 # Suivi
 
+## 07/12/2026 — v0.18.9 : semaine au-dessus des chiffres du jour
+- Aujourd'hui : séance du jour → Ma semaine → chiffres du jour (poids, protéines, pas, sommeil). Vérifié : 13 suites, audit 4 passes (56 écrans, seul l'ancien « Moins »), capture `app/_apercu/captures_v0189/`.
+
 ## 07/12/2026 — v0.18.8 : chiffres du jour refaits, pas en 1 toucher
 - Aujourd'hui : 2 vues au choix (Profil → Apparence → « Chiffres du jour ») : **Détaillée** (par défaut, 4 cases 2×2 : poids + courbe 13 jours + évolution sur ~7 j, protéines, pas, sommeil avec anneau de couleur) ou **Classique** (une ligne, chiffre dans l'anneau). Champ `p.ringView` ('classic' ou null).
 - Pas : seulement ceux du jour ; sinon la case affiche « Mettre à jour » (hier en rappel). Un toucher lit le presse-papiers rempli par le raccourci « Pas → Kinetiks » (`pas;aujourd'hui;N`), sinon ouvre l'aide pour créer le raccourci (`K.health.quickUpdate/openQuick`, `docs/RACCOURCI_SANTE.md` §2). Heure de mise à jour affichée.

@@ -68,7 +68,8 @@ ok(Math.abs(N.targets(old).kcal - oldKcal) <= 10 && !old.nutri.recalc, 'ajusteme
 ok(JSON.stringify(Object.assign({}, old, { nutri: null })) === snap, 'rien d\'autre ne change dans le profil');
 ok(old.nutri.goal === 'prise' && old.nutri.rate === 0.25 && old.nutri.set && old.nutri.adjustAt === ago(30), 'réglages nutrition gardés');
 ok(!N.migrate(old), 'migration une seule fois');
-const hist = mk({});
+const hist = mk({ bf: 14 });
+steps(hist, 11000); // 2 données mesurées : calcul complet
 hist.nutri = { set: true, goal: 'maintien' };
 hist.sessions = [{ date: ago(2), items: [] }];
 N.migrate(hist);
@@ -85,6 +86,29 @@ const raw = { activeProfileId: 'x', profiles: { x: Object.assign(JSON.parse(JSON
 const db = K.db.normalize(raw);
 ok(db.profiles.x.nutri.engine === N.ENGINE && K.db._migrated, 'migration au chargement');
 ok(db.profiles.x.sessions.length === old.sessions.length && db.profiles.x.weightLog.length === 2, 'historique intact');
+
+// 6. v0.20.1 : peu de données → calcul simple ; recommandations selon le niveau.
+const bare = mk({});
+const tb = N.targets(bare);
+ok(tb.simple && /Mifflin/.test(tb.bmrMethod) && /facteur d'activité classique/.test(tb.palSrc), 'peu de données : calcul simple (Mifflin × facteur) : ' + tb.bmrMethod);
+ok(Math.abs(tb.tdee - (10 * 80 + 6.25 * 180 - 5 * 30 + 5) * 1.55) <= 2, 'simple : 4 séances = ×1,55 : ' + tb.tdee);
+ok(tb.miss.length >= 3, 'simple : on dit quoi ajouter : ' + tb.miss.join());
+const rich = mk({ bf: 15 }); steps(rich, 9000);
+ok(!N.targets(rich).simple && /Ten Haaf/.test(N.targets(rich).bmrMethod), '2 données mesurées : calcul complet');
+const lv = (level, goal) => N.targets(mk({ level, bf: 12, nutri: { goal } })).protein;
+ok(lv('debutant', 'prise') === 128 && lv('intermediaire', 'prise') === 144 && lv('avance', 'prise') === 160, 'protéines en prise : 1,6 / 1,8 / 2,0 g/kg selon le niveau');
+ok(lv('debutant', 'perte') < lv('avance', 'perte'), 'protéines en sèche plus hautes pour un avancé');
+const cap = (level) => { const t = N.targets(mk({ level, bf: 12, nutri: { goal: 'prise', rate: 1.2 } })); return Math.round(t.delta / t.tdee * 100); };
+ok(cap('debutant') === 15 && cap('intermediaire') === 12 && cap('avance') === 10, 'surplus max 15 / 12 / 10 % selon le niveau : ' + [cap('debutant'), cap('intermediaire'), cap('avance')]);
+// Profil déjà passé en v0.20 : même total s'il avait un ajustement.
+const v2 = mk({}); v2.sessions = [{ date: ago(3), items: [] }];
+v2.nutri = { set: true, goal: 'auto', adjust: 120, engine: 2 };
+const before = N.targets(Object.assign({}, v2, { nutri: N.normalize(v2.nutri) }), null, { full: true }).kcal;
+ok(N.migrate(v2) && v2.nutri.engine === N.ENGINE && Math.abs(N.targets(v2).kcal - before) <= 10, 'v0.20 → v0.20.1 avec ajustement : même total (' + before + ' → ' + N.targets(v2).kcal + ')');
+const v2b = mk({}); v2b.sessions = [{ date: ago(3), items: [] }];
+v2b.nutri = { set: true, goal: 'auto', engine: 2, recalc: { from: 2820, to: 3150, at: ago(1) } };
+N.migrate(v2b);
+ok(v2b.nutri.recalc && v2b.nutri.recalc.from === 2820 && v2b.nutri.recalc.to === N.targets(v2b).kcal, 'carte pas encore vue : partir du total d\'origine : ' + JSON.stringify(v2b.nutri.recalc));
 
 console.log(fails ? fails + ' échec(s)' : 'v0.20 calories : tout est bon');
 process.exitCode = fails ? 1 : 0;

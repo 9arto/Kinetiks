@@ -21,27 +21,29 @@ ok(sw.why && sw.items.length >= 1, 'alternatives pâte à tartiner');
 
 // --- Repères
 // v0.20 : débutant → Mifflin ; intermédiaire/avancé → Ten Haaf (sportifs).
+// Calcul complet forcé (F) : le calcul simple (peu de données, v0.20.1) est testé dans v020_test.js.
+const FULL = { full: true };
 const mif = 10 * 80 + 6.25 * 180 - 5 * 30 + 5;
 const tenH = 11.936 * 80 + 587.728 * 1.8 - 8.129 * 30 + 191.027 + 29.279;
 let p = mk({ style: 'longevite', level: 'debutant' });
-let t = N.targets(p);
+let t = N.targets(p, null, FULL);
 ok(t.bmr === Math.round(mif) && /Mifflin/.test(t.bmrMethod) && t.goalKey === 'maintien' && t.delta === 0, 'débutant : Mifflin : ' + t.bmr);
 // Dépense = base × 1,35 + marche (5 500 pas supposés) + 4 séances de 60 min (4 kcal/kg/h nets).
 const walk0 = 3000 * (180 * 0.415 / 100) / 1000 * 0.55 * 80, train0 = 4 * 4 * 80 / 7;
 ok(Math.abs(t.tdee - (mif * 1.35 + walk0 + train0)) <= 2, 'dépense poste par poste : ' + t.tdee);
 p = mk({ style: 'longevite' });
-t = N.targets(p);
+t = N.targets(p, null, FULL);
 ok(t.bmr === Math.round(tenH) && /Ten Haaf/.test(t.bmrMethod), 'intermédiaire : Ten Haaf : ' + t.bmr);
 ok(Math.abs(t.kcal - (tenH * 1.35 + walk0 + train0)) <= 10, 'kcal maintien : ' + t.kcal);
 ok(t.protein === 128 && t.fat >= 64 && t.carbs > 0 && t.fiber >= 25, 'macros maintien : ' + JSON.stringify([t.protein, t.fat, t.carbs, t.fiber]));
 ok(Math.abs(t.protein * 4 + t.fat * 9 + t.carbs * 4 - t.kcal) <= 6, 'macros = calories');
 p.bf = 15;
-t = N.targets(p);
+t = N.targets(p, null, FULL);
 ok(t.bmr === Math.round(22.771 * 68 + 484.264) && /Ten Haaf/.test(t.bmrMethod), 'Ten Haaf masse maigre avec % de gras : ' + t.bmr);
 ok(N.bmrInfo(Object.assign({}, p, { level: 'debutant' })).method.indexOf('Katch') === 0, 'débutant avec % de gras : Katch-McArdle');
 ok(N.bmrInfo(Object.assign({}, p, { bf: 30 })).method.indexOf('Katch') === 0, 'gras élevé : Katch-McArdle (pas de formule sportifs)');
 p.nutri = { set: true, goal: 'perte', rate: 1 };
-t = N.targets(p);
+t = N.targets(p, null, FULL);
 ok(Math.abs(t.delta - Math.max(-0.8 * 7700 / 7, -t.tdee * 0.25)) <= 2 && t.notes.length, 'perte plafonnée (1 %/sem et 25 % de la dépense) : ' + t.delta);
 ok(t.protein === Math.round(2.4 * 68) && /masse maigre/.test(t.protTxt), 'sèche (15 %) : 2,4 g/kg de masse maigre : ' + t.protein);
 const small = mk({ sex: 'F', age: 60, height: 150, weight: 45, freq: 2, style: 'longevite' });

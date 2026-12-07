@@ -762,6 +762,9 @@ K.food = {
       + '<div class="grid-4">' + box(t.kcal, 'kcal / jour') + box(t.protein + ' g', 'protéines') + box(t.carbs + ' g', 'glucides') + box(t.fat + ' g', 'lipides') + '</div>'
       + '<div class="grid-3" style="margin-top:6px;">' + box(t.fiber + ' g', 'fibres min.') + box('&lt; 5 g', 'sel') + box(ui.fmtNum(t.water, 1) + ' L', 'eau') + '</div>'
       + '<details class="why" style="margin-top:10px;"><summary>D\'où viennent ces chiffres ?</summary>'
+      + (t.simple
+        ? '<p><b>Calcul simple</b> : peu de données mesurées, donc moins d\'hypothèses. Pour l\'affiner (2 suffisent) : ' + esc(t.miss.join(', ')) + '.</p>'
+        : '<p><b>Calcul affiné</b> grâce à : ' + esc(t.have.join(', ')) + '.</p>')
       + '<p>1. Métabolisme de base : <b>' + t.bmr + ' kcal</b>, formule ' + esc(t.bmrMethod) + '.</p>'
       + '<p>2. Dépense du jour ≈ <b>' + t.tdee + ' kcal</b> (×' + ui.fmtNum(t.pal, 2) + ') : ' + esc(t.palSrc) + '.</p>'
       + '<p>3. Objectif : ' + (t.delta ? (t.delta > 0 ? '+' : '') + t.delta + ' kcal/jour pour ' + (t.delta > 0 ? '+' : '−') + ui.fmtNum(t.rate) + ' kg/semaine, soit ' + ui.fmtNum(Math.round(t.rate / p.weight * 1000) / 10) + ' % de ton poids (1 kg ≈ 7 700 kcal)' : 'pas d\'écart') + (t.adjust ? ', ajustement d\'après ta balance ' + (t.adjust > 0 ? '+' : '') + t.adjust + ' kcal' : '') + '.</p>'

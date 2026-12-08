@@ -1,6 +1,7 @@
 # Suivi
 
-## 08/12/2026 — v0.27.0 : Mes séances (locale, pas publiée)
+## 08/12/2026 — v0.27.0 : Mes séances
+- 08/12/2026 : publiée (commit 18c2bca, tests GitHub OK, sw.js en ligne = kinetiks-v0.27.0). Pas encore vue sur l'iPhone (à vérifier : appui long pour déplacer, fluidité des animations).
 - Entraînement → carte « Mes séances » : créer une séance à son goût (nom, exercices, séries / répétitions / repos, ordre), la modifier, dupliquer, supprimer (30 séances, 20 exercices max). Réglages par défaut selon le profil (âge, niveau), modifiables d'un toucher. Rangé dans `p.mine` (`js/engine/mine.js`, `js/mine_ui.js`).
 - Choisir un exercice : une puce par muscle (Pectoraux, Dos, Épaules…) → liste avec dessins, exercices dont c'est le muscle n° 1 en tête, puis « Travaillent aussi ce muscle », puis « Autre matériel ou déconseillé ». Recherche par nom ou par muscle, combinable avec la puce (demande de Jérémy pendant le travail).
 - Lancer : « À la place de « X » » (compte comme la séance du jour, liste des muscles prévus non travaillés), « En plus de ma séance du jour », ou « Démarrer » un jour de repos ; aussi depuis « Faire une autre séance » de l'accueil. Le programme n'est jamais modifié.

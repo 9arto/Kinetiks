@@ -161,3 +161,12 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 
 ## 07/12/2026 — Calcul simple quand les données manquent (v0.20.1)
 - Sans mesures, un calcul détaillé n'est pas plus juste, il empile des hypothèses : on reste sur Mifflin × facteur classique, et on bascule sur le calcul détaillé dès 2 données mesurées. Le niveau déclaré règle protéines, surplus et rythme.
+
+## 07/12/2026 — Moteur « carré » (v0.25.0, demandé : « lot 1 et 2 d'un coup »)
+- Règles d'âge : 60 ans et + = puissance sans impact (lancer de médecine-ball, swing gardés), pas de sauts ; moins de 18 ans = 6 répétitions au moins (NSCA). Appliquées aussi au démarrage des séances des programmes déjà créés, sans toucher au programme enregistré.
+- Plafonds 12 séries / muscle / séance (14 si prioritaire), 28 / séance, 24 / semaine : au-delà, gains incertains (Pelland 2024). Rapports dos ≥ 0,9 × pecs et ischios ≥ 0,6 × cuisses : usage de coach, preuves faibles, gardés car sans risque.
+- Pas de programme différent selon le sexe : progrès relatifs comparables (méta-analyse Roberts 2020), rien de solide pour changer séries ou repos. Revenir dessus seulement avec une preuve nouvelle.
+- Pas de nouveau « bloc de progression » : les cycles (Volume, Intensité, semaine allégée) existent et sont proposés après 4 séances ; la simulation sur 12 semaines n'a trouvé aucune incohérence.
+- Programmes existants : jamais modifiés d'office ; carte « Un programme amélioré » avec la liste des changements, « Garder le mien » = `program.keepEngine = 3`.
+- Restes acceptés (audit) : 2 priorités du haut du corps sur 6 jours (épaules jusqu'à ~25 séries), poids du corps seul ou douleurs (peu d'exercices ischios ou dos possibles), PPL 3-4 jours (un muscle 1 fois par semaine, choix de l'organisation).
+

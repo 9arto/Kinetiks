@@ -128,6 +128,7 @@ K.sessions = {
     if (K.cycle) K.cycle.apply(p, s);
     if (K.deload && K.deload.active(p)) K.deload.apply(s);
     else if (opts.adapt) this.adapt(s, opts.adapt);
+    this.safe(p, s);
     const ssPref = K.program && K.program.prefs ? K.program.prefs(p).supersets : 'auto';
     // v0.15.2 : sport « jambes » demain → jambes allégées (visible, bouton « Séance normale »).
     if (K.perso && !s.deload && s.adapted !== 'easy' && K.perso.sportTomorrow(p, s.date)) K.perso.lightenForSport(s);
@@ -142,6 +143,22 @@ K.sessions = {
     p.activeSession = s;
     K.db.save();
     return s;
+  },
+
+  /* v0.25 : règles de sécurité appliquées à toute séance, même d'un programme créé avant
+     (âge, débutant) : répétitions et RIR minimum, pas de sauts à 60 ans et plus. */
+  safe(p, s) {
+    if (!K.program || !K.program.safeItem) return;
+    let n = 0;
+    if (K.program.senior(p)) {
+      const no = K.program.blocked(p);
+      const keep = s.items.filter((it) => !no.has(it.exId) || it.log.some((l) => l.done));
+      if (keep.length < s.items.length && keep.length >= 2) { n += s.items.length - keep.length; s.items = keep; }
+    }
+    s.items.forEach((it) => {
+      if (K.program.safeItem(p, it)) { n++; it.log.forEach((l) => { if (l.reps != null && !l.done) l.reps = Math.min(it.max, Math.max(it.min, l.reps)); }); }
+    });
+    if (n) s.safety = true;
   },
 
   /* RIR + n : « 1-2 » → « 2-3 », « 0 » → « 1 » ; « 3+ » reste « 3+ ». */
@@ -194,8 +211,8 @@ K.sessions = {
     const removed = [], removedIds = [];
     const secondary = () => s.items.filter((it) => it.role !== 'M' && it.role !== 'power');
     const trim = (it, min) => { if (it.sets > min) { it.sets--; it.log = it.log.slice(0, it.sets); return true; } return false; };
-    // 1. Une série de moins sur les secondaires/accessoires (en partant de la fin).
-    for (const it of secondary().reverse()) { if (est() <= minutes) break; trim(it, 2); }
+    // 1. Séries en moins sur les secondaires/accessoires (en partant de la fin), jusqu'à 2 chacun.
+    for (let k = 0; k < 4 && est() > minutes; k++) for (const it of secondary().reverse()) { if (est() <= minutes) break; trim(it, 2); }
     // 2. Supersets : exercices non principaux voisins, deux par deux.
     if (est() > minutes && !noSupersets) this.pairSupersets(s, () => est() <= minutes);
     // 3. Repos raccourcis (pas moins de 90 s sur les principaux, 60 s sur les autres), par paliers de 15 s.
@@ -204,11 +221,17 @@ K.sessions = {
       s.items.forEach((it) => { const lo = it.role === 'M' || it.role === 'power' ? 90 : 60; if (est() > minutes && it.rest > lo) { it.rest = Math.max(lo, it.rest - 15); moved = true; } });
       if (!moved) break;
     }
+    // 3 bis (v0.25). Principaux à 3 séries avant de retirer un exercice.
+    for (let k = 0; k < 3 && est() > limit; k++) s.items.filter((it) => it.role === 'M').forEach((it) => { if (est() > limit) trim(it, 3); });
     // 4. On retire des accessoires (puis secondaires) depuis la fin, en gardant au moins 2 exercices.
-    for (const role of ['A', 'S']) {
-      for (let i = s.items.length - 1; i >= 0 && est() > limit && s.items.length > 2; i--) {
+    // v0.25 : d'abord ceux dont les muscles sont aussi travaillés par un autre exercice de la séance
+    // (le muscle du jour ne disparaît pas), puis les autres seulement si la séance déborde encore de 5 min.
+    const mus = (it) => { const ex = K.exById && K.exById[it.exId]; return ex ? ex.m.filter((m) => !['abdos', 'lombaires', 'avant_bras', 'mollets'].includes(m)) : []; };
+    const covered = (it) => mus(it).every((m) => s.items.some((x) => x !== it && mus(x).includes(m)));
+    for (const [role, any] of [['A', false], ['S', false], ['A', true], ['S', true]]) {
+      for (let i = s.items.length - 1; i >= 0 && est() > (any ? limit + 5 : limit) && s.items.length > 2; i--) {
         const it = s.items[i];
-        if (it.role !== role) continue;
+        if (it.role !== role || (!any && !covered(it))) continue;
         removed.push(it.name);
         removedIds.push(it.exId);
         const partner = it.ss ? s.items.find((x) => x !== it && x.ss === it.ss) : null;
@@ -362,6 +385,7 @@ K.sessions = {
       note: str(raw.note, 500),
       deload: !!raw.deload,
       adapted: raw.adapted === 'moderate' || raw.adapted === 'easy' ? raw.adapted : undefined,
+      safety: raw.safety === true || undefined, // v0.25 : règles d'âge / de niveau appliquées
       phase: /^[VID]$/.test(raw.phase || '') ? raw.phase : undefined,
       fit: raw.fit && isFinite(raw.fit.minutes) ? { minutes: num(raw.fit.minutes, 10, 200), before: num(raw.fit.before, 0, 600), after: num(raw.fit.after, 0, 600), removed: (Array.isArray(raw.fit.removed) ? raw.fit.removed : []).slice(0, 10).map((x) => str(x, 80)),
         removedIds: (Array.isArray(raw.fit.removedIds) ? raw.fit.removedIds : []).filter((x) => typeof x === 'string').slice(0, 10).map((x) => str(x, 80)) } : undefined,

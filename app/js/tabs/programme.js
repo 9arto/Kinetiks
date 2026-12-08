@@ -104,7 +104,7 @@ K.tabs.programme = {
 
     const gain = outdated ? '' : this.gainText(p);
     if (gain) {
-      html += '<div class="rationale-box"><strong>Un programme mieux équilibré</strong><br>' + gain
+      html += '<div class="rationale-box"><strong>Un programme amélioré</strong>' + gain
         + '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-primary" onclick="K.tabs.programme.regenerate()">Passer au nouveau</button>'
         + '<button type="button" class="btn-secondary" onclick="K.tabs.programme.keepEngine()">Garder le mien</button></div></div>';
     }
@@ -542,12 +542,12 @@ K.tabs.programme = {
   },
 
   /* v0.24 : texte de la carte « Programme mieux équilibré » (vide si rien à gagner). */
+  /* v0.25 : améliorations du moteur pour un programme créé avant (sécurité, équilibre, plafonds, jours). */
   gainText(p) {
-    const g = p.program ? K.program.balanceGain(p) : [];
+    const g = p.program ? K.program.upgradeGain(p) : [];
     if (!g.length) return '';
-    const f = (n) => String(n).replace('.', ',');
-    return 'Séries par semaine : ' + g.map((x) => K.MUSCLES[x.m].toLowerCase() + ' ' + f(x.from) + ' → ' + f(x.to)).join(', ')
-      + ' (repère : 10 à 20). Les exercices principaux restent.' + (p.program.customized ? ' Tes modifications du programme seraient remplacées.' : '');
+    const line = (t) => '<span style="display:block;margin-top:4px;">' + K.ui.esc(t) + '</span>';
+    return g.map(line).join('') + line('Ton historique et tes charges restent.' + (p.program.customized ? ' Tes modifications du programme seraient remplacées.' : ''));
   },
   keepEngine() {
     const p = K.profiles.active();
@@ -555,7 +555,7 @@ K.tabs.programme = {
     p.program.keepEngine = K.ENGINE_VERSION;
     K.db.save();
     K.app.render();
-    K.ui.toast('Programme gardé. « Régénérer le programme » donne la version équilibrée quand tu veux.', 3500);
+    K.ui.toast('Programme gardé. « Régénérer le programme » donne la version améliorée quand tu veux.', 3500);
   },
   keepUpperLower() {
     const p = K.profiles.active();

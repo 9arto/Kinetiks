@@ -18,7 +18,7 @@ for (const style of ['hypertrophie', 'powerbuilding', 'perte_gras']) for (const 
   P.BAL_MUSCLES.forEach((m) => ok((v[m] || 0) >= (freq === 2 ? 6 : MIN[level]), 'minimum ' + m + ' ' + tag + ' : ' + (v[m] || 0)));
   ok(p.program.days.every((d) => new Set(d.exercises.map((e) => e.exId)).size === d.exercises.length), 'pas de doublon ' + tag);
   ok(p.program.days.every((d) => d.exercises.length <= 9), 'séances pas trop longues ' + tag);
-  ok(p.program.engine === 2, 'moteur 2');
+  ok(p.program.engine >= 2, 'moteur 2 ou plus');
   n++;
 }
 ok(n === 45, 'profils testés');
@@ -32,7 +32,7 @@ ok(h.program.days.every((d) => d.exercises.every((e) => P.eqOk(K.exById[e.exId],
 // 2. PPL 4 jours : rappel en fin de semaine, non vide ; PPL 5 jours.
 const ppl4 = mk({ freq: 4, prefs: { split: 'ppl' } });
 const tp = ppl4.program.days.map((d) => d.template);
-ok(tp.join() === 'push,pull,legs,rappel', 'PPL 4 jours : ' + tp.join());
+ok(tp.join() === 'legs,push,pull,rappel', 'PPL 4 jours : ' + tp.join());
 const rDay = ppl4.program.days[3];
 ok(rDay.weekday === Math.max(...ppl4.program.days.map((d) => d.weekday)), 'rappel en dernier');
 ok(rDay.exercises.length >= 4, 'rappel enregistré non vide : ' + rDay.exercises.length);
@@ -104,7 +104,7 @@ ok(JSON.stringify(back.program) === saved, 'programme gardé tel quel au chargem
 K.icon = () => ''; K.ui.toast = () => {}; K.ui.haptic = () => {}; K.ui.openSheet = () => {}; K.ui.closeSheet = () => {}; K.app = { render() {} }; K.state = {};
 K.profiles.active = () => o;
 K.tabs.programme.keepEngine();
-ok(o.program.keepEngine === 2 && P.balanceGain(o).length === 0, 'garder le mien : carte disparue');
+ok(o.program.keepEngine >= 2 && P.balanceGain(o).length === 0 && P.upgradeGain(o).length === 0, 'garder le mien : carte disparue');
 ok(K.tabs.programme.gainText(o) === '', 'plus de texte');
 const o2 = mk({ style: 'force', freq: 3 }); o2.program.engine = 1;
 ok(P.balanceGain(o2).length === 0, 'force : pas de carte');

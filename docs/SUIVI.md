@@ -1,5 +1,14 @@
 # Suivi
 
+## 07/12/2026 — v0.25.0 : moteur de séances « carré » (audit `docs/AUDIT_MOTEUR.md`)
+- Moteur 3 : âge pris en compte (60 ans et + : pas de sauts ; moins de 18 ans : 6 répétitions au moins ; RIR minimum), débutant jamais à l'échec (Heavy Duty compris), plafonds (12 séries d'un muscle par séance, 14 si prioritaire, 28 par séance, 24 par semaine), rapports dos/pecs et ischios/cuisses, gainage chaque semaine, 4 séries minimum par muscle pour force/athlétique/longévité, minimum 6 pour un muscle travaillé 1 seule fois par semaine.
+- Placement : jamais le même exercice principal la veille ou le lendemain ; sport « jambes » sans jours fixes = meilleure semaine possible ; PPL 4 jours = Jambes, Poussée, Tirage, Rappel ; rappel sans jambes s'il touche la séance jambes, et il favorise les muscles vus une seule fois et le dos / les ischios en retard.
+- Limite de temps : séries retirées avant les exercices, principaux à 3 séries avant tout retrait, chaque muscle du jour garde un exercice (sauf dépassement de plus de 5 min).
+- Séances d'un programme ancien : règles d'âge et de niveau appliquées au démarrage (`K.sessions.safe`, note dans la séance), programme enregistré intact. Cycles (phase intensité) et nouvelle fourchette proposée après un blocage : jamais sous 6 répétitions avant 18 ans. Blocage au poids du corps détecté (total de répétitions).
+- Programmes existants : carte « Un programme amélioré » (Aujourd'hui + Entraînement) qui liste ce qui change ; « Garder le mien » la retire.
+- Vérifié : 19 suites (nouvelle `tests/v025_test.js`, `v015`/`v024` adaptées), `node tools/audit_moteur.js` (17 232 profils : ~38 000 cas avant, ~230 après, tous expliqués), `node tools/audit_progression.js` (912 profils × 12 semaines : aucun problème), audit d'interface 4 passes (71 écrans, seul « Moins »), aperçu (carte, séance ajustée, « Passer au nouveau »). Pas vérifié sur l'iPhone.
+- Non fait, volontairement : programmes différents selon le sexe (les méta-analyses montrent des progrès relatifs comparables, Roberts 2020) ; nouveau bloc de progression (les cycles de 4 à 6 semaines existent déjà depuis la v0.9 et ont été vérifiés par la simulation).
+
 ## 07/12/2026 — v0.24.0 : programmes équilibrés et plus personnalisés (plan `docs/PLAN_V024.md`)
 - Moteur 2 : séries par muscle équilibrées (8/10/12 selon le niveau, 6 avec 2 séances ; plafond 20, 22 avancé) pour volume, force + muscle, perte de gras, poids du corps. Équilibrage avant les priorités.
 - Programmes existants inchangés : carte « Un programme mieux équilibré » (Aujourd'hui + Entraînement) avec les muscles qui gagnent ; « Garder le mien » = `program.keepEngine`.

@@ -159,7 +159,7 @@ K.mineUi = {
     this._rank = {};
     let r = 0;
     this._groups = Object.keys(K.PATTERNS).map((pat) => {
-      const list = K.program.candidates(pat, p, 'A').filter((x) => K.program.eqOk(x, p, eq));
+      const list = K.program.candidates(pat, p, 'A', true).filter((x) => K.program.eqOk(x, p, eq));
       list.forEach((x) => { this._rank[x.id] = r++; });
       const show = list.filter((x) => !inList.has(x.id));
       if (!show.length) return '';
@@ -169,6 +169,7 @@ K.mineUi = {
     this._mu = this._mu || null;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Ajouter un exercice</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Retour à ma séance" onclick="K.mineUi.render()">' + K.icon('x') + '</button></div>'
+      + (K.myExUi ? K.myExUi.button((id) => K.mineUi.pick(id), () => K.mineUi.openPick()) : '')
       + '<div class="label-xs">Muscle</div><div class="mn-mus" id="mnMus">' + this.musChips() + '</div>'
       + '<div class="form-row mn-search">' + K.icon('search') + '<input id="mn_q" type="search" autocomplete="off" aria-label="Chercher un exercice" placeholder="Chercher (ex. rowing, curl)" oninput="K.mineUi.filter(this.value)"></div>'
       + '<div id="mnRes">' + this.results('') + '</div>');
@@ -198,7 +199,7 @@ K.mineUi = {
     if (!mu && w.length < 2) return '<p class="note" style="margin:10px 0 0;">Touche un muscle, ou parcours les exercices classés pour ton matériel et ton profil.</p>' + this._groups;
     const p = K.profiles.active(), no = K.program.blocked(p), inList = new Set(this._ed.items.map((it) => it.exId)), rank = this._rank || {};
     const words = w.length >= 2 ? w.split(/\s+/) : [];
-    const hits = K.EXERCISES.filter((x) => !inList.has(x.id)
+    const hits = (K.myEx ? K.myEx.list(p) : []).concat(K.EXERCISES).filter((x) => !inList.has(x.id)
       && (!mu || (x.m || []).includes(mu) || (x.m2 || []).includes(mu))
       && words.every((t) => this._plain(x.n + ' ' + (K.PATTERNS[x.p] || '') + ' ' + (x.m || []).map((m) => K.MUSCLES[m]).join(' ')).includes(t)));
     const main = (x) => !mu || (x.m || []).includes(mu);

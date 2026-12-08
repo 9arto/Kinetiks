@@ -15,7 +15,7 @@ K.library = {
 
   list() {
     const q = this.norm(this.q.trim());
-    return K.EXERCISES.filter((ex) => (!this.muscle || ex.m.includes(this.muscle) || ex.m2.includes(this.muscle))
+    return (K.myEx ? K.myEx.list(K.profiles.active()) : []).concat(K.EXERCISES).filter((ex) => (!this.muscle || ex.m.includes(this.muscle) || ex.m2.includes(this.muscle))
       && (!q || this.norm(ex.n + ' ' + (K.PATTERNS[ex.p] || '')).includes(q)))
       .sort((a, b) => (this.muscle ? (b.m.includes(this.muscle) - a.m.includes(this.muscle)) : 0) || a.n.localeCompare(b.n, 'fr'));
   },

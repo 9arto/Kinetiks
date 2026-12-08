@@ -9,7 +9,7 @@
    Les dessins animés (prioritaires sur les photos) sont dans exercise_drawings.js.
    ============================================================================ */
 self.K_EX_IMG = [
-  'ab_wheel', 'barre_front', 'box_jump', 'bulgare_h', 'bulgare_pdc', 'chest_press', 'chin_up',
+  'ab_wheel', 'barre_front', 'bulgare_h', 'bulgare_pdc', 'chest_press', 'chin_up',
   'crunch_poulie', 'curl_barre', 'curl_glisse', 'curl_h', 'curl_incline', 'curl_marteau',
   'curl_poulie', 'dc_barre', 'dc_halteres', 'dc_incline_barre', 'dc_incline_h', 'dead_bug', 'dips',
   'dips_banc', 'dm_barre', 'dm_halteres', 'ecarte_h', 'ecarte_poulie', 'elev_lat_elastique',
@@ -18,10 +18,12 @@ self.K_EX_IMG = [
   'hack_squat', 'hip_thrust', 'hspu', 'lancer_medball', 'leg_curl_allonge', 'leg_curl_assis',
   'leg_ext', 'mollets_haltere', 'mollets_machine', 'mollets_presse', 'nordic', 'oiseau_h', 'pallof',
   'pec_deck', 'pistol_assiste', 'planche', 'pompes', 'pompes_declinees', 'pompes_serrees',
-  'pont_fessier', 'presse', 'pullover_h', 'releve_jambes', 'rowing_barre', 'rowing_haltere',
+  'pont_fessier', 'presse', 'releve_jambes', 'rowing_barre', 'rowing_haltere',
   'rowing_inverse', 'rowing_machine', 'sdt', 'sdt_roumain', 'sdt_roumain_h', 'shoulder_press',
   'squat_barre', 'squat_pdc', 'squat_saute', 'step_up', 'swing', 'tirage_bras_tendus',
-  'tirage_horiz', 'tirage_vertical', 'tractions', 'tractions_neg'
+  'tirage_horiz', 'tirage_vertical', 'tractions', 'tractions_neg',
+  // v0.30 : machines et poulies (free-exercise-db, domaine public)
+  'rotation_externe_poulie'
 ];
 
 if (typeof window !== 'undefined') {

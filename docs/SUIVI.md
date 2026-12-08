@@ -1,6 +1,7 @@
 # Suivi
 
 ## 08/12/2026 — v0.26.0 : onglets Nutrition et Club masquables
+- 08/12/2026 : publiée (commit e7a35a4, tests GitHub OK, sw.js en ligne = kinetiks-v0.26.0). Pas encore vue sur l'iPhone.
 - Profil → carte « Onglets affichés » (2 interrupteurs) ; accueil guidé : « Suivre mes repas dans l'appli » (écran 5) et « Je m'entraîne avec des amis » (écran 7). Choix par profil (`p.show`, `K.shown(p, k)`), absent = affiché : les profils existants ne changent pas.
 - Nutrition masquée : onglet, anneau Protéines (les 3 autres chiffres restent, Sommeil en pleine largeur), carte Eau et compléments, carte « calories recalculées », étape nutrition de « Complète ton profil » (x sur 6) et conseils en kcal / repas du bilan de la semaine. La pesée et les objectifs de poids restent. Rien n'est effacé.
 - Club masqué : onglet, invitations à une séance, bouton « Avec un ami », partages au Club, trophées. La sauvegarde en ligne reste accessible (bouton « Créer mon compte de sauvegarde » dans le profil). Un lien d'invitation au Club réaffiche l'onglet.

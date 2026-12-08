@@ -102,6 +102,70 @@ K.motion = {
     setTimeout(() => f.remove(), 700);
   },
 
+  /* ---------- v0.27 : déplier, replier, reflet (réponse à un geste, 0,2 s) ---------- */
+  _ease: 'cubic-bezier(.2,.8,.2,1)',
+  _box(el) { const cs = getComputedStyle(el); return { h: el.offsetHeight + 'px', pt: cs.paddingTop, pb: cs.paddingBottom, mt: cs.marginTop, mb: cs.marginBottom }; },
+  // L'élément vient d'apparaître : il se déroule de 0 à sa hauteur.
+  expand(el) {
+    if (!el || this.reduced() || !el.animate) return;
+    const b = this._box(el);
+    el.style.overflow = 'hidden';
+    const a = el.animate([{ height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px', opacity: 0 },
+      { height: b.h, paddingTop: b.pt, paddingBottom: b.pb, marginTop: b.mt, marginBottom: b.mb, opacity: 1 }], { duration: 220, easing: this._ease });
+    a.onfinish = a.oncancel = () => { el.style.overflow = ''; };
+  },
+  // L'élément se replie jusqu'à 0, puis done() (qui le cache ou le retire).
+  collapse(el, done) {
+    if (!el || this.reduced() || !el.animate) { if (done) done(); return; }
+    const b = this._box(el);
+    el.style.overflow = 'hidden';
+    const a = el.animate([{ height: b.h, paddingTop: b.pt, paddingBottom: b.pb, marginTop: b.mt, marginBottom: b.mb, opacity: 1 },
+      { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px', opacity: 0 }], { duration: 180, easing: this._ease, fill: 'forwards' });
+    // Filet : si l'animation ne finit pas (page en arrière-plan), l'état final arrive quand même.
+    let fin = false;
+    const end = () => { if (fin) return; fin = true; if (done) done(); a.cancel(); el.style.overflow = ''; };
+    a.onfinish = end; setTimeout(end, 400);
+  },
+  // Carte dépliable : une seule ouverte par liste ; les autres se replient en même temps.
+  foldCard(card, onOpen) {
+    if (!card) return false;
+    const open = !card.classList.contains('open');
+    const scope = card.parentNode || document;
+    scope.querySelectorAll(':scope > .exo-fold.open').forEach((c) => {
+      const b = c.querySelector('.exf-head');
+      if (b) b.setAttribute('aria-expanded', 'false');
+      this.collapse(c.querySelector('.exf-body'), () => c.classList.remove('open'));
+    });
+    if (open) {
+      card.classList.add('open');
+      const b = card.querySelector('.exf-head');
+      if (b) b.setAttribute('aria-expanded', 'true');
+      this.expand(card.querySelector('.exf-body'));
+      if (onOpen) onOpen();
+    }
+    return open;
+  },
+  // <details> qui se déroule (historique) : onclick="K.motion.details(event, this.parentNode)" sur le <summary>.
+  details(e, d) {
+    const body = d && d.querySelector(':scope > div');
+    if (!body || this.reduced() || !body.animate) return;
+    e.preventDefault();
+    if (d.open) this.collapse(body, () => { d.open = false; });
+    else { d.open = true; this.expand(body); }
+  },
+  // Reflet orange bref sur ce qui vient d'être ajouté ou enregistré.
+  glow(el, scroll) {
+    if (!el) return;
+    if (scroll && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: this.reduced() ? 'auto' : 'smooth' });
+    if (this.reduced()) return;
+    el.classList.remove('k-glow'); void el.offsetWidth; el.classList.add('k-glow');
+    setTimeout(() => el.classList.remove('k-glow'), 1000);
+  },
+  fadeIn(el) {
+    if (!el || this.reduced()) return;
+    el.classList.remove('k-fade'); void el.offsetWidth; el.classList.add('k-fade');
+  },
+
   /* ---------- Fin de séance : les chiffres montent l'un après l'autre ---------- */
   summary(root) {
     if (!root || this.reduced()) return;

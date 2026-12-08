@@ -92,9 +92,11 @@ K.sessions = {
   /* Prépare une séance à partir d'un jour du programme.
      opts.minutes : temps disponible (séance compressée si besoin).
      opts.adapt : 'moderate' ou 'easy' (forme du jour). */
+  /* opts.mine : séance de « Mes séances » (v0.27) ; opts.replace : id de la séance du jour qu'elle remplace. */
   start(p, dayIndex, opts) {
     opts = opts || {};
-    const day = (K.tweaks ? K.tweaks.effective(p) : p.program).days[dayIndex]; // retouches de la semaine comprises
+    const mine = opts.mine && K.mine ? opts.mine : null;
+    const day = mine ? K.mine.dayOf(mine, opts.replace) : (K.tweaks ? K.tweaks.effective(p) : p.program).days[dayIndex]; // retouches de la semaine comprises
     const s = {
       id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       date: K.ui.today(),
@@ -125,10 +127,11 @@ K.sessions = {
         return base;
       })
     };
-    if (K.cycle) K.cycle.apply(p, s);
+    if (mine) s.mine = mine.id;
+    if (K.cycle && !mine) K.cycle.apply(p, s); // séance perso : les répétitions choisies restent
     if (K.deload && K.deload.active(p)) K.deload.apply(s);
     else if (opts.adapt) this.adapt(s, opts.adapt);
-    this.safe(p, s);
+    this.safe(p, s, !!mine);
     const ssPref = K.program && K.program.prefs ? K.program.prefs(p).supersets : 'auto';
     // v0.15.2 : sport « jambes » demain → jambes allégées (visible, bouton « Séance normale »).
     if (K.perso && !s.deload && s.adapted !== 'easy' && K.perso.sportTomorrow(p, s.date)) K.perso.lightenForSport(s);
@@ -137,8 +140,9 @@ K.sessions = {
     if (ssPref === 'oui') this.pairSupersets(s);
     // v0.15.1 : durée prévue (à son rythme) et exercices prévus, pour apprendre des séances.
     s.planned = Math.round(K.program.duration(s, true) * (K.learn ? K.learn.pace(p) : 1));
-    const plan = !(K.tweaks && K.tweaks.activeWish(p)) && day.editedBy !== 'coach' && p.program && p.program.days[dayIndex];
-    if (day.rappel) s.plannedIds = day.exercises.map((it) => it.exId); // v0.24 : rappel recomposé = ce qui est prévu
+    const plan = !mine && !(K.tweaks && K.tweaks.activeWish(p)) && day.editedBy !== 'coach' && p.program && p.program.days[dayIndex];
+    if (mine) { /* séance perso : rien à apprendre sur les exercices sautés du programme */ }
+    else if (day.rappel) s.plannedIds = day.exercises.map((it) => it.exId); // v0.24 : rappel recomposé = ce qui est prévu
     else if (plan && plan.id === day.id) s.plannedIds = plan.exercises.map((it) => it.exId);
     p.activeSession = s;
     K.db.save();
@@ -147,10 +151,10 @@ K.sessions = {
 
   /* v0.25 : règles de sécurité appliquées à toute séance, même d'un programme créé avant
      (âge, débutant) : répétitions et RIR minimum, pas de sauts à 60 ans et plus. */
-  safe(p, s) {
+  safe(p, s, chosen) {
     if (!K.program || !K.program.safeItem) return;
     let n = 0;
-    if (K.program.senior(p)) {
+    if (K.program.senior(p) && !chosen) { // séance perso : un exercice choisi reste (signalé à la création)
       const no = K.program.blocked(p);
       const keep = s.items.filter((it) => !no.has(it.exId) || it.log.some((l) => l.done));
       if (keep.length < s.items.length && keep.length >= 2) { n += s.items.length - keep.length; s.items = keep; }
@@ -380,6 +384,7 @@ K.sessions = {
       endedAt: typeof raw.endedAt === 'string' && !isNaN(Date.parse(raw.endedAt)) ? raw.endedAt : null,
       dayId: str(raw.dayId, 20),
       dayName: str(raw.dayName, 60) || 'Séance',
+      mine: raw.mine && /^[\w-]{1,20}$/.test(raw.mine) ? raw.mine : undefined, // v0.27 : faite depuis « Mes séances »
       byCoach: raw.byCoach ? true : undefined,
       with: raw.with ? str(raw.with, 40) : undefined,
       note: str(raw.note, 500),

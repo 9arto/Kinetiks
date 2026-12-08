@@ -1,5 +1,19 @@
 # Suivi
 
+## 08/12/2026 — v0.27.0 : Mes séances (locale, pas publiée)
+- Entraînement → carte « Mes séances » : créer une séance à son goût (nom, exercices, séries / répétitions / repos, ordre), la modifier, dupliquer, supprimer (30 séances, 20 exercices max). Réglages par défaut selon le profil (âge, niveau), modifiables d'un toucher. Rangé dans `p.mine` (`js/engine/mine.js`, `js/mine_ui.js`).
+- Choisir un exercice : une puce par muscle (Pectoraux, Dos, Épaules…) → liste avec dessins, exercices dont c'est le muscle n° 1 en tête, puis « Travaillent aussi ce muscle », puis « Autre matériel ou déconseillé ». Recherche par nom ou par muscle, combinable avec la puce (demande de Jérémy pendant le travail).
+- Lancer : « À la place de « X » » (compte comme la séance du jour, liste des muscles prévus non travaillés), « En plus de ma séance du jour », ou « Démarrer » un jour de repos ; aussi depuis « Faire une autre séance » de l'accueil. Le programme n'est jamais modifié.
+- Fin de séance et historique : « Enregistrer comme ma séance » (séries faites seulement) ou « Mettre à jour ma séance ».
+- Sécurité : exercice déconseillé (douleur, évité, âge) gardé si choisi, avec avertissement ; pas de cycle sur une séance perso (la semaine allégée s'applique) ; pas d'apprentissage faussé (pas de séance « prévue »).
+- Entraînement plus court (demandes de Jérémy) : chaque exercice est une carte repliée (dessin, nom, séries × répétitions, repos) qui s'ouvre d'un toucher (réglages, Repos, Changer, Retirer). Technique, échauffement et « Comment progresser » sont passés dans la fiche du mouvement (« Mouvement, technique, progression »). Une carte ouverte à la fois.
+- Réordonner en glissant (`js/drag.js`) : dans Entraînement, appui long puis glisser, sans poignée ni flèche ; dans l'éditeur de Mes séances, poignée à droite (réglages de l'exercice dans la carte dépliée). Flèches Monter/Descendre retirées.
+- Numéro de l'exercice en petite pastille au coin du dessin, à moitié dehors : le dessin reste visible.
+- Historique des séances replié par défaut (nombre et date de la dernière séance), ouvert d'un toucher. « 1 série » au singulier.
+- Carte « Eau et compléments » retirée de l'accueil : seulement dans Nutrition.
+- Finitions (lot A + B validés par Jérémy) : cartes et historique qui se déroulent / se replient (0,2 s), carte qui s'enfonce pendant l'appui long puis se soulève et se pose en douceur au lâcher, exercice ajouté avec reflet orange et retiré en se repliant, liste des exercices en fondu au changement de muscle, séance enregistrée mise en évidence (`K.motion.expand/collapse/foldCard/details/glow`, tout coupé si « Réduire les animations »). Astuce « Appui long sur un exercice pour le déplacer » jusqu'au 1er déplacement ou « Compris » (clé locale `kinetiks_dragHint`, rien dans le profil). Pastille « Ma séance » dans l'historique. Bouton de la fiche : « Technique et progression » (Entraînement) / « Technique » (éditeur).
+- Vérifié : 21 suites (nouvelle `tests/v027_test.js`), node --check, audits moteur (mêmes ~230 cas qu’en v0.25, progression sans problème), audit d’interface 4 passes (85 écrans, aucun problème, refait après les animations), animations vérifiées dans l’aperçu (carte 0 → 190 px en 0,2 s), glisser testé à la souris et au doigt simulé dans l'aperçu (pas sur un vrai iPhone), aperçu (créer, chercher, enregistrer, démarrer, terminer, mettre à jour, à la place / en plus, données remises), captures `app/_apercu/captures_v0270/`. Pas vérifié sur l'iPhone.
+
 ## 08/12/2026 — v0.26.0 : onglets Nutrition et Club masquables
 - 08/12/2026 : publiée (commit e7a35a4, tests GitHub OK, sw.js en ligne = kinetiks-v0.26.0). Pas encore vue sur l'iPhone.
 - Profil → carte « Onglets affichés » (2 interrupteurs) ; accueil guidé : « Suivre mes repas dans l'appli » (écran 5) et « Je m'entraîne avec des amis » (écran 7). Choix par profil (`p.show`, `K.shown(p, k)`), absent = affiché : les profils existants ne changent pas.

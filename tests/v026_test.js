@@ -51,7 +51,7 @@ const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'app', f), 'utf8')
 const app = src('js/app.js'), today = src('js/tabs/today.js');
 ok(/navList\(p\)[^\n]*K\.shown\(p, id\)/.test(app), 'barre d\'onglets filtrée');
 ok(/K\.state\.tab === 'nutrition' && p && !K\.shown\(p, 'nutrition'\)/.test(app), 'onglet masqué ouvert → Aujourd\'hui');
-ok(/K\.suppUi && K\.shown\(p, 'nutrition'\)/.test(today) && /rc && K\.shown\(p, 'nutrition'\)/.test(today) && /if \(K\.shown\(p, 'nutrition'\)\) \{/.test(today), 'Aujourd\'hui : eau, recalcul, protéines masqués');
+ok(!/K\.suppUi\.todayCard/.test(today) && /rc && K\.shown\(p, 'nutrition'\)/.test(today) && /if \(K\.shown\(p, 'nutrition'\)\) \{/.test(today), 'Aujourd\'hui : eau (jamais, v0.27), recalcul, protéines masqués');
 ok(/K\.shown\(p, 'club'\) \? K\.club\.pendingInvites/.test(today) && /K\.shown\(p, 'club'\) \? '<button[^\n]*Avec un ami/.test(today), 'Aujourd\'hui : invitations et « Avec un ami » masqués');
 ok(/canClub\(p\) \{ return !!\(K\.shown\(p, 'club'\)/.test(src('js/month_ui.js')), 'aucun partage au Club si masqué');
 ok(/trophyNudge\(p, add\) \{\n    if \(!K\.shown\(p, 'club'\)\) return;/.test(src('js/medals_ui.js')), 'trophées masqués');

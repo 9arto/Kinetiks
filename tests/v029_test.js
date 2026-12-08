@@ -110,7 +110,42 @@ ok(/classList\.toggle\('fast'/.test(ui) && /cgArc/.test(ui) && /cgSegs/.test(ui)
 ok(/recordsCard/.test(src('js/tabs/stats.js')) && /suggestCard/.test(src('js/tabs/today.js')) && /trainCard/.test(src('js/tabs/programme.js')), 'cartes branchées');
 ok(/L\.sk = \(L\.sk \|\| \[\]\)\.concat/.test(ui) && /el - this\._skipped\(\)/.test(ui), 'temps sauté hors durée et kcal');
 ok(/cardioplan\.js/.test(src('index.html')) && /cardio_ui\.js/.test(src('index.html')) && /cardioplan\.js/.test(src('sw.js')), 'fichiers chargés et en cache');
-ok(/kinetiks-v0\.29\.0/.test(src('sw.js')) && /version 0\.29\.0/.test(src('js/tabs/profil.js')), 'version 0.29.0');
+ok(/kinetiks-v0\.(29|[3-9]\d)\.\d+/.test(src('sw.js')) && /version 0\.(29|[3-9]\d)\.\d+/.test(src('js/tabs/profil.js')), 'version 0.29+');
+// v0.29.1 : repas repliables, repas enregistrés gérables, accueil plus net.
+const food = src('js/food.js'), css = src('css/style.css');
+ok(/toggleMeal\(/.test(food) && /foldAll\(/.test(food) && /isOpen\(i, has\)/.test(food), 'repas du jour repliables');
+ok(/openSaved\(/.test(food) && /renameSaved\(/.test(food) && /slotSaved\(/.test(food) && /dropSavedItem\(/.test(food) && /_delAsk/.test(food), 'repas enregistrés : renommer, changer, retirer, supprimer avec confirmation');
+ok(!/au lieu de ~/.test(src('js/tabs/today.js')) && /séance adaptée'/.test(src('js/tabs/today.js')), 'accueil : pas de « au lieu de », forme courte');
+ok(/\.wish-scroll \{[^}]*overflow-y: hidden/.test(css) && /text-wrap: pretty/.test(css), 'raccourcis glissés en largeur seulement, pas de mot seul');
+// Données : un ancien repas enregistré reste intact après normalisation.
+{ const Fk = K.food; { const n = Fk.normalize({ meals: [{ id: 'm1', name: 'Vieux', meal: 1, items: [{ prod: { name: 'Pain', per: { kcal: 250, prot: 8, carb: 50, fat: 1 } }, g: 80 }] }] }); ok(n.meals && n.meals[0].name === 'Vieux' && n.meals[0].items[0].g === 80, 'repas enregistré existant conservé'); } }
+
+
+// v0.29.1 : idée pour le prochain repas selon l'heure et ce qui est noté.
+{
+  const N = K.nutrition, F = K.food;
+  const p = K.profiles.normalize({ name: 'Idee', sex: 'F', age: 34, weight: 64, height: 166, level: 'inter', goal: 'muscle', days: 3 });
+  p.nutri = Object.assign({}, p.nutri || {}, { set: true, meals: 4 });
+  const keepActive = K.profiles.active; K.profiles.active = () => p;
+  const d = K.ui.today(), at = (h, m) => { const x = new Date(); x.setHours(h, m || 0, 0, 0); return x; };
+  const pr = (q) => K.foods.search(q, 1)[0];
+  ok(N.idea(p, d, [], at(15)) === null || N.idea(p, d, [], at(15)).name, 'idée possible sans rien noté');
+  F.add(p, pr('flocons avoine'), 70, d, 0); F.add(p, pr('poulet'), 130, d, 1); F.add(p, pr('riz'), 180, d, 1);
+  const list = F.entries(p, d);
+  ok(N.idea(p, d, list, at(11)) === null && N.idea(p, d, list, at(13, 59)) === null, 'pas d\'idée avant 14 h');
+  const c = N.idea(p, d, list, at(15));
+  ok(c && /Collation/.test(c.name) && c.next === 'Dîner', 'à 15 h : la collation, en gardant de la place pour le dîner');
+  const di = N.idea(p, d, list, at(19));
+  ok(di && di.name === 'Dîner' && !di.next, 'à 19 h : le dîner (la collation de 16 h est passée)');
+  ok(di.total.kcal <= di.remK + 50, 'le dîner ne dépasse pas ce qui reste');
+  ok(!di.items.some((it) => list.some((e) => String(e.code) === String(it.code))), 'pas les aliments déjà mangés aujourd\'hui');
+  const l2 = N.idea(p, d, list, at(22));
+  ok(l2 && l2.late && l2.total.kcal <= 320, 'après 21 h 30 : petite collation seulement');
+  const v = new Set([0, 1, 2, 3].map((sh) => N.idea(p, d, list, at(19), sh).items.map((x) => x.code).join(',')));
+  ok(v.size >= 3, '« Une autre idée » change vraiment le repas');
+  ok(N.idea(p, K.nutrition.addDays ? K.nutrition.addDays(d, -1) : '2000-01-01', list, at(19)) === null, 'pas d\'idée pour un autre jour');
+  K.profiles.active = keepActive;
+}
 
 console.log(fails ? fails + ' échec(s)' : 'v0.29 : tout est bon');
 process.exit(fails ? 1 : 0);

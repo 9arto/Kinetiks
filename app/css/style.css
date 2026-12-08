@@ -765,7 +765,7 @@ body:has(.sheet-backdrop.open) .update-bar, body:has(.onboarding.open) .update-b
 .coach-prop { border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; background: var(--surface-2); }
 .coach-prop ul { margin: 6px 0 8px 18px; padding: 0; }
 .coach-prop .btn-row { margin-top: 6px; }
-.wish-scroll { display: flex; gap: 6px; overflow-x: auto; margin: 4px -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
+.wish-scroll { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; touch-action: pan-x pan-y; align-items: center; margin: 4px -18px 0; padding: 2px 18px 4px; scroll-padding: 0 18px; scrollbar-width: none; }
 .wish-scroll::-webkit-scrollbar { display: none; }
 .wish-scroll .chip { flex: 0 0 auto; white-space: nowrap; }
 
@@ -856,7 +856,7 @@ body.live .container { padding-top: calc(10px + var(--safe-top)); padding-bottom
 .hero-muscles { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 16px; position: relative; }
 .pill { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
 .pill-on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.hero-note { font-size: 14px; color: var(--text-2); margin: -6px 0 14px; display: flex; gap: 6px; align-items: center; }
+.hero-note { font-size: 14px; color: var(--text-2); margin: -6px 0 14px; display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero-note .ico { color: var(--accent); width: 18px; height: 18px; flex: none; }
 .hero-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; position: relative; margin-top: 16px; }
 .hero-muscles + .hero-actions, .hero-note + .hero-actions { margin-top: 0; }
@@ -1642,3 +1642,32 @@ body.cg-on { overflow: hidden; }
 .cg-btns button.p { background: var(--accent); color: var(--on-accent); }
 @media (max-height: 700px) { .cg-ring { width: min(62vw, 230px); } .cg-big { font-size: 64px; } .cg-btns button { min-height: 50px; } }
 
+
+/* v0.29.1 — pas de mot seul en fin de paragraphe ; titres équilibrés */
+body { text-wrap: pretty; }
+h1, h2, h3, .section-title, .hero-title, .cs-title { text-wrap: balance; }
+/* Repas du jour repliables */
+.meal-head { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 4px; padding: 0; background: none; border: 0; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.meal-head > span:first-of-type { flex: 1; min-width: 0; }
+.meal-head .mono { flex: none; }
+.meal-head .ico { width: 18px; height: 18px; flex: none; transition: transform .2s; }
+.meal-head.open .ico { transform: rotate(90deg); }
+.meal-n { font-weight: 400; }
+.meal-fold { display: flex; justify-content: flex-end; margin: 4px 0 -6px; }
+.meal-fold .link-btn { min-height: 44px; }
+.sm-item + .sm-item { border-top: 1px solid var(--border); }
+.sm-body { padding: 0 0 14px; }
+@media (prefers-reduced-motion: reduce) { .meal-head .ico { transition: none; } }
+.sm-slots { display: grid; gap: 6px; }
+.sm-slots .chip { justify-content: center; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; padding-right: 6px; }
+.btn-secondary.danger { color: var(--red); background: var(--red-soft); }
+/* Idée pour le prochain repas (v0.29.1) */
+.idea-box { background: var(--surface-2, rgba(127,127,127,.08)); border-radius: 14px; padding: 0 14px; margin: 10px 0 4px; }
+.idea-box[open] { padding-bottom: 14px; }
+.idea-box summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 52px; cursor: pointer; }
+.idea-box summary::-webkit-details-marker { display: none; }
+.idea-box summary > span { display: flex; flex-direction: column; min-width: 0; }
+.idea-box summary .note { margin: 0; }
+.idea-box summary .ico { width: 18px; height: 18px; flex: none; color: var(--accent); transition: transform .2s; }
+.idea-box[open] summary .ico { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .idea-box summary .ico { transition: none; } }

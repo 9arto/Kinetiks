@@ -393,18 +393,20 @@ K.nutrition = {
     if (/Collation/.test(name)) return [BRK_P, (k) => k[1] === 'F' || (k[1] === 'G' && !MAIN_G.slice(0, 2).includes(k[0])), (k) => BRK_C.includes(k[0])];
     return [(k) => k[1] === 'P', (k) => MAIN_C.includes(k[0]) && k[1] === 'C', (k) => k[1] === 'V', (k) => MAIN_G.includes(k[0])];
   },
-  plan(p, date, seed) {
+  plan(p, date, seed, o) {
     const F = K.foods;
     const allowed = F.allowed(p);
-    const meals = this.mealTargets(p, date);
+    const meals = (o && o.meals) || this.mealTargets(p, date);
     const s0 = (seed == null ? dayNum(date || today()) : seed);
     let pick = 0;
-    const used = new Set();
+    const used = new Set((o && o.avoid) || []);
     const ROLE_OF = (fn) => allowed.filter(fn).map((k) => k[1])[0];
     const choose = (fn) => {
       // Aliment adapté au repas et pas encore utilisé ; sinon même rôle ailleurs ; sinon on accepte une répétition.
       const role = ROLE_OF(fn) || null;
       let opts = allowed.filter((k) => fn(k) && !used.has(k[0]));
+      // Idée du jour : 2 fois sur 3, un aliment que la personne mange déjà.
+      if (o && o.prefer && opts.length) { const pr = opts.filter(o.prefer); if (pr.length && (s0 + pick) % 3 !== 2) opts = pr; }
       if (!opts.length && role) opts = allowed.filter((k) => k[1] === role && !used.has(k[0]) && k[0] !== 32140);
       if (!opts.length) opts = allowed.filter(fn);
       if (!opts.length) return null;
@@ -443,7 +445,7 @@ K.nutrition = {
       ['G', 'F'].forEach((role) => {
         const it = items.find((x) => x.k[1] === role);
         const miss = m.kcal - sum('kcal');
-        if (it && miss > m.kcal * 0.08) it.g = round(it.k, Math.min(it.k[4] * 4, it.g + miss / per(it.k).kcal * 100));
+        if (it && miss > m.kcal * 0.08) it.g = round(it.k, Math.min(it.k[4] * (o && o.light ? 2 : 4), it.g + miss / per(it.k).kcal * 100));
       });
       const tot = { kcal: 0, prot: 0, carb: 0, fat: 0 };
       const lines = items.map((it) => {
@@ -484,6 +486,46 @@ K.nutrition = {
     // Aliments qui pèsent le plus (si dépassement ou sucre/sel élevés).
     const heavy = s.kcal > t.kcal * 1.05 ? list.slice().sort((a, b) => b.kcal - a.kcal).filter((e) => e.kcal >= 150).slice(0, 3) : [];
     return { t, s, tips: out, filler, heavy };
+  },
+
+  /* Idée de repas pour la suite de la journée (v0.29.1), à partir de 14 h seulement :
+     prochain repas pas encore noté (collation l'après-midi, dîner le soir), dimensionné sur
+     ce qui reste (kcal et protéines) partagé entre les repas restants, avec des aliments que
+     la personne mange déjà et pas ceux déjà mangés aujourd'hui. shift = « une autre idée ». */
+  IDEA_FROM: 14,
+  idea(p, date, list, now, shift) {
+    now = now || new Date();
+    if (date !== today() || !this.settings(p).set) return null;
+    const h = now.getHours() + now.getMinutes() / 60;
+    if (h < this.IDEA_FROM) return null;
+    const t = this.targets(p, date), s = K.food.totals(list);
+    const remK = t.kcal - s.kcal, remP = Math.max(0, t.protein - s.prot);
+    if (remK < 150) return null;
+    const meals = this.mealTargets(p, date), n = meals.length;
+    const logged = new Set(list.map((e) => Math.min(e.meal || 0, n - 1)));
+    const at = (name) => /Dîner/.test(name) ? 19 : /Collation matin/.test(name) ? 10 : /Collation/.test(name) ? 16 : /Déjeuner/.test(name) ? 12.5 : 8;
+    // Repas encore à venir : pas noté, et pas déjà passé (une collation de 16 h n'est plus proposée après 17 h 30).
+    let rest = meals.map((m, i) => ({ m, i })).filter((x) => !logged.has(x.i) && at(x.m.name) >= 14 && (at(x.m.name) + 1.5 > h || /Dîner/.test(x.m.name)));
+    let target;
+    if (h >= 21.5 || !rest.length) {
+      // Tard le soir ou tous les repas notés : petite collation seulement.
+      const i = Math.min(n - 1, meals.findIndex((m) => /Collation/.test(m.name) && !/matin/.test(m.name)) >= 0 ? meals.findIndex((m) => /Collation/.test(m.name) && !/matin/.test(m.name)) : n - 1);
+      target = { name: 'Collation', i, kcal: Math.min(remK, h >= 21.5 ? 300 : 450), prot: Math.min(remP, 30), late: true };
+      rest = [];
+    } else {
+      const tot = rest.reduce((a, x) => a + x.m.kcal, 0) || 1, f = rest[0].m.kcal / tot;
+      // Pas plus de 1,3 fois la part habituelle de ce repas : le reste ira au repas suivant (ou à la moyenne de la semaine).
+      const cap = rest[0].m.kcal * 1.3;
+      target = { name: rest[0].m.name, i: rest[0].i, kcal: Math.max(150, r10(Math.min(remK, remK * f, cap))), prot: Math.round(Math.min(remP * f, rest[0].m.prot * 1.5)) };
+    }
+    // Aliments habituels (30 derniers jours) ; ceux d'aujourd'hui sont évités.
+    const days = (K.food.data(p).days) || {}, freq = {};
+    Object.keys(days).filter((d) => d >= addDays(date, -30) && d < date).forEach((d) => (days[d] || []).forEach((e) => { if (e.code) freq[String(e.code)] = (freq[String(e.code)] || 0) + 1; }));
+    const avoid = list.map((e) => Number(e.code)).filter((c) => c > 0);
+    const seed = dayNum(date) * 31 + list.length * 7 + (shift || 0) * 5 + (target.late ? 1 : 0);
+    const m = this.plan(p, date, seed, { meals: [{ name: target.late ? 'Collation' : target.name, kcal: target.kcal, prot: target.prot }], light: true, avoid, prefer: (k) => freq[String(k[0])] > 0 })[0];
+    if (!m || !m.items.length) return null;
+    return { name: target.name, meal: target.i, kcal: target.kcal, prot: target.prot, habit: m.items.filter((it) => freq[String(it.code)] > 0).length, items: m.items, total: m.total, remK, remP, next: rest[1] ? rest[1].m.name : null, late: !!target.late };
   },
 
   /* Aliment autorisé qui comble au mieux les protéines manquantes sans dépasser les calories. */

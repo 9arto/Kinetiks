@@ -108,7 +108,8 @@ K.tabs.nutrition = {
     const y = d === ui.today() ? F.yesterdayMeal(p) : null;
     const quick = (d === ui.today() ? F.savedMeals(p).map((m) => '<button type="button" class="chip" onclick="K.food.addSaved(\'' + m.id + '\')">' + K.icon('utensils') + esc(m.name.length > 24 ? m.name.slice(0, 23) + '…' : m.name) + '</button>').join('') : '')
       + (y ? '<button type="button" class="chip" onclick="K.food.likeYesterday()">' + K.icon('repeat') + esc(y.name) + ' comme hier</button>' : '')
-      + f.fav.map((x, i) => '<button type="button" class="chip" onclick="K.food.addFav(' + i + ')">' + K.icon('star') + esc(x.name.length > 22 ? x.name.slice(0, 21) + '…' : x.name) + '</button>').join('');
+      + f.fav.map((x, i) => '<button type="button" class="chip" onclick="K.food.addFav(' + i + ')">' + K.icon('star') + esc(x.name.length > 22 ? x.name.slice(0, 21) + '…' : x.name) + '</button>').join('')
+      + (d === ui.today() && F.savedMeals(p).length ? '<button type="button" class="chip" onclick="K.food.openSaved(null)">' + K.icon('pencil') + 'Gérer mes repas</button>' : '');
     return ''
       + this.summary(p, d, a, n)
       + (quick ? '<div class="wish-scroll" style="margin-bottom:12px;">' + quick + '</div>' : '')

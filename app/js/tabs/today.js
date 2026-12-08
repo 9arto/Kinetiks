@@ -214,9 +214,9 @@ K.tabs.today = {
     return '<div class="hero">' + this.figure(pv.items.map((it) => it.exId))
       + '<div class="hero-kicker"><span>Séance du jour</span>' + demo + '</div>'
       + '<div class="hero-title">' + esc(day.name) + '</div>'
-      + '<div class="hero-meta"><b class="num">~' + pv.est + ' min</b>, ' + pv.items.length + ' exercices' + (pv.fit ? ' <span class="note">(au lieu de ~' + pv.full + ')</span>' : '') + '</div>'
+      + '<div class="hero-meta"><b class="num">~' + pv.est + ' min</b>, ' + pv.items.length + ' exercices</div>'
       + '<div class="hero-muscles">' + (day.editedBy === 'coach' ? '<span class="pill pill-ai">' + K.icon('sparkles') + 'Coach IA</span>' : '') + (tag ? '<span class="pill pill-on">' + esc(tag) + '</span>' : '') + pills + '</div>'
-      + (lvl ? '<p class="hero-note">' + K.icon('battery-medium') + (lvl === 'easy' ? 'Forme basse : version allégée (moitié des séries).' : 'Forme moyenne : version adaptée (1 rép. de plus en réserve).') + '</p>' : '')
+      + (lvl ? '<p class="hero-note">' + K.icon('battery-medium') + (lvl === 'easy' ? 'Forme basse : séance allégée' : 'Forme moyenne : séance adaptée') + '</p>' : '')
       + '<div class="hero-actions"><button type="button" class="btn-go" onclick="K.tabs.seance.start(' + di + ', JSON.parse(this.dataset.o))" data-o="' + opts + '">' + K.icon('play') + 'Démarrer</button>'
       + '<button type="button" class="btn-soft" onclick="K.tabs.today.openAdjust()">' + K.icon('sliders-horizontal') + 'Ajuster</button></div>'
       + '<button type="button" class="btn-link hero-swap" onclick="K.tabs.today.openSwap()">' + (day.movedFrom != null ? 'Séance de ' + this.DAYNAMES[day.movedFrom] + ' · changer' : 'Faire une autre séance') + '</button></div>';

@@ -127,6 +127,9 @@ K.profiles = {
       // v0.22 : médailles déjà montrées (null = pas encore initialisé : les médailles méritées seront données d'un coup).
       medals: K.medals ? K.medals.normalize(raw.medals) : (raw.medals || null),
       cardioLog: K.perso ? K.perso.normalizeLog(raw.cardioLog) : (Array.isArray(raw.cardioLog) ? raw.cardioLog : []),
+      // v0.29 : séances cardio perso et dernier conseil cardio montré (engine/cardioplan.js).
+      cardioMine: K.cardioPlan ? K.cardioPlan.normalizeMine(raw.cardioMine) : (Array.isArray(raw.cardioMine) ? raw.cardioMine : []),
+      cardioSugg: typeof raw.cardioSugg === 'string' ? raw.cardioSugg.slice(0, 160) : null,
       // Compléments et eau (engine/supp.js).
       supp: K.supp ? K.supp.normalize(raw.supp) : (raw.supp || null),
       // Objectifs chiffrés (engine/goals.js).

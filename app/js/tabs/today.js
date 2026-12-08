@@ -62,7 +62,7 @@ K.tabs.today = {
     K.tabs.programme.ensure(p);
     if (K.together) K.together.sync(p); // séances d'amis acceptées dont la semaine est arrivée
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
-    return this.hero(p, prog) + (K.persoUi && K.persoUi.todayTop ? K.persoUi.todayTop(p) : '') + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) /* v0.27 : eau et compléments seulement dans Nutrition */ + (K.persoUi ? K.persoUi.todayCard(p) : '');
+    return this.hero(p, prog) + (K.cardioUi ? K.cardioUi.resumeCard(p) : '') + (K.persoUi && K.persoUi.todayTop ? K.persoUi.todayTop(p) : '') + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) /* v0.27 : eau et compléments seulement dans Nutrition */ + (K.cardioUi ? K.cardioUi.suggestCard(p) : '') + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
 
   /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */

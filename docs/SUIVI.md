@@ -1,7 +1,13 @@
 # Suivi
 
-## 08/12/2026 — v0.29 (prévue) : cardio complet
-- Validé par Jérémy (« fais toutes tes recommandations ») : records cardio (plus long, plus loin, meilleure allure), médailles cardio, trophée Club « Le plus de cardio » (minutes du mois), cardio conseillé selon le profil (objectif, âge, douleurs, niveau, matériel ; pas selon le sexe), séance cardio perso avec blocs fractionnés et chrono guidé. Maquettes `app/_apercu/maquettes_cardio2/` (R, P, E, G1 anneau / G2 barre) : choix du chrono en attente.
+## 08/12/2026 — v0.29.0 (locale, pas publiée) : cardio complet
+- Records cardio dans Progrès (plus long, plus loin, meilleure allure par activité) ; message « Nouveau record » quand un record est battu. Une vitesse impossible (faute de frappe) est ignorée.
+- Médailles : séances de cardio (1, 10, 25, 50, 100) et semaines à 150 min (1, 4, 12, 26). Les profils existants ne reçoivent pas de fête pour l'ancien cardio (`p.medals.c29`).
+- Trophée du Club « Le plus de cardio » (minutes du mois).
+- Accueil : carte « Cardio conseillé » selon objectif, niveau, âge, douleurs/tension, matériel, sport/métier (Mettre en place / Modifier / Non merci).
+- Mes séances cardio : blocs échauffement, fractionné n × vite/lent, continu, retour au calme ; modèles Zone 2, 4 × 4 min, 10 × 1 min, 30-30 (`js/engine/cardioplan.js`, `js/cardio_ui.js`, `p.cardioMine`).
+- Chrono guidé G3 : barre des blocs, fond et anneau orange « VITE », gris « LENT », anneau qui se vide à chaque phase, bips, écran allumé, reprise si l'appli est fermée. Le temps passé avec « Passer » ne compte ni dans la durée ni dans les kcal.
+- Vérifié : 23 suites de tests, aperçu 390 sombre (éditeur, chrono vite/lent, fin, enregistrement, records, médaille, carte Entraînement), audit 4 passes. Pas vérifié : bips et écran allumé sur l'iPhone.
 
 ## 08/12/2026 — v0.28.0 : cardio planifié
 - 08/12/2026 : publiée (commit 6b7d382, tests GitHub OK, sw.js en ligne = kinetiks-v0.28.0). Pas encore vue sur l'iPhone.

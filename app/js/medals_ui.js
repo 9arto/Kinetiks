@@ -15,7 +15,8 @@ K.medalsUi = {
     sessions: ['#FFB25C', '#F06A1D', '#A83A0C'], weeks: ['#FF7A7A', '#D62E55', '#8E1236'],
     months: ['#6BBAFF', '#2F64E0', '#1A3A99'], records: ['#C49BFF', '#7845F0', '#4A1FA8'],
     comeback: ['#5BE3C4', '#12A58F', '#086356'], together: ['#FF94D2', '#D93C95', '#8C1A5C'],
-    goals: ['#8FE77E', '#2FAA4C', '#17692C']
+    goals: ['#8FE77E', '#2FAA4C', '#17692C'],
+    cardio: ['#FF8A8A', '#E5484D', '#9B1C22'], cardioWeeks: ['#FFC46B', '#E08A00', '#8A4F00']
   },
   METAL: { b: ['#FFD2AA', '#D08550', '#7A3F1C'], a: ['#FFFFFF', '#C3CBD4', '#68737F'], o: ['#FFF6BF', '#F4C430', '#9A6408'] },
   _uid: 0,

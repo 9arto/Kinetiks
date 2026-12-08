@@ -208,17 +208,18 @@ K.persoUi = {
       + '<div class="cd-zone">' + (z2 ? '<div><b class="num">' + esc(z2.replace(' bpm', '')) + '</b><span>battements visés</span></div>' : '')
       + '<div><b class="num">≈ ' + P.kcal(p, act, 'z2', min) + '</b><span>kcal ajoutées</span></div></div>'
       + '<button type="button" class="btn-primary btn-big" onclick="K.persoUi.doneToday()">' + K.icon('check') + 'C\'est fait</button>'
-      + '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-secondary" onclick="K.persoUi.openLog()">Autre activité</button>'
-      + '<button type="button" class="btn-secondary" onclick="K.persoUi.skipToday()">Pas aujourd\'hui</button></div></div>';
+      + '<div class="btn-row" style="margin-top:8px;"><button type="button" class="btn-secondary" onclick="K.cardioUi.openPick()">' + K.icon('timer') + 'Séance guidée</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.persoUi.openLog()">Autre activité</button></div>'
+      + '<button type="button" class="link-btn" style="width:100%;margin-top:4px;" onclick="K.persoUi.skipToday()">Pas aujourd\'hui</button></div>';
   },
   doneToday() {
     const p = K.profiles.active(), P = K.perso, pr = K.program.prefs(p), act = P.plannedAct(p);
-    const e = { act, int: 'z2', min: pr.cardioMin };
+    const e = { act, int: 'z2', min: pr.cardioMin }, before = (p.cardioLog || []).slice();
     P.logCardio(p, e);
     K.db.save();
     K.ui.haptic();
     K.app.render();
-    K.ui.toast(P.CARDIO_ACTS[act].label + ' ' + e.min + ' min noté · ≈ ' + P.kcal(p, act, 'z2', e.min) + ' kcal ajoutées.');
+    K.cardioUi.afterLog(p, before, P.CARDIO_ACTS[act].label + ' ' + e.min + ' min noté · ≈ ' + P.kcal(p, act, 'z2', e.min) + ' kcal ajoutées.');
   },
   skipToday() {
     const p = K.profiles.active();
@@ -249,7 +250,8 @@ K.persoUi = {
       + '<div class="cd-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>'
       + rows
       + '<p class="note" style="margin:10px 0;">' + (done >= goal ? 'Objectif de la semaine atteint. Bravo.' : 'Encore ' + (goal - done) + ' : 20 à 40 min tranquille' + (z2 ? ' (' + esc(z2) + ')' : '') + '.') + '</p>'
-      + '<button type="button" class="btn-secondary" style="width:100%;" onclick="K.persoUi.openLog()">' + K.icon('plus') + 'Noter du cardio</button></div>';
+      + '<div class="btn-row"><button type="button" class="btn-secondary" onclick="K.persoUi.openLog()">' + K.icon('plus') + 'Noter du cardio</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.cardioUi.openPick()">' + K.icon('timer') + 'Séance guidée</button></div></div>';
   },
   /* Fenêtre « Noter du cardio » : activité, durée, intensité, distance, jour. */
   openLog() {
@@ -289,11 +291,12 @@ K.persoUi = {
     const p = K.profiles.active(), P = K.perso, L = this._log;
     const km = typeof document !== 'undefined' && document.getElementById('cd_km');
     if (km) L.km = km.value;
+    const before = (p.cardioLog || []).slice();
     P.logCardio(p, { act: L.act, int: L.int, min: L.min, km: L.km }, L.date);
     K.db.save();
     K.ui.closeSheet();
     K.app.render();
-    K.ui.toast(P.CARDIO_ACTS[L.act].label + ' ' + L.min + ' min noté · ≈ ' + P.kcal(p, L.act, L.int, L.min) + ' kcal ajoutées.');
+    K.cardioUi.afterLog(p, before, P.CARDIO_ACTS[L.act].label + ' ' + L.min + ' min noté · ≈ ' + P.kcal(p, L.act, L.int, L.min) + ' kcal ajoutées.');
   },
   log(min) { // ancien appel (1 toucher = durée seule)
     const p = K.profiles.active();

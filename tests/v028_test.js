@@ -72,7 +72,7 @@ ok(/Noter du cardio/.test(ui) && /cd_km/.test(ui) && /saveLog\(\)/.test(ui), 'fe
 ok(/np-cardio/.test(nu), 'Nutrition : pastille cardio');
 ok(/toggleCardioDay/.test(ui) && /beforeLegs/.test(ui), 'profil : jours de cardio et alerte veille des jambes');
 ok(['bike', 'sailboat', 'waves', 'mountain', 'stairs-arrow-up-right'].every((n) => ic.includes('"' + n + '"')), 'icônes des activités');
-ok(/kinetiks-v0\.28\.0/.test(sw) && /0\.28\.0/.test(src('js/tabs/profil.js')), 'version 0.28.0');
+ok(/kinetiks-v0\.(2[89]|[3-9]\d)\.\d+/.test(sw) && /version 0\.(2[89]|[3-9]\d)\.\d+/.test(src('js/tabs/profil.js')), 'version 0.28.0 ou plus');
 
 console.log(fails ? fails + ' échec(s)' : 'v0.28 : tout est OK');
 process.exit(fails ? 1 : 0);

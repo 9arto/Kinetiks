@@ -154,6 +154,7 @@ K.tabs.scanstats = {
       }
     }
 
+    if (K.cardioUi) html += K.cardioUi.recordsCard(p); // v0.29
     html += K.cardio.card(p);
     html += this.bodySection(p);
     return html;

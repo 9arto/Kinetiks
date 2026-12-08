@@ -29,8 +29,14 @@
     ['together', 'Séances ensemble', 'users', [[1, 'b'], [5, 'a'], [10, 'o']],
       (n) => n === 1 ? 'Séance à deux' : n + ' séances ensemble', 'Séances faites avec un ami du Club.'],
     ['goals', 'Objectifs', 'target', [[1, 'b'], [3, 'a'], [5, 'o']],
-      (n) => n === 1 ? 'Objectif atteint' : n + ' objectifs atteints', 'Objectifs chiffrés atteints.']
+      (n) => n === 1 ? 'Objectif atteint' : n + ' objectifs atteints', 'Objectifs chiffrés atteints.'],
+    // v0.29 : cardio.
+    ['cardio', 'Séances de cardio', 'heart-pulse', [[1, 'b'], [10, 'b'], [25, 'a'], [50, 'a'], [100, 'o']],
+      (n) => n === 1 ? 'Premier cardio' : n + ' cardios', 'Séances de cardio notées.'],
+    ['cardioWeeks', 'Semaines à 150 min', 'timer', [[1, 'b'], [4, 'a'], [12, 'a'], [26, 'o']],
+      (n) => n === 1 ? 'Semaine à 150 min' : n + ' semaines à 150 min', 'Semaines avec au moins 150 min de cardio (recommandation de l\'OMS).']
   ];
+  const CARDIO_FAMS = ['cardio', 'cardioWeeks'];
   const TIERS = { b: 'Bronze', a: 'Argent', o: 'Or' };
   const IDS = new Set();
   FAMS.forEach(([k, , , lv]) => lv.forEach(([n]) => IDS.add(k + '_' + n)));
@@ -41,7 +47,16 @@
     const ss = (Array.isArray(p.sessions) ? p.sessions : []).filter((s) => s && isDay(s.date))
       .slice().sort((a, b) => (a.date + (a.startedAt || '')).localeCompare(b.date + (b.startedAt || '')));
     const freq = Math.min(6, Math.max(1, Number(p.freq) || 3));
-    const ev = { sessions: ss.map((s) => s.date), records: [], comeback: [], together: [], goals: [], months: [] };
+    const ev = { sessions: ss.map((s) => s.date), records: [], comeback: [], together: [], goals: [], months: [], cardio: [], cardioWeeks: [] };
+    // v0.29 : cardio noté (et 10 min de fin de séance pour les minutes de la semaine).
+    const cl = (Array.isArray(p.cardioLog) ? p.cardioLog : []).filter((x) => x && isDay(x.date) && x.date <= today).slice().sort((a, b) => a.date.localeCompare(b.date));
+    ev.cardio = cl.map((x) => x.date);
+    const cm = cl.map((x) => ({ date: x.date, min: Number(x.min) || 0 }))
+      .concat(ss.filter((s) => s.cardio && s.cardio.done && s.date <= today).map((s) => ({ date: s.date, min: Number(s.cardio.min) || 0 })))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const wk = {};
+    cm.forEach((x) => { const w = monday(x.date); const before = wk[w] || 0; wk[w] = before + x.min; if (before < 150 && wk[w] >= 150) ev.cardioWeeks.push(x.date); });
+    ev.cardioMin = cm;
     // Records : une fois par exercice et par séance, comme le bilan de fin de séance.
     const best = {};
     ss.forEach((s) => (s.items || []).forEach((it) => {
@@ -102,16 +117,25 @@
       return out.sort((a, b) => a.got.localeCompare(b.got));
     },
     find(p, id) { return this.earned(p).find((m) => m.id === id) || null; },
+    /* v0.29 : profils qui avaient déjà des médailles : le cardio déjà noté est donné sans fête. */
+    _c29(p) {
+      if (!p.medals || p.medals.c29) return;
+      const set = new Set(p.medals.seen);
+      this.earned(p).forEach((m) => { if (CARDIO_FAMS.includes(m.fam)) set.add(m.id); });
+      p.medals.seen = [...set];
+      p.medals.c29 = true;
+    },
 
     /* Première fois (profil d'avant les médailles) : ce qui est déjà mérité est donné d'un coup, sans fête par médaille. */
     init(p) {
       if (p.medals && Array.isArray(p.medals.seen)) return false;
       const got = this.earned(p).map((m) => m.id);
-      p.medals = { seen: got, intro: got.length > 0 };
+      p.medals = { seen: got, intro: got.length > 0, c29: true };
       return true;
     },
     fresh(p) {
       this.init(p);
+      this._c29(p);
       const seen = new Set(p.medals.seen);
       return this.earned(p).filter((m) => !seen.has(m.id));
     },
@@ -124,7 +148,7 @@
 
     normalize(raw) {
       if (!raw || typeof raw !== 'object' || !Array.isArray(raw.seen)) return null;
-      return { seen: [...new Set(raw.seen.filter((id) => typeof id === 'string' && IDS.has(id)))], intro: !!raw.intro,
+      return { seen: [...new Set(raw.seen.filter((id) => typeof id === 'string' && IDS.has(id)))], intro: !!raw.intro, c29: raw.c29 ? true : undefined,
         trophy: typeof raw.trophy === 'string' && /^\d{4}-\d{2}$/.test(raw.trophy) ? raw.trophy : undefined }; // dernier mois de trophées vu
     },
 
@@ -143,7 +167,8 @@
         planned: Math.floor(freq * daysIn(ym) / 7),
         records: ev.records.filter(inM).length,
         together: ev.together.filter(inM).length,
-        streak: run
+        streak: run,
+        cardio: ev.cardioMin.filter((x) => inM(x.date)).reduce((a, x) => a + x.min, 0) // v0.29 : minutes de cardio du mois
       };
     },
     prevMonth(ym) { const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)); return m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); },
@@ -151,7 +176,8 @@
       ['regular', 'Le plus régulier', 'flame', (s) => s.sessions ? Math.min(1, s.sessions / Math.max(1, s.planned)) : 0, (v) => Math.round(v * 100) + ' % du plan'],
       ['streak', 'La plus longue série', 'calendar', (s) => s.sessions ? s.streak : 0, (v) => v + ' sem. complètes'],
       ['records', 'Le plus de records', 'trophy', (s) => s.records, (v) => v + ' record' + (v > 1 ? 's' : '')],
-      ['together', 'Le plus de séances ensemble', 'users', (s) => s.together, (v) => v + ' séance' + (v > 1 ? 's' : '') + ' ensemble']
+      ['together', 'Le plus de séances ensemble', 'users', (s) => s.together, (v) => v + ' séance' + (v > 1 ? 's' : '') + ' ensemble'],
+      ['cardio', 'Le plus de cardio', 'heart-pulse', (s) => s.cardio, (v) => v + ' min de cardio']
     ],
     /* Trophées du mois ym pour une liste de membres [{ uid, pseudo, stats: { month, prevMonth } }].
        Même calcul sur tous les téléphones ; égalité = plusieurs gagnants ; il faut au moins 1. */
@@ -160,7 +186,7 @@
         const st = m && m.stats ? [m.stats.month, m.stats.prevMonth].find((x) => x && x.key === ym) : null;
         if (!st) return null;
         const n = (v, hi) => { v = Number(v); return isFinite(v) && v >= 0 ? Math.min(v, hi) : 0; };
-        return { uid: m.uid, pseudo: m.pseudo, s: { sessions: n(st.sessions, 62), planned: n(st.planned, 31), records: n(st.records, 999), together: n(st.together, 62), streak: n(st.streak, 520) } };
+        return { uid: m.uid, pseudo: m.pseudo, s: { sessions: n(st.sessions, 62), planned: n(st.planned, 31), records: n(st.records, 999), together: n(st.together, 62), streak: n(st.streak, 520), cardio: n(st.cardio, 6000) } };
       }).filter(Boolean);
       return this.TROPHIES.map(([key, label, ico, val, fmt]) => {
         const best = rows.reduce((mx, r) => Math.max(mx, val(r.s)), 0);

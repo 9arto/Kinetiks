@@ -144,7 +144,7 @@ K.tabs.programme = {
       html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">' + K.icon('plus') + 'Ajouter un exercice</button>';
     }
 
-    html += (K.mineUi ? K.mineUi.card(p) : '') + this.volumeCard(p, prog); // v0.27 : Mes séances
+    html += (K.mineUi ? K.mineUi.card(p) : '') + (K.cardioUi ? K.cardioUi.trainCard(p) : '') + this.volumeCard(p, prog); // v0.27 : Mes séances
     // Entraînement = programme + historique des séances + minuteur libre (v0.13).
     html += K.tabs.seance.historyCard(p) + K.tabs.seance.timerCard();
 

@@ -286,6 +286,8 @@ K.perso = {
         if (CARDIO_INT[x.int]) o.int = x.int;
         const km = Number(String(x.km == null ? '' : x.km).replace(',', '.'));
         if (x.km != null && x.km !== '' && isFinite(km) && km > 0 && km <= 300) o.km = Math.round(km * 10) / 10;
+        // v0.29 : nom de la séance cardio guidée.
+        if (typeof x.name === 'string' && x.name.trim()) o.name = x.name.trim().slice(0, 40);
         return o;
       });
   },

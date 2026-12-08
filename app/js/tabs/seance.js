@@ -412,6 +412,7 @@ K.tabs.seance = {
     if (s.phase && K.cycle) notes.push('Cycle, semaine « ' + K.cycle.LABEL[s.phase] + ' » : ' + K.cycle.WHAT[s.phase]);
     if (s.adapted === 'moderate') notes.push('Version adaptée à ta forme : 1 répétition de plus en réserve, 1 série de moins sur les exercices secondaires.');
     if (s.adapted === 'easy') notes.push('Version allégée : moitié des séries, charges habituelles.');
+    if (s.safety) notes.push('Séance ajustée à ton âge et à ton niveau : ' + (K.program.senior(p) ? 'pas de sauts, ' : '') + (K.program.teen(p) ? '6 répétitions au moins, ' : '') + 'pas de série jusqu\'à l\'échec.');
     if (s.fit) notes.push('Séance compressée pour ' + s.fit.minutes + ' min (~' + s.fit.after + ' min au lieu de ~' + s.fit.before + ')'
       + (s.items.some((it) => it.ss) ? ' : supersets = 2 exercices enchaînés, repos après le 2e' : '')
       + (s.fit.removed.length ? ' ; retiré : ' + esc(s.fit.removed.join(', ')) : '') + '.');

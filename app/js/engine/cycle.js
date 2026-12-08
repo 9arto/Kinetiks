@@ -85,7 +85,7 @@ K.cycle = {
     } else if (ph === 'I') {
       s.items.forEach((it) => {
         if (it.role !== 'M' || it.unit === 's') return;
-        it.min = Math.max(3, it.min - 2);
+        it.min = Math.max(K.program && K.program.repFloor ? K.program.repFloor(p) : 3, it.min - 2); // v0.25 : 6 avant 18 ans
         it.max = Math.max(it.min, it.max - 2);
         it.rest = Math.min(300, it.rest + 30);
         it.log.forEach((l) => { if (l.reps != null) l.reps = Math.min(it.max, Math.max(it.min, l.reps)); });

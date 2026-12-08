@@ -89,7 +89,8 @@ for (const style of ['hypertrophie', 'force', 'longevite', 'calisthenie'])
       const tag = [style, freq, m].join('/');
       const hits = (it) => K.exById[it.exId].m.includes(m);
       const va = P.weeklyVolume(a.program)[m] || 0, vb = P.weeklyVolume(b.program)[m] || 0;
-      ok(vb >= va * 1.3 || vb - va >= 3, 'volume prioritaire ' + tag + ' : ' + va + ' → ' + vb);
+      // v0.25 : plafond de 24 séries par semaine (gains incertains au-delà) : près du plafond, la hausse est limitée.
+      ok(vb >= va * 1.3 || vb - va >= 3 || vb >= 22, 'volume prioritaire ' + tag + ' : ' + va + ' → ' + vb);
       ok(b.program.days.filter((d) => d.exercises.some(hits)).length >= Math.min(2, freq), '≥ 2 jours ' + tag);
       b.program.days.forEach((d) => {
         const roles = d.exercises.map((it) => (it.role === 'M' || it.role === 'power' ? 'M' : it.priority ? 'P' : 'x')).join('');
@@ -97,7 +98,9 @@ for (const style of ['hypertrophie', 'force', 'longevite', 'calisthenie'])
       });
       // Autres muscles : rien retiré.
       // (4 jours + priorité du haut : l'organisation change exprès, comparaison sans objet ; testé en 9.)
-      if (!/\|hp$/.test(P.basis(b))) ok(b.program.days.every((d, i) => a.program.days[i].exercises.every((it) => d.exercises.some((x) => x.exId === it.exId))), 'aucun exercice retiré ' + tag);
+      // v0.25 : sauf un accessoire d'un autre muscle déjà au plafond de 24 séries par semaine.
+      const capped = (it) => K.exById[it.exId].m.some((x) => (P.weeklyVolume(a.program)[x] || 0) >= 22);
+      if (!/\|hp$/.test(P.basis(b))) ok(b.program.days.every((d, i) => a.program.days[i].exercises.every((it) => capped(it) || d.exercises.some((x) => x.exId === it.exId))), 'aucun exercice retiré ' + tag);
     }
 q = mk({ prefs: { priority: ['biceps', 'mollets'] } });
 ok(/Priorité : biceps et mollets/.test(q.program.why), 'explication');

@@ -87,7 +87,9 @@ K.learn = {
         if (s.deload || s.adapted) continue;
         const it = s.items.find((x) => x.exId === exId);
         if (!it) continue;
-        const best = Math.max(0, ...it.log.filter((l) => l.done !== false && l.kg > 0 && l.reps > 0).map((l) => K.sessions.e1rm(l.kg, l.reps)));
+        let best = Math.max(0, ...it.log.filter((l) => l.done !== false && l.kg > 0 && l.reps > 0).map((l) => K.sessions.e1rm(l.kg, l.reps)));
+        // v0.25 : poids du corps / élastique (sans charge) : on suit le total de répétitions.
+        if (!best && !it.log.some((l) => l.kg > 0)) best = it.log.filter((l) => l.done !== false && l.reps > 0).reduce((a, l) => a + l.reps, 0);
         if (best) occ.unshift({ v: best, id: s.id });
       }
       if (occ.length < 3 || Math.max(occ[1].v, occ[2].v) > occ[0].v) return;
@@ -99,8 +101,11 @@ K.learn = {
     return out.filter((x) => !this.dismissed(p, x.key)).sort((a, b) => (rank[a.role] || 4) - (rank[b.role] || 4));
   },
   /* Nouvelle fourchette : on alterne lourd ↔ léger (8-12 → 5-8, 5-8 → 8-12). */
-  newRange(it) {
-    if (it.max >= 9) return { min: Math.max(3, it.min - 3), max: it.min };
+  newRange(it, p) {
+    // v0.25 : jamais sous le minimum de l'âge (6 répétitions avant 18 ans).
+    const floor = p && K.program && K.program.repFloor ? K.program.repFloor(p) : 3;
+    if (it.max >= 9 && it.min - 3 >= floor) return { min: Math.max(floor, it.min - 3), max: Math.max(it.min, floor + 2) };
+    if (it.max >= 9 && it.min > floor) return { min: floor, max: Math.max(it.min, floor + 2) };
     return { min: it.max, max: it.max + 4 };
   },
 
@@ -151,7 +156,7 @@ K.learn = {
     }
     const st = this.stalls(p)[0];
     if (st) {
-      const r = this.newRange(st.it);
+      const r = this.newRange(st.it, p);
       const alt = K.program.alternatives(p, p.program.days[st.di], st.i)[0];
       out.push({ key: st.key, ico: 'chart-line', title: esc(st.name) + ' ne progresse plus',
         text: 'Même niveau sur tes 3 dernières séances. Changer de stimulus relance souvent la progression : ' + r.min + '-' + r.max + ' répétitions au lieu de ' + st.it.min + '-' + st.it.max + (alt ? ', ou ' + esc(alt.n) : '') + '.',
@@ -212,7 +217,7 @@ K.learn = {
         this.replaceEverywhere(p, st.exId, alt);
         return st.name + ' → ' + alt.n + '.';
       }
-      const r = this.newRange(st.it);
+      const r = this.newRange(st.it, p);
       p.program.days.forEach((d) => d.exercises.forEach((it) => { if (it.exId === st.exId) { it.min = r.min; it.max = r.max; } }));
       p.program.customized = true;
       K.db.save();

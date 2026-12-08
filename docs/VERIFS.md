@@ -9,7 +9,7 @@
 
 ## 2. Tests automatiques
 ```bash
-for t in engine sessions extras nutrition v09 v010 v012 v015 learn v0152 v016 v017 v018; do node tests/${t}_test.js; done
+for t in engine sessions extras nutrition v09 v010 v012 v015 learn v0152 v016 v017 v018 v020 v021 v022 v023 v024 v025; do node tests/${t}_test.js; done
 ```
 ```bash
 for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
@@ -23,7 +23,9 @@ Dans le navigateur (aperçu « kinetiks », port 8765), console de la page :
 await new Promise((ok) => { const s = document.createElement('script'); s.src = '/_apercu/audit.js?' + Date.now(); s.onload = ok; document.head.appendChild(s); });
 window._R = null; kRunAll().then((r) => (window._R = r));
 ```
-Puis lire `window._R` (environ 30 s). À passer **4 fois** : sombre et clair, en 390 × 844 et 375 × 667.
+Puis lire `window._R` (environ 1 min 30). À passer **4 fois** : sombre et clair, en 390 × 844 et 375 × 667. Thème : `K.theme.set('dark')` ou `K.theme.set('light')` (anglais ; un autre mot laisse « Auto »), puis vérifier que le fond a bien changé avant de lancer la passe.
+
+**Moteur de séances modifié** (`js/engine/program.js`, `sessions.js`, `cycle.js`, `learn.js`) : lancer aussi `node tools/audit_moteur.js` (17 000 profils, 2 min) et `node tools/audit_progression.js` (12 semaines simulées, 20 s), comparer avec `docs/AUDIT_MOTEUR.md`.
 Seuils (tous à 0 problème, sauf exception notée) :
 - **Contraste** du texte ≥ 4,5:1 sur son fond (≥ 3:1 si texte ≥ 24 px ou gras ≥ 19 px), dans les **2 thèmes**.
 - **Texte** ≥ 11 px.

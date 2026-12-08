@@ -62,7 +62,7 @@ K.tabs.today = {
     K.tabs.programme.ensure(p);
     if (K.together) K.together.sync(p); // séances d'amis acceptées dont la semaine est arrivée
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
-    return this.hero(p, prog) + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) + (K.suppUi ? K.suppUi.todayCard(p) : '') + (K.persoUi ? K.persoUi.todayCard(p) : '');
+    return this.hero(p, prog) + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) + (K.suppUi && K.shown(p, 'nutrition') ? K.suppUi.todayCard(p) : '') + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
 
   /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */
@@ -82,11 +82,11 @@ K.tabs.today = {
     if (st) add('sleep', 'moon', st.n + ' nuits courtes de suite', 'Moyenne ' + K.ui.fmtNum(st.avg, 1) + ' h (repère : 7 h ou plus). Le manque de sommeil baisse la force et la récupération.',
       [['Conseils sommeil', 'K.sleep.open()', 1], ['Compris', 'K.sleep.dismiss()']], true);
     // v0.21 : invitations à une séance ensemble (la plus proche d'abord).
-    const inv = K.togetherUi && K.club ? K.club.pendingInvites(p)[0] : null;
+    const inv = K.togetherUi && K.club && K.shown(p, 'club') ? K.club.pendingInvites(p)[0] : null;
     if (inv) add('invite', 'users', esc(K.togetherUi.name(inv)) + ' t\'invite à une séance', '<b>' + esc(inv.dayName) + '</b>, ' + esc(K.together.when(inv)) + (inv.note ? ' · « ' + esc(inv.note) + ' »' : '') + '. Chacun avec ses propres charges.',
       [['J\'y vais', 'K.togetherUi.reply(\'' + esc(inv.id) + '\',1)', 1], ['Voir la séance', 'K.togetherUi.view(\'' + esc(inv.id) + '\')'], ['Pas dispo', 'K.togetherUi.reply(\'' + esc(inv.id) + '\',0)']], true);
     const rc = p.nutri && p.nutri.recalc;
-    if (rc) add('recalc', 'utensils', 'Tes calories ont été recalculées', 'Calcul plus précis pour qui fait de la musculation : <b>' + rc.from.toLocaleString('fr-FR') + ' → ' + rc.to.toLocaleString('fr-FR') + ' kcal</b> par jour en moyenne (formule pour sportifs, pas comptés au plus près, séances réellement faites).',
+    if (rc && K.shown(p, 'nutrition')) add('recalc', 'utensils', 'Tes calories ont été recalculées', 'Calcul plus précis pour qui fait de la musculation : <b>' + rc.from.toLocaleString('fr-FR') + ' → ' + rc.to.toLocaleString('fr-FR') + ' kcal</b> par jour en moyenne (formule pour sportifs, pas comptés au plus près, séances réellement faites).',
       [['Voir le détail', 'K.food.ackRecalc(true)', 1], ['Compris', 'K.food.ackRecalc()']]);
     if (prog.basis + '|hp' === K.program.basis(p)) add('basis', 'refresh-cw', 'Un programme mieux adapté à tes priorités', 'Avec ' + K.program.prefs(p).priority.map((m) => K.MUSCLES[m].toLowerCase()).join(' et ') + ' en priorité : 1 séance de jambes au lieu de 2, et le haut du corps 2 fois par semaine. Ton programme actuel reste tant que tu ne changes pas.', [['Passer au nouveau programme', 'K.tabs.programme.regenerate()', 1], ['Garder 2 séances jambes', 'K.tabs.programme.keepUpperLower()']]);
     else if (prog.basis !== K.program.basis(p)) add('basis', 'refresh-cw', 'Ton profil a changé', 'Le programme correspond encore à tes anciens réglages.', [['Mettre à jour le programme', 'K.tabs.programme.regenerate()', 1]]);
@@ -288,7 +288,7 @@ K.tabs.today = {
       + (day.edited ? '<p class="note" style="margin:0 0 8px;">' + (day.editedBy === 'coach' ? 'Modifiée avec le coach IA' : day.editedBy === 'ami' ? 'Séance proposée par ' + esc(day.with || 'un ami') : 'Modifiée par toi') + (day.edited === 'once' ? ', pour cette fois seulement.' : ', pour cette semaine.') + ' <button type="button" class="link-btn" onclick="K.tweaksUI.reset(\'' + esc(day.id) + '\')">Rétablir la séance prévue</button></p>' : '')
       + '<div class="adj-grid">'
       + '<button type="button" class="btn-secondary" onclick="K.tweaksUI.openEdit(' + di + ')">' + K.icon('repeat') + 'Modifier</button>'
-      + '<button type="button" class="btn-secondary" onclick="closeSheet();K.togetherUi.open(\'' + esc(day.id) + '\')">' + K.icon('users') + 'Avec un ami</button>'
+      + (K.shown(p, 'club') ? '<button type="button" class="btn-secondary" onclick="closeSheet();K.togetherUi.open(\'' + esc(day.id) + '\')">' + K.icon('users') + 'Avec un ami</button>' : '')
       + '<button type="button" class="btn-secondary" onclick="K.mobility.start(\'' + wk + '\')">' + K.icon('stretch-horizontal') + 'Échauffement' + (K.mobility.doneToday(p) ? ' ' + K.icon('check', 'ico-accent') : '') + '</button>'
       + (K.FEATURES.coachIA ? '<button type="button" class="btn-secondary" onclick="K.coach.open()">' + K.icon('sparkles') + 'Coach IA</button>' : '')
       + '<button type="button" class="btn-secondary" onclick="K.tabs.today.adj(\'muscles\')">' + K.icon('accessibility') + 'Muscles</button></div>'
@@ -332,12 +332,14 @@ K.tabs.today = {
       sub: trend ? trend.txt : w ? 'pesée du jour' : last ? 'dernière : ' + ui.fmtNum(last.kg, 1) + ' kg' : 'pesée du matin', ssub: trend ? trend.short : w ? 'du jour' : 'Noter', good: trend && trend.good,
       spark: w ? log.filter((e) => e.date >= K.nutrition.addDays(d, -13)).map((e) => e.kg) : null,
       empty: { ico: 'plus', t: 'Noter' }, aria: w ? 'Pesée du jour : ' + ui.fmtNum(w.kg, 1) + ' kilos. Modifier' : 'Noter ma pesée' });
-    // Protéines
+    // Protéines (seulement si l'onglet Nutrition est affiché)
+    if (K.shown(p, 'nutrition')) {
     let prot = 0, tProt = 0;
     try { prot = K.food.totals(K.food.entries(p, d)).prot; tProt = K.nutrition.targets(p, d).protein; } catch (e) { /* objectifs absents */ }
     A.push({ k: 'prot', l: 'Protéines', col: 'var(--d-prot)', js: 'switchTab(\'nutrition\')', v: String(prot), n: prot, u: 'g', frac: tProt ? prot / tProt : 0,
       done: tProt && prot >= tProt, sub: tProt ? (prot >= tProt ? 'objectif atteint' : 'sur ' + tProt + ' g') : 'objectif à régler', ssub: tProt ? (prot >= tProt ? 'atteint' : 'sur ' + tProt) : '', good: tProt && prot >= tProt,
       aria: 'Protéines : ' + prot + ' sur ' + tProt + ' grammes' });
+    }
     // Pas : ceux d'aujourd'hui seulement ; sinon « Mettre à jour » (raccourci Santé en 1 toucher).
     const goal = K.cardio.stepGoal(p), sd = p.health && p.health.series && p.health.series.steps, sv = sd && sd[d] != null ? sd[d] : null;
     const at0 = p.health && p.health.importedAt ? new Date(p.health.importedAt) : null;
@@ -375,11 +377,11 @@ K.tabs.today = {
     const ck = (x) => x.n != null && M ? M.attrs(p.id + '|' + d + '|' + x.k, x.n, x.dec, '') : '';
     const A = this.ringData(p);
     if (this.ringView(p) === 'classic') {
-      return '<div class="r4">' + A.map((x) => '<button type="button" class="rt" data-ringbox aria-label="' + esc(x.aria) + '" onclick="' + x.js + '"><span class="rt-r">' + this._ring(64, 6, x.frac, x.col)
+      return '<div class="r4' + (A.length === 3 ? ' n3' : '') + '">' + A.map((x) => '<button type="button" class="rt" data-ringbox aria-label="' + esc(x.aria) + '" onclick="' + x.js + '"><span class="rt-r">' + this._ring(64, 6, x.frac, x.col)
         + '<span class="rt-in">' + (x.v == null ? '<span class="rt-plus">' + K.icon(x.empty ? x.empty.ico : 'plus') + '</span>' : '<b class="num"' + (x.cv ? '' : ck(x)) + '>' + esc(x.cv || x.v) + '</b>' + (x.cu || x.u ? '<small>' + esc(x.cu || x.u) + '</small>' : '')) + '</span></span>'
         + '<span class="rt-l">' + x.l + '</span>' + (x.ssub ? '<span class="rt-s' + (x.good ? ' good' : '') + '">' + esc(x.ssub) + '</span>' : '') + '</button>').join('') + '</div>';
     }
-    return '<div class="g4">' + A.map((x) => {
+    return '<div class="g4' + (A.length === 3 ? ' n3' : '') + '">' + A.map((x) => {
       const right = x.v == null ? '' : x.spark ? this._spark(x.spark, x.col) : '<span class="gt-r">' + this._ring(46, 6, x.frac, x.col, x.done) + '</span>';
       return '<button type="button" class="gt' + (x.v == null ? ' empty' : '') + (x.v != null && x.spark && x.spark.length >= 3 ? ' sp' : '') + '" data-ringbox aria-label="' + esc(x.aria) + '" onclick="' + x.js + '"><span class="gt-l"><i style="background:' + x.col + '"></i>' + x.l + '</span>'
         + (x.v == null ? '<span class="gt-v">' + K.icon(x.empty.ico) + x.empty.t + '</span>' : '<span class="gt-v"><span class="num"' + ck(x) + '>' + esc(x.v) + '</span>' + (x.u ? '<small>' + x.u + '</small>' : '') + '</span>')

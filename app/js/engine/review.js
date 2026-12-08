@@ -51,7 +51,7 @@ K.review = {
     const logged = days.filter((d) => food[d] && food[d].length);
     const sum = (d, k) => food[d].reduce((a, e) => a + (Number(e[k]) || 0), 0);
     const t = N.targets(p);
-    const nutri = logged.length ? { days: logged.length, kcal: Math.round(logged.reduce((a, d) => a + sum(d, 'kcal'), 0) / logged.length), prot: Math.round(logged.reduce((a, d) => a + sum(d, 'prot'), 0) / logged.length), tKcal: t.kcal, tProt: t.protein } : null;
+    const nutri = logged.length && K.shown(p, 'nutrition') ? { days: logged.length, kcal: Math.round(logged.reduce((a, d) => a + sum(d, 'kcal'), 0) / logged.length), prot: Math.round(logged.reduce((a, d) => a + sum(d, 'prot'), 0) / logged.length), tKcal: t.kcal, tProt: t.protein } : null;
     const r = { monday, end, sessions: sess.length, planned, sets, minutes, records, weight, waist, nutri, cycle: K.cycle.current(p, end) };
     r.actions = this.actions(p, r);
     return r;
@@ -61,6 +61,7 @@ K.review = {
   actions(p, r) {
     const a = [];
     const goal = K.nutrition.settings(p).goalKey;
+    const nOn = K.shown(p, 'nutrition'); // v0.26 : pas de conseil en kcal si la nutrition est masquée
     if (r.planned && r.sessions < r.planned) {
       a.push(r.sessions === 0
         ? 'Reprendre en douceur : vise ' + Math.min(2, r.planned) + ' séances cette semaine. Si le temps manque, utilise « J\'ai X minutes ».'
@@ -69,12 +70,12 @@ K.review = {
     if (r.nutri && r.nutri.prot < r.nutri.tProt * 0.85) a.push('Protéines : ' + r.nutri.prot + ' g/jour pour un repère de ' + r.nutri.tProt + ' g. Ajoute une source par repas (skyr, œufs, poulet, tofu, lentilles).');
     if (r.weight && r.weight.delta != null) {
       const d = r.weight.delta;
-      if (goal === 'perte' && d > 0.2) a.push('Poids en hausse (+' + String(d).replace('.', ',') + ' kg) alors que tu vises la perte : vérifie les portions et les boissons sucrées, ou ajuste de −150 kcal dans « Mon plan ».');
-      else if (goal === 'prise' && d < -0.2) a.push('Poids en baisse alors que tu vises la prise : ajoute ~200 kcal par jour (une collation de plus).');
+      if (nOn && goal === 'perte' && d > 0.2) a.push('Poids en hausse (+' + String(d).replace('.', ',') + ' kg) alors que tu vises la perte : vérifie les portions et les boissons sucrées, ou ajuste de −150 kcal dans « Mon plan ».');
+      else if (nOn && goal === 'prise' && d < -0.2) a.push('Poids en baisse alors que tu vises la prise : ajoute ~200 kcal par jour (une collation de plus).');
       else if (goal === 'perte' && d < -1.2) a.push('Perte rapide (' + String(d).replace('.', ',') + ' kg) : au-delà de ~1 % par semaine, le muscle risque de partir. Mange un peu plus les jours d\'entraînement.');
     }
     if (!r.weight || r.weight.n < 3) a.push('Pèse-toi 3 matins par semaine, à jeun : c\'est la moyenne qui guide les ajustements, pas une pesée isolée.');
-    if (!r.nutri) a.push('Note au moins 2 journées types de repas cette semaine : sans ça, impossible de savoir si les calories collent à ton objectif.');
+    if (!r.nutri && nOn) a.push('Note au moins 2 journées types de repas cette semaine : sans ça, impossible de savoir si les calories collent à ton objectif.');
     if (r.records.length) a.push('Bravo pour ' + (r.records.length === 1 ? 'ton record' : 'tes ' + r.records.length + ' records') + ' : garde les mêmes horaires de sommeil pour consolider.');
     if (r.planned && r.sessions >= r.planned && !r.records.length) a.push('Séances toutes faites : vise +1 répétition ou +2,5 kg sur ton premier exercice à chaque séance.');
     a.push('Dors 7 à 9 h : c\'est là que la récupération et les progrès se font.');

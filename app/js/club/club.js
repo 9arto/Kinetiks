@@ -57,6 +57,8 @@ K.club = {
     const code = this.pendingInvite();
     if (!code || !K.profiles.active() || !this.usable()) return;
     if (this.me && (this.me.clubs || []).includes(code)) { this.clearInvite(); return; }
+    const pa = K.profiles.active(); // v0.26 : une invitation réaffiche l'onglet Club s'il était masqué
+    if (!K.shown(pa, 'club')) { pa.show = Object.assign({ nutrition: true }, pa.show, { club: true }); K.db.save(); }
     if (K.state.tab !== 'club') { switchTab('club'); K.ui.toast('Invitation à un club : il ne reste qu\'à le rejoindre.', 4000); }
     else this.refresh();
   },

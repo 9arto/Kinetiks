@@ -108,6 +108,8 @@ K.profiles = {
       // Récupération (recovery.js) : mobilité faite, conseil sommeil vu, objectif de pas.
       mobilityLog: Array.isArray(raw.mobilityLog) ? raw.mobilityLog.filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && typeof x.key === 'string').slice(-200).map((x) => ({ date: x.date, key: x.key.slice(0, 20) })) : [],
       sleepTipSeen: /^\d{4}-\d{2}-\d{2}$/.test(raw.sleepTipSeen || '') ? raw.sleepTipSeen : null,
+      // v0.26 : onglets masqués (rien n'est effacé ; absent = affiché).
+      show: { nutrition: !(raw.show && raw.show.nutrition === false), club: !(raw.show && raw.show.club === false) },
       ringView: raw.ringView === 'classic' ? 'classic' : null, // v0.18.8 : chiffres du jour en vue classique (null = détaillée)
       stepGoal: [6000, 7000, 8000, 10000, 12000].includes(Number(raw.stepGoal)) ? Number(raw.stepGoal) : null,
       // Retouches temporaires du programme (engine/tweaks.js) : envie de la semaine, séances retouchées.
@@ -252,3 +254,6 @@ K.profiles = {
     return { bmi: Math.round(bmi * 10) / 10, bmr: Math.round(bmr) };
   }
 };
+
+/* v0.26 : onglet affiché pour ce profil ? (Nutrition, Club). Absent = oui. */
+K.shown = (p, k) => !(p && p.show && p.show[k] === false);

@@ -169,4 +169,4 @@ Décision : nommer les séances par les muscles travaillés (« Pecs & dos ») a
 - Pas de nouveau « bloc de progression » : les cycles (Volume, Intensité, semaine allégée) existent et sont proposés après 4 séances ; la simulation sur 12 semaines n'a trouvé aucune incohérence.
 - Programmes existants : jamais modifiés d'office ; carte « Un programme amélioré » avec la liste des changements, « Garder le mien » = `program.keepEngine = 3`.
 - Restes acceptés (audit) : 2 priorités du haut du corps sur 6 jours (épaules jusqu'à ~25 séries), poids du corps seul ou douleurs (peu d'exercices ischios ou dos possibles), PPL 3-4 jours (un muscle 1 fois par semaine, choix de l'organisation).
-
+- **08/12/2026 — Onglets Nutrition et Club masquables, par profil, sans rien effacer** (demande de Jérémy). Un seul interrupteur par onglet : l'eau et les compléments suivent la nutrition ; pas de mode « protéines seulement » (3e mode à maintenir pour peu de gain). Club masqué : on reste membre et la sauvegarde en ligne continue ; un lien d'invitation réaffiche l'onglet.

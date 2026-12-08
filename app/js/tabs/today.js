@@ -62,7 +62,7 @@ K.tabs.today = {
     K.tabs.programme.ensure(p);
     if (K.together) K.together.sync(p); // séances d'amis acceptées dont la semaine est arrivée
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
-    return this.hero(p, prog) + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) /* v0.27 : eau et compléments seulement dans Nutrition */ + (K.persoUi ? K.persoUi.todayCard(p) : '');
+    return this.hero(p, prog) + (K.persoUi && K.persoUi.todayTop ? K.persoUi.todayTop(p) : '') + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) /* v0.27 : eau et compléments seulement dans Nutrition */ + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
 
   /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */
@@ -444,8 +444,12 @@ K.tabs.today = {
       const plan = prog.days.find((d) => d.weekday === i && d.exercises.length);
       const done = doneDays.has(date);
       const cls = done ? 'done' : plan ? (i < wd ? 'missed' : 'planned') : 'off';
+      // v0.28 : cœur sous les jours de cardio (prévu ou noté ; plein si fait).
+      const cDone = K.perso && K.perso.day ? K.perso.day(p, date).list.length > 0 : false;
+      const cPlan = K.perso && K.perso.isCardioDay ? K.perso.isCardioDay(p, i) : false;
+      const heart = cDone || cPlan ? '<span class="wd-cardio' + (cDone ? ' on' : '') + '" title="' + (cDone ? 'Cardio fait' : 'Cardio prévu') + '">' + K.icon('heart-pulse') + '</span>' : '';
       return '<div class="wd ' + cls + (i === wd ? ' today' : '') + (plan && plan.editedBy === 'coach' && !done ? ' ai' : '') + '" style="--i:' + i + '" title="' + esc(plan ? plan.name + (plan.editedBy === 'coach' ? ' (modifiée par le coach IA)' : '') : 'Repos') + '"><span class="wd-l">' + K.program.WEEKDAYS[i].slice(0, 1) + '</span><span class="wd-n num">' + this.dateParts(date).day + '</span>'
-        + '<i>' + (done ? K.icon('check') : plan ? esc(K.program.abbr(plan.name)) : '') + '</i></div>';
+        + '<i>' + (done ? K.icon('check') : plan ? esc(K.program.abbr(plan.name)) : '') + '</i>' + heart + '</div>';
     }).join('');
     const nDone = p.sessions.filter((s) => s.date >= monday).length;
     const nPlan = prog.days.filter((d) => d.exercises.length).length;

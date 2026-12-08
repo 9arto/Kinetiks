@@ -1,5 +1,16 @@
 # Suivi
 
+## 08/12/2026 — v0.28.0 : cardio planifié (locale, pas publiée)
+- Comprend la v0.27.1 : dessins des exercices de 52 à 68 px dans Entraînement et dans l'éditeur de Mes séances.
+- Profil → Cardio : Non / 10 min en fin de séance / Séances de cardio (1, 2 ou 3 par semaine, ou jours choisis), activité prévue, durée prévue. Avertissement si un jour de cardio tombe la veille d'une séance de jambes.
+- 10 activités : vélo, course, rameur, marche, tapis incliné, escalier, elliptique, natation, corde à sauter, autre. L'escalier et le tapis incliné sont séparés de la marche à plat (environ 2 fois plus d'énergie).
+- Accueil : carte « Jour de cardio » (zone de fréquence cardiaque, kcal, C'est fait / Autre activité / Pas aujourd'hui), cœur sous les jours de cardio dans Ma semaine, carte « Cardio cette semaine » (minutes sur 150 conseillées).
+- Noter du cardio : activité, durée, intensité (tranquille / soutenu / fractionné), distance facultative, aujourd'hui ou hier.
+- Nutrition : la dépense du cardio s'ajoute à l'objectif de ce jour-là seulement (pastille « Cardio · +X kcal »). Calcul MET (Compendium 2024).
+- Anciennes entrées de cardio gardées telles quelles (sans activité = « Cardio »).
+- Boutons − / + de la charge (séance en mode liste) passés de 30 à 44 px.
+- Vérifié : 22 suites (nouvelle `tests/v028_test.js`), node --check, aperçu (4 écrans cardio + Nutrition, pas d'erreur), audit d'interface 4 passes (85 écrans, aucun problème ; écrans cardio audités en plus), captures `app/_apercu/captures_v0280/`, données de l'aperçu remises. Pas vérifié sur l'iPhone.
+
 ## 08/12/2026 — v0.27.0 : Mes séances
 - 08/12/2026 : publiée (commit 18c2bca, tests GitHub OK, sw.js en ligne = kinetiks-v0.27.0). Pas encore vue sur l'iPhone (à vérifier : appui long pour déplacer, fluidité des animations).
 - Entraînement → carte « Mes séances » : créer une séance à son goût (nom, exercices, séries / répétitions / repos, ordre), la modifier, dupliquer, supprimer (30 séances, 20 exercices max). Réglages par défaut selon le profil (âge, niveau), modifiables d'un toucher. Rangé dans `p.mine` (`js/engine/mine.js`, `js/mine_ui.js`).

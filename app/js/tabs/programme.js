@@ -172,7 +172,7 @@ K.tabs.programme = {
     // Technique, échauffement et progression sont dans la fiche du mouvement. Ordre : glisser la poignée.
     const open = K.state.openEx === di + ':' + i;
     const name = esc(ex.n);
-    const lead = K.exById[it.exId] ? '<span class="exf-thumb">' + K.exImages.thumb(it.exId, 52, false) + '<span class="exf-num">' + (i + 1) + '</span></span>' : '<div class="exo-num">' + (i + 1) + '</div>';
+    const lead = K.exById[it.exId] ? '<span class="exf-thumb">' + K.exImages.thumb(it.exId, 68, false) + '<span class="exf-num">' + (i + 1) + '</span></span>' : '<div class="exo-num">' + (i + 1) + '</div>';
     const sch = '<b>' + it.sets + ' × ' + reps + '</b>' + (it.unit === 's' ? ' s' : '') + ' · repos ' + this.fmtRest(it.rest);
     return '<div class="exo-card exo-fold' + (open ? ' open' : '') + '" data-drag-i="' + i + '">'
       +   '<div class="exf-top">'

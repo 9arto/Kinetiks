@@ -9,7 +9,8 @@ const NAMES = ['dumbbell', 'weight', 'biceps-flexed', 'flame', 'zap', 'person-st
   'play', 'pause', 'skip-forward', 'skip-back', 'moon', 'trophy', 'image', 'link', 'flag', 'check', 'x', 'info', 'lightbulb', 'utensils', 'star',
   'thumbs-up', 'ban', 'clock', 'activity', 'rotate-ccw', 'medal', 'camera', 'download', 'upload', 'circle-check', 'bed', 'accessibility', 'stretch-horizontal',
   'plus', 'minus', 'chevron-right', 'chevron-left', 'sun', 'list', 'music', 'arrow-left', 'user', 'ellipsis', 'pencil', 'droplet', 'pill', 'coffee',
-  'chevron-up', 'chevron-down', 'trash-2', 'copy', 'search', 'grip-vertical'];
+  'chevron-up', 'chevron-down', 'trash-2', 'copy', 'search', 'grip-vertical',
+  'bike', 'sailboat', 'waves', 'mountain', 'stairs-arrow-up-right'];
 const out = {};
 for (const n of NAMES) {
   const s = fs.readFileSync(dir + '/' + n + '.svg', 'utf8');

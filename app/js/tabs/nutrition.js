@@ -54,7 +54,8 @@ K.tabs.nutrition = {
     };
     const shown = meals.length <= 4 ? meals : meals.filter((m) => m.kcal > 0);
     return '<div class="card np" id="npCard" data-kcal="' + s.kcal + '"><div class="np-top"><span class="t">' + (d === K.ui.today() ? 'Aujourd\'hui' : esc(K.ui.fmtDate(d))) + '</span>'
-      + (t.training === true ? '<span class="np-chip">Jour d\'entraînement · +150 kcal</span>' : '') + '</div>'
+      + (t.training === true ? '<span class="np-chip">Jour d\'entraînement · +150 kcal</span>' : '')
+      + (t.cardio ? '<span class="np-chip np-cardio">' + K.icon('heart-pulse') + 'Cardio · +' + t.cardio + ' kcal</span>' : '') + '</div>'
       + '<button type="button" class="np-main" onclick="K.tabs.nutrition.openDetail()" aria-label="Détail par repas : ' + s.kcal + ' sur ' + t.kcal + ' kilocalories, protéines ' + s.prot + ' sur ' + t.protein + ' grammes">'
       + '<span class="np-ring">' + ring + '<span class="np-in"><span class="big num' + (rem < 0 ? ' over' : '') + '" id="npBig" data-v="' + Math.abs(rem) + '">' + fmt(Math.abs(rem)) + '</span><span class="lbl">' + (rem < 0 ? 'kcal au-dessus' : 'kcal restantes') + '</span><span class="sub num">' + fmt(s.kcal) + ' / ' + fmt(t.kcal) + '</span></span></span>'
       + '<span class="np-bars">' + bar('prot', 'Protéines', s.prot, t.protein, true) + bar('carb', 'Glucides', s.carb, t.carbs) + bar('fat', 'Lipides', s.fat, t.fat) + '</span></button>'

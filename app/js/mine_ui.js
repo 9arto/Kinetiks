@@ -234,7 +234,7 @@ K.mineUi = {
     const esc = this.esc, open = this._open === i, name = esc(this.exName(it.exId));
     return '<div class="exo-card exo-fold' + (open ? ' open' : '') + '" data-drag-i="' + i + '">'
       + '<div class="exf-top"><button type="button" class="exf-head" aria-expanded="' + open + '" onclick="K.mineUi.fold(' + i + ')">'
-      + '<span class="exf-thumb">' + K.exImages.thumb(it.exId, 52, false) + '<span class="exf-num">' + (i + 1) + '</span></span>'
+      + '<span class="exf-thumb">' + K.exImages.thumb(it.exId, 68, false) + '<span class="exf-num">' + (i + 1) + '</span></span>'
       + '<span class="exf-info"><span class="exf-name">' + name + '</span><span class="exf-sch"><b>' + it.sets + ' × ' + (it.min === it.max ? it.min : it.min + '-' + it.max) + '</b>' + (it.unit === 's' ? ' s' : '') + ' · repos ' + K.tabs.programme.fmtRest(it.rest) + '</span></span>'
       + K.icon('chevron-down') + '</button>' + K.drag.handle(this.exName(it.exId)) + '</div>'
       + '<div class="exf-body">' + this.tuneHtml(it, i) + '</div>'

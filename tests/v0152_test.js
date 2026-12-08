@@ -29,7 +29,7 @@ ok(kept.minutes === 45 && kept.pains[0] === 'genou' && kept.priority[0] === 'pec
 
 // 2. Valeurs invalides rejetées.
 const bad = P.normalizePrefs({ gear: { db: 13, kb: 16, bench: 1, x: true }, records: { squat: { kg: '100,5', reps: 5 }, bench: { kg: 80, reps: 20 }, ohp: { kg: -3, reps: 5 }, zz: { kg: 50, reps: 5 } },
-  sport: { days: [5, 5, 9, 'a', 6], type: 'zz' }, job: 'oui', cardio: 3 });
+  sport: { days: [5, 5, 9, 'a', 6], type: 'zz' }, job: 'oui', cardio: 7 });
 ok(bad.gear.db === 0 && bad.gear.kb === 16 && bad.gear.bench === true && bad.gear.x === undefined && bad.gear.rack === false, 'matériel nettoyé');
 ok(bad.records.squat.kg === 100.5 && !bad.records.bench && !bad.records.ohp && !bad.records.zz, 'records : kg 1-500, 1-12 répétitions, virgule acceptée');
 ok(bad.sport.days.join() === '5,6' && bad.sport.type === 'jambes' && bad.job === 'non' && bad.cardio === 'non', 'sport, métier, cardio nettoyés');

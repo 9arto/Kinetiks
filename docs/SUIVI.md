@@ -1,6 +1,7 @@
 # Suivi
 
-## 08/12/2026 — v0.29.0 (locale, pas publiée) : cardio complet
+## 08/12/2026 — v0.29.0 : cardio complet
+- 08/12/2026 : publiée (commit f0351a5, tests GitHub OK, sw.js en ligne = kinetiks-v0.29.0). Pas encore vue sur l'iPhone.
 - Records cardio dans Progrès (plus long, plus loin, meilleure allure par activité) ; message « Nouveau record » quand un record est battu. Une vitesse impossible (faute de frappe) est ignorée.
 - Médailles : séances de cardio (1, 10, 25, 50, 100) et semaines à 150 min (1, 4, 12, 26). Les profils existants ne reçoivent pas de fête pour l'ancien cardio (`p.medals.c29`).
 - Trophée du Club « Le plus de cardio » (minutes du mois).

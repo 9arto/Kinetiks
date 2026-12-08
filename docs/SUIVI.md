@@ -1,5 +1,12 @@
 # Suivi
 
+## 08/12/2026 — v0.29.1 : retours de Jérémy sur l'iPhone
+- Raccourcis de repas (Petit-déjeuner habituel, comme hier…) : glissent seulement de gauche à droite, plus de bord coupé.
+- Accueil : « (au lieu de ~80) » retiré ; forme du jour en 1 ligne (« Forme moyenne : séance adaptée », le détail reste dans Ajuster).
+- Partout : plus de mot seul sur la dernière ligne d'un texte (`text-wrap: pretty`, titres équilibrés) ; règle notée.
+- Nutrition : « Pour compléter, au choix » (toujours cabillaud, dinde, crevettes) remplacé par une **idée pour le prochain repas**, repliable, à partir de 14 h : collation l'après-midi, dîner le soir, petite collation après 21 h 30 ; quantités calculées sur ce qui reste (kcal, protéines) en gardant de la place pour le repas suivant ; aliments mangés ces 30 derniers jours en priorité, pas ceux d'aujourd'hui ; « Une autre idée » et « Ajouter » (`K.nutrition.idea`, `K.food.ideaHtml`).
+- Nutrition : repas du jour repliables (ouverts s'ils contiennent des aliments, « Tout replier / Tout déplier ») ; « Gérer mes repas » enregistrés (renommer, repas où il s'ajoute, retirer un aliment, supprimer avec confirmation), aussi depuis « Ajouter un aliment ».
+
 ## 08/12/2026 — v0.29.0 : cardio complet
 - 08/12/2026 : publiée (commit f0351a5, tests GitHub OK, sw.js en ligne = kinetiks-v0.29.0). Pas encore vue sur l'iPhone.
 - Records cardio dans Progrès (plus long, plus loin, meilleure allure par activité) ; message « Nouveau record » quand un record est battu. Une vitesse impossible (faute de frappe) est ignorée.

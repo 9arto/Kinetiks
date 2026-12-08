@@ -214,12 +214,18 @@ K.food = {
 
   /* ---------- Journal d'un jour ---------- */
   /* Dans l'onglet Nutrition, le journal EST la page : on la redessine au lieu d'ouvrir une fenêtre. */
-  openDay(date) {
+  openDay(date, keep) {
     if (date) this._day = date;
-    if (K.state.tab === 'nutrition') { K.ui.closeSheet(); K.app.render(); return; }
+    if (K.state.tab === 'nutrition' && !keep) { K.ui.closeSheet(); K.app.render(); return; }
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Journal du ' + K.ui.esc(K.ui.fmtDate(this.day())) + '</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>' + this.dayHtml());
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>' + this.dayHtml(), { keepScroll: !!keep });
   },
+  /* Repas du jour repliables (v0.29.1) : ouvert par défaut s'il contient des aliments. */
+  _fold: {},
+  isOpen(i, has) { const v = this._fold[this.day() + '|' + i]; return v == null ? has : v; },
+  toggleMeal(i, has) { this._fold[this.day() + '|' + i] = !this.isOpen(i, has); K.ui.haptic && K.ui.haptic(); this._redraw(); },
+  foldAll(open) { const p = K.profiles.active(), n = K.nutrition.mealTargets(p, this.day()).length; for (let i = 0; i < n; i++) this._fold[this.day() + '|' + i] = !!open; this._redraw(); },
+  _redraw() { if (K.state.tab === 'nutrition' && !document.getElementById('sheetBackdrop').classList.contains('open')) K.app.render(); else this.openDay(null, true); },
   dayHtml() {
     const p = K.profiles.active();
     const ui = K.ui;
@@ -243,9 +249,11 @@ K.food = {
     const byMeal = meals.map((m, i) => {
       const l = list.filter((e) => Math.min(e.meal || 0, meals.length - 1) === i);
       const tt = this.totals(l);
-      return '<div class="label-xs" style="margin-top:12px;display:flex;justify-content:space-between;"><span>' + esc(m.name) + '</span><span class="mono">' + tt.kcal + (goalSet ? ' / ' + m.kcal : '') + ' kcal</span></div>'
-        + (l.length ? l.map(row).join('') + '<button type="button" class="link-btn save-meal" onclick="K.food.openSaveMeal(' + i + ')">' + K.icon('save') + 'Enregistrer ce repas</button>' : '<p class="note" style="margin:2px 0;">—</p>');
+      const open = this.isOpen(i, l.length > 0);
+      return '<button type="button" class="meal-head' + (open ? ' open' : '') + '" aria-expanded="' + open + '" onclick="K.food.toggleMeal(' + i + ',' + (l.length > 0) + ')">' + K.icon('chevron-right') + '<span>' + esc(m.name) + (l.length && !open ? ' <span class="meal-n">· ' + l.length + ' aliment' + (l.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + tt.kcal + (goalSet ? ' / ' + m.kcal : '') + ' kcal</span></button>'
+        + (open ? (l.length ? l.map(row).join('') + '<button type="button" class="link-btn save-meal" onclick="K.food.openSaveMeal(' + i + ')">' + K.icon('save') + 'Enregistrer ce repas</button>' : '<p class="note" style="margin:2px 0 4px 26px;">Rien de noté.</p>') : '');
     }).join('');
+    const anyOpen = meals.some((m, i) => this.isOpen(i, list.some((e) => Math.min(e.meal || 0, meals.length - 1) === i)));
     const icon = { ok: '', info: '', warn: '' };
     return '<div class="day-nav"><button type="button" class="btn-icon-close" aria-label="Jour précédent" onclick="K.food.shiftDay(-1)">' + K.icon('chevron-left') + '</button>'
       + '<b>' + (d === ui.today() ? 'Aujourd\'hui' : esc(ui.fmtDate(d))) + '</b>'
@@ -256,12 +264,12 @@ K.food = {
       + (() => { // Onglet Nutrition : calories et protéines sont déjà dans la carte du haut (v0.18.6).
         const tips = K.state.tab === 'nutrition' ? a.tips.filter((x) => !x.k) : a.tips;
         const parts = [tips.map((x) => icon[x.type] + ' ' + esc(x.text)).join('<br>')];
-        if (a.filler && a.filler.length) parts.push('<strong>Pour compléter, au choix :</strong><br>' + a.filler.map((f) => '• ' + esc(f.name) + ' : ' + esc(f.text) + ' → +' + f.prot + ' g prot., ' + f.kcal + ' kcal'
-        + ' <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.quickAdd(' + f.code + ',' + f.g + ')" aria-label="Ajouter">' + K.icon('plus') + '</button>').join('<br>'));
         if (a.heavy.length) parts.push('<strong>Ce qui pèse le plus :</strong> ' + a.heavy.map((e) => esc(e.name) + ' (' + Math.round(e.kcal) + ' kcal) <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.openSwaps(\'' + e.id + '\')">alternatives</button>').join(' · '));
         const html = parts.filter(Boolean).join('<br><br>');
         return html ? '<div class="rationale-box">' + html + '</div>' : '';
       })()
+      + this.ideaHtml(p, d, list)
+      + '<div class="meal-fold"><button type="button" class="link-btn" onclick="K.food.foldAll(' + !anyOpen + ')">' + K.icon(anyOpen ? 'chevron-up' : 'chevron-down') + (anyOpen ? 'Tout replier' : 'Tout déplier') + '</button></div>'
       + byMeal
       + '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="K.food.openAdd()">' + K.icon('plus') + 'Ajouter un aliment</button>'
       + '<button type="button" class="btn-secondary" style="width:100%;margin-top:6px;" onclick="K.food.openPlan()">Mon plan et ma journée type</button>'
@@ -269,6 +277,30 @@ K.food = {
       + K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) })
       + (logged.length ? '<p class="note">Moyenne des jours notés : ' + Math.round(avgK) + ' kcal et ' + Math.round(avgP) + ' g de protéines (repères : ' + t.kcal + ' kcal, ' + t.protein + ' g). C\'est cette moyenne qui compte, pas un jour isolé.</p>' : '')
       + '<p class="note">Pas besoin de tout noter toute la vie : 1 à 2 semaines suffisent pour savoir où tu en es. Valeurs Ciqual (ANSES) ou Open Food Facts (base collaborative) : vérifie l\'étiquette en cas de doute.</p>';
+  },
+  /* Idée pour le prochain repas (v0.29.1) : à partir de 14 h, repliable, « Une autre idée ». */
+  _ideaShift: 0,
+  _ideaOpen: false,
+  ideaHtml(p, d, list) {
+    const x = K.nutrition.idea(p, d, list, new Date(), this._ideaShift), esc = K.ui.esc;
+    this._idea = x;
+    if (!x) return '';
+    const title = x.late ? 'Idée pour finir la journée' : 'Idée pour ' + (/Dîner/.test(x.name) ? 'ton dîner' : 'ta ' + x.name.toLowerCase());
+    return '<details class="idea-box"' + (this._ideaOpen ? ' open' : '') + ' ontoggle="K.food._ideaOpen=this.open">'
+      + '<summary>' + K.icon('chevron-right') + '<span><b>' + esc(title) + '</b><span class="note">≈ ' + x.total.kcal + ' kcal · ' + x.total.prot + ' g de protéines</span></span></summary>'
+      + x.items.map((it) => '<div class="list-row"><span style="min-width:0;">' + esc(it.name) + '<br><span class="note" style="margin:0;">' + esc(it.text) + '</span></span><span class="mono" style="white-space:nowrap;">' + it.kcal + ' kcal</span></div>').join('')
+      + '<p class="note">D\'après ce qu\'il te reste (' + x.remK + ' kcal, ' + x.remP + ' g de protéines)' + (x.next ? ', en gardant de la place pour le ' + esc(x.next.toLowerCase()) : '') + (x.habit ? ', avec des aliments que tu manges souvent' : '') + '.</p>'
+      + '<div class="btn-row"><button type="button" class="btn-primary" onclick="K.food.addIdea()">' + K.icon('plus') + 'Ajouter</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.food.otherIdea()">' + K.icon('refresh-cw') + 'Une autre idée</button></div></details>';
+  },
+  otherIdea() { this._ideaShift++; this._ideaOpen = true; K.ui.haptic && K.ui.haptic(); this._redraw(); },
+  addIdea() {
+    const x = this._idea;
+    if (!x) return;
+    const list = x.items.map((it) => ({ prod: K.foods.product(it.code), g: it.g, meal: x.meal })).filter((y) => y.prod);
+    if (!list.length) return;
+    this._ideaShift = 0; this._ideaOpen = false;
+    this._addMany(list, x.name + ' (' + list.length + ' aliment' + (list.length > 1 ? 's' : '') + ')');
   },
   /* « 2 œufs » si la quantité tombe sur des unités, sinon « 110 g ». */
   qtyLabel(e) {
@@ -387,18 +419,39 @@ K.food = {
     const n = K.nutrition.MEALS[K.nutrition.settings(p).meals].length;
     this._addMany(m.items.map((x) => ({ prod: x.prod, g: x.g, meal: Math.min(m.meal, n - 1) })), m.name + ' (' + m.items.length + ' aliment' + (m.items.length > 1 ? 's' : '') + ')', this.day());
   },
-  removeSaved(id) {
+  /* Gérer les repas enregistrés (v0.29.1) : renommer, changer de repas, retirer un aliment, supprimer. */
+  openSaved(openId) {
+    const p = K.profiles.active(), esc = K.ui.esc, l = this.savedMeals(p), names = K.nutrition.MEALS[K.nutrition.settings(p).meals].map((m) => m[0]);
+    if (openId !== undefined) { this._savedOpen = openId; this._delAsk = null; }
+    const body = l.length ? l.map((m) => {
+      const t = this.totals(m.items.map((x) => this.portion(x.prod.per, x.g))), open = this._savedOpen === m.id;
+      return '<div class="sm-item' + (open ? ' open' : '') + '"><button type="button" class="meal-head' + (open ? ' open' : '') + '" aria-expanded="' + open + '" onclick="K.food.openSaved(' + (open ? 'null' : '\'' + m.id + '\'') + ')">' + K.icon('chevron-right') + '<span>' + esc(m.name) + ' <span class="meal-n">· ' + m.items.length + ' aliment' + (m.items.length > 1 ? 's' : '') + '</span></span><span class="mono">' + t.kcal + ' kcal</span></button>'
+        + (open ? '<div class="sm-body"><label class="label-xs" for="sm_name">Nom</label><input id="sm_name" type="text" maxlength="40" autocomplete="off" value="' + esc(m.name) + '" onchange="K.food.renameSaved(\'' + m.id + '\',this.value)">'
+          + '<div class="label-xs" style="margin-top:10px;">Ajouté dans</div><div class="sm-slots" style="grid-template-columns:repeat(' + (names.length === 5 ? 3 : names.length) + ',minmax(0,1fr))">' + names.map((n, i) => '<button type="button" class="chip' + (Math.min(m.meal, names.length - 1) === i ? ' active' : '') + '"' + (names.length === 5 && i === 4 ? ' style="grid-column:span 2"' : '') + ' aria-pressed="' + (Math.min(m.meal, names.length - 1) === i) + '" onclick="K.food.slotSaved(\'' + m.id + '\',' + i + ')">' + esc((K.tabs.nutrition.SHORT || {})[n] || n) + '</button>').join('') + '</div>'
+          + '<div class="label-xs" style="margin-top:10px;">Aliments</div>'
+          + m.items.map((x, j) => '<div class="list-row"><span style="min-width:0;">' + esc(x.prod.name) + '<br><span class="note" style="margin:0;">' + esc(K.foods.count(x.g, x.prod.serving, x.prod.unit) || K.ui.fmtNum(x.g) + ' g') + ' · ' + Math.round(this.portion(x.prod.per, x.g).kcal) + ' kcal</span></span>'
+            + (m.items.length > 1 ? '<button type="button" class="btn-icon-close" aria-label="Retirer ' + esc(x.prod.name) + '" onclick="K.food.dropSavedItem(\'' + m.id + '\',' + j + ')">' + K.icon('x') + '</button>' : '') + '</div>').join('')
+          + '<div class="btn-row" style="margin-top:12px;"><button type="button" class="btn-primary" onclick="K.food.addSaved(\'' + m.id + '\')">' + K.icon('plus') + 'Ajouter aujourd\'hui</button>'
+          + (this._delAsk === m.id ? '<button type="button" class="btn-secondary danger" onclick="K.food.removeSaved(\'' + m.id + '\',1)">' + K.icon('trash-2') + 'Confirmer</button>' : '<button type="button" class="btn-secondary" onclick="K.food._delAsk=\'' + m.id + '\';K.food.openSaved()">' + K.icon('trash-2') + 'Supprimer</button>') + '</div></div>' : '') + '</div>';
+    }).join('') : '<p class="note">Aucun repas enregistré. Dans le journal, sous un repas noté, touche « Enregistrer ce repas » pour l\'ajouter ensuite en 1 toucher.</p>';
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mes repas enregistrés</div><button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>' + body, { keepScroll: openId === undefined });
+  },
+  _savedById(id) { return this.savedMeals(K.profiles.active()).find((x) => x.id === id); },
+  renameSaved(id, v) { const m = this._savedById(id), name = String(v || '').replace(/[<>]/g, '').trim().slice(0, 40); if (!m || !name) return; m.name = name; K.db.save(); K.app.render(); this.openSaved(); },
+  slotSaved(id, i) { const m = this._savedById(id); if (!m) return; m.meal = i; K.db.save(); this.openSaved(); },
+  dropSavedItem(id, j) { const m = this._savedById(id); if (!m || m.items.length < 2) return; const x = m.items.splice(j, 1)[0]; K.db.save(); K.app.render(); this.openSaved(); K.ui.toast(x.prod.name.split(',')[0] + ' retiré de « ' + m.name + ' ».'); },
+  removeSaved(id, fromManager) {
     const p = K.profiles.active(), l = this.savedMeals(p), i = l.findIndex((x) => x.id === id);
     if (i < 0) return;
     const m = l.splice(i, 1)[0];
     K.db.save();
-    this.openAdd();
+    if (fromManager) { this._savedOpen = null; K.app.render(); this.openSaved(); } else this.openAdd();
     K.ui.toast('« ' + m.name + ' » retiré des repas enregistrés (ton journal ne change pas).', 3500);
   },
   savedSection(p) {
     const l = this.savedMeals(p), esc = K.ui.esc;
     if (!l.length) return '';
-    return '<div class="label-xs" style="margin-top:12px;">Mes repas enregistrés</div>' + l.map((m) => {
+    return '<div class="label-xs" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;"><span>Mes repas enregistrés</span><button type="button" class="link-btn" onclick="K.food.openSaved(null)">' + K.icon('pencil') + 'Gérer</button></div>' + l.map((m) => {
       const t = this.totals(m.items.map((x) => this.portion(x.prod.per, x.g)));
       return '<div class="list-row"><button type="button" class="hist-row saved-meal" onclick="K.food.addSaved(\'' + m.id + '\')"><span style="min-width:0;"><b>' + esc(m.name) + '</b><br><span class="note" style="margin:0;">'
         + esc(m.items.map((x) => x.prod.name.split(',')[0]).join(', ').slice(0, 70)) + '</span></span><span class="note" style="margin:0;flex-shrink:0;">' + t.kcal + ' kcal</span></button>'

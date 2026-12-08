@@ -16,9 +16,15 @@
    - job     : métier physique → semaine allégée conseillée après 5 semaines au
                lieu de 6, pas de série d'accessoire en plus pour les avancés.
                Effet volontairement modéré : preuves scientifiques faibles.
-   - cardio  : 'non' · 'fin' (10 min en fin de séance) · '1' / '2' séances par
-               semaine, notées simplement (durée + fait) dans p.cardioLog.
-               Jamais compté dans les records ni le volume.
+   - cardio  : 'non' · 'fin' (10 min en fin de séance) · '1' / '2' / '3' séances
+               par semaine, notées dans p.cardioLog. Jamais compté dans les
+               records ni le volume.
+   v0.28 : cardio planifié. cardioDays (jours fixes, facultatif : sinon le nombre
+   '1'/'2'/'3'), cardioAct (activité prévue), cardioMin (durée prévue).
+   Journal : { date, min, act, int, km } ; act/int absents (avant v0.28) = « autre »
+   tranquille. Calories nettes = (MET − 1) × poids × heures, MET d'après le
+   Compendium of Physical Activities (Herrmann 2024), arrondies à 10 kcal :
+   ajoutées à l'objectif du jour dans Nutrition.
    ============================================================================ */
 window.K = window.K || {};
 
@@ -68,7 +74,26 @@ const SPORT_TYPES = {
   endurance: { label: 'Endurance', hint: 'course, vélo, trail…', legs: true },
   haut: { label: 'Surtout le haut', hint: 'tennis, boxe, natation…', legs: false }
 };
-const CARDIO = { non: 'Non', fin: '10 min en fin de séance', 1: '1 séance par semaine', 2: '2 séances par semaine' };
+const CARDIO = { non: 'Non', fin: '10 min en fin de séance', 1: '1 séance par semaine', 2: '2 séances par semaine', 3: '3 séances par semaine' };
+/* v0.28 : activités de cardio. met = [tranquille, soutenu, fractionné] (Compendium 2024, valeurs arrondies). */
+const CARDIO_ACTS = {
+  velo: { label: 'Vélo', icon: 'bike', met: [5, 7, 9] },
+  course: { label: 'Course', icon: 'footprints', met: [8, 10, 11.5] },
+  rameur: { label: 'Rameur', icon: 'sailboat', met: [5, 7, 9] },
+  marche: { label: 'Marche', icon: 'person-standing', met: [3.5, 4.3, 5] },
+  tapis: { label: 'Tapis incliné', icon: 'trending-up', met: [6, 8, 9] },
+  escalier: { label: 'Escalier', icon: 'stairs-arrow-up-right', met: [7, 9, 10] },
+  elliptique: { label: 'Elliptique', icon: 'mountain', met: [5, 6.5, 8] },
+  natation: { label: 'Natation', icon: 'waves', met: [6, 8, 10] },
+  corde: { label: 'Corde à sauter', icon: 'zap', met: [8.8, 11.8, 12.3] },
+  autre: { label: 'Autre', icon: 'activity', met: [4, 6, 8] }
+};
+const CARDIO_INT = {
+  z2: { label: 'Tranquille', hint: 'Tu peux parler en phrases', i: 0 },
+  soutenu: { label: 'Soutenu', hint: 'Phrases courtes, tu respires fort', i: 1 },
+  fraction: { label: 'Fractionné', hint: 'Accélérations courtes et récupération', i: 2 }
+};
+const CARDIO_MINS = [15, 20, 30, 45, 60, 90];
 const LEG_MUSCLES = ['quadriceps', 'ischios', 'fessiers', 'mollets', 'adducteurs'];
 
 const kgNum = (v, min, max) => {
@@ -77,7 +102,7 @@ const kgNum = (v, min, max) => {
 };
 
 K.perso = {
-  GEAR, DB_STEPS, KB_STEPS, LIFTS, SPORT_TYPES, CARDIO, NEED_EXTRA,
+  GEAR, DB_STEPS, KB_STEPS, LIFTS, SPORT_TYPES, CARDIO, CARDIO_ACTS, CARDIO_INT, CARDIO_MINS, NEED_EXTRA,
 
   /* ---------- Nettoyage des réglages (appelé par K.program.normalizePrefs) ---------- */
   normalize(r) {
@@ -101,6 +126,11 @@ K.perso = {
     out.sport = { days: sd, type: r.sport && SPORT_TYPES[r.sport.type] ? r.sport.type : 'jambes' };
     out.job = r.job === 'physique' ? 'physique' : 'non';
     out.cardio = Object.prototype.hasOwnProperty.call(CARDIO, r.cardio) ? String(r.cardio) : 'non';
+    // v0.28 : jours de cardio (facultatif), activité et durée prévues.
+    out.cardioDays = Array.isArray(r.cardioDays) ? r.cardioDays.map(Number).filter((d, i, l) => Number.isInteger(d) && d >= 0 && d <= 6 && l.indexOf(d) === i).sort((a, b) => a - b) : [];
+    out.cardioAct = CARDIO_ACTS[r.cardioAct] ? r.cardioAct : null;
+    const cm = Math.round(Number(r.cardioMin));
+    out.cardioMin = cm >= 10 && cm <= 120 ? cm : 30;
     return out;
   },
 
@@ -208,13 +238,56 @@ K.perso = {
     if (!K.cardio || !K.cardio.zones) return '';
     try { const z = K.cardio.zones(p).list.find((x) => x.z === 2); return z ? z.from + '–' + z.to + ' bpm' : ''; } catch (e) { return ''; }
   },
+  /* v0.28 : cardio en séances dédiées ? Nombre visé par semaine (jours fixes, sinon 1 à 3). */
+  dedicated(p) { const c = this.cardioPref(p); return c === '1' || c === '2' || c === '3'; },
+  goal(p) {
+    if (!this.dedicated(p)) return 0;
+    const pr = K.program.prefs(p);
+    return pr.cardioDays.length || Number(pr.cardio);
+  },
+  /* Activité prévue : choisie, sinon selon le matériel. */
+  plannedAct(p) {
+    const pr = K.program.prefs(p);
+    return pr.cardioAct || (p.equip === 'salle_complete' ? 'velo' : 'marche');
+  },
+  isCardioDay(p, wd) { return this.dedicated(p) && K.program.prefs(p).cardioDays.includes(wd); },
+  /* Jour de jambes au programme (au moins 2 exercices dont le muscle principal est aux jambes). */
+  legsDay(p, wd) {
+    const prog = p.program && Array.isArray(p.program.days) ? p.program : null;
+    const d = prog && prog.days.find((x) => x.weekday === wd && x.exercises && x.exercises.length);
+    if (!d) return false;
+    return d.exercises.filter((it) => { const ex = K.exById && K.exById[it.exId]; return ex && ex.m && LEG_MUSCLES.includes(ex.m[0]); }).length >= 2;
+  },
+  /* Jours de cardio qui tombent la veille d'une séance de jambes. */
+  beforeLegs(p, days) { return (days || []).filter((d) => this.legsDay(p, (d + 1) % 7)); },
+  /* Calories nettes d'une séance de cardio (en plus du métabolisme déjà compté), arrondies à 10. */
+  kcal(p, act, int, min) {
+    const a = CARDIO_ACTS[act] || CARDIO_ACTS.autre, k = (CARDIO_INT[int] || CARDIO_INT.z2).i;
+    const kg = Number(p && p.weight) || 75;
+    return Math.round((a.met[k] - 1) * kg * (Number(min) || 0) / 60 / 10) * 10;
+  },
+  entryKcal(p, x) { return this.kcal(p, x.act || 'autre', x.int || 'z2', x.min); },
+  /* Cardio noté un jour donné : liste et calories. */
+  day(p, date) {
+    const list = (p.cardioLog || []).filter((x) => x.date === date);
+    return { list, kcal: list.reduce((a, x) => a + this.entryKcal(p, x), 0), min: list.reduce((a, x) => a + x.min, 0) };
+  },
+  label(x) { const a = CARDIO_ACTS[x.act] || CARDIO_ACTS.autre; return x.act ? a.label : 'Cardio'; },
   /* Idées de cardio selon le matériel. */
   cardioIdeas(p) {
     return p.equip === 'salle_complete' ? 'vélo, rameur ou tapis incliné' : 'marche rapide, vélo ou corde à sauter';
   },
   normalizeLog(raw) {
     return (Array.isArray(raw) ? raw : []).filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Number(x.min) >= 5 && Number(x.min) <= 300)
-      .slice(-300).map((x) => ({ date: x.date, min: Math.round(Number(x.min)) }));
+      .slice(-300).map((x) => {
+        const o = { date: x.date, min: Math.round(Number(x.min)) };
+        // v0.28 : activité, intensité, distance (absentes avant : rien n'est inventé).
+        if (CARDIO_ACTS[x.act]) o.act = x.act;
+        if (CARDIO_INT[x.int]) o.int = x.int;
+        const km = Number(String(x.km == null ? '' : x.km).replace(',', '.'));
+        if (x.km != null && x.km !== '' && isFinite(km) && km > 0 && km <= 300) o.km = Math.round(km * 10) / 10;
+        return o;
+      });
   },
   /* Séances de cardio de la semaine (lundi → dimanche) : nombre et minutes. Le cardio de fin de séance compte dans les minutes. */
   week(p, monday) {
@@ -224,8 +297,11 @@ K.perso = {
     const fin = (p.sessions || []).filter((s) => inW(s.date) && s.cardio && s.cardio.done);
     return { count: own.length, minutes: own.reduce((a, x) => a + x.min, 0) + fin.reduce((a, s) => a + s.cardio.min, 0) };
   },
-  logCardio(p, min, date) {
-    p.cardioLog = this.normalizeLog((p.cardioLog || []).concat({ date: date || K.ui.today(), min }));
+  /* logCardio(p, 30) (ancien appel) ou logCardio(p, { min, act, int, km }, date). */
+  logCardio(p, e, date) {
+    const x = typeof e === 'object' && e ? Object.assign({}, e) : { min: e };
+    x.date = date || x.date || K.ui.today();
+    p.cardioLog = this.normalizeLog((p.cardioLog || []).concat(x));
   },
   removeCardio(p, idx) {
     p.cardioLog = (p.cardioLog || []).filter((_, i) => i !== idx);

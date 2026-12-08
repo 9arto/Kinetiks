@@ -255,7 +255,10 @@ K.nutrition = {
     let shift = 0;
     if (training === true) shift = 150;
     else if (training === false && trainDays < 7) shift = -150 * trainDays / (7 - trainDays);
-    const kcal = r10(Math.max(floor, base + shift));
+    // v0.28 : cardio noté ce jour-là (calories nettes, estimées) ajouté à l'objectif du jour seulement.
+    const cardio = date && K.perso && K.perso.day ? K.perso.day(p, date) : null;
+    const cardioK = cardio ? cardio.kcal : 0;
+    const kcal = r10(Math.max(floor, base + shift) + cardioK);
     // Protéines : sur le poids, ou sur un poids « corrigé » en cas de % de gras élevé.
     const refWeight = bf && bf.v > (p.sex === 'F' ? 32 : 25) ? lbm / (1 - (p.sex === 'F' ? 0.28 : 0.18)) : p.weight;
     const pk = opts && opts.full ? g.prot : PROT[n.goalKey][LVL(p)];
@@ -274,7 +277,7 @@ K.nutrition = {
       water: Math.round((p.weight * 35 + (training ? 500 : 0)) / 100) / 10,
       bmr: Math.round(bmr), bmrMethod: bi.method,
       pal: act.pal, palSrc: act.src, parts: act.parts, tdee: Math.round(tdee), protTxt,
-      delta: Math.round(delta), adjust: n.adjust, training,
+      delta: Math.round(delta), adjust: n.adjust, training, cardio: cardioK, cardioList: cardio ? cardio.list : [],
       goalKey: n.goalKey, goal: g.label + (n.rate ? ' (' + String(n.rate).replace('.', ',') + ' kg/sem.)' : ''),
       rate: n.rate, meals: n.meals, notes, simple: prec.simple, have: prec.have, miss: prec.miss
     };

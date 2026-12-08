@@ -431,7 +431,7 @@ K.tabs.programme = {
   openSwap(di, i, once) {
     const { p, day } = this._day(di);
     const cur = K.exById[day.exercises[i].exId];
-    const alts = K.program.alternatives(p, day, i);
+    const alts = K.program.alternatives(p, day, i, true);
     const esc = K.ui.esc;
     // Portée : « cette séance seulement » (par défaut) ou « pour toujours ».
     const canOnce = !!this._onceTarget(p, di, i);
@@ -493,7 +493,7 @@ K.tabs.programme = {
     const inDay = new Set(day.exercises.map((e) => e.exId));
     const esc = K.ui.esc;
     const groups = Object.keys(K.PATTERNS).map((pat) => {
-      const list = K.program.candidates(pat, p, 'A').filter((e) => K.program.eqOk(e, p, eq) && !inDay.has(e.id));
+      const list = K.program.candidates(pat, p, 'A', true).filter((e) => K.program.eqOk(e, p, eq) && !inDay.has(e.id));
       if (!list.length) return '';
       return '<div class="label-xs" style="margin-top:12px;">' + esc(K.PATTERNS[pat]) + '</div>'
         + '<div class="chip-scroll" style="flex-wrap:wrap;">' + list.map((e) =>
@@ -503,6 +503,7 @@ K.tabs.programme = {
       + '<div class="card-header"><div class="section-title" style="margin:0;">Ajouter un exercice</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin-top:0;">Ajouté en fin de séance comme accessoire.</p>'
+      + (K.myExUi ? K.myExUi.button((id) => K.tabs.programme.add(di, id), () => K.tabs.programme.openAdd(di)) : '')
       + (K.gymfit.enabled()
         ? '<div class="label-xs">Chercher parmi les 5 800 exercices GymFit (en anglais)</div>'
           + '<input type="search" autocomplete="off" placeholder="Ex. cable row, hip thrust…" oninput="K.tabs.programme.gfSuggest(this.value,' + di + ')">'

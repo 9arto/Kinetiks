@@ -14,38 +14,39 @@ window.K = window.K || {};
 K.mobility = {
   ROUTINES: {
     haut: { name: 'Échauffement haut du corps', kind: 'warm', moves: [
-      { n: 'Cercles de bras', s: 30, cue: 'Bras tendus, petits cercles puis grands cercles, vers l\'avant puis vers l\'arrière.' },
-      { n: 'Chat-vache', s: 40, cue: 'À quatre pattes : dos rond en expirant, dos creux en inspirant, lentement.' },
+      { n: 'Cercles de bras', s: 30, wg: 'arm-circles', cue: 'Bras tendus, petits cercles puis grands cercles, vers l\'avant puis vers l\'arrière.' },
+      { n: 'Chat-vache', s: 40, wg: 'cat-cow-stretch', cue: 'À quatre pattes : dos rond en expirant, dos creux en inspirant, lentement.' },
       { n: 'Rotation thoracique à quatre pattes', s: 30, side: true, cue: 'Main derrière la tête, ouvre le coude vers le plafond en suivant du regard.' },
-      { n: 'Pompes scapulaires', s: 30, cue: 'En planche bras tendus : rapproche puis écarte les omoplates sans plier les coudes.' },
-      { n: 'Y-T-W allongé', s: 40, cue: 'À plat ventre, bras en Y, puis T, puis W : pouces vers le haut, omoplates serrées.' },
-      { n: 'Ouverture pectoraux au mur', s: 30, side: true, cue: 'Avant-bras contre le mur à hauteur d\'épaule, tourne doucement le buste à l\'opposé.' },
+      { n: 'Pompes scapulaires', s: 30, wg: 'scapular-push-up', cue: 'En planche bras tendus : rapproche puis écarte les omoplates sans plier les coudes.' },
+      { n: 'Y-T-W allongé', s: 40, wg: 'prone-y-raise', cue: 'À plat ventre, bras en Y, puis T, puis W : pouces vers le haut, omoplates serrées.' },
+      { n: 'Ouverture pectoraux au mur', s: 30, side: true, wg: 'doorway-chest-stretch', cue: 'Avant-bras contre le mur à hauteur d\'épaule, tourne doucement le buste à l\'opposé.' },
       { n: 'Planche', s: 30, ex: 'planche', cue: 'Corps aligné, fessiers et abdos serrés, respire normalement.' }
     ] },
     bas: { name: 'Échauffement bas du corps', kind: 'warm', moves: [
-      { n: 'Balancier de jambe avant-arrière', s: 30, side: true, cue: 'Main contre un mur, balance la jambe tendue de plus en plus haut, sans cambrer.' },
-      { n: 'Balancier de jambe latéral', s: 30, side: true, cue: 'Face au mur, balance la jambe devant toi de gauche à droite.' },
-      { n: 'Cheville au mur', s: 30, side: true, cue: 'Pied à 10 cm du mur, avance le genou vers le mur sans décoller le talon.' },
+      { n: 'Balancier de jambe avant-arrière', s: 30, side: true, wg: 'leg-swings-stretch', cue: 'Main contre un mur, balance la jambe tendue de plus en plus haut, sans cambrer.' },
+      { n: 'Balancier de jambe latéral', s: 30, side: true, wg: 'leg-swings-stretch', cue: 'Face au mur, balance la jambe devant toi de gauche à droite.' },
+      { n: 'Cheville au mur', s: 30, side: true, wg: 'wall-calf-stretch', cue: 'Pied à 10 cm du mur, avance le genou vers le mur sans décoller le talon.' },
       { n: 'Pont fessier', s: 40, ex: 'pont_fessier', cue: 'Pousse dans les talons, serre les fessiers en haut 1 seconde.' },
       { n: 'Fente avec rotation', s: 40, ex: 'fentes_pdc', cue: 'En fente, tourne le buste du côté de la jambe avant. Alterne.' },
       { n: 'Squat lent au poids du corps', s: 40, ex: 'squat_pdc', cue: '3 secondes pour descendre, genoux dans l\'axe des pieds, talons au sol.' }
     ] },
     complet: { name: 'Échauffement corps entier', kind: 'warm', moves: [
-      { n: 'Jumping jacks', s: 40, cue: 'Rythme tranquille pour monter le cardio, sur la pointe des pieds.' },
-      { n: 'Cercles de bras', s: 30, cue: 'Petits puis grands cercles, dans les deux sens.' },
-      { n: 'Chat-vache', s: 30, cue: 'Dos rond en expirant, dos creux en inspirant.' },
-      { n: 'Fente profonde avec rotation (world\'s greatest stretch)', s: 30, side: true, cue: 'En fente basse, main au sol, ouvre l\'autre bras vers le plafond.' },
-      { n: 'Chenille (inchworm)', s: 40, cue: 'Mains au sol, avance en marchant sur les mains jusqu\'à la planche, puis reviens.' },
+      { n: 'Jumping jacks', s: 40, wg: 'jumping-jack', cue: 'Rythme tranquille pour monter le cardio, sur la pointe des pieds.' },
+      { n: 'Cercles de bras', s: 30, wg: 'arm-circles', cue: 'Petits puis grands cercles, dans les deux sens.' },
+      { n: 'Chat-vache', s: 30, wg: 'cat-cow-stretch', cue: 'Dos rond en expirant, dos creux en inspirant.' },
+      { n: 'Fente profonde avec rotation (world\'s greatest stretch)', s: 30, side: true, wg: 'worlds-greatest-stretch', cue: 'En fente basse, main au sol, ouvre l\'autre bras vers le plafond.' },
+      { n: 'Chenille (inchworm)', s: 40, wg: 'inchworm', cue: 'Mains au sol, avance en marchant sur les mains jusqu\'à la planche, puis reviens.' },
       { n: 'Squat lent au poids du corps', s: 40, ex: 'squat_pdc', cue: 'Descente contrôlée, poitrine haute.' }
     ] },
     recup: { name: 'Mobilité récupération', kind: 'recup', moves: [
       { n: 'Respiration abdominale', s: 60, cue: 'Allongé, une main sur le ventre : inspire 4 s par le nez, expire 6 s.' },
-      { n: 'Posture de l\'enfant', s: 45, cue: 'Fesses vers les talons, bras allongés devant, relâche les épaules.' },
-      { n: 'Fléchisseurs de hanche (fente basse)', s: 40, side: true, cue: 'Genou arrière au sol, bascule le bassin vers l\'avant sans cambrer.' },
+      { n: 'Posture de l\'enfant', s: 45, wg: 'childs-pose', cue: 'Fesses vers les talons, bras allongés devant, relâche les épaules.' },
+      { n: 'Fléchisseurs de hanche (fente basse)', s: 40, side: true, wg: 'kneeling-hip-flexor-stretch', cue: 'Genou arrière au sol, bascule le bassin vers l\'avant sans cambrer.' },
       { n: 'Fessier (jambe en 4)', s: 40, side: true, cue: 'Sur le dos, cheville sur le genou opposé, tire la cuisse vers toi.' },
-      { n: 'Ischios assis', s: 40, side: true, cue: 'Jambe tendue, penche-toi dos droit depuis les hanches, sans forcer.' },
-      { n: 'Pectoraux au mur', s: 30, side: true, cue: 'Avant-bras contre le mur, tourne doucement le buste à l\'opposé.' },
-      { n: 'Rotation du dos allongé', s: 40, side: true, cue: 'Genoux pliés qui tombent d\'un côté, épaules au sol.' }
+      { n: 'Ischios assis', s: 40, side: true, wg: 'seated-forward-fold-stretch', cue: 'Jambe tendue, penche-toi dos droit depuis les hanches, sans forcer.' },
+      { n: 'Pectoraux au mur', s: 30, side: true, wg: 'doorway-chest-stretch', cue: 'Avant-bras contre le mur, tourne doucement le buste à l\'opposé.' },
+      { n: 'Rotation du dos allongé', s: 40, side: true, cue: 'Genoux pliés qui tombent d\'un côté, épaules au sol.' },
+      { n: 'Papillon (adducteurs)', s: 40, wg: 'butterfly-stretch', cue: 'Assis, plantes des pieds collées, dos droit, laisse descendre les genoux sans forcer.' }
     ] }
   },
   PAUSE: 5, // secondes de transition entre deux mouvements

@@ -4,13 +4,13 @@
    Les images (photos, dessins) ont leur propre cache IMG, gardé d'une version
    à l'autre : une mise à jour ne retélécharge que le code (~100 Ko au lieu de ~8 Mo).
    Si une image change SANS changer de nom, augmenter IMG. */
-const VERSION = 'kinetiks-v0.29.1';
+const VERSION = 'kinetiks-v0.30.0';
 const IMG = 'kinetiks-img-v1';
 importScripts('js/data/exercise_images.js', 'js/data/exercise_drawings.js'); // photos (self.K_EX_IMG) et dessins (self.K.DRAWINGS)
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'js/theme.js',
   'js/features.js', 'js/storage.js', 'js/ui.js', 'js/profiles.js', 'js/backup.js', 'js/timer.js', 'js/charts.js', 'js/gym_tools.js',
-  'js/data/exercises.js', 'js/data/exercise_drawings.js', 'js/data/exercise_images.js', 'js/data/icons.js', 'js/data/body_shapes.js', 'js/bodymap.js', 'js/engine/program.js', 'js/data/ciqual.js', 'js/data/gamelle.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/engine/sessions.js', 'js/engine/tweaks.js', 'js/engine/together.js', 'js/engine/medals.js', 'js/engine/deload.js', 'js/engine/learn.js', 'js/engine/perso.js', 'js/engine/supp.js', 'js/engine/goals.js', 'js/engine/month.js', 'js/engine/cycle.js', 'js/engine/review.js', 'js/engine/mine.js', 'js/engine/cardioplan.js', 'js/api/gymfit.js', 'js/api/gemini.js', 'js/coach.js', 'js/tweaks_ui.js', 'js/mine_ui.js', 'js/perso_ui.js', 'js/cardio_ui.js', 'js/supp_ui.js', 'js/goals_ui.js', 'js/month_ui.js', 'js/library.js', 'js/body.js', 'js/food.js', 'js/mydishes.js', 'js/health.js', 'js/calendar.js', 'js/repcam.js', 'js/club/config.js', 'js/club/firebase.js', 'js/club/club.js', 'js/club/challenges.js', 'js/together_ui.js', 'js/medals_ui.js',
+  'js/data/exercises.js', 'js/data/exercise_drawings.js', 'js/data/exercise_images.js', 'js/data/icons.js', 'js/data/body_shapes.js', 'js/bodymap.js', 'js/engine/program.js', 'js/data/ciqual.js', 'js/data/gamelle.js', 'js/engine/nutrition.js', 'js/engine/foods.js', 'js/engine/sessions.js', 'js/engine/tweaks.js', 'js/engine/together.js', 'js/engine/medals.js', 'js/engine/deload.js', 'js/engine/learn.js', 'js/engine/perso.js', 'js/engine/supp.js', 'js/engine/goals.js', 'js/engine/month.js', 'js/engine/cycle.js', 'js/engine/review.js', 'js/engine/mine.js', 'js/engine/cardioplan.js', 'js/api/gymfit.js', 'js/api/gemini.js', 'js/coach.js', 'js/tweaks_ui.js', 'js/mine_ui.js', 'js/perso_ui.js', 'js/cardio_ui.js', 'js/supp_ui.js', 'js/goals_ui.js', 'js/month_ui.js', 'js/library.js', 'js/myex.js', 'js/body.js', 'js/food.js', 'js/mydishes.js', 'js/health.js', 'js/calendar.js', 'js/repcam.js', 'js/club/config.js', 'js/club/firebase.js', 'js/club/club.js', 'js/club/challenges.js', 'js/together_ui.js', 'js/medals_ui.js',
   'js/tabs/programme.js', 'js/tabs/seance.js', 'js/tabs/club.js', 'js/tabs/stats.js', 'js/tabs/profil.js',
   'js/prefs.js', 'js/recovery.js', 'js/warmup.js', 'js/setup.js', 'js/motion.js', 'js/drag.js', 'js/share.js', 'js/tabs/today.js', 'js/tabs/nutrition.js', 'js/onboarding.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
@@ -28,7 +28,7 @@ self.addEventListener('install', (e) => {
     .then(() => caches.open(IMG))
     .then((c) => Promise.all([
       ...(self.K_EX_IMG || []).flatMap((id) => [0, 1].map((n) => keepImage(c, 'img/ex/' + id + '_' + n + '.jpg'))),
-      ...[...new Set(Object.values((self.K && self.K.DRAWINGS) || {}))].map((sl) => keepImage(c, 'img/wg/' + sl + '-1.svg'))
+      ...[...new Set(Object.values((self.K && self.K.DRAWINGS) || {}).concat((self.K && self.K.EXTRA_DRAWINGS) || []))].map((sl) => keepImage(c, 'img/wg/' + sl + '-1.svg'))
     ]))
   );
   // Pas de skipWaiting ici : la nouvelle version attend que l'utilisateur touche « Mettre à jour »

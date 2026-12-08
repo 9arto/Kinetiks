@@ -61,7 +61,9 @@ ok(!X.hasGear(gym) && !P.basis(gym).includes('|c:'), 'salle complète : matérie
 // Besoins.
 ok(X.needs(K.exById.dc_halteres).join() === 'db,bench' && X.needs(K.exById.tractions).join() === 'pullup', 'besoins des exercices');
 const noBar = mk({ equip: 'poids_corps', prefs: { gear: { db: 0 } } });
-ok(!P.candidates('v_pull', noBar, 'M').some((e) => /^tractions|^chin_up/.test(e.id)), 'sans barre de traction : pas de tractions');
+ok(!P.candidates('v_pull', noBar, 'M').some((e) => /^tractions|^chin_up|^suspension/.test(e.id)), 'sans barre de traction : pas de tractions');
+ok(X.needs(K.exById.leg_curl_sangles).includes('straps') && !P.candidates('knee_flexion', noBar, 'M').some((e) => e.id === 'leg_curl_sangles'), 'sans sangles de suspension : pas de leg curl aux sangles');
+ok(X.needs(K.exById.ext_allonge_1haltere).includes('bench'), 'extension allongé : banc demandé');
 ok(!X.gearOk(K.exById.ab_wheel, noBar), 'roue abdominale écartée');
 // Kettlebell disponible seulement si coché.
 const kb = mk({ equip: 'halteres_banc', style: 'perte_gras', prefs: { gear: { kb: 16 } } });

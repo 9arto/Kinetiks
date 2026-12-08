@@ -47,12 +47,13 @@ const KB_STEPS = [0, 8, 12, 16, 20, 24, 28, 32];
 const NEED_EXTRA = {
   bench: ['dc_barre', 'dc_halteres', 'dc_incline_h', 'dc_incline_barre', 'ecarte_h', 'dm_halteres', 'hip_thrust', 'hip_thrust_h',
     'dc_decline_barre', 'dc_decline_h', 'dc_serre', 'rowing_appui', 'curl_incline', 'spider_curl', 'oiseau_incline',
-    'leg_curl_haltere', 'pullover_h', 'barre_front', 'barre_front_h', 'bulgare_h'],
+    'leg_curl_haltere', 'pullover_h', 'barre_front', 'barre_front_h', 'bulgare_h', 'ext_allonge_1haltere'],
   rack: ['squat_barre', 'front_squat', 'dc_barre', 'dc_incline_barre', 'dc_decline_barre', 'dc_serre', 'dm_barre', 'push_press', 'good_morning', 'rack_pull'],
   pullup: ['tractions', 'chin_up', 'tractions_neg', 'tractions_neutres', 'tractions_lestees', 'chin_up_lestees', 'tractions_commando',
-    'tractions_scapulaires', 'releve_jambes', 'releve_genoux'],
+    'tractions_scapulaires', 'releve_jambes', 'releve_genoux', 'suspension_barre', 'tractions_lsit', 'tractions_serviette'],
   dips: ['dips', 'dips_lestes'],
   load: ['pompes_lestees', 'dips_lestes', 'tractions_lestees', 'chin_up_lestees'], // un lest : haltère, kettlebell ou disque
+  straps: ['leg_curl_sangles'], // sangles de suspension : pas dans la liste, donc écartées quand le matériel est précisé
   wheel: ['ab_wheel'] // roue abdominale : pas dans la liste, donc écartée quand le matériel est précisé
 };
 const NEED_BY_ID = {};

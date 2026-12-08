@@ -292,7 +292,7 @@ K.tabs.seance = {
     if (!s || !s.items[i]) return;
     const it = s.items[i], esc = K.ui.esc;
     const day = { exercises: s.items.map((x) => ({ exId: x.exId, role: x.role })) };
-    const alts = K.program.alternatives(p, day, i).slice(0, 15);
+    const alts = K.program.alternatives(p, day, i, true).slice(0, 15);
     const rows = alts.map((e) => '<div class="list-row">' + K.exImages.thumb(e.id, 48, false) + '<div style="min-width:0;flex:1;"><div style="font-weight:600;">' + esc(e.n) + '</div>'
       + '<div class="note" style="margin:0;">' + e.m.map((m) => esc(K.MUSCLES[m])).join(', ') + '</div></div>'
       + '<button type="button" class="btn-secondary" onclick="K.tabs.seance.replace(' + i + ',\'' + e.id + '\')">Choisir</button></div>').join('');

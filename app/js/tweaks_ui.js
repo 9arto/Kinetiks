@@ -107,7 +107,7 @@ K.tweaksUI = {
   swapPick(i) {
     const esc = K.ui.esc;
     const d = this._d;
-    const alts = K.program.alternatives(this._p(), { exercises: d.list }, i).slice(0, 12);
+    const alts = K.program.alternatives(this._p(), { exercises: d.list }, i, true).slice(0, 12);
     const rows = alts.map((e) => '<div class="list-row">' + K.exImages.thumb(e.id, 44, false)
       + '<div style="min-width:0;flex:1;"><div style="font-weight:600;">' + esc(e.n) + '</div><div class="note" style="margin:0;">' + e.m.map((m) => esc(K.MUSCLES[m])).join(', ') + '</div></div>'
       + '<button type="button" class="btn-secondary" onclick="K.tweaksUI.swap(' + i + ',\'' + e.id + '\')">Choisir</button></div>').join('');
@@ -129,12 +129,12 @@ K.tweaksUI = {
     const p = this._p();
     const inDay = new Set(this._d.list.map((e) => e.exId));
     const groups = Object.keys(K.PATTERNS).map((pat) => {
-      const list = K.program.candidates(pat, p, 'A').filter((e) => !inDay.has(e.id));
+      const list = K.program.candidates(pat, p, 'A', true).filter((e) => !inDay.has(e.id));
       if (!list.length) return '';
       return '<div class="label-xs" style="margin-top:12px;">' + esc(K.PATTERNS[pat]) + '</div><div class="chip-scroll" style="flex-wrap:wrap;">'
         + list.map((e) => '<button type="button" class="chip-btn" onclick="K.tweaksUI.add(\'' + e.id + '\')">' + esc(e.n) + '</button>').join('') + '</div>';
     }).join('');
-    this.renderEdit('<p class="note" style="margin-top:0;">Ajouté en fin de séance.</p>' + groups
+    this.renderEdit('<p class="note" style="margin-top:0;">Ajouté en fin de séance.</p>' + (K.myExUi ? K.myExUi.button((id) => K.tweaksUI.add(id), () => K.tweaksUI.addPick()) : '') + groups
       + '<button type="button" class="btn-ghost" style="width:100%;margin-top:10px;" onclick="K.tweaksUI.renderEdit()">' + K.icon('chevron-left') + 'Retour</button>');
   },
   add(exId) {

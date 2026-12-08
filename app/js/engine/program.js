@@ -412,6 +412,7 @@ K.program = {
 
   /* L'exercice est-il possible avec le matériel du profil ? (type de salle + matériel précisé à la maison) */
   eqOk(ex, p, eq) {
+    if (ex && ex.own) return true; // exercice créé par la personne : elle a le matériel
     eq = eq || this.allowedEq(p);
     if (!K.perso || !K.perso.hasGear(p)) return eq.includes(ex.eq);
     const kb = ex.k === 'kettlebell' && p.style !== 'calisthenie';
@@ -470,7 +471,7 @@ K.program = {
   },
 
   /* Exercices possibles pour un mouvement, triés du plus adapté au moins adapté. */
-  candidates(pattern, p, role) {
+  candidates(pattern, p, role, withOwn) {
     const eq = this.allowedEq(p);
     const no = this.blocked(p);
     const list = K.EXERCISES
@@ -479,7 +480,9 @@ K.program = {
       // Débutant : jamais d'exercice très technique (pistol, sissy squat…) ; on se rabat sur un mouvement proche.
       .filter((o) => p.level !== 'debutant' || o.ex.s < 3);
     list.sort((a, b) => (this.score(b.ex, p, role) - this.score(a.ex, p, role)) || (a.i - b.i));
-    return list.map((o) => o.ex);
+    // v0.30 : listes à choisir soi-même : ses exercices créés d'abord. Jamais dans le choix automatique.
+    const own = withOwn && K.myEx ? K.myEx.forPattern(p, pattern).filter((e) => !no.has(e.id)) : [];
+    return own.concat(list.map((o) => o.ex));
   },
 
   scheme(p, role, ex) {
@@ -1028,12 +1031,12 @@ K.program = {
   },
 
   /* Remplaçants possibles pour un exercice d'une séance. */
-  alternatives(p, day, idx) {
+  alternatives(p, day, idx, withOwn) {
     const item = day.exercises[idx];
     const ex = K.exById[item.exId];
     if (!ex) return [];
     const usedOther = new Set(day.exercises.filter((_, i) => i !== idx).map((e) => e.exId));
-    return this.candidates(ex.p, p, item.role).filter((e) => e.id !== ex.id && !usedOther.has(e.id));
+    return this.candidates(ex.p, p, item.role, withOwn).filter((e) => e.id !== ex.id && !usedOther.has(e.id));
   },
 
   /* Séries par muscle et par semaine (muscle principal = 1, secondaire = 0,5). */

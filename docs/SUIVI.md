@@ -1,5 +1,11 @@
 # Suivi
 
+## 08/12/2026 — v0.26.0 : onglets Nutrition et Club masquables
+- Profil → carte « Onglets affichés » (2 interrupteurs) ; accueil guidé : « Suivre mes repas dans l'appli » (écran 5) et « Je m'entraîne avec des amis » (écran 7). Choix par profil (`p.show`, `K.shown(p, k)`), absent = affiché : les profils existants ne changent pas.
+- Nutrition masquée : onglet, anneau Protéines (les 3 autres chiffres restent, Sommeil en pleine largeur), carte Eau et compléments, carte « calories recalculées », étape nutrition de « Complète ton profil » (x sur 6) et conseils en kcal / repas du bilan de la semaine. La pesée et les objectifs de poids restent. Rien n'est effacé.
+- Club masqué : onglet, invitations à une séance, bouton « Avec un ami », partages au Club, trophées. La sauvegarde en ligne reste accessible (bouton « Créer mon compte de sauvegarde » dans le profil). Un lien d'invitation au Club réaffiche l'onglet.
+- Vérifié : 20 suites (nouvelle `tests/v026_test.js`), node --check, audit d'interface 4 passes (75 écrans dont 4 nouveaux, seul « Moins »), aperçu (barre à 4 et 3 onglets, accueil, nouveau profil créé sans Nutrition ni Club, données remises), captures `app/_apercu/captures_v0260/`. Pas vérifié sur l'iPhone.
+
 ## 07/12/2026 — v0.25.0 : moteur de séances « carré » (audit `docs/AUDIT_MOTEUR.md`)
 - 08/12/2026 : publiée (commit 1fedeea, tests GitHub OK, sw.js en ligne = kinetiks-v0.25.0). Pas encore vue sur l'iPhone.
 - Moteur 3 : âge pris en compte (60 ans et + : pas de sauts ; moins de 18 ans : 6 répétitions au moins ; RIR minimum), débutant jamais à l'échec (Heavy Duty compris), plafonds (12 séries d'un muscle par séance, 14 si prioritaire, 28 par séance, 24 par semaine), rapports dos/pecs et ischios/cuisses, gainage chaque semaine, 4 séries minimum par muscle pour force/athlétique/longévité, minimum 6 pour un muscle travaillé 1 seule fois par semaine.

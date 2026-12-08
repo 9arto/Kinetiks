@@ -10,7 +10,7 @@ window.K = window.K || {};
 K.monthUi = {
   _ym: null,
 
-  canClub(p) { return !!(K.club && K.cloud && K.club.status === 'ready' && K.club.club && K.club.linked(p)); },
+  canClub(p) { return !!(K.shown(p, 'club') && K.club && K.cloud && K.club.status === 'ready' && K.club.club && K.club.linked(p)); },
   async _post(post, okMsg) {
     try {
       await K.cloud.post(K.club.club.id, Object.assign({ pseudo: K.club.me.pseudo }, post));

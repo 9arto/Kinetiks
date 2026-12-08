@@ -14,7 +14,8 @@ K.tabs.profil = {
     const esc = K.ui.esc;
     const undo = K.backup.snapshotInfo();
     const undoBtn = undo ? '<button type="button" class="link-btn" style="min-height:44px;" onclick="K.tabs.profil.undoRestore()">Revenir aux données d\'avant la restauration (' + esc(K.club.ago(Date.parse(undo.at))) + ')</button>' : '';
-    if (b.state === 'off') return '<p class="note" style="margin:0 0 10px;">Sauvegarde en ligne automatique : crée un compte gratuit dans l\'onglet Club (pas besoin de rejoindre un club). Tes données reviennent alors sur un nouveau téléphone.</p>' + undoBtn;
+    if (b.state === 'off') return '<p class="note" style="margin:0 0 10px;">Sauvegarde en ligne automatique : crée un compte gratuit dans l\'onglet Club (pas besoin de rejoindre un club). Tes données reviennent alors sur un nouveau téléphone.</p>'
+      + (K.shown(K.profiles.active(), 'club') ? '' : '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="switchTab(\'club\')">' + K.icon('save') + 'Créer mon compte de sauvegarde</button>') + undoBtn;
     const txt = { ok: 'Sauvegarde en ligne ' + (b.last ? K.club.ago(b.last) : ''), old: b.last ? 'Dernière sauvegarde en ligne ' + K.club.ago(b.last) : 'Pas encore de sauvegarde en ligne', error: 'La dernière sauvegarde en ligne a échoué', paused: 'Sauvegarde en ligne automatique coupée (réglages du Club)' }[b.state];
     return '<div class="cloud-line' + (b.state === 'ok' ? '' : ' warn') + '">' + K.icon(b.state === 'ok' ? 'circle-check' : 'triangle-alert') + '<span>' + esc(txt) + '.'
       + (b.state === 'error' ? '<br><span class="note" style="margin:0;">' + esc(b.err) + '</span>' : '') + '</span></div>'
@@ -39,6 +40,7 @@ K.tabs.profil = {
     return ''
       + '<p class="section-sub">Tes préférences d\'entraînement, tes infos et tes sauvegardes.</p>'
       + this.prefsCard(p)
+      + this.tabsCard(p)
 
       + '<div class="card">'
       +   '<div class="card-header"><div class="label-xs" style="margin:0;">Mon profil</div>' + (p.isDemo ? '<span class="tag tag-green">Démo</span>' : '') + '</div>'
@@ -87,7 +89,7 @@ K.tabs.profil = {
       + '</div>')
 
       + K.persoUi.card(p)
-      + this.nutriCard(p)
+      + (K.shown(p, 'nutrition') ? this.nutriCard(p) : '')
       + K.health.card(p)
 
       + (K.FEATURES.gymfit ? this.gymfitCard() : '')
@@ -114,7 +116,7 @@ K.tabs.profil = {
       + '<div class="card"><div class="card-header" style="margin:0;"><div><div class="label-xs" style="margin:0;">Bibliothèque d\'exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + K.EXERCISES.length + ' exercices en français, consignes et muscles ciblés</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.library.open()">Ouvrir</button></div></div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.25.0</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.26.0</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
@@ -128,6 +130,21 @@ K.tabs.profil = {
   setTheme(m) {
     K.theme.set(m);
     document.querySelectorAll('#pf_theme button').forEach((b, i) => b.classList.toggle('active', ['auto', 'dark', 'light'][i] === m));
+  },
+
+  /* v0.26 : onglets Nutrition et Club affichés ou non (rien n'est effacé). */
+  tabsCard(p) {
+    const row = (k, label, sub) => {
+      const on = K.shown(p, k);
+      return '<div class="list-row"><span><b>' + label + '</b><br><span class="note" style="margin:0;">' + sub + '</span></span>'
+        + '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-label="Afficher l\'onglet ' + label + '" aria-checked="' + on + '" onclick="K.app.setShown(\'' + k + '\',' + !on + ')"><span></span></button></div>';
+    };
+    const member = !K.shown(p, 'club') && K.club && K.club.linked && K.club.linked(p);
+    return '<div class="card"><div class="label-xs" style="margin:0 0 2px;">Onglets affichés</div>'
+      + row('nutrition', 'Nutrition', 'Repas, calories, protéines, eau et compléments.')
+      + row('club', 'Club', 'Fil, classement et séances avec des amis.')
+      + '<p class="note" style="margin:8px 0 0;">Masquer un onglet n\'efface rien : tout revient quand tu le réaffiches.'
+      + (member ? ' Tu restes membre de ton club et tes séances y restent partagées (réglable dans le Club).' : '') + '</p></div>';
   },
 
   prefsCard(p) {

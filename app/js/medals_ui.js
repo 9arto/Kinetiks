@@ -200,6 +200,7 @@ K.medalsUi = {
       + '<p class="note" style="margin:6px 0 0;">Chacun est comparé à son propre plan : 3 séances sur 3 valent autant que 5 sur 5. Nouveaux trophées le 1er du mois.</p></div>';
   },
   trophyNudge(p, add) {
+    if (!K.shown(p, 'club')) return;
     if (!K.club || K.club.status !== 'ready' || !K.cloud || !K.cloud.user || !K.medals) return;
     K.medals.init(p);
     const { ym, list } = this.clubTrophies();

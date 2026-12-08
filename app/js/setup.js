@@ -14,7 +14,7 @@ K.setup = {
   STEPS: [
     { key: 'prefs', ico: 'calendar', t: 'Tes jours et ton temps par séance', why: 'Les séances tombent les jours où tu peux venir, et tiennent dans ton temps.',
       ok: (p) => !!K.program.prefs(p).done, go: () => K.prefs.open() },
-    { key: 'nutri', ico: 'utensils', t: 'Ton objectif nutrition', why: 'Calories et protéines adaptées : perdre, maintenir ou prendre.',
+    { key: 'nutri', hide: (p) => !K.shown(p, 'nutrition'), ico: 'utensils', t: 'Ton objectif nutrition', why: 'Calories et protéines adaptées : perdre, maintenir ou prendre.',
       ok: (p) => !!K.nutrition.settings(p).set, go: () => K.food.openGoals() },
     { key: 'gear', ico: 'dumbbell', t: 'Ton matériel et tes records', why: 'Des exercices faisables là où tu t\'entraînes et des charges de départ justes.',
       ok: (p) => { const r = K.program.prefs(p); return !!(r.gear || (r.records && Object.keys(r.records).length)); }, go: () => K.persoUi.open() },
@@ -36,11 +36,12 @@ K.setup = {
     return { done, hideUntil: /^\d{4}-\d{2}-\d{2}$/.test(r.hideUntil || '') ? r.hideUntil : null };
   },
   data(p) { if (!p.setup || typeof p.setup !== 'object') p.setup = this.normalize(null); if (!p.setup.done) p.setup.done = {}; return p.setup; },
-  isDone(p, s) { try { return !!this.data(p).done[s.key] || !!s.ok(p); } catch (e) { return !!this.data(p).done[s.key]; } },
+  isDone(p, s) { if (s.hide && s.hide(p)) return true; try { return !!this.data(p).done[s.key] || !!s.ok(p); } catch (e) { return !!this.data(p).done[s.key]; } },
   /* Étapes restantes (dans l'ordre) et nombre faites. */
   state(p) {
-    const left = this.STEPS.filter((s) => !this.isDone(p, s));
-    return { left, done: this.STEPS.length - left.length, total: this.STEPS.length };
+    const steps = this.STEPS.filter((s) => !(s.hide && s.hide(p))); // v0.26 : étapes d'un onglet masqué non comptées
+    const left = steps.filter((s) => !this.isDone(p, s));
+    return { left, done: steps.length - left.length, total: steps.length };
   },
   visible(p, today) {
     if (!p || p.isDemo) return false;

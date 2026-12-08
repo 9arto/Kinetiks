@@ -11,10 +11,17 @@ K.app = {
   /* Onglets (v0.13). « Entraînement » regroupe le programme et la séance ; le profil est derrière le rond en haut à droite. */
   NAV: [['today', 'Aujourd\'hui', 'sun'], ['programme', 'Entraînement', 'dumbbell'], ['nutrition', 'Nutrition', 'utensils'], ['scanstats', 'Progrès', 'chart-line'], ['club', 'Club', 'users']],
   TITLES: { programme: 'Entraînement', seance: 'Entraînement', nutrition: 'Nutrition', scanstats: 'Progrès', club: 'Club', profil: 'Mon profil' },
+  /* v0.26 : Nutrition et Club peuvent être masqués dans le profil (rien n'est effacé). */
+  navList(p) { return this.NAV.filter(([id]) => !(id === 'nutrition' || id === 'club') || K.shown(p, id)); },
   nav() {
     const el = document.getElementById('bottomNav');
-    if (!el || el.childElementCount) return;
-    el.innerHTML = this.NAV.map(([id, label, ico]) => '<button type="button" class="nav-btn" data-tab="' + id + '" onclick="switchTab(\'' + id + '\')">' + K.icon(ico) + '<span>' + label + '</span></button>').join('');
+    if (!el) return;
+    const list = this.navList(K.profiles.active());
+    const key = list.map((x) => x[0]).join(',');
+    if (el.dataset.k === key && el.childElementCount) return;
+    el.dataset.k = key;
+    el.style.gridTemplateColumns = 'repeat(' + list.length + ', minmax(0, 1fr))';
+    el.innerHTML = list.map(([id, label, ico]) => '<button type="button" class="nav-btn" data-tab="' + id + '" onclick="switchTab(\'' + id + '\')">' + K.icon(ico) + '<span>' + label + '</span></button>').join('');
   },
   header(p) {
     const t = K.state.tab;
@@ -27,8 +34,18 @@ K.app = {
     av.classList.toggle('on', t === 'profil');
     av.setAttribute('aria-label', t === 'profil' ? 'Fermer mon profil' : 'Mon profil et réglages');
   },
+  setShown(k, on) {
+    const p = K.profiles.active();
+    if (!p) return;
+    p.show = Object.assign({ nutrition: true, club: true }, p.show, { [k]: !!on });
+    K.db.save();
+    K.ui.haptic();
+    this.render();
+    K.ui.toast((k === 'nutrition' ? 'Onglet Nutrition ' : 'Onglet Club ') + (on ? 'affiché' : 'masqué : rien n\'est effacé'));
+  },
   render() {
     const p = K.profiles.active();
+    if (K.state.tab === 'nutrition' && p && !K.shown(p, 'nutrition')) K.state.tab = 'today';
     this.nav();
     this.header(p);
     const navTab = K.state.tab === 'seance' ? 'programme' : K.state.tab;

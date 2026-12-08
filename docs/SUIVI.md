@@ -1,6 +1,7 @@
 # Suivi
 
 ## 07/12/2026 — v0.25.0 : moteur de séances « carré » (audit `docs/AUDIT_MOTEUR.md`)
+- 08/12/2026 : publiée (commit 1fedeea, tests GitHub OK, sw.js en ligne = kinetiks-v0.25.0). Pas encore vue sur l'iPhone.
 - Moteur 3 : âge pris en compte (60 ans et + : pas de sauts ; moins de 18 ans : 6 répétitions au moins ; RIR minimum), débutant jamais à l'échec (Heavy Duty compris), plafonds (12 séries d'un muscle par séance, 14 si prioritaire, 28 par séance, 24 par semaine), rapports dos/pecs et ischios/cuisses, gainage chaque semaine, 4 séries minimum par muscle pour force/athlétique/longévité, minimum 6 pour un muscle travaillé 1 seule fois par semaine.
 - Placement : jamais le même exercice principal la veille ou le lendemain ; sport « jambes » sans jours fixes = meilleure semaine possible ; PPL 4 jours = Jambes, Poussée, Tirage, Rappel ; rappel sans jambes s'il touche la séance jambes, et il favorise les muscles vus une seule fois et le dos / les ischios en retard.
 - Limite de temps : séries retirées avant les exercices, principaux à 3 séries avant tout retrait, chaque muscle du jour garde un exercice (sauf dépassement de plus de 5 min).

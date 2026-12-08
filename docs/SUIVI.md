@@ -1,6 +1,6 @@
 # Suivi
 
-## 08/12/2026 — v0.30.1 : ordre des exercices dans les séances (local)
+## 08/12/2026 — v0.30.1 : ordre des exercices dans les séances (en ligne)
 - Demande de Jérémy (« gros muscles d'abord ? ») : mesure sur 5 760 séances générées : 21 % avaient un petit muscle travaillé avant le gros mouvement qui en a besoin (ex. triceps avant développé), 9 % des abdos pas à la fin. Cause : exercices prioritaires placés juste après le principal, et ajouts de l'équilibrage mis en fin de liste.
 - Rangement final de chaque séance générée (`K.program.orderDay`) : explosif → gros mouvements (principal d'abord) → isolation (prioritaire d'abord) → gainage à la fin. Un exercice prioritaire d'isolation reste tôt seulement s'il ne fatigue aucun muscle d'un gros mouvement de la séance (mollets avant le développé oui, triceps non). Après : petit avant gros 0, gainage pas à la fin 0. Audits moteur identiques à la v0.30.0.
 - Programmes déjà en place : pas changés tout seuls (la personne a pu déplacer ses exercices). Moteur 4 → carte « Un programme amélioré » avec « Exercices dans le bon ordre… » ; « Garder le mien » la fait disparaître. Mes séances et exercices ajoutés à la main : jamais rangés.

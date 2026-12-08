@@ -1,6 +1,10 @@
 # Suivi
 
-## 08/12/2026 — v0.28.0 : cardio planifié (locale, pas publiée)
+## 08/12/2026 — v0.29 (prévue) : cardio complet
+- Validé par Jérémy (« fais toutes tes recommandations ») : records cardio (plus long, plus loin, meilleure allure), médailles cardio, trophée Club « Le plus de cardio » (minutes du mois), cardio conseillé selon le profil (objectif, âge, douleurs, niveau, matériel ; pas selon le sexe), séance cardio perso avec blocs fractionnés et chrono guidé. Maquettes `app/_apercu/maquettes_cardio2/` (R, P, E, G1 anneau / G2 barre) : choix du chrono en attente.
+
+## 08/12/2026 — v0.28.0 : cardio planifié
+- 08/12/2026 : publiée (commit 6b7d382, tests GitHub OK, sw.js en ligne = kinetiks-v0.28.0). Pas encore vue sur l'iPhone.
 - Comprend la v0.27.1 : dessins des exercices de 52 à 68 px dans Entraînement et dans l'éditeur de Mes séances.
 - Profil → Cardio : Non / 10 min en fin de séance / Séances de cardio (1, 2 ou 3 par semaine, ou jours choisis), activité prévue, durée prévue. Avertissement si un jour de cardio tombe la veille d'une séance de jambes.
 - 10 activités : vélo, course, rameur, marche, tapis incliné, escalier, elliptique, natation, corde à sauter, autre. L'escalier et le tapis incliné sont séparés de la marche à plat (environ 2 fois plus d'énergie).

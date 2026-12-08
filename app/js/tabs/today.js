@@ -62,7 +62,7 @@ K.tabs.today = {
     K.tabs.programme.ensure(p);
     if (K.together) K.together.sync(p); // séances d'amis acceptées dont la semaine est arrivée
     const prog = K.tweaks.effective(p); // semaine réellement suivie (envie, séances modifiées)
-    return this.hero(p, prog) + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) + (K.suppUi && K.shown(p, 'nutrition') ? K.suppUi.todayCard(p) : '') + (K.persoUi ? K.persoUi.todayCard(p) : '');
+    return this.hero(p, prog) + this.weekCard(p, prog) + this.rings(p) + (K.setup ? K.setup.card(p) : '') + this.nudge(p, prog) /* v0.27 : eau et compléments seulement dans Nutrition */ + (K.persoUi ? K.persoUi.todayCard(p) : '');
   },
 
   /* ---------- Un seul conseil à la fois ("Plus tard" passe au suivant) ---------- */
@@ -245,6 +245,7 @@ K.tabs.today = {
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<p class="note" style="margin:0 0 10px;">La séance choisie passe à aujourd\'hui ; celle prévue aujourd\'hui prend sa place plus tard dans la semaine. Lundi, tout revient au programme normal.</p>'
       + rows
+      + (K.mineUi ? K.mineUi.swapSection(p) : '') // v0.27 : Mes séances
       + (K.tweaks.moves(p) ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="K.tabs.today.unswap()">Remettre la semaine prévue</button>' : ''));
   },
   swap(id) {

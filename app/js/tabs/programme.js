@@ -136,13 +136,15 @@ K.tabs.programme = {
     if (rap) {
       html += '<div class="rationale-box"><strong>Séance de rappel</strong><br>Composée à chaque fois selon ta semaine : la séance pas faite, sinon les muscles les moins travaillés.'
         + (rap.rappel ? '<br>' + esc(rap.rappel.why) : '') + '</div>';
-      html += rap.exercises.map((it, i) => this.exerciseCard(p, di, it, i, rap.exercises.length, true)).join('');
+      html += '<div class="ex-list">' + rap.exercises.map((it, i) => this.exerciseCard(p, di, it, i, rap.exercises.length, true)).join('') + '</div>';
     } else {
-      html += day.exercises.map((it, i) => this.exerciseCard(p, di, it, i, day.exercises.length)).join('');
+      // v0.27 : sans poignée, une astuce dit qu'on peut déplacer (jusqu'au 1er déplacement ou « Compris »).
+      if (day.exercises.length > 1 && !this.hintSeen()) html += '<div class="drag-hint" id="dragHint">' + K.icon('grip-vertical') + '<span>Appui long sur un exercice pour le déplacer.</span><button type="button" class="link-btn" onclick="K.tabs.programme.hintDone(true)">Compris</button></div>';
+      html += '<div class="ex-list" data-drag="prog" data-drag-press="1" data-arg="' + di + '">' + day.exercises.map((it, i) => this.exerciseCard(p, di, it, i, day.exercises.length)).join('') + '</div>';
       html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.programme.openAdd(' + di + ')">' + K.icon('plus') + 'Ajouter un exercice</button>';
     }
 
-    html += this.volumeCard(p, prog);
+    html += (K.mineUi ? K.mineUi.card(p) : '') + this.volumeCard(p, prog); // v0.27 : Mes séances
     // Entraînement = programme + historique des séances + minuteur libre (v0.13).
     html += K.tabs.seance.historyCard(p) + K.tabs.seance.timerCard();
 
@@ -166,39 +168,54 @@ K.tabs.programme = {
     const muscles = ex.gfGroups
       ? ex.gfGroups.slice(0, 3).map((g) => '<span class="tag">' + esc(g) + '</span>').join('') + '<span class="tag tag-green">GymFit</span>'
       : ex.m.map((m) => '<span class="tag">' + esc(K.MUSCLES[m]) + '</span>').join('');
-    const lead = gfOn
-      ? '<div class="anatomy-plate" style="width:84px;height:84px;" data-gf-day="' + di + '" data-gf-idx="' + i + '" role="button" aria-label="Fiche détaillée" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">'
-        + '<span class="plate-num">' + (i + 1) + '</span><span class="plate-msg">…</span></div>'
-      : (K.exById[it.exId] ? K.exImages.thumb(it.exId, 84, true, i + 1) : '<div class="exo-num">' + (i + 1) + '</div>');
-    return ''
-      + '<div class="exo-card">'
-      +   '<div class="exo-header-grid">'
-      +     lead
-      +     '<div class="exo-title-block"><div class="exo-name">' + (gfOn || K.exById[it.exId]
-        ? '<button type="button" class="name-link" aria-label="Voir le mouvement : ' + esc(ex.n) + '" onclick="' + (gfOn ? 'K.tabs.programme.openFiche(' + di + ',' + i + ')' : 'K.exImages.open(\'' + it.exId + '\')') + '">' + esc(ex.n) + '</button>'
-        : esc(ex.n)) + '</div>'
-      +       '<div class="tag-row"><span class="tag ' + roleClass + '">' + roleLabel + '</span>' + muscles + '</div></div>'
-      +     (ro ? '' : '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">' + K.icon('x') + '</button>')
+    // v0.27 : carte dépliable. Fermée = dessin, nom, séries ; ouverte = réglages et actions.
+    // Technique, échauffement et progression sont dans la fiche du mouvement. Ordre : glisser la poignée.
+    const open = K.state.openEx === di + ':' + i;
+    const name = esc(ex.n);
+    const lead = K.exById[it.exId] ? '<span class="exf-thumb">' + K.exImages.thumb(it.exId, 52, false) + '<span class="exf-num">' + (i + 1) + '</span></span>' : '<div class="exo-num">' + (i + 1) + '</div>';
+    const sch = '<b>' + it.sets + ' × ' + reps + '</b>' + (it.unit === 's' ? ' s' : '') + ' · repos ' + this.fmtRest(it.rest);
+    return '<div class="exo-card exo-fold' + (open ? ' open' : '') + '" data-drag-i="' + i + '">'
+      +   '<div class="exf-top">'
+      +     '<button type="button" class="exf-head" aria-expanded="' + open + '" onclick="K.tabs.programme.fold(this,\'' + di + ':' + i + '\')">'
+      +       lead
+      +       '<span class="exf-info"><span class="exf-name">' + name + '</span><span class="exf-sch">' + sch + (it.role === 'M' ? ' <span class="exf-role">' + roleLabel + '</span>' : '') + '</span></span>'
+      +     '</button>'
       +   '</div>'
-      +   (ro ? '<div class="scheme-line mono"><b>' + it.sets + ' × ' + reps + '</b>' + unit + ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div>'
+      +   '<div class="exf-body">'
+      +     (ro ? '<div class="scheme-line mono"><b>' + it.sets + ' × ' + reps + '</b>' + unit + ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</div>'
         : '<button type="button" class="scheme-line scheme-btn mono" aria-label="Régler séries, répétitions et repos" onclick="K.tabs.programme.openTune(' + di + ',' + i + ')"><span><b>' + it.sets + ' × ' + reps + '</b>' + unit
         +   ' · repos ' + this.fmtRest(it.rest) + ' · RIR ' + esc(it.rir) + '</span>' + K.icon('pencil') + '</button>')
-      +   (ro ? '' : '<div class="exo-toolbar-3">'
-      +     '<button type="button" class="btn-secondary" onclick="K.timer.start(' + it.rest + ')">Repos ' + this.fmtRest(it.rest) + '</button>'
-      +     '<div class="order-pair">'
-      +       '<button type="button" class="btn-secondary" aria-label="Monter"' + (i === 0 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',-1)">↑</button>'
-      +       '<button type="button" class="btn-secondary" aria-label="Descendre"' + (i === count - 1 ? ' disabled' : '') + ' onclick="K.tabs.programme.move(' + di + ',' + i + ',1)">↓</button>'
+      +     '<div class="tag-row" style="margin-bottom:10px;"><span class="tag ' + roleClass + '">' + roleLabel + '</span>' + muscles + '</div>'
+      +     '<div class="exf-bar' + (ro ? ' ro' : '') + '">'
+      +       '<button type="button" class="btn-secondary" onclick="K.timer.start(' + it.rest + ')">' + K.icon('timer') + 'Repos ' + this.fmtRest(it.rest) + '</button>'
+      +       (ro ? '' : '<button type="button" class="btn-secondary" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ')">' + K.icon('repeat') + 'Changer</button>'
+      +       '<button type="button" class="btn-secondary exf-del" aria-label="Retirer ' + name + '" onclick="K.tabs.programme.remove(' + di + ',' + i + ')">' + K.icon('trash-2') + 'Retirer</button>')
       +     '</div>'
-      +     '<button type="button" class="btn-secondary" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ')">' + K.icon('repeat') + 'Changer</button>'
-      +   '</div>')
-      +   '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Technique</div>'
-      +     (ex.cue ? '<div style="font-size:13px;">' + esc(ex.cue) + '</div>' : '')
-      +     K.exImages.button(it.exId)
+      +     (K.exById[it.exId] ? '<button type="button" class="btn-link exf-how" onclick="K.tabs.programme.openHow(' + di + ',' + i + ',' + (ro ? 1 : 0) + ')">' + K.icon('info') + 'Technique et progression</button>' : '')
       +     (gfOn ? '<button type="button" class="link-btn" onclick="K.tabs.programme.openFiche(' + di + ',' + i + ')">Fiche détaillée GymFit</button>' : '')
-      +     (it.role === 'M' ? '<div class="note" style="color:var(--text-2);">Échauffement : 2-3 séries montantes (~50 %, 70 %, 85 % de la charge) avant les séries de travail.</div>' : '')
       +   '</div>'
-      +   '<details class="why"><summary>Comment progresser</summary><p>' + esc(K.program.progressionText(p, it)) + '</p></details>'
       + '</div>';
+  },
+
+  // Ouvre / ferme une carte (une seule ouverte à la fois), sans tout redessiner.
+  fold(btn, key) {
+    const open = K.motion.foldCard(btn.closest('.exo-fold'));
+    K.state.openEx = open ? key : null;
+  },
+
+  // Fiche du mouvement + échauffement (exercice principal) + comment progresser.
+  openHow(di, i, ro) {
+    const p = K.profiles.active();
+    let it;
+    if (ro && K.tweaks) { const d = K.tweaks.effective(p).days.find((x) => x.id === this._day(di).day.id); it = d && d.exercises[i]; }
+    else it = this._day(di).day.exercises[i];
+    if (!it) return;
+    K.exImages.open(it.exId, false, this.howHtml(p, it));
+  },
+  howHtml(p, it) {
+    const esc = K.ui.esc;
+    return (it.role === 'M' ? '<div class="pro-cue-box exd-cue"><div class="label-xs" style="color:var(--accent);margin-bottom:2px;">Échauffement</div><div>2-3 séries montantes (~50 %, 70 %, 85 % de la charge) avant les séries de travail.</div></div>' : '')
+      + '<details class="why exd-why"><summary>Comment progresser</summary><p>' + esc(K.program.progressionText(p, it)) + '</p></details>';
   },
 
   volumeCard(p, prog) {
@@ -376,6 +393,22 @@ K.tabs.programme = {
     K.db.save();
     K.app.render();
     if (msg) K.ui.toast(msg);
+  },
+
+  // Astuce du glisser : vue une fois par téléphone (clé locale, rien dans le profil).
+  hintSeen() { try { return localStorage.getItem('kinetiks_dragHint') === '1'; } catch (e) { return true; } },
+  hintDone(tap) {
+    try { localStorage.setItem('kinetiks_dragHint', '1'); } catch (e) { /* stockage plein */ }
+    const h = document.getElementById('dragHint');
+    if (h && tap) K.motion.collapse(h, () => h.remove()); else if (h) h.remove();
+  },
+  // v0.27 : glisser pour réordonner.
+  drop(di, from, to) {
+    this.hintDone();
+    const { day } = this._day(Number(di));
+    K.drag.reorder(day.exercises, from, to);
+    K.state.openEx = null;
+    this._commit();
   },
 
   move(di, i, dir) {
@@ -584,3 +617,5 @@ K.tabs.programme = {
     K.ui.toast(!vary ? 'Programme mis à jour.' : same ? 'Pas d\'autre exercice possible avec ton matériel : programme inchangé.' : 'Nouveaux exercices secondaires et accessoires. Les principaux restent pour suivre ta progression.', 4000);
   }
 };
+
+if (K.drag) K.drag.handlers.prog = (di, from, to) => K.tabs.programme.drop(di, from, to);

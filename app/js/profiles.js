@@ -108,6 +108,8 @@ K.profiles = {
       // Récupération (recovery.js) : mobilité faite, conseil sommeil vu, objectif de pas.
       mobilityLog: Array.isArray(raw.mobilityLog) ? raw.mobilityLog.filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && typeof x.key === 'string').slice(-200).map((x) => ({ date: x.date, key: x.key.slice(0, 20) })) : [],
       sleepTipSeen: /^\d{4}-\d{2}-\d{2}$/.test(raw.sleepTipSeen || '') ? raw.sleepTipSeen : null,
+      // v0.27 : séances créées par la personne (engine/mine.js).
+      mine: K.mine ? K.mine.normalize(raw.mine) : (Array.isArray(raw.mine) ? raw.mine : []),
       // v0.26 : onglets masqués (rien n'est effacé ; absent = affiché).
       show: { nutrition: !(raw.show && raw.show.nutrition === false), club: !(raw.show && raw.show.club === false) },
       ringView: raw.ringView === 'classic' ? 'classic' : null, // v0.18.8 : chiffres du jour en vue classique (null = détaillée)

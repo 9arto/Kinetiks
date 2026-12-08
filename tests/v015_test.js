@@ -93,8 +93,15 @@ for (const style of ['hypertrophie', 'force', 'longevite', 'calisthenie'])
       ok(vb >= va * 1.3 || vb - va >= 3 || vb >= 22, 'volume prioritaire ' + tag + ' : ' + va + ' → ' + vb);
       ok(b.program.days.filter((d) => d.exercises.some(hits)).length >= Math.min(2, freq), '≥ 2 jours ' + tag);
       b.program.days.forEach((d) => {
-        const roles = d.exercises.map((it) => (it.role === 'M' || it.role === 'power' ? 'M' : it.priority ? 'P' : 'x')).join('');
-        ok(/^M*P*x*$/.test(roles), 'ordre principal → prioritaire → reste ' + tag + ' ' + roles);
+        // v0.30.1 : ordre final par orderDay (gros mouvements → isolation → gainage) ; dans l'isolation
+        // et dans le gainage, le prioritaire passe avant le reste.
+        if (d.template === 'rappel') return;
+        ok(P.orderDay(d.exercises.slice()).every((it, i) => it === d.exercises[i]), 'ordre rangé ' + tag);
+        const kind = (it) => { const p = K.exById[it.exId].p; return p === 'core' ? 'c' : ['chest_iso', 'lat_delt', 'rear_delt', 'biceps', 'triceps', 'knee_ext', 'knee_flexion', 'calves', 'hip_iso'].includes(p) ? 'i' : 'o'; };
+        ['i', 'c'].forEach((k) => {
+          const roles = d.exercises.filter((it) => kind(it) === k).map((it) => (it.priority ? 'P' : 'x')).join('');
+          ok(/^P*x*$/.test(roles), 'prioritaire avant le reste ' + tag + ' ' + k + ' ' + roles);
+        });
       });
       // Autres muscles : rien retiré.
       // (4 jours + priorité du haut : l'organisation change exprès, comparaison sans objet ; testé en 9.)

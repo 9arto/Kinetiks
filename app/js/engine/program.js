@@ -20,7 +20,10 @@ window.K = window.K || {};
 (() => { // isolé : les constantes ci-dessous ne débordent pas sur les autres fichiers
 
 
-K.ENGINE_VERSION = 3; // v0.24 : séries par muscle équilibrées (voir balance) ; v0.25 : âge, plafonds, rapports entre muscles, placement
+K.ENGINE_VERSION = 4; // v0.24 : séries par muscle équilibrées (voir balance) ; v0.25 : âge, plafonds, rapports entre muscles, placement ; v0.30.1 : ordre des exercices (orderDay)
+
+/* Mouvements poly-articulaires (plusieurs articulations, gros muscles) : placés avant l'isolation. */
+const MULTI_PAT = ['squat', 'lunge', 'hinge', 'h_push', 'v_push', 'h_pull', 'v_pull'];
 
 /* ---------- Modèles de séances : liste d'emplacements {mouvement, rôle, variante}
    Rôles : M = principal, S = secondaire, A = accessoire, power = explosif. */
@@ -610,6 +613,8 @@ K.program = {
     this.caps(p, work);
     // v0.24 : rappel enregistré = muscles les moins travaillés du reste de la semaine (recalculé chaque semaine).
     days.forEach((d) => { if (d.template === 'rappel') d.exercises = this.rappelFor(p, days, d, { sessions: [] }).exercises; });
+    // v0.30.1 : rangement final (gros exercices d'abord, isolation, gainage à la fin).
+    work.forEach((d) => { d.exercises = this.orderDay(d.exercises); });
     return {
       engine: K.ENGINE_VERSION,
       basis: this.basis(p),
@@ -619,6 +624,35 @@ K.program = {
       why: split.why + (pr.priority.length ? ' Priorité : ' + pr.priority.map((m) => K.MUSCLES[m].toLowerCase()).join(' et ') + ' (séries en plus, placés tôt dans la séance).' : ''),
       days
     };
+  },
+
+  /* v0.30.1 : ordre des exercices d'une séance générée (ACSM 2009 ; Simão 2012 ; Nunes 2021) :
+     explosif → poly-articulaires (principal d'abord) → isolation → gainage à la fin.
+     Un exercice prioritaire d'isolation passe juste après le principal seulement s'il ne fatigue
+     aucun muscle d'un poly-articulaire de la séance (ex. mollets oui, triceps avant développé non).
+     Ordre d'origine gardé à rang égal. Ne sert qu'aux programmes générés, jamais aux séances faites à la main. */
+  orderDay(items) {
+    if (!Array.isArray(items) || items.length < 2) return items;
+    const exOf = (it) => K.exById[it.exId];
+    const group = (it) => {
+      const ex = exOf(it);
+      if (it.role === 'power' || (ex && ex.p === 'power')) return 0;
+      if (!ex) return 2;
+      if (MULTI_PAT.includes(ex.p)) return 1;
+      return ex.p === 'core' ? 3 : 2;
+    };
+    const used = new Set();
+    items.forEach((it) => { const ex = exOf(it); if (ex && group(it) === 1) ex.m.concat(ex.m2).forEach((m) => used.add(m)); });
+    const early = (it) => { const ex = exOf(it); return group(it) === 2 && it.priority && ex && !ex.m.concat(ex.m2).some((m) => used.has(m)); };
+    const key = (it) => {
+      const g = group(it);
+      if (g === 0) return 0;
+      if (g === 1) return it.role === 'M' ? 1 : 3;
+      if (early(it)) return 2;
+      if (g === 2) return it.priority ? 4 : 5;
+      return it.priority ? 6 : 7;
+    };
+    return items.map((it, i) => ({ it, i, k: key(it) })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.it);
   },
 
   /* Muscles prioritaires : +1 série sur leurs exercices secondaires et accessoires,
@@ -920,7 +954,7 @@ K.program = {
         list.push(Object.assign({ exId: pool[0].id, role: 'A' }, this.scheme(p, 'A', pool[0]), { sets: 3 }));
       }
     });
-    return { reason: 'lag', muscles: picked, exercises: list,
+    return { reason: 'lag', muscles: picked, exercises: this.orderDay(list),
       why: 'Muscles les moins travaillés cette semaine : ' + picked.map((m) => K.MUSCLES[m].toLowerCase()).join(', ') + '.' };
   },
 
@@ -979,6 +1013,9 @@ K.program = {
     if (near(old) && !near(nw.days)) out.push('Jamais le même exercice principal deux jours de suite.');
     const tpl = (days) => days.map((d) => d.template).join();
     if (prog.days.some((d) => d.template === 'rappel') && tpl(prog.days) !== tpl(nw.days)) out.push('Séance jambes en début de semaine : le rappel peut les retravailler.');
+    // v0.30.1 : ordre des exercices dans la séance.
+    const misordered = (d) => this.orderDay(d.exercises.slice()).some((it, i) => it !== d.exercises[i]);
+    if (old.some(misordered) && !nw.days.filter((d) => d.template !== 'rappel').some(misordered)) out.push('Exercices dans le bon ordre : les gros mouvements d\'abord, l\'isolation ensuite, le gainage à la fin.');
     this._up[key] = out;
     return out;
   },

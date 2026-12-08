@@ -1,5 +1,12 @@
 # Suivi
 
+## 08/12/2026 — v0.30.1 : ordre des exercices dans les séances (local)
+- Demande de Jérémy (« gros muscles d'abord ? ») : mesure sur 5 760 séances générées : 21 % avaient un petit muscle travaillé avant le gros mouvement qui en a besoin (ex. triceps avant développé), 9 % des abdos pas à la fin. Cause : exercices prioritaires placés juste après le principal, et ajouts de l'équilibrage mis en fin de liste.
+- Rangement final de chaque séance générée (`K.program.orderDay`) : explosif → gros mouvements (principal d'abord) → isolation (prioritaire d'abord) → gainage à la fin. Un exercice prioritaire d'isolation reste tôt seulement s'il ne fatigue aucun muscle d'un gros mouvement de la séance (mollets avant le développé oui, triceps non). Après : petit avant gros 0, gainage pas à la fin 0. Audits moteur identiques à la v0.30.0.
+- Programmes déjà en place : pas changés tout seuls (la personne a pu déplacer ses exercices). Moteur 4 → carte « Un programme amélioré » avec « Exercices dans le bon ordre… » ; « Garder le mien » la fait disparaître. Mes séances et exercices ajoutés à la main : jamais rangés.
+- Temps limité : quand la séance déborde, les abdos (en fin de liste) partent en premier, comme avant pour la plupart des séances.
+- Tests : `tests/v0301_test.js` (2 400 séances, carte, programme existant inchangé) ; `v015` adapté à la nouvelle règle ; `v030` et `v0301` ajoutés aux tests lancés avant publication (v030 n'y était pas). Audit d'interface 4 passes : 111 écrans propres. Captures `app/_apercu/captures_v0301/`. Pas vérifié sur l'iPhone.
+
 ## 08/12/2026 — v0.30.0 : machines de grande salle + « Créer mon exercice » (en ligne)
 - Mobilité : 18 mouvements sur 23 ont un dessin (cercles de bras, chat-vache, pompes scapulaires, Y-T-W, pectoraux à la porte, balanciers, mollet au mur, jumping jacks, world's greatest stretch, chenille, posture de l'enfant, fléchisseurs de hanche, ischios assis), « Papillon (adducteurs) » ajouté à la récupération (reste à 10 min, plafond des routines). Dessins gardés hors ligne (`K.EXTRA_DRAWINGS`, `sw.js`).
 - Vérifs avant publication : 24 suites de tests, `node --check`, contrôle des exercices, audits moteur et progression, audit d'interface 4 passes (sombre/clair × 390 et 375) : 111 écrans propres (1 alerte d'animation remesurée propre). Pas vérifié sur l'iPhone.

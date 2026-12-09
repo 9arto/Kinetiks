@@ -1,6 +1,6 @@
 # Suivi
 
-## 08/12/2026 — v0.30.2 : son de fin de chrono, ajouter un exercice en séance, bandeaux de séance (local)
+## 08/12/2026 — v0.30.2 : son de fin de chrono, ajouter un exercice en séance, bandeaux de séance (en ligne)
 - Bandeau de repos : « Stop » aligné avec −15 s / +15 s (même style de bouton).
 - Écran de séance tassé avec une bande vide en bas (capture iPhone de Jérémy) : bug connu d'iOS 26 en appli installée, la fenêtre reste plus courte que l'écran après la fermeture du clavier (WebKit 297779, forums Apple 799216/800125). Contournement `js/viewport.js` : sans clavier ouvert, si la fenêtre est plus courte que l'écran de 20 à 400 px, l'écran de séance, le grand repos, le bandeau de repos et la barre d'onglets reprennent la vraie hauteur. Calcul vérifié en simulation (784 → 852 px) ; **pas vérifié sur l'iPhone**.
 - Temps de séance affiché pendant le repos (Jérémy) : « Séance 32:10 » sous « Repos » sur le grand écran, et sur une 3e ligne du bandeau (sur une seule ligne il débordait à 375 px dès 1 h). `K.tabs.seance.elapsedText`.

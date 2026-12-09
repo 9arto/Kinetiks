@@ -32,6 +32,15 @@ K.tabs.seance = {
     this._clock = setInterval(tick, 1000);
   },
 
+  /* v0.30.2 : temps écoulé depuis le début de la séance (« 32:10 », « 1:05:12 »), '' sans séance. */
+  elapsedText() {
+    const p = K.profiles.active(), s = p && p.activeSession;
+    if (!s || !s.startedAt) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - new Date(s.startedAt)) / 1000));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = sec % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+  },
+
   /* ---------- Avant la séance ---------- */
   renderIdle(p) {
     const esc = K.ui.esc;
@@ -268,6 +277,7 @@ K.tabs.seance = {
       + (it.log.length > 1 ? row('minus', 'Retirer la dernière série', 'closeSheet();K.tabs.seance.removeSet(' + i + ')') : '')
       + row('timer', 'Lancer le repos (' + K.tabs.programme.fmtRest(it.rest) + ')', 'closeSheet();K.timer.start(' + it.rest + ')')
       + (it.log.some((y) => y.done) ? row('rotate-ccw', 'Remettre cet exercice à zéro', 'K.tabs.seance.resetItem(' + i + ')') : '')
+      + row('plus', 'Ajouter un exercice à la séance', 'K.tabs.seance.openAddEx()')
       + (s.items.length > 1 ? row('x', 'Retirer cet exercice de la séance', 'K.tabs.seance.removeItem(' + i + ')') : '')
       + '</div>'
       + '<label class="label-xs" for="sessNote" style="margin-top:14px;">Notes de séance</label>'
@@ -285,6 +295,31 @@ K.tabs.seance = {
   },
   _back(i) { return '<button type="button" class="btn-ghost" style="width:100%;margin-top:8px;" onclick="K.tabs.seance.openMenu(' + i + ')">' + K.icon('chevron-left') + 'Retour</button>'; },
   _after(msg) { K.db.save(); K.ui.closeSheet(); K.app.render(); if (msg) K.ui.toast(msg); },
+
+  /* v0.30.2 : ajouter un exercice pendant la séance (cette séance seulement, le programme ne bouge pas).
+     Même choix que « Mes séances » : par muscle, recherche, exercices créés. */
+  openAddEx() {
+    const { s } = this._cur();
+    if (!s) return;
+    K.mineUi.openPick({ items: s.items, onPick: (id) => this.addEx(id), onClose: () => K.ui.closeSheet() });
+  },
+  addEx(exId) {
+    const { p, s } = this._cur();
+    const ex = K.exById[exId];
+    if (!s || !ex) return;
+    const sc = K.program.scheme(p, 'A', ex);
+    const n = Math.max(1, Math.min(6, sc.sets || 3));
+    const base = { exId, name: ex.n, k: ex.k, role: 'A', unit: sc.unit === 's' ? 's' : 'reps', sets: n, min: sc.min, max: sc.max, rest: sc.rest, rir: sc.rir, added: true };
+    const sug = K.sessions.suggest(p, base);
+    base.log = [];
+    for (let k = 0; k < n; k++) base.log.push({ kg: sug.kg, reps: sug.reps, done: false });
+    if (sug.up) base.up = true;
+    if (sug.trial) base.trial = true;
+    if (sug.start) base.start = sug.start;
+    s.items.push(base);
+    K.ui.haptic && K.ui.haptic();
+    this._after(ex.n + ' ajouté en fin de séance.');
+  },
 
   /* Remplacer par un exercice qui travaille les mêmes muscles, avec le matériel du profil. */
   openReplace(i) {
@@ -424,6 +459,7 @@ K.tabs.seance = {
     if (s.sportLight) notes.push('Sport demain : jambes allégées (1 série de moins, 1 répétition de plus en réserve). <button type="button" class="link-btn" onclick="K.persoUi.normal()">Séance normale</button>');
     if (notes.length) html += '<div class="rationale-box">' + notes.join('<br>') + '</div>';
     html += s.items.map((it, i) => this.itemCard(p, s, it, i)).join('');
+    html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.seance.openAddEx()">' + K.icon('plus') + 'Ajouter un exercice</button>';
 
     html += '<div class="card"><label class="label-xs" for="sessNote">Notes de séance</label>'
       + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea></div>'

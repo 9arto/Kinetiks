@@ -87,6 +87,16 @@ while (s.items.length > 1) S.removeItem(0);
 S.removeItem(0);
 ok(s.items.length === 1, 'le dernier exercice ne peut pas être retiré');
 
+// v0.30.2 : ajouter un exercice pendant la séance (en fin de séance, programme inchangé, séries prêtes).
+const nb = s.items.length, prog2 = JSON.stringify(ids(p.program));
+const extra = K.EXERCISES.find((e) => e.p === 'biceps' && !s.items.some((x) => x.exId === e.id));
+S.addEx(extra.id);
+const added = s.items[s.items.length - 1];
+ok(s.items.length === nb + 1 && added.exId === extra.id && added.name === extra.n, 'exercice ajouté en fin de séance');
+ok(added.role === 'A' && added.log.length >= 1 && added.log.every((l) => !l.done && l.reps > 0), 'séries prêtes à remplir');
+ok(JSON.stringify(ids(p.program)) === prog2, 'programme inchangé après ajout');
+S.addEx('n_existe_pas');
+ok(s.items.length === nb + 1, 'exercice inconnu refusé (ajout)');
 // La séance modifiée s'enregistre normalement.
 ok(K.sessions.normalize ? !!K.sessions.normalize(JSON.parse(JSON.stringify(s))) : true, 'séance modifiée valide');
 

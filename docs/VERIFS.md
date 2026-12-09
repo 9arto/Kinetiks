@@ -18,7 +18,9 @@ for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
 - Code qui touche la page (`document`, `window`) : protégé par `typeof document === 'undefined'` pour les tests node.
 
 ## 3. Audit d'interface (contraste, tailles, débordements)
-Dans le navigateur (aperçu « kinetiks », port 8765), console de la page :
+**Méthode rapide (depuis le 09/12/2026)** : `node tools/audit/run.js` fait les 4 passes en même temps dans un navigateur invisible au moteur de Safari (WebKit, Playwright 1.56.1, marche sur macOS 13), profil démo neuf, contrôle « texte illisible » compris, erreurs JS relevées. ~1 min 30. Rapport et captures des écrans en alerte : `app/_apercu/audit_out/` (`--shots` = tous les écrans, `--only=dark-390` = une passe). Installer l'outil la 1re fois : `cd tools/audit && npm install` (dossier `node_modules` non publié). Captures d'écrans précis : `node tools/audit/shot.js <dossier> light 390x844 "<js>|<nom>"`.
+
+Méthode manuelle (si l'outil ne marche pas) — dans le navigateur (aperçu « kinetiks », port 8765), console de la page :
 ```js
 await new Promise((ok) => { const s = document.createElement('script'); s.src = '/_apercu/audit.js?' + Date.now(); s.onload = ok; document.head.appendChild(s); });
 window._R = null; kRunAll().then((r) => (window._R = r));
@@ -36,6 +38,8 @@ Seuils (tous à 0 problème, sauf exception notée) :
 - **Boutons à icône seule** : ont un `aria-label`.
 - Après un ajout de zone `::after` : vérifier qu'elle ne recouvre pas un bouton voisin (toucher le centre de chaque bouton tombe sur lui).
 - Nouvel écran ou nouvelle fenêtre : l'ajouter à la liste de `kRunAll()` dans `app/_apercu/audit.js`.
+
+- **Contrôles du thème** (champ `theme` de l'audit, v0.34) : `shape` bouton/pastille pas en capsule ou hauteur hors 36/40/44/48/56 · `font` bouton à 13,3 px ou < 13 px · `case` case à cocher native visible · `coupé` libellé de bouton ou texte court avec chiffre sur 2 lignes · `centre` texte d'un bouton décentré en hauteur (> 3 px) · `durée` transition de bouton hors .15/.25/.35 s · `FENÊTRE : défile` pour une fenêtre marquée `data-noscroll`. Le contrôle de départ injecte un faux défaut de chaque sorte et échoue s'il n'en voit pas un. Nouvel écran : utiliser les classes du thème (`btn-*`, `chip`, `segmented`, `label.tag`) et il est vérifié d'office.
 
 ## 4. Vérification à l'œil (captures)
 - Écrans modifiés, en sombre et en clair, en 390 × 844 et 375 × 667.

@@ -222,9 +222,24 @@ K.food = {
   },
   /* Repas du jour repliables (v0.29.1) : ouvert par défaut s'il contient des aliments. */
   _fold: {},
-  isOpen(i, has) { const v = this._fold[this.day() + '|' + i]; return v == null ? has : v; },
-  toggleMeal(i, has) { this._fold[this.day() + '|' + i] = !this.isOpen(i, has); K.ui.haptic && K.ui.haptic(); this._redraw(); },
-  foldAll(open) { const p = K.profiles.active(), n = K.nutrition.mealTargets(p, this.day()).length; for (let i = 0; i < n; i++) this._fold[this.day() + '|' + i] = !!open; this._redraw(); },
+  // v0.33 : repas repliés par défaut (on déplie si on veut le détail)
+  isOpen(i, has) { const v = this._fold[this.day() + '|' + i]; return v == null ? false : v; },
+  toggleMeal(i, has) {
+    const was = this.isOpen(i, has);
+    K.ui.haptic && K.ui.haptic();
+    const go = () => { this._fold[this.day() + '|' + i] = !was; this._redraw(); };
+    if (K.motion && K.motion.fold) K.motion.fold('.meal-head[data-mi="' + i + '"]', was, go); else go();
+  },
+  foldAll(open) {
+    const p = K.profiles.active(), n = K.nutrition.mealTargets(p, this.day()).length;
+    const go = () => { for (let i = 0; i < n; i++) this._fold[this.day() + '|' + i] = !!open; this._redraw(); };
+    const M = K.motion, scope = () => document.getElementById('sheetBackdrop').classList.contains('open') ? document.getElementById('sheetContent') : document.getElementById('app');
+    const bodies = () => Array.from(scope().querySelectorAll('.meal-head + .fold-body'));
+    if (!M || !M.collapseAll) { go(); return; }
+    if (!open) { M.collapseAll(bodies(), go); return; }
+    const key = (b) => b.previousElementSibling && b.previousElementSibling.dataset.mi;
+    const before = new Set(bodies().map(key)); go(); M.expandAll(bodies().filter((b) => !before.has(key(b))));
+  },
   _redraw() { if (K.state.tab === 'nutrition' && !document.getElementById('sheetBackdrop').classList.contains('open')) K.app.render(); else this.openDay(null, true); },
   dayHtml() {
     const p = K.profiles.active();
@@ -250,33 +265,38 @@ K.food = {
       const l = list.filter((e) => Math.min(e.meal || 0, meals.length - 1) === i);
       const tt = this.totals(l);
       const open = this.isOpen(i, l.length > 0);
-      return '<button type="button" class="meal-head' + (open ? ' open' : '') + '" aria-expanded="' + open + '" onclick="K.food.toggleMeal(' + i + ',' + (l.length > 0) + ')">' + K.icon('chevron-right') + '<span>' + esc(m.name) + (l.length && !open ? ' <span class="meal-n">· ' + l.length + ' aliment' + (l.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + tt.kcal + (goalSet ? ' / ' + m.kcal : '') + ' kcal</span></button>'
-        + (open ? (l.length ? l.map(row).join('') + '<button type="button" class="link-btn save-meal" onclick="K.food.openSaveMeal(' + i + ')">' + K.icon('save') + 'Enregistrer ce repas</button>' : '<p class="note" style="margin:2px 0 4px 26px;">Rien de noté.</p>') : '');
+      return '<button type="button" class="meal-head' + (open ? ' open' : '') + '" data-mi="' + i + '" aria-expanded="' + open + '" onclick="K.food.toggleMeal(' + i + ',' + (l.length > 0) + ')">' + K.icon('chevron-right') + '<span>' + esc(m.name) + (l.length && !open ? ' <span class="meal-n">· ' + l.length + ' aliment' + (l.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + tt.kcal + (goalSet ? ' / ' + m.kcal : '') + ' kcal</span></button>'
+        + (open ? '<div class="fold-body">' + (l.length ? l.map(row).join('') + '<button type="button" class="link-btn save-meal" onclick="K.food.openSaveMeal(' + i + ')">' + K.icon('save') + 'Enregistrer ce repas</button>' : '<p class="note" style="margin:2px 0 4px 26px;">Rien de noté.</p>') + '</div>' : '');
     }).join('');
     const anyOpen = meals.some((m, i) => this.isOpen(i, list.some((e) => Math.min(e.meal || 0, meals.length - 1) === i)));
-    const icon = { ok: '', info: '', warn: '' };
     return '<div class="day-nav"><button type="button" class="btn-icon-close" aria-label="Jour précédent" onclick="K.food.shiftDay(-1)">' + K.icon('chevron-left') + '</button>'
       + '<b>' + (d === ui.today() ? 'Aujourd\'hui' : esc(ui.fmtDate(d))) + '</b>'
       + '<button type="button" class="btn-icon-close" aria-label="Jour suivant"' + (d >= ui.today() ? ' disabled' : '') + ' onclick="K.food.shiftDay(1)">' + K.icon('chevron-right') + '</button></div>'
       + (K.state.tab === 'nutrition' ? '' : '<div class="grid-4" style="margin-bottom:10px;">'
       + [[s.kcal, 'kcal', t.kcal], [s.prot + ' g', 'prot.', t.protein], [s.carb + ' g', 'gluc.', t.carbs], [s.fat + ' g', 'lip.', t.fat]].map((x) =>
         '<div class="macro-box"><div class="macro-val">' + x[0] + '</div><div class="macro-lbl">' + x[1] + ' / ' + x[2] + '</div></div>').join('') + '</div>')
-      + (() => { // Onglet Nutrition : calories et protéines sont déjà dans la carte du haut (v0.18.6).
+      + (() => { // v0.33 : conseils et repères regroupés dans un volet replié, pour qui veut les lire.
         const tips = K.state.tab === 'nutrition' ? a.tips.filter((x) => !x.k) : a.tips;
-        const parts = [tips.map((x) => icon[x.type] + ' ' + esc(x.text)).join('<br>')];
-        if (a.heavy.length) parts.push('<strong>Ce qui pèse le plus :</strong> ' + a.heavy.map((e) => esc(e.name) + ' (' + Math.round(e.kcal) + ' kcal) <button type="button" class="link-btn" style="display:inline;padding:0;" onclick="K.food.openSwaps(\'' + e.id + '\')">alternatives</button>').join(' · '));
-        const html = parts.filter(Boolean).join('<br><br>');
-        return html ? '<div class="rationale-box">' + html + '</div>' : '';
+        const items = tips.map((x) => '<p>' + esc(x.text) + '</p>');
+        if (a.heavy.length) items.push('<p><strong>Ce qui pèse le plus :</strong> ' + a.heavy.map((e) => esc(e.name) + ' (' + Math.round(e.kcal) + ' kcal) <button type="button" class="link-btn" style="display:inline;padding:0;min-height:0;" onclick="K.food.openSwaps(\'' + e.id + '\')">alternatives</button>').join(' · ') + '</p>');
+        if (logged.length) items.push('<p>Moyenne des jours notés sur 7 jours : ' + Math.round(avgK) + ' kcal et ' + Math.round(avgP) + ' g de protéines (repères : ' + t.kcal + ' kcal, ' + t.protein + ' g). C\'est cette moyenne qui compte, pas un jour isolé.</p>');
+        items.push('<p>Pas besoin de tout noter toute la vie : 1 à 2 semaines suffisent pour savoir où tu en es. Valeurs Ciqual (ANSES) ou Open Food Facts (base collaborative) : vérifie l\'étiquette en cas de doute.</p>');
+        const n = tips.length + (a.heavy.length ? 1 : 0);
+        return '<details class="nutri-tips"' + (this._tipsOpen ? ' open' : '') + ' ontoggle="K.food._tipsOpen=this.open"><summary>' + K.icon('lightbulb') + '<span>Conseils et repères</span>' + (n ? '<b class="nt-n">' + n + '</b>' : '') + K.icon('chevron-down') + '</summary><div class="nt-body">' + items.join('') + '</div></details>';
       })()
       + this.ideaHtml(p, d, list)
       + '<div class="meal-fold"><button type="button" class="link-btn" onclick="K.food.foldAll(' + !anyOpen + ')">' + K.icon(anyOpen ? 'chevron-up' : 'chevron-down') + (anyOpen ? 'Tout replier' : 'Tout déplier') + '</button></div>'
       + byMeal
-      + '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="K.food.openAdd()">' + K.icon('plus') + 'Ajouter un aliment</button>'
-      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:6px;" onclick="K.food.openPlan()">Mon plan et ma journée type</button>'
-      + '<div class="label-xs" style="margin-top:16px;">Calories sur 7 jours</div>'
-      + K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) })
-      + (logged.length ? '<p class="note">Moyenne des jours notés : ' + Math.round(avgK) + ' kcal et ' + Math.round(avgP) + ' g de protéines (repères : ' + t.kcal + ' kcal, ' + t.protein + ' g). C\'est cette moyenne qui compte, pas un jour isolé.</p>' : '')
-      + '<p class="note">Pas besoin de tout noter toute la vie : 1 à 2 semaines suffisent pour savoir où tu en es. Valeurs Ciqual (ANSES) ou Open Food Facts (base collaborative) : vérifie l\'étiquette en cas de doute.</p>';
+      + (K.state.tab === 'nutrition' ? '' : '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="K.food.openAdd()">' + K.icon('plus') + 'Ajouter un aliment</button>') // v0.33 : dans l'onglet, juste sous les cercles
+      + (K.state.tab === 'nutrition' ? '' : '<button type="button" class="btn-secondary" style="width:100%;margin-top:6px;" onclick="K.food.openPlan()">Mon plan et ma journée type</button>'
+      + '<div class="label-xs" style="margin-top:16px;">Calories sur 7 jours</div>' + K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) }));
+  },
+  /* v0.33 : dans l'onglet Nutrition, les 7 jours vont en bas de page (pas liés au jour affiché). */
+  weekHtml(p) {
+    const ui = K.ui, days = [];
+    for (let i = 6; i >= 0; i--) days.push(K.nutrition.addDays(ui.today(), -i));
+    const bars = days.map((x) => { const tt = this.totals(this.entries(p, x)); return { label: ui.fmtDate(x).slice(0, 5), v: tt.kcal, tip: ui.fmtDate(x) + ' : ' + tt.kcal + ' kcal, ' + tt.prot + ' g prot.' }; });
+    return '<div class="label-xs" style="margin-top:0;">Calories sur 7 jours</div>' + (bars.some((b) => b.v > 0) ? K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) }) : '<p class="note" style="margin:6px 0 0;">Rien de noté ces 7 derniers jours.</p>');
   },
   /* Idée pour le prochain repas (v0.29.1) : à partir de 14 h, repliable, « Une autre idée ». */
   _ideaShift: 0,

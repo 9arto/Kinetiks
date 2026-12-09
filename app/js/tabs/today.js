@@ -341,6 +341,8 @@ K.tabs.today = {
       done: tProt && prot >= tProt, sub: tProt ? (prot >= tProt ? 'objectif atteint' : 'sur ' + tProt + ' g') : 'objectif à régler', ssub: tProt ? (prot >= tProt ? 'atteint' : 'sur ' + tProt) : '', good: tProt && prot >= tProt,
       aria: 'Protéines : ' + prot + ' sur ' + tProt + ' grammes' });
     }
+    // v0.33 : pas et sommeil masqués par défaut (import Santé rarement quotidien) ; réaffichables dans le profil.
+    if (!K.shown(p, 'dayHealth')) return A;
     // Pas : ceux d'aujourd'hui seulement ; sinon « Mettre à jour » (raccourci Santé en 1 toucher).
     const goal = K.cardio.stepGoal(p), sd = p.health && p.health.series && p.health.series.steps, sv = sd && sd[d] != null ? sd[d] : null;
     const at0 = p.health && p.health.importedAt ? new Date(p.health.importedAt) : null;
@@ -378,7 +380,7 @@ K.tabs.today = {
     const ck = (x) => x.n != null && M ? M.attrs(p.id + '|' + d + '|' + x.k, x.n, x.dec, '') : '';
     const A = this.ringData(p);
     if (this.ringView(p) === 'classic') {
-      return '<div class="r4' + (A.length === 3 ? ' n3' : '') + '">' + A.map((x) => '<button type="button" class="rt" data-ringbox aria-label="' + esc(x.aria) + '" onclick="' + x.js + '"><span class="rt-r">' + this._ring(64, 6, x.frac, x.col)
+      return '<div class="r4' + (A.length < 4 ? ' n' + A.length : '') + '">' + A.map((x) => '<button type="button" class="rt" data-ringbox aria-label="' + esc(x.aria) + '" onclick="' + x.js + '"><span class="rt-r">' + this._ring(64, 6, x.frac, x.col)
         + '<span class="rt-in">' + (x.v == null ? '<span class="rt-plus">' + K.icon(x.empty ? x.empty.ico : 'plus') + '</span>' : '<b class="num"' + (x.cv ? '' : ck(x)) + '>' + esc(x.cv || x.v) + '</b>' + (x.cu || x.u ? '<small>' + esc(x.cu || x.u) + '</small>' : '')) + '</span></span>'
         + '<span class="rt-l">' + x.l + '</span>' + (x.ssub ? '<span class="rt-s' + (x.good ? ' good' : '') + '">' + esc(x.ssub) + '</span>' : '') + '</button>').join('') + '</div>';
     }

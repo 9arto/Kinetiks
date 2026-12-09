@@ -9,7 +9,7 @@ K.state = { tab: 'today', selectedDay: null, minutes: undefined }; // null = jou
 
 K.app = {
   /* Onglets (v0.13). « Entraînement » regroupe le programme et la séance ; le profil est derrière le rond en haut à droite. */
-  NAV: [['today', 'Aujourd\'hui', 'sun'], ['programme', 'Entraînement', 'dumbbell'], ['nutrition', 'Nutrition', 'utensils'], ['scanstats', 'Progrès', 'chart-line'], ['club', 'Club', 'users']],
+  NAV: [['today', 'Aujourd\'hui', 'house'], ['programme', 'Entraînement', 'dumbbell'], ['nutrition', 'Nutrition', 'utensils'], ['scanstats', 'Progrès', 'chart-line'], ['club', 'Club', 'users']],
   TITLES: { programme: 'Entraînement', seance: 'Entraînement', nutrition: 'Nutrition', scanstats: 'Progrès', club: 'Club', profil: 'Mon profil' },
   /* v0.26 : Nutrition et Club peuvent être masqués dans le profil (rien n'est effacé). */
   navList(p) { return this.NAV.filter(([id]) => !(id === 'nutrition' || id === 'club') || K.shown(p, id)); },
@@ -22,7 +22,7 @@ K.app = {
     el.dataset.k = key;
     el.style.gridTemplateColumns = '';
     // v0.31 : barre en verre ; la capsule (.nav-lens) glisse sous l'onglet choisi.
-    el.innerHTML = '<span class="nav-lens" aria-hidden="true"></span>' + list.map(([id, label, ico]) => '<button type="button" class="nav-btn" data-tab="' + id + '" onclick="switchTab(\'' + id + '\')">' + K.icon(ico) + '<span>' + label + '</span></button>').join('');
+    el.innerHTML = '<span class="nav-lens" aria-hidden="true"></span>' + list.map(([id, label, ico]) => '<button type="button" class="nav-btn" data-tab="' + id + '" aria-label="' + label + '" title="' + label + '" onclick="switchTab(\'' + id + '\')">' + K.icon(ico) + '</button>').join('');
   },
   lens() {
     const el = document.getElementById('bottomNav');
@@ -42,16 +42,18 @@ K.app = {
     // v0.31.2 : grand titre comme sur la maquette (la date en petit au-dessus d'« Aujourd'hui »)
     const title = t === 'today' ? 'Aujourd\'hui' : this.TITLES[t] || 'Kinetiks';
     const small = t === 'today' ? K.tabs.today.fmtLongDate(K.ui.today()).replace(/^./, (c) => c.toUpperCase()) : '';
-    document.getElementById('topTitle').innerHTML = (small ? '<small>' + small + '</small>' : '') + '<span class="tt-big">' + title + '</span>';
+    const tt = document.getElementById('topTitle');
+    tt.innerHTML = (small ? '<small>' + small + '</small>' : '') + '<span class="tt-big">' + title + '</span>';
+    // v0.33 : hauteur de la barre en grand (la page commence juste en dessous, rien ne saute en défilant)
+    document.documentElement.style.setProperty('--tb-full', (tt.offsetHeight + 24) + 'px');
     if (!this._tsc) {
-      // Le grand titre se réduit quand on fait défiler (avec un écart pour éviter les sauts)
+      // Le grand titre suit le doigt : réduit en continu sur les 50 premiers pixels de défilement (comme sur iPhone)
       this._tsc = true;
-      window.addEventListener('scroll', () => {
-        const y = window.scrollY, c = document.body.classList.contains('top-compact');
-        if (!c && y > 56) document.body.classList.add('top-compact');
-        else if (c && y < 6) document.body.classList.remove('top-compact');
-      }, { passive: true });
+      let last = '';
+      this._tk = () => { const k = Math.max(0, Math.min(1, window.scrollY / 50)).toFixed(3); if (k !== last) { last = k; document.documentElement.style.setProperty('--tk', k); } };
+      window.addEventListener('scroll', this._tk, { passive: true });
     }
+    this._tk();
     const av = document.getElementById('avatarBtn');
     av.textContent = p ? p.name.charAt(0).toUpperCase() : 'K';
     av.classList.toggle('on', t === 'profil');
@@ -64,9 +66,27 @@ K.app = {
     K.db.save();
     K.ui.haptic();
     this.render();
-    K.ui.toast((k === 'nutrition' ? 'Onglet Nutrition ' : 'Onglet Club ') + (on ? 'affiché' : 'masqué : rien n\'est effacé'));
+    K.ui.toast(k === 'dayHealth' ? (on ? 'Pas et sommeil affichés' : 'Pas et sommeil masqués : rien n\'est effacé') : (k === 'nutrition' ? 'Onglet Nutrition ' : 'Onglet Club ') + (on ? 'affiché' : 'masqué : rien n\'est effacé'));
+  },
+  /* v0.34 : séance en cours, l'exercice ou la série change → glissement (K.motion.vt). */
+  _liveKey(p) {
+    const S = K.tabs.seance, s = p && p.activeSession;
+    if (!s || K.state.tab !== 'seance' || K.state.liveList || !S || !S.focusIdx || !s.items || !s.items.length) return null;
+    const i = S.focusIdx(s);
+    return { i, j: s.items[i] ? S.setIdx(s, s.items[i]) : 0, id: s.id };
   },
   render() {
+    const p = K.profiles.active();
+    const k = this._liveKey(p), o = this._lk;
+    this._lk = k;
+    if (k && o && k.id === o.id && (k.i !== o.i || k.j !== o.j) && K.motion && K.motion.vt) {
+      const jd = K.tabs.seance._justDone;
+      K.motion.vt(() => { const S = K.tabs.seance, keep = S._justDone; S._justDone = jd; this._render(); S._justDone = keep; }, k.i > o.i ? 'next' : k.i < o.i ? 'prev' : 'set');
+      return;
+    }
+    this._render();
+  },
+  _render() {
     const p = K.profiles.active();
     if (K.state.tab === 'nutrition' && p && !K.shown(p, 'nutrition')) K.state.tab = 'today';
     this.nav();

@@ -27,9 +27,23 @@ K.ui = {
     this._runSheetHook();
     const panel = document.querySelector('#sheetBackdrop .sheet-panel');
     const keep = opts && opts.keepScroll && panel ? panel.scrollTop : 0; // même fenêtre redessinée : on reste au même endroit
-    document.getElementById('sheetContent').innerHTML = html;
-    if (panel) { panel.classList.toggle('sheet-fit', !!(opts && opts.fit)); panel.classList.toggle('sheet-tall', !!(opts && opts.tall)); panel.scrollTop = keep; }
-    document.getElementById('sheetBackdrop').classList.add('open');
+    const bd = document.getElementById('sheetBackdrop');
+    const put = () => {
+      document.getElementById('sheetContent').innerHTML = html;
+      if (panel) { panel.classList.toggle('sheet-fit', !!(opts && opts.fit)); panel.classList.toggle('sheet-tall', !!(opts && opts.tall)); panel.scrollTop = keep; }
+      bd.classList.add('open');
+    };
+    // v0.34 : fenêtre déjà ouverte et nouvel écran (pas un simple redessin) → la hauteur suit en douceur
+    // et le nouveau contenu arrive en fondu glissé. Mise à jour immédiate (le code qui suit trouve ses champs).
+    const swap = bd.classList.contains('open') && !(opts && opts.keepScroll) && panel && panel.animate && !(K.motion && K.motion.reduced());
+    const h0 = swap ? panel.offsetHeight : 0;
+    put();
+    if (swap) {
+      const h1 = panel.offsetHeight, ease = 'cubic-bezier(.2,.8,.2,1)';
+      if (Math.abs(h1 - h0) > 2) panel.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 320, easing: ease });
+      const c = document.getElementById('sheetContent');
+      c.animate([{ opacity: 0, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: ease });
+    }
   },
   closeSheet() {
     this._runSheetHook();

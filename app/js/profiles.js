@@ -111,7 +111,8 @@ K.profiles = {
       // v0.27 : séances créées par la personne (engine/mine.js).
       mine: K.mine ? K.mine.normalize(raw.mine) : (Array.isArray(raw.mine) ? raw.mine : []),
       // v0.26 : onglets masqués (rien n'est effacé ; absent = affiché).
-      show: { nutrition: !(raw.show && raw.show.nutrition === false), club: !(raw.show && raw.show.club === false) },
+      show: { nutrition: !(raw.show && raw.show.nutrition === false), club: !(raw.show && raw.show.club === false), dayHealth: !!(raw.show && raw.show.dayHealth === true) },
+      suppFold: raw.suppFold === true, // v0.33 : compléments repliés (l'eau reste visible)
       ringView: raw.ringView === 'classic' ? 'classic' : null, // v0.18.8 : chiffres du jour en vue classique (null = détaillée)
       stepGoal: [6000, 7000, 8000, 10000, 12000].includes(Number(raw.stepGoal)) ? Number(raw.stepGoal) : null,
       // Retouches temporaires du programme (engine/tweaks.js) : envie de la semaine, séances retouchées.
@@ -263,4 +264,4 @@ K.profiles = {
 };
 
 /* v0.26 : onglet affiché pour ce profil ? (Nutrition, Club). Absent = oui. */
-K.shown = (p, k) => !(p && p.show && p.show[k] === false);
+K.shown = (p, k) => k === 'dayHealth' ? !!(p && p.show && p.show.dayHealth === true) : !(p && p.show && p.show[k] === false);

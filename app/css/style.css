@@ -1349,6 +1349,8 @@ button { transition: transform .12s ease, background-color .15s ease, color .15s
 /* Vue classique : une ligne, chiffre dans l'anneau */
 .r4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
 .r4.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.r4.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.r4.n1 { grid-template-columns: minmax(0, 1fr); }
 /* v0.27 : Mes séances */
 .mn-line { gap: 10px; }
 .mn-open { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; background: none; border: none; padding: 0; color: var(--text); font: inherit; text-align: left; }
@@ -1911,7 +1913,7 @@ body.live .run .stage.stage-gap { min-height: 0; }
 /* v0.31.2 : grand titre d'onglet (maquette), réduit en défilant */
 .topbar { align-items: flex-end; padding-top: calc(14px + var(--safe-top)); padding-bottom: 10px; }
 .top-title { white-space: normal; }
-.top-title .tt-big { display: block; font-size: 32px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: font-size .2s ease; }
+.top-title .tt-big { display: block; font-size: 32px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-title small { font-size: 14px; margin-bottom: 1px; transition: opacity .2s ease; }
 body.top-compact .topbar { align-items: center; padding-top: calc(8px + var(--safe-top)); padding-bottom: 8px; }
 body.top-compact .top-title .tt-big { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
@@ -1975,3 +1977,169 @@ body.live .run .stage.stage-gap:has(.rest-card) { flex: 1 1 0; min-height: 96px;
   .rest-card.beat, .rest-card.go { animation: none; }
   .rc-bar i { transition: none; }
 }
+/* v0.33 : onglets sans nom sous l'icône (le nom est en grand en haut) ; boutons de même largeur */
+.bottom-nav .nav-btn { flex: 1 1 0; padding: 0; gap: 0; }
+.bottom-nav .nav-btn svg { width: 26px; height: 26px; }
+/* v0.33 : menus déroulants dessinés par l'appli (même hauteur et même flèche sur iPhone, Mac et dans l'audit) */
+select { -webkit-appearance: none; appearance: none; height: 44px; min-height: 44px; padding-right: 36px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8d93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px; }
+/* v0.33 : barre du haut fixe, le grand titre se réduit en suivant le défilement (--tk de 0 à 1), sans à-coup */
+.topbar { position: fixed; left: 0; right: 0; top: 0; box-sizing: border-box; overflow: hidden; padding-top: var(--safe-top); padding-bottom: calc(10px - 3px * var(--tk, 0));
+  height: calc(var(--safe-top) + var(--tb-full, 76px) - (var(--tb-full, 76px) - 50px) * var(--tk, 0)); }
+.top-title .tt-big { transform-origin: 0 100%; transform: translateY(calc(-9px * var(--tk, 0))) scale(calc(1 - 0.47 * var(--tk, 0))); will-change: transform; }
+.top-title small { opacity: calc(1 - 2.5 * var(--tk, 0)); transition: none; }
+.container { padding-top: calc(var(--safe-top) + var(--tb-full, 76px) + 6px); }
+/* v0.33 : volet « Conseils et repères » (Nutrition) et volet Compléments (l'eau reste visible) */
+.nutri-tips { margin: 2px 0 6px; border-radius: 14px; background: var(--surface-2); }
+.nutri-tips summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.nutri-tips summary::-webkit-details-marker { display: none; }
+.nutri-tips summary .ico { width: 18px; height: 18px; color: var(--text-2); flex-shrink: 0; }
+.nutri-tips summary span { flex: 1; }
+.nutri-tips .nt-n { min-width: 22px; height: 22px; border-radius: 11px; background: var(--accent); color: var(--on-accent); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; box-sizing: border-box; }
+.nutri-tips summary .ico:last-child { transition: transform .25s; }
+.nutri-tips[open] summary .ico:last-child { transform: rotate(180deg); }
+.nt-body { padding: 0 12px 10px; }
+.nt-body p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.nt-body p:last-child { margin-bottom: 0; }
+.supp-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0; background: none; border: 0; color: var(--text); font-size: 15px; font-weight: 600; text-align: left; }
+.supp-fold .ico { width: 18px; height: 18px; color: var(--text-2); transition: transform .25s; }
+.supp-fold.open .ico { transform: rotate(90deg); }
+.supp-fold span:first-of-type { flex: 1; }
+.supp-fold .sf-n { font-weight: 500; color: var(--text-2); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .nutri-tips summary .ico, .supp-fold .ico { transition: none; } }
+
+/* ============================================================================
+   v0.34.0 — Harmonisation « Liquid Glass » (choix A, capsules) : 3 hauteurs
+   (56 action principale · 48 boutons, champs, menus · 40 pastilles), formes en
+   capsule pour tout ce qu'on touche, champs en rectangle 14 px, un seul effet
+   d'appui (97 %, 0,15 s), 3 durées (.15 / .25 / .35 s), une seule courbe.
+   Les éléments en verre (boutons du haut, onglets, pastille de repos) gardent
+   leur rebond propre. Maquette : app/_apercu/v033/harmonisation.html.
+   ============================================================================ */
+:root { --ease: cubic-bezier(.2, .8, .2, 1); --d1: .15s; --d2: .25s; --d3: .35s; --h-big: 56px; --h: 48px; --h-sm: 40px; }
+
+/* Boutons : capsule, hauteur et texte communs */
+.btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-soft, .rest-actions button, .cg-btns button {
+  border-radius: 999px; min-height: var(--h); font-size: 16px; font-weight: 600; padding: 0 20px; border: 0;
+}
+.btn-primary { font-weight: 700; }
+.btn-ghost { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.btn-danger { background: var(--red-soft); color: var(--red); }
+.btn-go, .btn-big, .btn-soft, .cg-btns button { min-height: var(--h-big); border-radius: 999px; font-size: 17px; }
+.btn-go, .btn-big { font-weight: 700; }
+.done-btn { border-radius: 999px; }
+.set-chip { border-radius: 999px; }
+/* Pastilles et sélecteurs */
+.chip, .chip-btn { border-radius: 999px; min-height: var(--h-sm); padding: 0 14px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.chip.active { font-weight: 700; }
+.segmented { border: 0; border-radius: 999px; padding: 4px; gap: 4px; }
+.segmented button { border-radius: 999px; min-height: 36px; padding: 0 10px; font-size: 14px; font-weight: 600; }
+.segmented button.active { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.react-bar .react-btn { border-radius: 999px; }
+/* Boutons à icône seule : ronds */
+.btn-icon-close { width: 40px; height: 40px; border-radius: 50%; }
+.qty-btn, .ce-step button, .myex-row .btn-icon { border-radius: 50%; }
+/* Lignes touchables (cartes cliquables) : même arrondi */
+.wish-row, .warm-row, .setup-step, button.scheme-btn, .tg-ex, .mob-pick, .cd-act button, .cd-int button, .day-pill-2 { border-radius: 18px; }
+/* Champs et menus : 48 px, rectangle 14 px */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select { min-height: var(--h); border-radius: 14px; }
+input[type="time"], input[type="date"] { height: var(--h); }
+textarea { border-radius: 14px; }
+.qty-val input, .dial-val input { min-height: 0; border-radius: 0; }
+/* Liens : zone de 44 px de haut */
+.link-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Mouvement : un seul appui, une seule courbe */
+button { transition: transform var(--d1) var(--ease), background-color var(--d1) var(--ease), color var(--d1) var(--ease), opacity var(--d1) var(--ease); }
+button:not(.glass):not(.nav-btn):not(.pill-open):not(.pill-skip):active, .gt:active, .rt:active, .ring-tile:active, .np-main:active { transform: scale(.97); }
+.switch span { transition: left var(--d2) var(--ease); }
+.meal-head .ico, .idea-box summary .ico, .nutri-tips summary .ico:last-child, .supp-fold .ico, .exf-head > svg, .hist-chev, .pref-ex > summary svg, details.club-settings .fold-chev { transition: transform var(--d2) var(--ease); }
+.sheet-backdrop.open .sheet-panel { animation: kSheet var(--d3) var(--ease); }
+.tab-enter { animation-duration: var(--d1); }
+@media (prefers-reduced-motion: reduce) {
+  button, .switch span, .meal-head .ico, .idea-box summary .ico, .nutri-tips summary .ico, .supp-fold .ico, .exf-head > svg, .hist-chev, .pref-ex > summary svg { transition: none; }
+  button:active { transform: none !important; }
+  .sheet-backdrop.open .sheet-panel { animation: none; }
+}
+.cg-btns button { padding: 0 12px; min-width: 0; }
+/* v0.34.0 — retouches après captures */
+/* Modifier la séance : dessin 64 px, outils sur une ligne pleine largeur */
+.edit-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; }
+.edit-row .edit-tools { grid-column: 1 / -1; margin-top: 2px; flex-wrap: nowrap; }
+.edit-tools .btn-secondary { min-height: 40px; padding: 0 14px; font-size: 15px; }
+.edit-tools .btn-secondary[aria-label] { width: 40px; padding: 0; border-radius: 50%; font-size: 18px; }
+.edit-tools .mono { font-size: 14px; min-width: 64px; text-align: center; }
+.edit-tools .ed-swap { margin-left: auto; }
+/* Records de fin de séance : valeur et ancienne valeur alignées à droite */
+.pr-row { align-items: center; }
+.pr-v { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.pr-v b { white-space: nowrap; }
+.pr-v small { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+/* Cases à cocher en pastille (allergènes…) : centrées en hauteur */
+/* Choix multiples en pastilles (allergènes…) : la case est cachée, la pastille passe en orange quand elle est choisie. */
+label.tag { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--h-sm); padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--text); background: var(--surface-2); border-radius: 999px; cursor: pointer; transition: background-color var(--d1) var(--ease), color var(--d1) var(--ease), transform var(--d1) var(--ease); }
+label.tag:active { transform: scale(.97); }
+label.tag input[type="checkbox"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+label.tag:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+label.tag:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Autres cases à cocher : rondes, orange cochées (même langage que les pastilles). */
+input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; min-height: 0; padding: 0; flex: none; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--border-strong); display: inline-grid; place-items: center; cursor: pointer; transition: background-color var(--d1) var(--ease), box-shadow var(--d1) var(--ease); }
+input[type="checkbox"]::after { content: ''; width: 12px; height: 12px; opacity: 0; transform: scale(.6); transition: opacity var(--d1) var(--ease), transform var(--d2) var(--ease);
+  background: var(--on-accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+input[type="checkbox"]:checked { background: var(--accent); box-shadow: none; }
+input[type="checkbox"]:checked::after { opacity: 1; transform: none; }
+.ob-check:has(input:checked) { border-color: var(--accent); }
+/* Sélecteur : le choix actif est orange (demande de Jérémy) */
+.segmented button.active { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+/* v0.34 — séance en cours : l'exercice suivant glisse depuis la droite, la série suivante monte (View Transitions, iOS 18+). */
+body.live-focus .run .ex-name { view-transition-name: k-name; }
+body.live-focus .run .ex-kicker { view-transition-name: k-kick; }
+body.live-focus .run .ex-target { view-transition-name: k-target; }
+body.live-focus .run .run-mus { view-transition-name: k-mus; }
+body.live-focus .run .stage { view-transition-name: k-stage; }
+body.live-focus .run .set-chips { view-transition-name: k-sets; }
+body.live-focus .run .dial { view-transition-name: k-dial; }
+body.live-focus .run .done-btn:not(.soft) { view-transition-name: k-done; }
+::view-transition-group(*) { animation-duration: .48s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+@keyframes vtOutL { to { opacity: 0; transform: translateX(-40px); } }
+@keyframes vtInR { from { opacity: 0; transform: translateX(40px); } }
+@keyframes vtOutR { to { opacity: 0; transform: translateX(40px); } }
+@keyframes vtInL { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes vtOutU { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes vtInU { from { opacity: 0; transform: translateY(14px); } }
+html[data-vt="next"]::view-transition-old(k-name), html[data-vt="next"]::view-transition-old(k-kick), html[data-vt="next"]::view-transition-old(k-target), html[data-vt="next"]::view-transition-old(k-mus), html[data-vt="next"]::view-transition-old(k-stage), html[data-vt="next"]::view-transition-old(k-sets), html[data-vt="next"]::view-transition-old(k-dial) { animation: vtOutL .18s cubic-bezier(.4, 0, 1, 1) both; }
+html[data-vt="next"]::view-transition-new(k-name), html[data-vt="next"]::view-transition-new(k-kick), html[data-vt="next"]::view-transition-new(k-target), html[data-vt="next"]::view-transition-new(k-mus), html[data-vt="next"]::view-transition-new(k-stage), html[data-vt="next"]::view-transition-new(k-sets), html[data-vt="next"]::view-transition-new(k-dial) { animation: vtInR .36s .12s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-vt="prev"]::view-transition-old(k-name), html[data-vt="prev"]::view-transition-old(k-kick), html[data-vt="prev"]::view-transition-old(k-target), html[data-vt="prev"]::view-transition-old(k-mus), html[data-vt="prev"]::view-transition-old(k-stage), html[data-vt="prev"]::view-transition-old(k-sets), html[data-vt="prev"]::view-transition-old(k-dial) { animation: vtOutR .18s cubic-bezier(.4, 0, 1, 1) both; }
+html[data-vt="prev"]::view-transition-new(k-name), html[data-vt="prev"]::view-transition-new(k-kick), html[data-vt="prev"]::view-transition-new(k-target), html[data-vt="prev"]::view-transition-new(k-mus), html[data-vt="prev"]::view-transition-new(k-stage), html[data-vt="prev"]::view-transition-new(k-sets), html[data-vt="prev"]::view-transition-new(k-dial) { animation: vtInL .36s .12s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-vt="set"]::view-transition-old(k-dial) { animation: vtOutU .2s cubic-bezier(.4, 0, 1, 1) both; }
+html[data-vt="set"]::view-transition-new(k-dial) { animation: vtInU .32s .06s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+/* Détail d'une séance : une série par ligne, jamais coupée, alignée à droite */
+.sets-v { font-size: 13px; gap: 1px; color: var(--text-2); }
+.sets-v > span { white-space: nowrap; }
+/* Boutons sans taille de texte propre : 15 px (au lieu des 13,3 px du navigateur) */
+button { font-size: 15px; }
+/* Accueil : grands choix (matériel…) au même langage que les lignes touchables */
+.ob-option { border-radius: 18px; min-height: 56px; padding: 12px 14px; font-size: 15px; }
+.ob-option .note { font-size: 13px; }
+.rv-btns button { padding: 0 12px; white-space: nowrap; }
+.qty-btn { width: var(--h); height: var(--h); min-width: var(--h); min-height: var(--h); border-radius: 50%; }
+/* v0.34 — menu « … » de la séance : grille d'actions, tout sur un écran */
+.menu-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 10px; }
+.menu-grid .mg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 8px 4px; border-radius: 18px; background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; }
+.menu-grid .mg .ico { width: 22px; height: 22px; color: var(--accent-ink); }
+.menu-grid .mg.red, .menu-grid .mg.red .ico { color: var(--red); }
+.sess-note { min-height: var(--h); resize: none; margin-bottom: 10px; }
+.menu-end { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.btn-ghost.red { color: var(--red); }
+.cs-plan > div { padding: 10px 8px; }
+.cs-plan span { white-space: nowrap; }
+.menu-end button { padding: 0 16px; white-space: nowrap; }
+/* Grille du menu : 6 colonnes, chaque tuile en prend 2 ; une ou deux tuiles en fin de grille s'étirent (pas de tuile isolée). */
+.menu-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.menu-grid .mg { grid-column: span 2; }
+.menu-grid .mg span { text-wrap: balance; }
+.menu-grid .mg:last-child:nth-child(3n+1) { grid-column: span 6; flex-direction: row; min-height: var(--h); }
+.menu-grid .mg:nth-last-child(2):nth-child(3n+1), .menu-grid .mg:last-child:nth-child(3n+2) { grid-column: span 3; flex-direction: row; min-height: var(--h); }

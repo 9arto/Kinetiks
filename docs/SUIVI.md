@@ -1,5 +1,33 @@
 # Suivi
 
+## 09/12/2026 — v0.34.0 : harmonisation « Liquid Glass » (local, avec v0.33.0)
+- Choix A de Jérémy (capsules) : tout ce qu'on touche en capsule (boutons, pastilles, sélecteurs), boutons à icône ronds, lignes touchables 18 px, champs et menus en rectangle 14 px.
+- 3 hauteurs : 56 (action principale), 48 (boutons, champs, menus), 40 (pastilles) ; texte des boutons 16 px (17 pour l'action principale) ; liens à 44 px de haut.
+- Sélecteur : choix actif en orange (essayé en gris, refusé par Jérémy).
+- Choix multiples (allergènes…) en pastilles qui passent en orange, sans case ; autres cases à cocher rondes et orange (accueil).
+- Mouvement : séance en cours, l'exercice suivant glisse depuis la droite (précédent depuis la gauche), la série suivante monte (`K.motion.vt`, View Transitions, coupé si une fenêtre recouvre l'écran) ; fenêtres du bas : nouvel écran en fondu glissé et hauteur qui suit (`K.ui.openSheet`) ; repas, compléments, « Tout déplier » et tous les `<details>` se déroulent et se replient en douceur (`K.motion.fold`, `initDetails`, contenu dans `.fold-body`).
+- Partout : boutons sans taille propre à 15 px (au lieu de 13,3), détail d'une séance une série par ligne alignée à droite, grands choix de l'accueil plus lisibles.
+- Menu « … » de la séance : grille d'actions sur un écran (sans défilement, `data-noscroll`), « Voir le mouvement » retiré (toucher le nom suffit), « Terminer la séance » et « Abandonner » côte à côte.
+- Audit : contrôles du thème (formes, tailles de texte, cases, retours à la ligne, centrage, durées, fenêtres sans défilement) ; défauts trouvés et corrigés (boutons quantité 48 px, « Semaine préc. », choix « Cette séance / Pour toujours » en sélecteur, tuiles du cardio conseillé). Test `tests/v034_test.js` (ajouté à la publication).
+- Retouches après captures : allergènes centrés en hauteur, « Modifier la séance » (dessin 64 px, − séries + et Changer sur une ligne), records de fin de séance alignés à droite avec « avant x » dessous.
+- Mouvement : un seul appui (97 %, 0,15 s), 3 durées (.15/.25/.35 s), une courbe ; les boutons en verre gardent leur rebond. Bloc en fin de `css/style.css` (variables `--h*`, `--d*`, `--ease`).
+- Audit 4 passes : 0 alerte (bouton « Finir » du chrono guidé corrigé).
+
+## 09/12/2026 — v0.33.0 : onglets sans nom, pas et sommeil masqués, nutrition allégée (local)
+- Barre d'onglets : icônes seules (le nom est en grand en haut de chaque onglet) ; le nom reste lu par VoiceOver (`aria-label`).
+- Pas et sommeil retirés des chiffres du jour (import Santé rarement fait chaque jour) ; interrupteur « Pas et sommeil » dans Profil > Affichage (`p.show.dayHealth`, masqué par défaut). Rien n'est effacé ; vue Classique : les ronds restants prennent toute la largeur.
+- Test `tests/v033_test.js` (ajouté à la publication).
+- Titre d'onglet : la barre du haut est fixe et le grand titre se réduit en suivant le doigt (`--tk` de 0 à 1 sur 50 px, `--tb-full`), plus d'à-coup ni de saut de la page.
+- Nutrition : repas repliés par défaut (`K.food.isOpen`), « Ajouter un aliment » juste sous les cercles.
+- Menus déroulants dessinés par l'appli (44 px, flèche grise) : même rendu partout.
+- Audit rapide `tools/audit/run.js` (WebKit, 4 passes en parallèle, ~1 min 30) et `tools/audit/shot.js` (captures) ; 4 passes à 0 alerte.
+- Onglet Aujourd'hui : icône maison (choisie par Jérémy sur la maquette `app/_apercu/v033/icons.html`).
+- Nutrition : textes d'explication (conseils, « Ce qui pèse le plus », moyenne 7 jours, note Ciqual) regroupés dans un panneau replié « Conseils et repères » sous le jour, avec le nombre de conseils.
+- Compléments repliables (« x / y pris », `p.suppFold`, retenu) ; l'eau reste toujours visible pour l'ajouter en 1 toucher.
+- Ordre de l'onglet Nutrition : jour et repas, eau et compléments, « Mon plan et ma journée type », « Mon objectif », puis « Calories sur 7 jours » en bas dans sa propre carte (pas lié au jour affiché, `K.food.weekHtml`) ; « Rien de noté ces 7 derniers jours » au lieu d'un graphique vide.
+- Audit : 3 états ajoutés (conseils ouverts, compléments repliés/ouverts), 121 écrans par passe, 0 alerte.
+- Harmonisation : maquette `app/_apercu/v033/harmonisation.html`, A choisi (fait en v0.34.0).
+
 ## 09/12/2026 — v0.32.1 : la séance tient sur un écran pendant le repos (en ligne)
 - Retour iPhone : avec le chrono dans la séance, la page dépassait l'écran (bouton « Série faite » coupé).
 - La carte de repos prend seulement la place libre (celle du dessin) et choisit sa taille selon cette place (requêtes de conteneur `@container rest`) : grande carte si la place suffit, carte moyenne (sans « Repos », chiffre 48 px), sinon carte compacte sur une ligne. Remplace le réglage fixe « écran de moins de 700 px ».

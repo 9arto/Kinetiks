@@ -1,6 +1,6 @@
 # Suivi
 
-## 09/12/2026 — v0.32.0 : grands titres, repos dans la séance (local)
+## 09/12/2026 — v0.32.0 : grands titres, repos dans la séance (en ligne)
 - Grand titre d'onglet comme sur la maquette (« Aujourd'hui » avec la date au-dessus, « Entraînement »…), réduit en petit quand on fait défiler (`K.app.header`).
 - Repos dans la séance : sur l'exercice dont une série est faite, le chrono prend la place du dessin : carte comme Charge / Répétitions, temps en grand, barre qui se vide, −15 · +15 · Passer (à droite). Ailleurs (autre exercice, autre onglet) : la pastille en bas comme avant (`K.timer._slot/_card`, `#restSlot`).
 - 3 dernières secondes : « Prépare-toi », série suivante affichée, la carte bat une fois par seconde (bord et halo orange), 3 notes qui montent (si, ré, mi, `K.timer._tick`) avant le son final.
@@ -9,7 +9,7 @@
 - Icônes d'onglets : on garde les actuelles (propositions refusées, maquettes `app/_apercu/v032/`).
 - Vérifié : 27 suites de tests, audit 4 passes (111 écrans dont repos, 3 dernières secondes et Go). Sauvegarde `sauvegardes/2026-12-09_v0312/`.
 
-## 09/12/2026 — v0.31.1 : retouches après essai sur iPhone (local)
+## 09/12/2026 — v0.31.1 : retouches après essai sur iPhone (en ligne)
 - Entraînement : la durée et le nombre d'exercices passent sous le titre (« ~59 min · 7 exercices »), ils étaient serrés à droite sur 4 lignes.
 - Nutrition : conseil « Il te manque… » retiré de la carte du jour (Jérémy).
 - Repos réduit : la pastille n'affiche plus le temps de séance (il reste dans la feuille ouverte).

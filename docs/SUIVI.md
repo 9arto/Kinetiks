@@ -1,6 +1,6 @@
 # Suivi
 
-## 09/12/2026 — v0.31.0 : glow-up « Liquid Glass » (local)
+## 09/12/2026 — v0.31.0 : glow-up « Liquid Glass » (en ligne)
 - Maquette C validée par Jérémy (`app/_apercu/glowup/c.html`), codée dans l'appli. Contenu à plat (plus d'ombre sur les cartes), verre seulement sur ce qui flotte ; fond sombre plus profond (#0D0E11), cartes #1A1B1F.
 - Barre d'onglets : capsule de verre flottante ; l'onglet choisi est dans une capsule neutre qui contient tout le mot et glisse avec un petit rebond (`K.app.lens`, `.nav-lens`) ; icône orange. Tient à 375 px (« Entraînement » 72 px dans 89).
 - Rond du profil et boutons ronds du haut de la séance en verre (liseré clair, appui = léger grossissement). « Réduire la transparence » → verre opaque ; « Réduire les animations » → aucun mouvement.

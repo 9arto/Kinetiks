@@ -16,6 +16,8 @@ K.setup = {
       ok: (p) => !!K.program.prefs(p).done, go: () => K.prefs.open() },
     { key: 'nutri', hide: (p) => !K.shown(p, 'nutrition'), ico: 'utensils', t: 'Ton objectif nutrition', why: 'Calories et protéines adaptées : perdre, maintenir ou prendre.',
       ok: (p) => !!K.nutrition.settings(p).set, go: () => K.food.openGoals() },
+    { key: 'diet', hide: (p) => !K.shown(p, 'nutrition') || !K.setup.data(p).askDiet, ico: 'utensils', t: 'Tes habitudes alimentaires', why: 'Régime, aliments évités, repas par jour : des idées de repas qui te ressemblent.',
+      ok: () => false, go: () => K.food.openGoals() },
     { key: 'gear', ico: 'dumbbell', t: 'Ton matériel et tes records', why: 'Des exercices faisables là où tu t\'entraînes et des charges de départ justes.',
       ok: (p) => { const r = K.program.prefs(p); return !!(r.gear || (r.records && Object.keys(r.records).length)); }, go: () => K.persoUi.open() },
     { key: 'body', ico: 'scale', t: 'Tes mensurations', why: 'Tour de taille, bras, cuisses : plus parlant que le poids seul.',
@@ -33,7 +35,9 @@ K.setup = {
     const keys = this.STEPS.map((s) => s.key);
     const done = {};
     if (r.done && typeof r.done === 'object') keys.forEach((k) => { if (r.done[k]) done[k] = 1; });
-    return { done, hideUntil: /^\d{4}-\d{2}-\d{2}$/.test(r.hideUntil || '') ? r.hideUntil : null };
+    const out = { done, hideUntil: /^\d{4}-\d{2}-\d{2}$/.test(r.hideUntil || '') ? r.hideUntil : null };
+    if (r.askDiet) out.askDiet = 1; // v0.30.3 : profils créés sans la question du régime à l'accueil
+    return out;
   },
   data(p) { if (!p.setup || typeof p.setup !== 'object') p.setup = this.normalize(null); if (!p.setup.done) p.setup.done = {}; return p.setup; },
   isDone(p, s) { if (s.hide && s.hide(p)) return true; try { return !!this.data(p).done[s.key] || !!s.ok(p); } catch (e) { return !!this.data(p).done[s.key]; } },

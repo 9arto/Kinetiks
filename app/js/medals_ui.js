@@ -141,7 +141,7 @@ K.medalsUi = {
     const esc = K.ui.esc, top = fresh[fresh.length - 1];
     if (K.motion) setTimeout(() => K.motion.celebrate('Nouvelle médaille', top.title, K.medals.TIERS[top.tier], this.badge(top, 52)), 900);
     const club = K.monthUi && K.monthUi.canClub(p);
-    return '<div class="card"><div class="label-xs" style="color:var(--accent);">Nouvelle' + (fresh.length > 1 ? 's' : '') + ' médaille' + (fresh.length > 1 ? 's' : '') + '</div>'
+    return '<div class="card"><div class="label-xs" style="color:var(--accent-ink);">Nouvelle' + (fresh.length > 1 ? 's' : '') + ' médaille' + (fresh.length > 1 ? 's' : '') + '</div>'
       + fresh.map((m) => '<div class="md-new">' + this.badge(m, fresh.length > 1 ? 56 : 76, m.n) + '<span style="flex:1;min-width:0;"><b>' + esc(m.title) + '</b><br><span class="note" style="margin:0;">' + K.medals.TIERS[m.tier] + '</span></span>'
         + (club ? '<button type="button" class="link-btn" onclick="K.medalsUi.share(\'' + m.id + '\', this)">Partager au Club</button>' : '') + '</div>').join('') + '</div>';
   },

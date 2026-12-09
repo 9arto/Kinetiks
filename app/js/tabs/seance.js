@@ -176,9 +176,14 @@ K.tabs.seance = {
       + '<span class="sc-t">' + (y.done ? K.icon('check') : '') + 'Série ' + (k + 1) + '</span>'
       + (y.done ? '<span class="sc-r num">' + (y.kg ? K.ui.fmtNum(y.kg) + ' × ' : '') + (y.reps == null ? '' : y.reps) + (timed ? ' s' : '') + '</span>' : '') + '</button>').join('');
     const slug = K.exImages.drawing(it.exId);
+    // v0.31 : dessin recadré sur le personnage (cadre utile du fichier, js/data/wg_box.js).
+    const bb = slug && K.WG_BOX && K.WG_BOX[slug];
+    const box = bb ? ';--bx:' + bb[0] + ';--by:' + bb[1] + ';--bw:' + (bb[2] - bb[0]) + ';--bh:' + (bb[3] - bb[1]) : '';
     const stage = slug
-      ? '<button type="button" class="stage wg wg-big" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(slug, n) + '"></i>').join('') + '</button>'
+      ? '<button type="button" class="stage wg wg-big' + (box ? ' wg-crop' : '') + '" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(slug, n) + box + '"></i>').join('') + '</button>'
       : (K.exById[it.exId] ? '<button type="button" class="stage stage-map" aria-label="Voir les muscles : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + K.bodymap.mini(K.exById[it.exId].m, K.exById[it.exId].m2) + '</button>' : '<div class="stage"></div>');
+    const exd = K.exById[it.exId];
+    const mus = exd ? (exd.m || []).concat(exd.m2 || []).filter((m, k, a) => K.MUSCLES[m] && a.indexOf(m) === k).slice(0, 3).map((m) => '<span>' + esc(K.MUSCLES[m]) + '</span>').join('') : '';
     const workKg = (it.log.find((y) => !y.done) || it.log[0] || {}).kg;
     const warm = !it.log.some((y) => y.done) ? K.tools.warmup(it, workKg) : null;
     const lastTxt = last ? 'La dernière fois : <b class="num">' + last.sets.map((y) => (y.kg ? K.ui.fmtNum(y.kg) + ' kg × ' : '') + y.reps + (timed ? ' s' : '')).slice(0, 4).join(', ') + '</b>'
@@ -193,29 +198,49 @@ K.tabs.seance = {
           : '<button type="button" class="done-btn soft" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">Série ' + (j + 1) + ' faite · Annuler</button>')
         : '<button type="button" class="done-btn" onclick="K.tabs.seance.toggle(' + i + ',' + j + ')">' + K.icon('check') + 'Série ' + (j + 1) + ' faite</button>';
     return '<div class="run">'
-      + '<div class="run-top"><button type="button" onclick="switchTab(\'today\')" aria-label="Réduire la séance">' + K.icon('chevron-left') + 'Réduire</button>'
+      + '<div class="run-top"><button type="button" class="gbtn glass" onclick="switchTab(\'today\')" aria-label="Réduire la séance">' + K.icon('chevron-down') + '</button>'
       + '<span class="num" id="sessClock">0:00</span>'
-      + '<button type="button" onclick="K.tabs.seance.openMenu(' + i + ')" aria-label="Plus d\'options">' + K.icon('ellipsis') + '</button></div>'
+      + '<button type="button" class="gbtn glass" onclick="K.tabs.seance.openMenu(' + i + ')" aria-label="Plus d\'options">' + K.icon('ellipsis') + '</button></div>'
       + '<div class="steps" style="grid-template-columns:repeat(' + s.items.length + ',1fr)">' + steps + '</div>'
       + '<div class="ex-kicker">Exercice ' + (i + 1) + '/' + s.items.length
       + (it.ss ? ' · <span class="tag tag-accent">Superset ' + it.ss + it.ssPos + '</span>' : '') + (it.up ? ' · <span class="tag tag-green">Charge en hausse</span>' : '')
       + (it.capped ? ' · <span class="tag tag-green">Série en plus</span>' : '') + (it.cut ? ' · <span class="tag">Allégé, sport demain</span>' : '') + '</div>'
       + '<div class="ex-name">' + (K.exById[it.exId] ? '<button type="button" class="name-link" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + esc(it.name) + '</button>' : esc(it.name)) + '</div>'
       + '<div class="ex-target">' + it.log.length + ' séries de ' + reps + (timed ? ' s' : ' rép.') + ', repos ' + K.tabs.programme.fmtRest(it.rest) + ', ' + esc(it.rir) + ' en réserve</div>'
+      + (mus ? '<div class="run-mus">' + mus + '</div>' : '')
       + '<div class="set-chips">' + sets + '</div>'
       + '<div class="last">' + (allDone && s.cardio ? K.persoUi.cardioBtn(s) : lastTxt + (it.capped ? '<br>Haltères au max : descente lente (3 s).' : '')) + (!allDone && warm ? '<br>Échauffement : <b class="num">' + warm.map((w) => K.ui.fmtNum(w.kg) + '×' + w.reps).join(' · ') + '</b>' : '') + '</div>'
       + stage
-      + '<div class="dial">'
-      + '<div class="dial-row"><button type="button" class="dial-btn" aria-label="Moins ' + K.ui.fmtNum(K.sessions.step(it)) + ' kg" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',-1)">' + K.icon('minus') + '</button>'
-      + '<label class="dial-val"><input id="kg_' + i + '_' + j + '" class="n num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + (l.kg == null ? '' : K.ui.fmtNum(l.kg)) + '" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'kg\',this)"><span class="u">' + (bw ? 'kg de lest' : 'kg') + '</span></label>'
-      + '<button type="button" class="dial-btn" aria-label="Plus ' + K.ui.fmtNum(K.sessions.step(it)) + ' kg" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',1)">' + K.icon('plus') + '</button></div>'
-      + '<div class="dial-row small"><button type="button" class="dial-btn" aria-label="' + (timed ? 'Moins 5 secondes' : 'Une répétition de moins') + '" onclick="K.tabs.seance.stepReps(' + i + ',' + j + ',-1)">' + K.icon('minus') + '</button>'
-      + '<label class="dial-val"><input id="reps_' + i + '_' + j + '" class="n num" type="text" inputmode="numeric" autocomplete="off" placeholder="' + it.min + '" value="' + (l.reps == null ? '' : l.reps) + '" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'reps\',this)"><span class="u">' + (timed ? 'secondes' : 'répétitions') + '</span></label>'
-      + '<button type="button" class="dial-btn" aria-label="' + (timed ? 'Plus 5 secondes' : 'Une répétition de plus') + '" onclick="K.tabs.seance.stepReps(' + i + ',' + j + ',1)">' + K.icon('plus') + '</button></div>'
+      + '<div class="dial dial-2">'
+      + '<div class="dcard"><div class="dl">' + (bw ? 'Lest' : 'Charge') + '</div>'
+      + '<label class="dial-val"><input id="kg_' + i + '_' + j + '" class="n num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="' + (bw ? 'Lest en kg' : 'Charge en kg') + '" value="' + (l.kg == null ? '' : K.ui.fmtNum(l.kg)) + '" style="' + this._w(l.kg == null ? '' : K.ui.fmtNum(l.kg), '0') + '" oninput="K.tabs.seance._fit(this)" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'kg\',this)"><span class="u">kg</span></label>'
+      + '<div class="cmp" id="cmp_kg_' + i + '_' + j + '">' + this._cmpHtml(K.sessions.cmp(last, j, 'kg', l.kg, timed)) + '</div>'
+      + '<div class="dpm"><button type="button" class="dial-btn" aria-label="Moins ' + K.ui.fmtNum(K.sessions.step(it)) + ' kg" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',-1)">' + K.icon('minus') + '</button>'
+      + '<button type="button" class="dial-btn" aria-label="Plus ' + K.ui.fmtNum(K.sessions.step(it)) + ' kg" onclick="K.tabs.seance.stepKg(' + i + ',' + j + ',1)">' + K.icon('plus') + '</button></div></div>'
+      + '<div class="dcard"><div class="dl">' + (timed ? 'Durée' : 'Répétitions') + '</div>'
+      + '<label class="dial-val"><input id="reps_' + i + '_' + j + '" class="n num" type="text" inputmode="numeric" autocomplete="off" placeholder="' + it.min + '" aria-label="' + (timed ? 'Durée en secondes' : 'Répétitions') + '" value="' + (l.reps == null ? '' : l.reps) + '" style="' + this._w(l.reps == null ? '' : String(l.reps), String(it.min)) + '" oninput="K.tabs.seance._fit(this)" onchange="K.tabs.seance.setVal(' + i + ',' + j + ',\'reps\',this)">' + (timed ? '<span class="u">s</span>' : '') + '</label>'
+      + '<div class="cmp" id="cmp_reps_' + i + '_' + j + '">' + this._cmpHtml(K.sessions.cmp(last, j, 'reps', l.reps, timed)) + '</div>'
+      + '<div class="dpm"><button type="button" class="dial-btn" aria-label="' + (timed ? 'Moins 5 secondes' : 'Une répétition de moins') + '" onclick="K.tabs.seance.stepReps(' + i + ',' + j + ',-1)">' + K.icon('minus') + '</button>'
+      + '<button type="button" class="dial-btn" aria-label="' + (timed ? 'Plus 5 secondes' : 'Une répétition de plus') + '" onclick="K.tabs.seance.stepReps(' + i + ',' + j + ',1)">' + K.icon('plus') + '</button></div></div>'
+      + '</div>'
+      // v0.31 : exercice précédent / suivant de part et d'autre du bouton principal (place gagnée pour le dessin).
+      + '<div class="run-act"><button type="button" class="run-side" aria-label="Exercice précédent" onclick="K.tabs.seance.go(' + (i - 1) + ')"' + (i ? '' : ' disabled') + '>' + K.icon('chevron-left') + '</button>'
       + mainBtn
-      + '<div class="run-nav"><button type="button" onclick="K.tabs.seance.go(' + (i - 1) + ')"' + (i ? '' : ' disabled') + '>' + K.icon('chevron-left') + 'Précédent</button>'
-      + '<button type="button" onclick="K.tabs.seance.go(' + (i + 1) + ')"' + (i < s.items.length - 1 ? '' : ' disabled') + '>Suivant' + K.icon('chevron-right') + '</button></div>'
+      + '<button type="button" class="run-side" aria-label="Exercice suivant" onclick="K.tabs.seance.go(' + (i + 1) + ')"' + (i < s.items.length - 1 ? '' : ' disabled') + '>' + K.icon('chevron-right') + '</button></div>'
       + '</div></div>';
+  },
+
+  /* v0.31 : largeur du chiffre (pour coller l'unité au nombre) et petit indicateur d'écart avec la dernière fois. */
+  _w(v, ph) { return 'width:' + Math.max(1, String(v || ph).length) + '.15ch'; },
+  _fit(el) { el.style.width = Math.max(1, String(el.value || el.placeholder).length) + '.15ch'; },
+  _cmpHtml(c) { return c ? K.icon(c.up ? 'chevron-up' : 'chevron-down') + '<b class="num">' + c.n + '</b>&nbsp;' + c.txt : ''; },
+  /* Met à jour l'indicateur après un changement (sans tout redessiner). */
+  _cmpUpd(i, j) {
+    const { p, s } = this._cur();
+    if (!s) return;
+    const it = s.items[i], l = it.log[j], last = K.sessions.last(p, it.exId, s.id), timed = it.unit === 's';
+    ['kg', 'reps'].forEach((f) => { const el = document.getElementById('cmp_' + f + '_' + i + '_' + j); if (el) el.innerHTML = this._cmpHtml(K.sessions.cmp(last, j, f, l[f], timed)); });
+    ['kg', 'reps'].forEach((f) => { const el = document.getElementById(f + '_' + i + '_' + j); if (el && el.classList.contains('n')) this._fit(el); });
   },
 
   /* Prochain exercice à faire après i (superset : on alterne avec le partenaire). */
@@ -251,6 +276,7 @@ K.tabs.seance = {
     l.reps = Math.max(0, Math.min(999, (l.reps == null ? it.min : l.reps) + dir * step));
     const el = document.getElementById('reps_' + i + '_' + j);
     if (el) el.value = l.reps;
+    this._cmpUpd(i, j);
     K.db.save();
   },
 
@@ -538,7 +564,7 @@ K.tabs.seance = {
     if (!s) return;
     const l = s.items[i].log[j];
     const raw = String(el.value).trim();
-    if (raw === '') { l[field] = null; K.db.save(); return; }
+    if (raw === '') { l[field] = null; this._cmpUpd(i, j); K.db.save(); return; }
     const n = K.profiles._num(raw);
     const max = field === 'kg' ? 600 : 999;
     if (!isFinite(n) || n < 0 || n > max) {
@@ -550,6 +576,7 @@ K.tabs.seance = {
     l[field] = field === 'kg' ? Math.round(n * 100) / 100 : Math.round(n);
     // Une nouvelle charge est recopiée sur les séries suivantes pas encore faites qui avaient l'ancienne.
     if (field === 'kg') this._propagate(s.items[i], j, old);
+    this._cmpUpd(i, j);
     K.db.save();
   },
 
@@ -576,6 +603,7 @@ K.tabs.seance = {
     const el = document.getElementById('kg_' + i + '_' + j);
     if (el) el.value = K.ui.fmtNum(v);
     this._propagate(it, j, old);
+    this._cmpUpd(i, j);
     K.db.save();
   },
 

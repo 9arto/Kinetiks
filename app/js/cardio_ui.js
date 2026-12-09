@@ -58,9 +58,7 @@ K.cardioUi = {
   editSuggest() {
     const p = K.profiles.active(), s = K.cardioPlan.suggest(p);
     p.cardioSugg = s.sig; K.db.save();
-    K.persoUi.open();
-    Object.assign(K.persoUi._d, { cardio: String(s.n), cardioDays: s.days.slice(), cardioAct: s.act, cardioMin: s.min });
-    K.persoUi.render();
+    K.prefs.openCardio({ cardio: String(s.n), cardioDays: s.days.slice(), cardioAct: s.act, cardioMin: s.min });
     K.app.render();
   },
   dismissSuggest() {

@@ -114,8 +114,8 @@ K.tabs.programme = {
       + '<div class="card" style="padding:14px 16px;">'
       +   '<div class="card-header" style="margin-bottom:4px;"><div><div style="font-weight:700;font-size:17px;">' + esc(day.name)
       +   ' <button type="button" class="link-btn rename-btn" aria-label="Renommer cette séance" onclick="K.tabs.programme.rename(' + di + ')">' + K.icon('pencil') + '</button></div>'
-      +   '<div class="note" style="margin:2px 0 0;">' + esc(day.focus) + '</div></div>'
-      +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent);">~' + dpv.est + ' min</div>'
+      +   '<div class="run-mus prog-mus">' + String(day.focus || '').split(/\s*[,·+]\s*/).filter(Boolean).slice(0, 4).map((x) => '<span>' + esc(x.replace(/^./, (c) => c.toUpperCase())) + '</span>').join('') + '</div></div>'
+      +   '<div style="text-align:right;"><div class="mono" style="font-weight:700;color:var(--accent-ink);">~' + dpv.est + ' min</div>'
       +   '<div class="note" style="margin:0;">' + dpv.items.length + ' exercices</div></div></div>'
       +   (dpv.fit ? '<p class="note" style="margin:6px 0 0;">Raccourcie pour tenir en ' + dpv.fit.minutes + ' min, échauffement compris (complète : ~' + dpv.full + ' min). Réglage : ton profil → Mes préférences.</p>' : '')
       +   (day.adapted ? '<p class="note" style="margin:6px 0 0;">Séance complétée avec des exercices sans risque pour tes douleurs (ton profil → Mes préférences).</p>' : '')
@@ -214,7 +214,7 @@ K.tabs.programme = {
   },
   howHtml(p, it) {
     const esc = K.ui.esc;
-    return (it.role === 'M' ? '<div class="pro-cue-box exd-cue"><div class="label-xs" style="color:var(--accent);margin-bottom:2px;">Échauffement</div><div>2-3 séries montantes (~50 %, 70 %, 85 % de la charge) avant les séries de travail.</div></div>' : '')
+    return (it.role === 'M' ? '<div class="pro-cue-box exd-cue"><div class="label-xs" style="color:var(--accent-ink);margin-bottom:2px;">Échauffement</div><div>2-3 séries montantes (~50 %, 70 %, 85 % de la charge) avant les séries de travail.</div></div>' : '')
       + '<details class="why exd-why"><summary>Comment progresser</summary><p>' + esc(K.program.progressionText(p, it)) + '</p></details>';
   },
 
@@ -308,7 +308,7 @@ K.tabs.programme = {
       K.ui.openSheet(head
         + (img ? '<div class="anatomy-plate" style="height:220px;margin-bottom:12px;cursor:default;"><img src="' + img + '" alt="Muscles sollicités"></div>' : '')
         + '<div class="tag-row" style="margin-bottom:10px;">' + info + '</div>'
-        + (ex && ex.cue ? '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Consigne Kinetiks</div><div style="font-size:13px;">' + esc(ex.cue) + '</div></div>' : '')
+        + (ex && ex.cue ? '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent-ink);">Consigne Kinetiks</div><div style="font-size:13px;">' + esc(ex.cue) + '</div></div>' : '')
         + (d.targetMuscles ? '<p style="font-size:13px;margin:6px 0;"><b>Muscles ciblés :</b> ' + muscles(d.targetMuscles) + '</p>' : '')
         + (d.secondaryMuscles && d.secondaryMuscles.length ? '<p style="font-size:13px;margin:6px 0;color:var(--text-2);"><b>Secondaires :</b> ' + muscles(d.secondaryMuscles) + '</p>' : '')
         + (d.description ? '<p style="font-size:13px;color:var(--text-2);">' + esc(d.description) + '</p>' : '')
@@ -508,7 +508,7 @@ K.tabs.programme = {
         ? '<div class="label-xs">Chercher parmi les 5 800 exercices GymFit (en anglais)</div>'
           + '<input type="search" autocomplete="off" placeholder="Ex. cable row, hip thrust…" oninput="K.tabs.programme.gfSuggest(this.value,' + di + ')">'
           + '<div id="gfResults" style="margin-top:8px;"></div>'
-          + '<div class="label-xs" style="margin-top:14px;color:var(--accent);">Ou dans la base Kinetiks (compatible avec ton matériel)</div>'
+          + '<div class="label-xs" style="margin-top:14px;color:var(--accent-ink);">Ou dans la base Kinetiks (compatible avec ton matériel)</div>'
         : '')
       + groups);
   },

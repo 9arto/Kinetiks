@@ -154,7 +154,7 @@ ok(KS.setup.visible(SP, KS.nutrition.addDays(KS.ui.today(), 8)), 'revient après
 SP.setup.hideUntil = null; KS.setup.STEPS.forEach((x) => KS.setup.skip(x.key));
 ok(!KS.setup.visible(SP), 'tout fait : la carte disparaît');
 const ns = KS.profiles.normalize(JSON.parse(JSON.stringify(SP)));
-ok(Object.keys(ns.setup.done).length === 7 && ns.setup.hideUntil === null, 'avancement gardé à l\'enregistrement');
+ok(Object.keys(ns.setup.done).length === KS.setup.STEPS.length && ns.setup.hideUntil === null, 'avancement gardé à l\'enregistrement');
 const legacy = KS.profiles.normalize({ name: 'Ancien', sex: 'H', age: 30, height: 180, weight: 80, level: 'debutant', freq: 3, style: 'hypertrophie', equip: 'salle_complete', sessions: [] });
 ok(legacy.name === 'Ancien' && legacy.setup && !Object.keys(legacy.setup.done).length, 'profil existant sans guide : guide proposé, profil intact');
 ok(!KS.setup.visible(Object.assign({}, legacy, { isDemo: true })), 'pas de guide en démo');

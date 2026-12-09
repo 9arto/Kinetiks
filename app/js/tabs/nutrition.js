@@ -103,10 +103,13 @@ K.tabs.nutrition = {
       + (d === ui.today() && F.savedMeals(p).length ? '<button type="button" class="chip" onclick="K.food.openSaved(null)">' + K.icon('pencil') + 'Gérer mes repas</button>' : '');
     return ''
       + this.summary(p, d, a, n)
+      + '<button type="button" class="btn-primary" style="width:100%;margin-bottom:12px;" onclick="K.food.openAdd()">' + K.icon('plus') + 'Ajouter un aliment</button>'
       + (quick ? '<div class="wish-scroll" style="margin-bottom:12px;">' + quick + '</div>' : '')
       + (F._undo && F._undo.date === d ? '<button type="button" class="link-btn" onclick="K.food.undo()">' + K.icon('rotate-ccw') + 'Annuler le dernier ajout</button>' : '')
       + '<div class="card">' + F.dayHtml() + '</div>'
       + (K.suppUi ? K.suppUi.card(p, d) : '')
-      + '<button type="button" class="btn-secondary" style="width:100%;" onclick="K.food.openGoals()">' + K.icon('target') + 'Mon objectif nutrition</button>';
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.food.openPlan()">' + K.icon('list') + 'Mon plan et ma journée type</button>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:12px;" onclick="K.food.openGoals()">' + K.icon('target') + 'Mon objectif nutrition</button>'
+      + '<div class="card">' + F.weekHtml(p) + '</div>';
   }
 };

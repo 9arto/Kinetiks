@@ -119,7 +119,7 @@ K.tabs.profil = {
       + (K.myEx ? '<div class="card-header" style="margin:12px 0 0;"><div><div class="label-xs" style="margin:0;">Mes exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + (K.myEx.list(p).length ? K.myEx.list(p).length + ' créé' + (K.myEx.list(p).length > 1 ? 's' : '') + ' par toi' : 'Une machine qui manque ? Crée-la') + '</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.myExUi.manage()">Gérer</button></div>' : '') + '</div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.32.1</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.34.0</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
@@ -137,16 +137,17 @@ K.tabs.profil = {
 
   /* v0.26 : onglets Nutrition et Club affichés ou non (rien n'est effacé). */
   tabsCard(p) {
-    const row = (k, label, sub) => {
+    const row = (k, label, sub, aria) => {
       const on = K.shown(p, k);
       return '<div class="list-row"><span><b>' + label + '</b><br><span class="note" style="margin:0;">' + sub + '</span></span>'
-        + '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-label="Afficher l\'onglet ' + label + '" aria-checked="' + on + '" onclick="K.app.setShown(\'' + k + '\',' + !on + ')"><span></span></button></div>';
+        + '<button type="button" class="switch' + (on ? ' on' : '') + '" role="switch" aria-label="' + (aria || 'Afficher l\'onglet ' + label) + '" aria-checked="' + on + '" onclick="K.app.setShown(\'' + k + '\',' + !on + ')"><span></span></button></div>';
     };
     const member = !K.shown(p, 'club') && K.club && K.club.linked && K.club.linked(p);
-    return '<div class="card"><div class="label-xs" style="margin:0 0 2px;">Onglets affichés</div>'
+    return '<div class="card"><div class="label-xs" style="margin:0 0 2px;">Affichage</div>'
       + row('nutrition', 'Nutrition', 'Repas, calories, protéines, eau et compléments.')
       + row('club', 'Club', 'Fil, classement et séances avec des amis.')
-      + '<p class="note" style="margin:8px 0 0;">Masquer un onglet n\'efface rien : tout revient quand tu le réaffiches.'
+      + row('dayHealth', 'Pas et sommeil', 'Sur Aujourd\'hui, si tu importes tes données Santé.', 'Afficher pas et sommeil sur Aujourd\'hui')
+      + '<p class="note" style="margin:8px 0 0;">Masquer n\'efface rien : tout revient quand tu le réaffiches.'
       + (member ? ' Tu restes membre de ton club et tes séances y restent partagées (réglable dans le Club).' : '') + '</p>'
       + '<button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="K.tips.reset()">' + K.icon('lightbulb') + 'Revoir les astuces</button></div>';
   },

@@ -437,8 +437,8 @@ K.tabs.programme = {
     const canOnce = !!this._onceTarget(p, di, i);
     this._swapOnce = once === undefined ? canOnce : !!once && canOnce;
     const scope = canOnce
-      ? '<div class="seg-row"><button type="button" class="chip' + (this._swapOnce ? ' active' : '') + '" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ',true)">Cette séance seulement</button>'
-        + '<button type="button" class="chip' + (this._swapOnce ? '' : ' active') + '" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ',false)">Pour toujours</button></div>'
+      ? '<div class="segmented" style="margin-bottom:10px;"><button type="button" class="' + (this._swapOnce ? 'active' : '') + '" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ',true)">Cette séance</button>'
+        + '<button type="button" class="' + (this._swapOnce ? '' : 'active') + '" onclick="K.tabs.programme.openSwap(' + di + ',' + i + ',false)">Pour toujours</button></div>'
       : '';
     const rows = alts.map((e) =>
       '<div class="list-row">' + K.exImages.thumb(e.id, 48, false) + '<div style="min-width:0;flex:1;"><div style="font-weight:600;">' + esc(e.n) + '</div>'

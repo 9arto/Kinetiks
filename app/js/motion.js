@@ -13,6 +13,22 @@ window.K = window.K || {};
 
 K.motion = {
   reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } },
+  /* v0.34 : transition glissée entre deux états de l'écran (exercice suivant, série suivante,
+     étape d'une fenêtre). dir = 'next' | 'prev' | 'set' | 'sheet' (règles CSS ::view-transition).
+     Sans l'API (vieux iOS) ou avec « Réduire les animations » : mise à jour directe. */
+  vt(fn, dir) {
+    // Pas de glissement si quelque chose recouvre l'écran (fenêtre, accueil, célébration) : les éléments
+    // qui glissent passeraient par-dessus le temps de l'animation.
+    const over = document.querySelector('#sheetBackdrop.open, .onboarding.open, .k-win, .rest-sheet');
+    if (!document.startViewTransition || this.reduced() || document.hidden || over) { fn(); return; }
+    const root = document.documentElement;
+    root.dataset.vt = dir || 'next';
+    let t;
+    try { t = document.startViewTransition(fn); } catch (e) { delete root.dataset.vt; fn(); return; }
+    const end = () => { if (this._vt === t) { delete root.dataset.vt; this._vt = null; } };
+    this._vt = t;
+    t.finished.then(end, end);
+  },
 
   /* ---------- Chiffres qui défilent ----------
      <b data-count="clé" data-v="12.5" data-dec="1" data-suf=" g">12,5 g</b>
@@ -166,6 +182,38 @@ K.motion = {
     el.classList.remove('k-fade'); void el.offsetWidth; el.classList.add('k-fade');
   },
 
+  /* ---------- v0.34 : un seul déroulé pour tout ce qui se replie ---------- */
+  collapseAll(els, done) {
+    els = els.filter(Boolean);
+    if (!els.length || this.reduced()) { if (done) done(); return; }
+    let n = els.length, fin = false;
+    const one = () => { if (--n <= 0 && !fin) { fin = true; if (done) done(); } };
+    els.forEach((el) => this.collapse(el, one));
+  },
+  expandAll(els) { els.filter(Boolean).forEach((el) => this.expand(el)); },
+  // Bloc repliable redessiné par l'appli : bodySel = sélecteur du contenu à dérouler, juste après l'en-tête.
+  // wasOpen : on replie d'abord en douceur, puis redraw() ; sinon redraw() puis on déroule le nouveau contenu.
+  fold(headSel, wasOpen, redraw) {
+    const scope = () => document.getElementById('sheetBackdrop').classList.contains('open') ? document.getElementById('sheetContent') : document.getElementById('app');
+    const body = () => { const h = scope().querySelector(headSel); const b = h && h.nextElementSibling; return b && b.classList.contains('fold-body') ? b : null; };
+    if (wasOpen) { this.collapseAll([body()], redraw); return; }
+    redraw();
+    this.expandAll([body()]);
+  },
+  // Tous les <details> de l'appli : ouverture et fermeture déroulées (au lieu d'un saut).
+  initDetails() {
+    document.addEventListener('click', (e) => {
+      const sum = e.target.closest && e.target.closest('summary');
+      const det = sum && sum.parentElement;
+      if (!det || det.tagName !== 'DETAILS' || this.reduced()) return;
+      const kids = () => Array.from(det.children).filter((c) => c !== sum);
+      if (det.open) {
+        e.preventDefault();
+        this.collapseAll(kids(), () => { det.open = false; });
+      } else setTimeout(() => this.expandAll(kids()), 0);
+    }, true);
+  },
+
   /* ---------- Fin de séance : les chiffres montent l'un après l'autre ---------- */
   summary(root) {
     if (!root || this.reduced()) return;
@@ -174,3 +222,4 @@ K.motion = {
     });
   }
 };
+if (typeof document !== 'undefined' && document.addEventListener) K.motion.initDetails();

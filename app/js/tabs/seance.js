@@ -287,30 +287,32 @@ K.tabs.seance = {
     if (!s) return;
     const esc = K.ui.esc;
     const it = s.items[i];
-    const row = (ico, label, js, cls) => '<button type="button" class="menu-row' + (cls ? ' ' + cls : '') + '" onclick="' + js + '">' + K.icon(ico) + '<span>' + label + '</span></button>';
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">' + esc(it.name) + '</div>'
+    // v0.34 : tout tient sur un écran (grille d'actions, sans défilement). « Voir le mouvement » retiré :
+    // toucher le nom de l'exercice ouvre déjà la fiche.
+    const tile = (ico, label, js, cls) => '<button type="button" class="mg' + (cls ? ' ' + cls : '') + '" onclick="' + js + '">' + K.icon(ico) + '<span>' + label + '</span></button>';
+    const R = K.tabs.programme.fmtRest(it.rest);
+    const tiles = [
+      tile('plus', 'Une série de plus', 'K.tabs.seance.addSet(' + i + ');closeSheet()'),
+      it.log.length > 1 ? tile('minus', 'Une série de moins', 'closeSheet();K.tabs.seance.removeSet(' + i + ')') : '',
+      tile('timer', 'Lancer le repos', 'closeSheet();K.timer.start(' + it.rest + ')'),
+      tile('clock', 'Repos ' + R, 'K.tabs.seance.openRest(' + i + ')'),
+      K.exById[it.exId] ? tile('repeat', 'Remplacer', 'K.tabs.seance.openReplace(' + i + ')') : '',
+      it.ss ? tile('ban', 'Séparer le superset', 'K.tabs.seance.unlinkSs(' + i + ')') : '',
+      s.items.length > 1 ? tile('link', it.ss ? 'Autre partenaire' : 'Faire un superset', 'K.tabs.seance.openSs(' + i + ')') : '',
+      it.k === 'barre' ? tile('weight', 'Disques', 'closeSheet();K.tabs.seance.plates(' + i + ')') : '',
+      K.FEATURES.repcam && K.repcam.supports(it.exId) && it.unit !== 's' ? tile('camera', 'Compter (caméra)', 'closeSheet();K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')') : '',
+      it.log.some((y) => y.done) ? tile('rotate-ccw', 'Remettre à zéro', 'K.tabs.seance.resetItem(' + i + ')') : '',
+      tile('plus', 'Ajouter un exercice', 'K.tabs.seance.openAddEx()'),
+      s.items.length > 1 ? tile('x', 'Retirer l\'exercice', 'K.tabs.seance.removeItem(' + i + ')', 'red') : '',
+      tile('list', 'Toute la séance', 'K.tabs.seance.setView(true)'),
+      s.sportLight ? tile('rotate-ccw', 'Séance normale', 'K.persoUi.normal()') : ''
+    ].filter(Boolean).join('');
+    K.ui.openSheet('<div data-noscroll><div class="card-header"><div class="section-title" style="margin:0;min-width:0;">' + esc(it.name) + '</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
-      + '<div class="menu-list">'
-      + row('list', 'Voir toute la séance (liste)', 'K.tabs.seance.setView(true)')
-      + (s.sportLight ? row('rotate-ccw', 'Séance normale (annuler l\'allègement)', 'K.persoUi.normal()') : '')
-      + row('image', 'Voir le mouvement et les muscles', 'K.exImages.open(\'' + it.exId + '\')')
-      + (K.FEATURES.repcam && K.repcam.supports(it.exId) && it.unit !== 's' ? row('camera', 'Compter mes répétitions (caméra)', 'closeSheet();K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')') : '')
-      + (it.k === 'barre' ? row('weight', 'Disques à mettre sur la barre', 'closeSheet();K.tabs.seance.plates(' + i + ')') : '')
-      + (K.exById[it.exId] ? row('repeat', 'Remplacer par un équivalent', 'K.tabs.seance.openReplace(' + i + ')') : '')
-      + row('clock', 'Temps de repos : ' + K.tabs.programme.fmtRest(it.rest), 'K.tabs.seance.openRest(' + i + ')')
-      + (it.ss ? row('ban', 'Séparer le superset (machines éloignées)', 'K.tabs.seance.unlinkSs(' + i + ')') : '')
-      + (s.items.length > 1 ? row('link', it.ss ? 'Changer de partenaire de superset' : 'Faire un superset avec…', 'K.tabs.seance.openSs(' + i + ')') : '')
-      + row('plus', 'Ajouter une série', 'K.tabs.seance.addSet(' + i + ');closeSheet()')
-      + (it.log.length > 1 ? row('minus', 'Retirer la dernière série', 'closeSheet();K.tabs.seance.removeSet(' + i + ')') : '')
-      + row('timer', 'Lancer le repos (' + K.tabs.programme.fmtRest(it.rest) + ')', 'closeSheet();K.timer.start(' + it.rest + ')')
-      + (it.log.some((y) => y.done) ? row('rotate-ccw', 'Remettre cet exercice à zéro', 'K.tabs.seance.resetItem(' + i + ')') : '')
-      + row('plus', 'Ajouter un exercice à la séance', 'K.tabs.seance.openAddEx()')
-      + (s.items.length > 1 ? row('x', 'Retirer cet exercice de la séance', 'K.tabs.seance.removeItem(' + i + ')') : '')
-      + '</div>'
-      + '<label class="label-xs" for="sessNote" style="margin-top:14px;">Notes de séance</label>'
-      + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea>'
-      + '<button type="button" class="btn-primary btn-big" style="margin-top:12px;" onclick="closeSheet();K.tabs.seance.finish()">Terminer et enregistrer</button>'
-      + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;color:var(--red, #E5484D);" onclick="closeSheet();K.tabs.seance.abandon()">Abandonner la séance</button>');
+      + '<div class="menu-grid">' + tiles + '</div>'
+      + '<textarea id="sessNote" class="sess-note" rows="1" maxlength="500" aria-label="Notes de séance" placeholder="Notes : sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea>'
+      + '<div class="menu-end"><button type="button" class="btn-ghost red" onclick="closeSheet();K.tabs.seance.abandon()">Abandonner</button>'
+      + '<button type="button" class="btn-primary" onclick="closeSheet();K.tabs.seance.finish()">Terminer la séance</button></div></div>');
   },
 
   /* ---------- v0.23 : changer la séance en cours (cette séance seulement, le programme ne bouge pas) ---------- */
@@ -731,7 +733,7 @@ K.tabs.seance = {
       + '<div class="grid-3" style="margin:12px 0;">' + box(sm.minutes + ' min', 'durée', sm.minutes, 0, ' min') + box(sm.sets, 'séries', sm.sets, 0, '') + box(K.ui.fmtNum(sm.volume / 1000, 1) + ' t', 'volume', Math.round(sm.volume / 100) / 10, 1, ' t') + '</div>'
       + (prs.length
         ? '<div class="card"><div class="label-xs" style="color:var(--green);">Nouveaux records (1RM estimé)</div>'
-          + prs.map((r, k) => '<div class="list-row k-rise" style="animation-delay:' + (0.75 + k * 0.12).toFixed(2) + 's"><span>' + K.ui.esc(r.name) + '</span><span class="mono"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b> <span class="note">(' + K.ui.fmtNum(r.prev) + ')</span></span></div>').join('') + '</div>'
+          + prs.map((r, k) => '<div class="list-row pr-row k-rise" style="animation-delay:' + (0.75 + k * 0.12).toFixed(2) + 's"><span>' + K.ui.esc(r.name) + '</span><span class="pr-v"><b>' + K.ui.fmtNum(r.e1rm) + ' kg</b><small>avant ' + K.ui.fmtNum(r.prev) + '</small></span></div>').join('') + '</div>'
         : '<p class="note" style="text-align:center;">La prochaine séance proposera les charges à partir de celle-ci.</p>')
       + (K.medalsUi ? K.medalsUi.afterSession(p) : '') // v0.22 : nouvelles médailles
       + (s.cardio ? '<div class="chip-row" style="justify-content:center;margin-bottom:8px;">' + K.persoUi.cardioBtn(s) + '</div>' : '')
@@ -759,7 +761,7 @@ K.tabs.seance = {
     const esc = K.ui.esc;
     const sm = K.sessions.summary(s);
     const items = s.items.map((it) => '<div class="list-row" style="align-items:flex-start;"><span style="min-width:0;">' + esc(it.name) + '</span>'
-      + '<span class="mono" style="text-align:right;font-size:12px;">' + it.log.map((l) => (l.kg ? K.ui.fmtNum(l.kg) + ' kg × ' : '') + l.reps + (it.unit === 's' ? ' s' : '')).join('<br>') + '</span></div>').join('');
+      + '<span class="pr-v sets-v">' + it.log.map((l) => '<span>' + (l.kg ? K.ui.fmtNum(l.kg) + ' kg × ' : '') + l.reps + (it.unit === 's' ? ' s' : '') + '</span>').join('') + '</span></div>').join('');
     K.ui.openSheet(''
       + '<div class="card-header"><div><div class="section-title" style="margin:0;">' + esc(s.dayName) + '</div>'
       + '<div class="note" style="margin:2px 0 0;">' + K.ui.fmtDate(s.date) + ' · ' + sm.minutes + ' min · ' + sm.sets + ' séries · ' + K.ui.fmtNum(sm.volume / 1000, 1) + ' t</div></div>'

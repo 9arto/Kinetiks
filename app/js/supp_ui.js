@@ -54,10 +54,23 @@ K.suppUi = {
     return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">' + K.icon('pill') + ' Eau et compléments</div>'
       + (on ? '<button type="button" class="link-btn supp-edit" onclick="K.suppUi.open()">Modifier</button>' : '') + '</div>'
       + this.water(p, date)
-      + (on ? '<div style="margin-top:10px;">' + this.rows(p, date) + '</div>' + this.tips(p, date)
+      + (on ? this.fold(p, date)
         : '<button type="button" class="btn-secondary" style="width:100%;margin-top:12px;" onclick="K.suppUi.open()">' + K.icon('plus') + 'Ajouter mes compléments</button>'
           + '<p class="note">Whey, créatine, caféine… La whey compte dans tes protéines du jour.</p>')
       + '</div>';
+  },
+
+  /* v0.33 : compléments repliables (l'eau reste toujours visible) ; choix gardé dans le profil (p.suppFold). */
+  fold(p, date) {
+    const S = K.supp, act = S.active(p), taken = act.filter((id) => S.count(p, id, date) > 0).length, open = !p.suppFold;
+    return '<button type="button" class="supp-fold' + (open ? ' open' : '') + '" aria-expanded="' + open + '" onclick="K.suppUi.toggleFold()">' + K.icon('chevron-right')
+      + '<span>Compléments</span><span class="sf-n">' + taken + ' / ' + act.length + ' pris</span></button>'
+      + (open ? '<div class="fold-body"><div style="margin-top:6px;">' + this.rows(p, date) + '</div>' + this.tips(p, date) + '</div>' : '');
+  },
+  toggleFold() {
+    const p = K.profiles.active(), was = !p.suppFold;
+    const go = () => { p.suppFold = was; this._done(); };
+    if (K.motion && K.motion.fold) K.motion.fold('.supp-fold', was, go); else go();
   },
 
   /* Carte courte d'Aujourd'hui : seulement si la personne s'en sert déjà. */
@@ -67,7 +80,7 @@ K.suppUi = {
     const d = K.ui.today();
     return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">' + K.icon('pill') + ' Eau et compléments</div>'
       + '<button type="button" class="link-btn supp-edit" onclick="switchTab(\'nutrition\')">Détail</button></div>'
-      + this.water(p, d) + (S.active(p).length ? '<div style="margin-top:10px;">' + this.rows(p, d) + '</div>' : '') + this.tips(p, d) + '</div>';
+      + this.water(p, d) + (S.active(p).length ? this.fold(p, d) : this.tips(p, d)) + '</div>';
   },
 
   /* ---------- Actions ---------- */

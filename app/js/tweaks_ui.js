@@ -71,16 +71,16 @@ K.tweaksUI = {
     const rows = d.list.map((it, i) => {
       const ex = K.exById[it.exId];
       const reps = it.min === it.max ? it.min : it.min + '-' + it.max;
-      return '<div class="edit-row">' + (ex ? K.exImages.thumb(it.exId, 44, false) : '')
+      return '<div class="edit-row">' + (ex ? K.exImages.thumb(it.exId, 64, false) : '')
         + '<div class="edit-main"><div style="font-weight:600;">' + esc(ex ? ex.n : K.sessions.info(it).name) + '</div>'
-        + '<div class="note mono" style="margin:0;">' + it.sets + ' × ' + reps + (it.unit === 's' ? ' s' : '') + '</div>'
+        + '<div class="note mono" style="margin:0;">' + it.sets + ' × ' + reps + (it.unit === 's' ? ' s' : '') + '</div></div>'
+        + '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tweaksUI.remove(' + i + ')">' + K.icon('x') + '</button>'
         + '<div class="edit-tools">'
         +   '<button type="button" class="btn-secondary" aria-label="Une série de moins" onclick="K.tweaksUI.sets(' + i + ',-1)"' + (it.sets <= 1 ? ' disabled' : '') + '>−</button>'
         +   '<span class="mono">' + it.sets + ' séries</span>'
         +   '<button type="button" class="btn-secondary" aria-label="Une série de plus" onclick="K.tweaksUI.sets(' + i + ',1)"' + (it.sets >= 8 ? ' disabled' : '') + '>+</button>'
-        +   (ex ? '<button type="button" class="btn-secondary" onclick="K.tweaksUI.swapPick(' + i + ')">' + K.icon('repeat') + 'Changer</button>' : '')
-        + '</div></div>'
-        + '<button type="button" class="btn-icon-close" aria-label="Retirer" onclick="K.tweaksUI.remove(' + i + ')">' + K.icon('x') + '</button></div>';
+        +   (ex ? '<button type="button" class="btn-secondary ed-swap" onclick="K.tweaksUI.swapPick(' + i + ')">' + K.icon('repeat') + 'Changer</button>' : '')
+        + '</div></div>';
     }).join('');
     const p = K.profiles.active();
     const was = K.tweaks.edits(p)[d.id];

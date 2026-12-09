@@ -11,3 +11,6 @@ sauvegardes/
 original/
 app/_apercu/
 import_gymday/
+
+# Outil d audit local (Playwright)
+tools/audit/node_modules/

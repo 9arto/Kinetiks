@@ -1,5 +1,10 @@
 # Suivi
 
+## 09/12/2026 — v0.34.2 : barre du haut fluide (local)
+- Saccade du titre en défilant : la variable de défilement était posée sur toute la page (tout recalculé à chaque image) et la barre changeait de hauteur. Maintenant la barre glisse (transformation seule) ; sur iOS 26, Safari l'anime lui-même d'après le défilement (`animation-timeline: scroll()`), sinon `--tk` posé sur la barre seule.
+- Fondu sous la barre invisible tout en haut de la page (il apparaît en défilant).
+- Pas vérifiable hors iPhone : l'outil de capture n'affiche pas les animations liées au défilement (positions mesurées OK).
+
 ## 09/12/2026 — v0.34.1 : retouches vues sur l'iPhone (en ligne)
 - Page qui remontait en haut quand on ouvrait/fermait un bloc : `js/viewport.js` ne remet en haut que l'écran de séance.
 - Haut d'écran : fondu sous la barre du titre (plus de coupure nette), ombre du rond de profil plus coupée.

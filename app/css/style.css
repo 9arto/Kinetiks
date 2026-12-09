@@ -1903,3 +1903,62 @@ body:has(.rest-ov:not([hidden])) .update-bar { opacity: 0; visibility: hidden; p
   body.live .run .stage.wg-crop { min-height: 100px; }
   body.live .run .set-chips { margin-top: 10px; }
 }
+/* v0.31.1 : carte de la séance (Entraînement) : durée et nombre d'exercices sous le titre */
+.prog-meta { font-size: 15px; color: var(--text-2); margin-top: 2px; }
+.prog-meta b { color: var(--text); font-weight: 700; }
+/* Séance : après la 1re série, la place du dessin reste vide (les cartes restent en bas) */
+body.live .run .stage.stage-gap { min-height: 0; }
+/* v0.31.2 : grand titre d'onglet (maquette), réduit en défilant */
+.topbar { align-items: flex-end; padding-top: calc(14px + var(--safe-top)); padding-bottom: 10px; }
+.top-title { white-space: normal; }
+.top-title .tt-big { display: block; font-size: 32px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: font-size .2s ease; }
+.top-title small { font-size: 14px; margin-bottom: 1px; transition: opacity .2s ease; }
+body.top-compact .topbar { align-items: center; padding-top: calc(8px + var(--safe-top)); padding-bottom: 8px; }
+body.top-compact .top-title .tt-big { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+body.top-compact .top-title small { display: none; }
+@media (prefers-reduced-motion: reduce) { .top-title .tt-big { transition: none; } }
+/* v0.32 : repos dans la séance, à la place du dessin (carte comme Charge / Répétitions) */
+body.live .run .stage.stage-gap { max-width: none; max-height: none; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
+.rest-card { width: 100%; background: var(--surface); border-radius: 26px; padding: 12px; text-align: center; transition: box-shadow .3s; }
+.rc-l { font-size: 15px; font-weight: 600; color: var(--text-2); }
+.rc-t { font-size: 64px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; margin-top: 4px; }
+.rc-s { font-size: 14px; color: var(--text-2); min-height: 19px; }
+.rest-card.ending .rc-s { color: var(--text); font-weight: 700; font-size: 15px; }
+.rc-bar { height: 10px; border-radius: 5px; background: var(--surface-2); margin: 12px 2px; overflow: hidden; }
+.rc-bar i { display: block; height: 100%; border-radius: 5px; background: var(--accent); transition: width .25s linear; }
+.rc-btns { display: flex; gap: 8px; }
+.rc-btns button { flex: 1; min-height: 46px; border-radius: 14px; background: var(--surface-2); color: var(--text); font-size: 16px; font-weight: 700; border: 0; }
+.rc-btns button.primary { background: var(--accent); color: var(--on-accent); }
+/* 3 dernières secondes : bord orange et battement (la carte grossit un peu, halo orange) */
+.rest-card.ending { box-shadow: 0 0 0 3px var(--accent); }
+.rest-card.beat { animation: rcBeat 1s ease-out; }
+@keyframes rcBeat {
+  0% { transform: scale(1); box-shadow: 0 0 0 3px var(--accent), 0 0 0 0 rgba(240, 163, 10, 0); }
+  18% { transform: scale(1.035); box-shadow: 0 0 0 3px var(--accent), 0 0 34px 6px rgba(240, 163, 10, 0.55); }
+  100% { transform: scale(1); box-shadow: 0 0 0 3px var(--accent), 0 0 0 0 rgba(240, 163, 10, 0); }
+}
+/* Fin : carte orange « Go ! » */
+.rest-card.go { background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 30px rgba(240, 163, 10, 0.35); animation: rcGo .45s cubic-bezier(.3, 1.5, .5, 1); }
+.rest-card.go .rc-l { color: var(--on-accent); opacity: .8; font-weight: 700; }
+.rc-go { font-size: 84px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; margin-top: 2px; }
+.rc-n { font-size: 16px; font-weight: 700; margin: 6px 0 14px; }
+.rest-card.go .rc-btns button { background: rgba(0, 0, 0, 0.13); color: var(--on-accent); }
+.rest-card.go .rc-btns button.primary { flex: 2; background: var(--on-accent); color: var(--accent); font-weight: 800; }
+@keyframes rcGo { 0% { transform: scale(.94); } 100% { transform: scale(1); } }
+body.live .run .stage.stage-gap:has(.rest-card) { flex: 0 0 auto; }
+/* Petit iPhone : carte compacte sur une ligne (temps à gauche, boutons à droite, barre dessous) */
+@media (max-height: 700px) {
+  .rest-card { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "t b" "bar bar"; align-items: center; column-gap: 12px; padding: 10px 12px; text-align: left; }
+  .rest-card .rc-l, .rest-card .rc-s { display: none; }
+  .rc-t { grid-area: t; font-size: 40px; margin: 0; }
+  .rc-btns { grid-area: b; }
+  .rc-bar { grid-area: bar; margin: 10px 0 2px; }
+  .rc-btns button { min-height: 44px; font-size: 15px; }
+  .rest-card.go { grid-template-areas: "t b" "n n"; }
+  .rc-go { grid-area: t; font-size: 44px; margin: 0; }
+  .rc-n { grid-area: n; margin: 6px 0 0; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rest-card.beat, .rest-card.go { animation: none; }
+  .rc-bar i { transition: none; }
+}

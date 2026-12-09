@@ -179,7 +179,8 @@ K.tabs.seance = {
     // v0.31 : dessin recadré sur le personnage (cadre utile du fichier, js/data/wg_box.js).
     const bb = slug && K.WG_BOX && K.WG_BOX[slug];
     const box = bb ? ';--bx:' + bb[0] + ';--by:' + bb[1] + ';--bw:' + (bb[2] - bb[0]) + ';--bh:' + (bb[3] - bb[1]) : '';
-    const stage = slug
+    // v0.31.1 : dès qu'une série de l'exercice est faite, plus de dessin (il reste dans la fiche, en touchant le nom).
+    const stage = it.log.some((y) => y.done) ? '<div class="stage stage-gap" id="restSlot"></div>' : slug
       ? '<button type="button" class="stage wg wg-big' + (box ? ' wg-crop' : '') + '" aria-label="Voir le mouvement : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + [1, 3].map((n) => '<i class="wg-a' + n + '" style="' + K.exImages.mask(slug, n) + box + '"></i>').join('') + '</button>'
       : (K.exById[it.exId] ? '<button type="button" class="stage stage-map" aria-label="Voir les muscles : ' + esc(it.name) + '" onclick="K.exImages.open(\'' + it.exId + '\')">' + K.bodymap.mini(K.exById[it.exId].m, K.exById[it.exId].m2) + '</button>' : '<div class="stage"></div>');
     const exd = K.exById[it.exId];

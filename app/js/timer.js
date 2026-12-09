@@ -24,13 +24,15 @@ K.timer = {
     this.endAt = Date.now() + seconds * 1000;
     this.total = seconds;
     this.mini = true;
+    this._last = null;
     this._unlockSound();
     const ov = document.getElementById('restOverlay');
     if (ov) ov.hidden = true;
-    document.getElementById('timerPill').classList.add('visible');
+    const slot = this._slot();
+    if (slot) slot.innerHTML = ''; // repart d'une carte neuve (ex. +15 après « Go ! »)
     clearInterval(this.tick);
     this.tick = setInterval(() => this.update(), 250);
-    this.update();
+    this.sync(); // pastille, ou carte dans la séance (v0.32)
   },
 
   adjust(delta) {
@@ -48,7 +50,35 @@ K.timer = {
     document.getElementById('timerPill').classList.remove('visible');
     const ov = document.getElementById('restOverlay');
     if (ov) ov.hidden = true;
+    const slot = this._slot();
+    if (slot) slot.innerHTML = '';
   },
+
+  /* v0.32 : pendant la séance, sur l'exercice dont une série est faite, le repos prend la place
+     du dessin (carte comme Charge / Répétitions, barre qui se vide) ; ailleurs il reste en pastille. */
+  _slot() { return document.getElementById('restSlot'); },
+  _fmt(n) { return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); },
+  _nextTxt() {
+    const n = K.tabs.seance && K.tabs.seance.nextInfo ? K.tabs.seance.nextInfo() : null;
+    return n ? n.txt.replace(' : ', ' · ') : '';
+  },
+  _card(slot) {
+    slot.innerHTML = '<div class="rest-card" id="restCard" role="timer" aria-label="Repos">'
+      + '<div class="rc-l" id="rcL">Repos</div><div class="rc-t num" id="rcT">0:00</div><div class="rc-s" id="rcS"></div>'
+      + '<div class="rc-bar"><i id="rcBar"></i></div>'
+      + '<div class="rc-btns"><button type="button" class="num" onclick="K.timer.adjust(-15)" aria-label="15 secondes de moins">−15</button>'
+      + '<button type="button" class="num" onclick="K.timer.adjust(15)" aria-label="15 secondes de plus">+15</button>'
+      + '<button type="button" class="primary" onclick="K.timer.skip()">Passer</button></div></div>';
+  },
+  /* Fin du repos : la carte devient orange « Go ! » jusqu'au prochain geste. */
+  _go(slot) {
+    const nx = this._nextTxt();
+    slot.innerHTML = '<div class="rest-card go" role="status">'
+      + '<div class="rc-l">Repos terminé</div><div class="rc-go">Go !</div>' + (nx ? '<div class="rc-n num">' + K.ui.esc(nx) + '</div>' : '')
+      + '<div class="rc-btns"><button type="button" class="num" onclick="K.timer.start(15)" aria-label="15 secondes de repos en plus">+15</button>'
+      + '<button type="button" class="primary" onclick="K.timer.closeGo()">C\'est parti</button></div></div>';
+  },
+  closeGo() { const slot = this._slot(); if (slot) slot.innerHTML = ''; K.ui.haptic && K.ui.haptic(); },
 
   _showRest() {
     let ov = document.getElementById('restOverlay');
@@ -78,9 +108,10 @@ K.timer = {
   /* Après un changement d'écran : grand écran de repos ou petit bandeau selon le contexte. */
   sync() {
     if (!this.endAt) return;
-    const ov = document.getElementById('restOverlay');
-    if (this.big()) { document.getElementById('timerPill').classList.remove('visible'); if (!ov || ov.hidden) this._showRest(); }
-    else { if (ov) ov.hidden = true; document.getElementById('timerPill').classList.add('visible'); }
+    const ov = document.getElementById('restOverlay'), slot = this._slot(), pill = document.getElementById('timerPill');
+    if (this.big()) { pill.classList.remove('visible'); if (!ov || ov.hidden) this._showRest(); }
+    else if (slot) { if (ov) ov.hidden = true; pill.classList.remove('visible'); if (!document.getElementById('restCard')) this._card(slot); }
+    else { if (ov) ov.hidden = true; pill.classList.add('visible'); }
     this.update();
   },
 
@@ -94,7 +125,7 @@ K.timer = {
     // v0.30.2 : temps de séance affiché pendant le repos (bandeau et grand écran).
     const el = K.tabs.seance && K.tabs.seance.elapsedText ? K.tabs.seance.elapsedText() : '';
     const ps = document.getElementById('timerSess');
-    if (ps) ps.textContent = el ? ' · séance ' + el : '';
+    if (ps) ps.textContent = ''; // v0.31.1 : pastille sans le temps de séance (il reste dans la feuille)
     const rs = document.getElementById('restSess');
     if (rs) rs.textContent = el ? 'Séance ' + el : '';
     const t = document.getElementById('restT');
@@ -109,15 +140,31 @@ K.timer = {
       const ring = t.closest('.rest-ring');
       if (ring) ring.classList.toggle('ending', left > 0 && left <= 3);
     }
+    const rc = document.getElementById('restCard');
+    if (rc) {
+      const end = left > 0 && left <= 3;
+      document.getElementById('rcT').textContent = Math.floor(left / 60) + ':' + ss;
+      document.getElementById('rcL').textContent = end ? 'Prépare-toi' : 'Repos';
+      document.getElementById('rcS').textContent = end ? this._nextTxt() : 'sur ' + this._fmt(this.total);
+      document.getElementById('rcBar').style.width = (frac * 100).toFixed(1) + '%';
+      rc.classList.toggle('ending', end);
+      // Battement : la carte « bat » une fois par seconde pendant les 3 dernières secondes.
+      if (end && this._last !== left) { rc.classList.remove('beat'); void rc.offsetWidth; rc.classList.add('beat'); }
+    }
+    // v0.32 : décompte sonore « montée » (si, ré, mi) à 3, 2, 1, puis le son final.
+    if (left > 0 && left <= 3 && this._last !== left && this._last != null) this._tick(left);
+    this._last = left;
     if (left === 0) this.finish();
   },
 
   finish() {
+    const slot = this._slot(), inCard = !!(slot && document.getElementById('restCard'));
     this.stop();
     this._beep();
-    if (K.motion) K.motion.flash();
     K.ui.haptic && K.ui.haptic();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]); // Android uniquement (l'iPhone ne vibre pas depuis le web)
+    if (inCard) { this._go(slot); return; } // v0.32 : carte orange « Go ! » à la place du chrono
+    if (K.motion) K.motion.flash();
     K.ui.toast('Repos terminé, série suivante !', 3500);
   },
 
@@ -157,6 +204,11 @@ K.timer = {
       o.start(t);
       o.stop(t + L + 0.02);
     });
+  },
+  /* v0.32 : décompte « montée » (choisi par Jérémy) : 3 notes courtes qui montent vers le son final. */
+  _tick(left) {
+    if (!this.audio) return;
+    try { this._note({ 3: 247, 2: 294, 1: 330 }[left], 0, left === 1 ? 0.18 : 0.16, left === 1 ? 0.1 : 0.09); } catch (e) {}
   },
   _beep() {
     if (!this.audio) return;

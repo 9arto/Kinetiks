@@ -16,15 +16,6 @@ K.tabs.nutrition = {
     const F = K.food, list = F.entries(p, d), names = K.nutrition.MEALS[K.nutrition.settings(p).meals].map((m) => m[0]);
     return names.map((name, i) => ({ name, i, kcal: Math.round(list.filter((e) => Math.min(e.meal || 0, names.length - 1) === i).reduce((x, e) => x + (Number(e.kcal) || 0), 0)) }));
   },
-  _tip(a) {
-    const s = a.s, t = a.t, remK = t.kcal - s.kcal, remP = t.protein - s.prot;
-    if (!s.kcal) return 'Rien de noté. Objectif du jour : <b>' + t.kcal + ' kcal</b> dont <b>' + t.protein + ' g</b> de protéines.';
-    if (s.kcal > t.kcal * 1.1) return '<b>Objectif dépassé de ' + (s.kcal - t.kcal) + ' kcal.</b> Pas de panique : c\'est la moyenne de la semaine qui compte.';
-    if (remK > 80 && remP <= 0) return '<b>Protéines atteintes.</b> Il reste environ ' + remK + ' kcal : plutôt féculents et légumes, peu de matières grasses.';
-    if (remK > 80) return 'Il te manque <b>' + remP + ' g de protéines</b> : viande, poisson, œufs, skyr ou légumineuses au prochain repas.';
-    if (remP > 0) return '<b>Calories dans la cible</b>, protéines un peu courtes (' + s.prot + ' / ' + t.protein + ' g) : pense-y demain au petit-déjeuner.';
-    return '<b>Journée dans la cible.</b> Calories et protéines au rendez-vous.';
-  },
   summary(p, d, a, n) {
     const esc = K.ui.esc, fmt = (v) => Math.round(v).toLocaleString('fr-FR'), s = a.s, t = a.t;
     if (!n.set) {
@@ -60,7 +51,7 @@ K.tabs.nutrition = {
       + '<span class="np-ring">' + ring + '<span class="np-in"><span class="big num' + (rem < 0 ? ' over' : '') + '" id="npBig" data-v="' + Math.abs(rem) + '">' + fmt(Math.abs(rem)) + '</span><span class="lbl">' + (rem < 0 ? 'kcal au-dessus' : 'kcal restantes') + '</span><span class="sub num">' + fmt(s.kcal) + ' / ' + fmt(t.kcal) + '</span></span></span>'
       + '<span class="np-bars">' + bar('prot', 'Protéines', s.prot, t.protein, true) + bar('carb', 'Glucides', s.carb, t.carbs) + bar('fat', 'Lipides', s.fat, t.fat) + '</span></button>'
       + (shown.length ? '<div class="np-meals" style="grid-template-columns:repeat(' + Math.max(shown.length, 3) + ',minmax(0,1fr))">' + shown.map((m) => '<div class="np-meal' + (m.kcal ? '' : ' empty') + '"><b class="num"><i style="opacity:' + (m.kcal ? this.OPAC[m.i] : 0.25) + '"></i>' + (m.kcal ? m.kcal : '—') + '</b>' + esc(this.SHORT[m.name] || m.name) + '</div>').join('') + '</div>' : '')
-      + '<div class="np-tip">' + K.icon('lightbulb') + '<span>' + this._tip(a) + '</span></div></div>';
+      + '</div>'; // v0.31.1 : conseil retiré (Jérémy)
   },
 
   /* Remplissage animé seulement quand les chiffres changent (ajout, retrait), jamais à la simple ouverture. */

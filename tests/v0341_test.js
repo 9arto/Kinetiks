@@ -28,5 +28,11 @@ ok(/\.list-row > span:first-child:not\(:only-child\) \{ flex: 1 1 auto/.test(A('
 // Pastille des conseils : seulement les non lus
 ok(/TIPS_OFF: true/.test(A('js/food.js')) && !/row\('nutriTips'/.test(A('js/tabs/profil.js')), 'Conseils et repères retirés de l\'appli');
 ok(/tipsToggle\(el\)/.test(A('js/food.js')) && /seen\.indexOf\(k\) < 0\)\.length/.test(A('js/food.js')), 'pastille = conseils non lus');
+// v0.34.2 : barre du haut fluide (plus de recalcul de toute la page à chaque image), fondu invisible tout en haut
+const css = A('css/style.css'), app = A('js/app.js');
+ok(!/documentElement\.style\.setProperty\('--tk'/.test(app), 'la variable de défilement n\'est plus posée sur toute la page');
+ok(/animation-timeline: scroll\(root block\)/.test(css) && /@keyframes kTbBar/.test(css), 'barre animée par Safari selon le défilement');
+ok(/\.topbar::after \{ opacity: var\(--tk, 0\); \}/.test(css), 'fondu invisible tout en haut');
+ok(/\.topbar \{ height: calc\(var\(--safe-top\) \+ var\(--tb-full, 76px\)\); padding-bottom: 10px; will-change: transform;/.test(css), 'la barre ne change plus de hauteur');
 console.log(fails ? fails + ' échec(s)' : 'v0.34.1 : tout est bon');
 process.exit(fails ? 1 : 0);

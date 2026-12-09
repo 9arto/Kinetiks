@@ -2161,3 +2161,22 @@ body.live .topbar::after { display: none; }
 /* v0.34.1 : deux boutons côte à côte, de même largeur */
 .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .btn-pair > button { min-width: 0; padding: 0 12px; }
+/* v0.34.2 : barre du haut fluide. Elle ne change plus de hauteur (ce qui recalculait la page à chaque image) :
+   elle glisse vers le haut et le titre rétrécit (transformations seules). Sur iOS 26, c'est Safari qui l'anime
+   d'après le défilement (animation-timeline) ; ailleurs, --tk posé sur la barre seule. Fondu invisible tout en haut. */
+.topbar { height: calc(var(--safe-top) + var(--tb-full, 76px)); padding-bottom: 10px; will-change: transform;
+  transform: translateY(calc((54px - var(--tb-full, 76px)) * var(--tk, 0))); }
+.top-title .tt-big { transform: translateY(calc(-10px * var(--tk, 0))) scale(calc(1 - 0.47 * var(--tk, 0))); }
+.topbar::after { opacity: var(--tk, 0); }
+@keyframes kTbBar { to { transform: translateY(calc(54px - var(--tb-full, 76px))); } }
+@keyframes kTbBig { to { transform: translateY(-10px) scale(.53); } }
+@keyframes kTbSmall { 40%, to { opacity: 0; } }
+@keyframes kTbFade { from { opacity: 0; } to { opacity: 1; } }
+@supports (animation-timeline: scroll()) {
+  .topbar, .top-title .tt-big, .top-title small, .topbar::after { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0px 50px; }
+  .topbar { animation-name: kTbBar; }
+  .top-title .tt-big { animation-name: kTbBig; }
+  .top-title small { animation-name: kTbSmall; }
+  .topbar::after { animation-name: kTbFade; }
+}
+body.live .topbar { animation: none; transform: none; height: env(safe-area-inset-top); }

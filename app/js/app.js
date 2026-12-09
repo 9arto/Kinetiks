@@ -50,8 +50,12 @@ K.app = {
       // Le grand titre suit le doigt : réduit en continu sur les 50 premiers pixels de défilement (comme sur iPhone)
       this._tsc = true;
       let last = '';
-      this._tk = () => { const k = Math.max(0, Math.min(1, window.scrollY / 50)).toFixed(3); if (k !== last) { last = k; document.documentElement.style.setProperty('--tk', k); } };
-      window.addEventListener('scroll', this._tk, { passive: true });
+      // v0.34.2 : si Safari sait animer selon le défilement (iOS 26), c'est le CSS seul qui anime (fluide, aucun calcul ici).
+      // Sinon, la variable est posée sur la barre seulement (avant : sur toute la page, recalculée à chaque image → saccades).
+      const css = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
+      const bar = document.querySelector('.topbar');
+      this._tk = () => { if (css || !bar) return; const k = Math.max(0, Math.min(1, window.scrollY / 50)).toFixed(3); if (k !== last) { last = k; bar.style.setProperty('--tk', k); } };
+      if (!css) window.addEventListener('scroll', this._tk, { passive: true });
     }
     this._tk();
     const av = document.getElementById('avatarBtn');

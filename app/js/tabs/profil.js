@@ -119,7 +119,7 @@ K.tabs.profil = {
       + (K.myEx ? '<div class="card-header" style="margin:12px 0 0;"><div><div class="label-xs" style="margin:0;">Mes exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + (K.myEx.list(p).length ? K.myEx.list(p).length + ' créé' + (K.myEx.list(p).length > 1 ? 's' : '') + ' par toi' : 'Une machine qui manque ? Crée-la') + '</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.myExUi.manage()">Gérer</button></div>' : '') + '</div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.34.1</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.34.2</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 

@@ -109,7 +109,7 @@ K.mineUi = {
       + '<div class="label-xs">Exercices</div>'
       + (rows ? '<div class="ex-list mn-list" data-drag="mine">' + rows + '</div>' : '<p class="note">Ajoute tes exercices : séries, répétitions et repos sont réglés pour ton profil, modifiables d\'un toucher.</p>')
       + (warn.length ? '<p class="note mn-warn">' + K.icon('triangle-alert') + 'Déconseillé pour toi (douleur, exercice évité ou âge) : ' + esc(warn.join(', ')) + '. Tu peux le garder.</p>' : '')
-      + (e.items.length < K.mine.MAX_ITEMS ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="K.mineUi.openPick()">' + K.icon('plus') + 'Ajouter un exercice</button>' : '')
+      + (e.items.length < K.mine.MAX_ITEMS ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="K.mineUi.openPick(null)">' + K.icon('plus') + 'Ajouter un exercice</button>' : '')
       + (e.items.length ? '<p class="note" style="margin:0 0 10px;">~' + K.mine.minutes(e) + ' min, échauffement compris.</p>' : '')
       + '<button type="button" class="btn-primary btn-big" onclick="K.mineUi.save()">' + K.icon('save') + 'Enregistrer</button>'
       + (e.id ? '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-secondary" onclick="K.mineUi.dup(\'' + e.id + '\')">' + K.icon('copy') + 'Dupliquer</button>'
@@ -152,8 +152,13 @@ K.mineUi = {
 
   /* ---------- Choisir un exercice (v0.27 : par muscle d'un toucher) ---------- */
   PICK_MUSCLES: ['pecs', 'dos', 'epaules', 'biceps', 'triceps', 'abdos', 'quadriceps', 'ischios', 'fessiers', 'mollets', 'trapezes', 'avant_bras', 'lombaires', 'adducteurs'],
-  openPick() {
-    const p = K.profiles.active(), e = this._ed, esc = this.esc;
+  /* v0.30.2 : le même choix d'exercices sert aussi pendant une séance en cours
+     (target = { items: [...], onPick(id), onClose() }). Sans target : éditeur de « Mes séances ». */
+  _pickItems() { return this._tgt ? this._tgt.items : this._ed.items; },
+  closePick() { if (this._tgt) { this._tgt.onClose(); this._tgt = null; } else this.render(); },
+  openPick(target) {
+    if (target) this._tgt = target; else if (target === null) this._tgt = null;
+    const p = K.profiles.active(), e = { items: this._pickItems() }, esc = this.esc;
     const eq = K.program.allowedEq(p), inList = new Set(e.items.map((it) => it.exId));
     // Rang de chaque exercice adapté (matériel, profil, douleurs) : sert au tri par muscle.
     this._rank = {};
@@ -168,7 +173,7 @@ K.mineUi = {
     }).join('');
     this._mu = this._mu || null;
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Ajouter un exercice</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Retour à ma séance" onclick="K.mineUi.render()">' + K.icon('x') + '</button></div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="K.mineUi.closePick()">' + K.icon('x') + '</button></div>'
       + (K.myExUi ? K.myExUi.button((id) => K.mineUi.pick(id), () => K.mineUi.openPick()) : '')
       + '<div class="label-xs">Muscle</div><div class="mn-mus" id="mnMus">' + this.musChips() + '</div>'
       + '<div class="form-row mn-search">' + K.icon('search') + '<input id="mn_q" type="search" autocomplete="off" aria-label="Chercher un exercice" placeholder="Chercher (ex. rowing, curl)" oninput="K.mineUi.filter(this.value)"></div>'
@@ -197,7 +202,7 @@ K.mineUi = {
   results(q) {
     const w = this._plain(q).trim(), mu = this._mu;
     if (!mu && w.length < 2) return '<p class="note" style="margin:10px 0 0;">Touche un muscle, ou parcours les exercices classés pour ton matériel et ton profil.</p>' + this._groups;
-    const p = K.profiles.active(), no = K.program.blocked(p), inList = new Set(this._ed.items.map((it) => it.exId)), rank = this._rank || {};
+    const p = K.profiles.active(), no = K.program.blocked(p), inList = new Set(this._pickItems().map((it) => it.exId)), rank = this._rank || {};
     const words = w.length >= 2 ? w.split(/\s+/) : [];
     const hits = (K.myEx ? K.myEx.list(p) : []).concat(K.EXERCISES).filter((x) => !inList.has(x.id)
       && (!mu || (x.m || []).includes(mu) || (x.m2 || []).includes(mu))
@@ -220,6 +225,7 @@ K.mineUi = {
     if (box) box.innerHTML = this.results(q);
   },
   pick(exId) {
+    if (this._tgt) { const t = this._tgt; this._tgt = null; t.onPick(exId); return; }
     const p = K.profiles.active(), e = this._ed;
     const it = K.mine.itemFor(p, exId, e.items);
     if (!it) return;

@@ -253,14 +253,9 @@ K.cardioUi = {
     try { if ('wakeLock' in navigator && !this._lock) { this._lock = await navigator.wakeLock.request('screen'); this._lock.addEventListener('release', () => { this._lock = null; }); } } catch (e) { this._lock = null; }
   },
   _tone(f, d) {
-    const a = K.timer && K.timer.audio;
-    if (!a) return;
-    try {
-      const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
-      o.type = 'square'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.01); g.gain.setValueAtTime(0.7, t + d - 0.04); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-      o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.01);
-    } catch (e) { /* son indisponible */ }
+    // v0.30.2 : même son doux que la fin du repos (K.timer._note), plus de bip carré.
+    // Décompte 3-2-1 : une note du même timbre, une octave sous la fréquence demandée (plus sombre).
+    try { if (K.timer && K.timer.audio && K.timer._note) K.timer._note(f / 2, 0, Math.max(0.3, d * 2.5), 1); } catch (e) { /* son indisponible */ }
   },
   tick() {
     const L = this.L;

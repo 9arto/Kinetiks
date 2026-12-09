@@ -61,7 +61,7 @@ K.timer = {
     const n = K.tabs.seance.nextInfo();
     const slug = n && K.exImages.drawing(n.exId);
     const C = 2 * Math.PI * 112;
-    ov.innerHTML = '<div class="rest-label">Repos</div>'
+    ov.innerHTML = '<div class="rest-label">Repos</div><div class="rest-sess num" id="restSess"></div>'
       + '<div class="rest-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="112" fill="none" stroke="var(--surface-3)" stroke-width="12"/>'
       + '<circle id="restArc" cx="125" cy="125" r="112" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0" transform="rotate(-90 125 125)"/></svg>'
       + '<div class="t num" id="restT" aria-live="off">0:00</div></div>'
@@ -86,6 +86,12 @@ K.timer = {
     const mm = String(Math.floor(left / 60)).padStart(2, '0');
     const ss = String(left % 60).padStart(2, '0');
     document.getElementById('timerDisplay').textContent = mm + ':' + ss;
+    // v0.30.2 : temps de séance affiché pendant le repos (bandeau et grand écran).
+    const el = K.tabs.seance && K.tabs.seance.elapsedText ? K.tabs.seance.elapsedText() : '';
+    const ps = document.getElementById('timerSess');
+    if (ps) ps.textContent = el ? 'Séance ' + el : '';
+    const rs = document.getElementById('restSess');
+    if (rs) rs.textContent = el ? 'Séance ' + el : '';
     const t = document.getElementById('restT');
     if (t && !document.getElementById('restOverlay').hidden) {
       t.textContent = Math.floor(left / 60) + ':' + ss;
@@ -116,25 +122,39 @@ K.timer = {
       if (this.audio.state === 'suspended') this.audio.resume();
     } catch (e) { this.audio = null; }
   },
+  /* v0.30.2 : son « Élan punch » (choisi par Jérémy) à la place des bips carrés jugés horribles :
+     montée rapide mi–sol–si–mi en mineur, timbre synthé doux, coup sourd grave sous la dernière note
+     (s'entend surtout aux écouteurs). Volume normal, pas au maximum ; un compresseur évite de saturer. */
+  _out() {
+    const a = this.audio;
+    if (this._bus && this._bus.ctx === a) return this._bus.node;
+    const c = a.createDynamicsCompressor();
+    c.threshold.value = -12; c.knee.value = 10; c.ratio.value = 3; c.attack.value = 0.003; c.release.value = 0.25;
+    const g = a.createGain(); g.gain.value = 0.9;
+    c.connect(g).connect(a.destination);
+    this._bus = { ctx: a, node: c };
+    return c;
+  },
+  // Une note : fondamentale + 3 harmoniques, attaque nette, extinction progressive (plus courte dans les aigus).
+  _note(f, at, len, vol) {
+    const a = this.audio;
+    if (!a) return;
+    const t = a.currentTime + (at || 0), out = this._out();
+    [[1, 1], [2, 0.4], [3, 0.18], [4, 0.06]].forEach(([h, v]) => {
+      const o = a.createOscillator(), g = a.createGain(), L = len / Math.sqrt(h), peak = (vol || 0.3) * v;
+      o.type = 'sine';
+      o.frequency.value = f * h;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.001), t + L);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + L + 0.02);
+    });
+  },
   _beep() {
     if (!this.audio) return;
-    try {
-      const t = this.audio.currentTime;
-      // v0.23 : plus fort (3 bips, volume au maximum, onde carrée plus perçante, dernier bip plus aigu).
-      [[0, 988], [0.3, 988], [0.6, 1319]].forEach(([offset, f]) => {
-        const osc = this.audio.createOscillator();
-        const gain = this.audio.createGain();
-        osc.type = 'square';
-        osc.frequency.value = f;
-        gain.gain.setValueAtTime(0.0001, t + offset);
-        gain.gain.exponentialRampToValueAtTime(0.9, t + offset + 0.01);
-        gain.gain.setValueAtTime(0.9, t + offset + 0.18);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.26);
-        osc.connect(gain).connect(this.audio.destination);
-        osc.start(t + offset);
-        osc.stop(t + offset + 0.27);
-      });
-    } catch (e) {}
+    try { [[0, 330, 0.3], [0.08, 392, 0.3], [0.16, 494, 0.3], [0.24, 659, 0.8], [0.24, 330, 0.8], [0.24, 82, 0.25]].forEach(([at, f, len]) => this._note(f, at, len, 0.2)); } catch (e) {}
   }
 };
 

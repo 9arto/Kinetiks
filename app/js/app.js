@@ -39,10 +39,19 @@ K.app = {
   },
   header(p) {
     const t = K.state.tab;
-    const title = t === 'today'
-      ? K.tabs.today.fmtLongDate(K.ui.today()).replace(/^./, (c) => c.toUpperCase())
-      : this.TITLES[t] || 'Kinetiks';
-    document.getElementById('topTitle').textContent = title;
+    // v0.31.2 : grand titre comme sur la maquette (la date en petit au-dessus d'« Aujourd'hui »)
+    const title = t === 'today' ? 'Aujourd\'hui' : this.TITLES[t] || 'Kinetiks';
+    const small = t === 'today' ? K.tabs.today.fmtLongDate(K.ui.today()).replace(/^./, (c) => c.toUpperCase()) : '';
+    document.getElementById('topTitle').innerHTML = (small ? '<small>' + small + '</small>' : '') + '<span class="tt-big">' + title + '</span>';
+    if (!this._tsc) {
+      // Le grand titre se réduit quand on fait défiler (avec un écart pour éviter les sauts)
+      this._tsc = true;
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY, c = document.body.classList.contains('top-compact');
+        if (!c && y > 56) document.body.classList.add('top-compact');
+        else if (c && y < 6) document.body.classList.remove('top-compact');
+      }, { passive: true });
+    }
     const av = document.getElementById('avatarBtn');
     av.textContent = p ? p.name.charAt(0).toUpperCase() : 'K';
     av.classList.toggle('on', t === 'profil');

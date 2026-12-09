@@ -1,6 +1,6 @@
 # Suivi
 
-## 09/12/2026 — v0.34.0 : harmonisation « Liquid Glass » (local, avec v0.33.0)
+## 09/12/2026 — v0.34.0 : harmonisation « Liquid Glass » (en ligne, avec v0.33.0)
 - Choix A de Jérémy (capsules) : tout ce qu'on touche en capsule (boutons, pastilles, sélecteurs), boutons à icône ronds, lignes touchables 18 px, champs et menus en rectangle 14 px.
 - 3 hauteurs : 56 (action principale), 48 (boutons, champs, menus), 40 (pastilles) ; texte des boutons 16 px (17 pour l'action principale) ; liens à 44 px de haut.
 - Sélecteur : choix actif en orange (essayé en gris, refusé par Jérémy).
@@ -13,7 +13,7 @@
 - Mouvement : un seul appui (97 %, 0,15 s), 3 durées (.15/.25/.35 s), une courbe ; les boutons en verre gardent leur rebond. Bloc en fin de `css/style.css` (variables `--h*`, `--d*`, `--ease`).
 - Audit 4 passes : 0 alerte (bouton « Finir » du chrono guidé corrigé).
 
-## 09/12/2026 — v0.33.0 : onglets sans nom, pas et sommeil masqués, nutrition allégée (local)
+## 09/12/2026 — v0.33.0 : onglets sans nom, pas et sommeil masqués, nutrition allégée (en ligne)
 - Barre d'onglets : icônes seules (le nom est en grand en haut de chaque onglet) ; le nom reste lu par VoiceOver (`aria-label`).
 - Pas et sommeil retirés des chiffres du jour (import Santé rarement fait chaque jour) ; interrupteur « Pas et sommeil » dans Profil > Affichage (`p.show.dayHealth`, masqué par défaut). Rien n'est effacé ; vue Classique : les ronds restants prennent toute la largeur.
 - Test `tests/v033_test.js` (ajouté à la publication).

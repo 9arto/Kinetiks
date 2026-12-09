@@ -1945,9 +1945,22 @@ body.live .run .stage.stage-gap { max-width: none; max-height: none; display: fl
 .rest-card.go .rc-btns button { background: rgba(0, 0, 0, 0.13); color: var(--on-accent); }
 .rest-card.go .rc-btns button.primary { flex: 2; background: var(--on-accent); color: var(--accent); font-weight: 800; }
 @keyframes rcGo { 0% { transform: scale(.94); } 100% { transform: scale(1); } }
-body.live .run .stage.stage-gap:has(.rest-card) { flex: 0 0 auto; }
-/* Petit iPhone : carte compacte sur une ligne (temps à gauche, boutons à droite, barre dessous) */
-@media (max-height: 700px) {
+/* v0.32.1 : la carte prend la place libre (jamais de défilement en séance) et choisit sa taille selon cette place */
+body.live .run .stage.stage-gap:has(.rest-card) { flex: 1 1 0; min-height: 96px; container: rest / size; }
+.stage-gap .rest-card { max-height: 100%; }
+.rc-s, .rc-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Place moyenne : sans « Repos », chiffre plus petit */
+@container rest (max-height: 228px) {
+  .rest-card { padding: 10px 12px; }
+  .rest-card .rc-l { display: none; }
+  .rc-t { font-size: 48px; margin-top: 0; }
+  .rest-card.ending .rc-s { font-size: 14px; }
+  .rc-bar { margin: 7px 2px 8px; }
+  .rc-go { font-size: 60px; }
+  .rc-n { margin: 4px 0 10px; }
+}
+/* Peu de place : carte compacte sur une ligne (temps à gauche, boutons à droite, barre dessous) */
+@container rest (max-height: 168px) {
   .rest-card { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "t b" "bar bar"; align-items: center; column-gap: 12px; padding: 10px 12px; text-align: left; }
   .rest-card .rc-l, .rest-card .rc-s { display: none; }
   .rc-t { grid-area: t; font-size: 40px; margin: 0; }

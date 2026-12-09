@@ -1,5 +1,11 @@
 # Suivi
 
+## 09/12/2026 — v0.32.1 : la séance tient sur un écran pendant le repos (local)
+- Retour iPhone : avec le chrono dans la séance, la page dépassait l'écran (bouton « Série faite » coupé).
+- La carte de repos prend seulement la place libre (celle du dessin) et choisit sa taille selon cette place (requêtes de conteneur `@container rest`) : grande carte si la place suffit, carte moyenne (sans « Repos », chiffre 48 px), sinon carte compacte sur une ligne. Remplace le réglage fixe « écran de moins de 700 px ».
+- Mesuré sans défilement à 390×844, 393×740 (hauteur utile d'un iPhone installé), 375×667 et 375×600, aussi pendant les 3 dernières secondes et sur « Go ! ».
+- Audit : nouveau contrôle « la séance en cours défile en hauteur » (vue exercice) ; fond assombri du repos nommé « Réduire le repos ».
+
 ## 09/12/2026 — v0.32.0 : grands titres, repos dans la séance (en ligne)
 - Grand titre d'onglet comme sur la maquette (« Aujourd'hui » avec la date au-dessus, « Entraînement »…), réduit en petit quand on fait défiler (`K.app.header`).
 - Repos dans la séance : sur l'exercice dont une série est faite, le chrono prend la place du dessin : carte comme Charge / Répétitions, temps en grand, barre qui se vide, −15 · +15 · Passer (à droite). Ailleurs (autre exercice, autre onglet) : la pastille en bas comme avant (`K.timer._slot/_card`, `#restSlot`).

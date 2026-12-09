@@ -1,6 +1,6 @@
 # Suivi
 
-## 09/12/2026 — v0.34.1 : retouches vues sur l'iPhone (local)
+## 09/12/2026 — v0.34.1 : retouches vues sur l'iPhone (en ligne)
 - Page qui remontait en haut quand on ouvrait/fermait un bloc : `js/viewport.js` ne remet en haut que l'écran de séance.
 - Haut d'écran : fondu sous la barre du titre (plus de coupure nette), ombre du rond de profil plus coupée.
 - Entraînement : Partager et Régénérer côte à côte, Ajouter à mon agenda dessous (`.btn-stack`, `.btn-pair`).

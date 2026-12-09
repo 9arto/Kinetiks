@@ -1,5 +1,13 @@
 # Suivi
 
+## 09/12/2026 — v0.34.1 : retouches vues sur l'iPhone (local)
+- Page qui remontait en haut quand on ouvrait/fermait un bloc : `js/viewport.js` ne remet en haut que l'écran de séance.
+- Haut d'écran : fondu sous la barre du titre (plus de coupure nette), ombre du rond de profil plus coupée.
+- Entraînement : Partager et Régénérer côte à côte, Ajouter à mon agenda dessous (`.btn-stack`, `.btn-pair`).
+- « Conseils et repères » retirés de l'appli (`K.food.TIPS_OFF`, code gardé). Le fondu du haut passe derrière le rond du profil (ombre plus coupée).
+- Lignes de liste : le texte de gauche prend toute la place (idée de collation qui se tassait).
+- Audit : contrôle « chevauche » (boutons qui se recouvrent ou capsules collées à moins de 4 px), vérifié sur l'ancien code ; test `tests/v0341_test.js`.
+
 ## 09/12/2026 — v0.34.0 : harmonisation « Liquid Glass » (en ligne, avec v0.33.0)
 - Choix A de Jérémy (capsules) : tout ce qu'on touche en capsule (boutons, pastilles, sélecteurs), boutons à icône ronds, lignes touchables 18 px, champs et menus en rectangle 14 px.
 - 3 hauteurs : 56 (action principale), 48 (boutons, champs, menus), 40 (pastilles) ; texte des boutons 16 px (17 pour l'action principale) ; liens à 44 px de haut.

@@ -54,16 +54,17 @@ async function pass(browser, base, P) {
   await page.addScriptTag({ path: path.join(ROOT, '_apercu/audit.js') });
   // Contrôle : l'outil doit voir un texte illisible avant qu'on se fie à « 0 alerte ».
   const control = await page.evaluate(() => { const d = document.createElement('p'); d.textContent = 'Texte test illisible'; d.style.cssText = 'color:#ddd;background:#fff;font-size:15px';
-    // v0.34 : faux défauts de thème (case native, pastille carrée, chiffre coupé, texte décentré, durée hors thème)
+    // v0.34 : faux défauts de thème (case native, pastille carrée, chiffre coupé, texte décentré, durée hors thème, boutons qui se chevauchent)
     const z = document.createElement('div'); z.style.cssText = 'width:300px';
     z.innerHTML = '<label><input type="checkbox" style="-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;opacity:1">x</label>'
       + '<button type="button" class="chip" style="border-radius:6px">Carré</button>'
       + '<p style="width:40px;font-size:15px"><b>72,5 kg ×</b> <b style="display:inline">12</b><b>53,8 kg avant</b></p>'
       + '<button type="button" class="btn-secondary" style="display:block;height:48px;padding:0 0 20px 14px;line-height:20px">Décalé</button>'
-      + '<button type="button" class="btn-secondary" style="transition:transform .7s">Lent</button>';
+      + '<button type="button" class="btn-secondary" style="transition:transform .7s">Lent</button>'
+      + '<div><button type="button" class="btn-secondary">Dessus</button><button type="button" class="btn-secondary" style="margin-top:-20px;display:block">Dessous</button></div>';
     document.body.prepend(d); document.body.prepend(z); const r = kAudit('contrôle'); d.remove(); z.remove();
     const ks = new Set((r.theme || []).map((x) => x.k));
-    const miss = ['case', 'shape', 'coupé', 'centre', 'durée'].filter((k) => !ks.has(k));
+    const miss = ['case', 'shape', 'coupé', 'centre', 'durée', 'chevauche'].filter((k) => !ks.has(k));
     if (miss.length) console.error('Contrôle du thème : non détecté → ' + miss.join(', '));
     return r.contrast.some((x) => /illisible/.test(x.t)) && !miss.length; });
   const bg = await page.evaluate(async (theme) => { K.theme.set(theme); window.kFast = true; await new Promise((r) => setTimeout(r, 200)); return getComputedStyle(document.body).backgroundColor; }, P.theme);

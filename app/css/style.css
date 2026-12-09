@@ -2143,3 +2143,21 @@ button { font-size: 15px; }
 .menu-grid .mg span { text-wrap: balance; }
 .menu-grid .mg:last-child:nth-child(3n+1) { grid-column: span 6; flex-direction: row; min-height: var(--h); }
 .menu-grid .mg:nth-last-child(2):nth-child(3n+1), .menu-grid .mg:last-child:nth-child(3n+2) { grid-column: span 3; flex-direction: row; min-height: var(--h); }
+
+/* ============================================================================
+   v0.34.1 — retouches vues sur l'iPhone, valables partout
+   ============================================================================ */
+/* Haut d'écran : plus de coupure nette entre la barre du titre et la page ; l'ombre du rond de profil n'est plus coupée */
+.topbar { overflow: visible; }
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none; z-index: -1; /* derrière le rond du profil : son ombre n'est plus coupée */
+  background: linear-gradient(to bottom, var(--bar-bg), color-mix(in srgb, var(--bar-bg) 0%, transparent)); }
+body.live .topbar::after { display: none; }
+/* Plusieurs boutons à la suite : une pile pleine largeur avec un écart, jamais de boutons qui se chevauchent */
+.btn-stack { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+.btn-stack > button { width: 100%; }
+/* Lignes de liste : le texte de gauche prend toute la place libre (il ne se tasse plus en colonne étroite) */
+.list-row > span:first-child:not(:only-child) { flex: 1 1 auto; min-width: 0; }
+.list-row > .mono, .list-row > span:last-child:not(:first-child) { flex-shrink: 0; }
+/* v0.34.1 : deux boutons côte à côte, de même largeur */
+.btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-pair > button { min-width: 0; padding: 0 12px; }

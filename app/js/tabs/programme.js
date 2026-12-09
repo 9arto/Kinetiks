@@ -148,7 +148,7 @@ K.tabs.programme = {
     // Entraînement = programme + historique des séances + minuteur libre (v0.13).
     html += K.tabs.seance.historyCard(p) + K.tabs.seance.timerCard();
 
-    html += '<div style="text-align:center;margin-bottom:8px;"><button type="button" class="btn-ghost" onclick="K.progShare.share()">' + K.icon('share') + 'Partager le programme</button> <button type="button" class="btn-ghost" onclick="K.calendar.open()">Ajouter à mon agenda</button> <button type="button" class="btn-ghost" onclick="K.tabs.programme.regenerate(true)">' + K.icon('rotate-ccw') + 'Régénérer le programme</button></div>'
+    html += '<div class="btn-stack"><div class="btn-pair"><button type="button" class="btn-secondary" aria-label="Partager le programme" onclick="K.progShare.share()">' + K.icon('share') + 'Partager</button><button type="button" class="btn-secondary" aria-label="Régénérer le programme" onclick="K.tabs.programme.regenerate(true)">' + K.icon('rotate-ccw') + 'Régénérer</button></div><button type="button" class="btn-secondary" onclick="K.calendar.open()">' + K.icon('calendar') + 'Ajouter à mon agenda</button></div>'
       + '';
     return html;
   },

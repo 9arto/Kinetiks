@@ -276,13 +276,18 @@ K.food = {
       + [[s.kcal, 'kcal', t.kcal], [s.prot + ' g', 'prot.', t.protein], [s.carb + ' g', 'gluc.', t.carbs], [s.fat + ' g', 'lip.', t.fat]].map((x) =>
         '<div class="macro-box"><div class="macro-val">' + x[0] + '</div><div class="macro-lbl">' + x[1] + ' / ' + x[2] + '</div></div>').join('') + '</div>')
       + (() => { // v0.33 : conseils et repères regroupés dans un volet replié, pour qui veut les lire.
+        if (this.TIPS_OFF) return ''; // v0.34.1 : « Conseils et repères » retirés de l'appli (code gardé : TIPS_OFF = false pour les remettre)
         const tips = K.state.tab === 'nutrition' ? a.tips.filter((x) => !x.k) : a.tips;
         const items = tips.map((x) => '<p>' + esc(x.text) + '</p>');
         if (a.heavy.length) items.push('<p><strong>Ce qui pèse le plus :</strong> ' + a.heavy.map((e) => esc(e.name) + ' (' + Math.round(e.kcal) + ' kcal) <button type="button" class="link-btn" style="display:inline;padding:0;min-height:0;" onclick="K.food.openSwaps(\'' + e.id + '\')">alternatives</button>').join(' · ') + '</p>');
         if (logged.length) items.push('<p>Moyenne des jours notés sur 7 jours : ' + Math.round(avgK) + ' kcal et ' + Math.round(avgP) + ' g de protéines (repères : ' + t.kcal + ' kcal, ' + t.protein + ' g). C\'est cette moyenne qui compte, pas un jour isolé.</p>');
         items.push('<p>Pas besoin de tout noter toute la vie : 1 à 2 semaines suffisent pour savoir où tu en es. Valeurs Ciqual (ANSES) ou Open Food Facts (base collaborative) : vérifie l\'étiquette en cas de doute.</p>');
-        const n = tips.length + (a.heavy.length ? 1 : 0);
-        return '<details class="nutri-tips"' + (this._tipsOpen ? ' open' : '') + ' ontoggle="K.food._tipsOpen=this.open"><summary>' + K.icon('lightbulb') + '<span>Conseils et repères</span>' + (n ? '<b class="nt-n">' + n + '</b>' : '') + K.icon('chevron-down') + '</summary><div class="nt-body">' + items.join('') + '</div></details>';
+        // v0.34.1 : la pastille compte les conseils pas encore lus ; ouvrir le volet les marque lus.
+        const keys = tips.map((x) => x.text).concat(a.heavy.map((e) => 'lourd:' + e.name));
+        this._tipKeys = keys;
+        const seen = (p.tipsRead && p.tipsRead.list) || [];
+        const n = keys.filter((k) => seen.indexOf(k) < 0).length;
+        return '<details class="nutri-tips"' + (this._tipsOpen ? ' open' : '') + ' ontoggle="K.food.tipsToggle(this)"><summary>' + K.icon('lightbulb') + '<span>Conseils et repères</span>' + (n ? '<b class="nt-n">' + n + '</b>' : '') + K.icon('chevron-down') + '</summary><div class="nt-body">' + items.join('') + '</div></details>';
       })()
       + this.ideaHtml(p, d, list)
       + '<div class="meal-fold"><button type="button" class="link-btn" onclick="K.food.foldAll(' + !anyOpen + ')">' + K.icon(anyOpen ? 'chevron-up' : 'chevron-down') + (anyOpen ? 'Tout replier' : 'Tout déplier') + '</button></div>'
@@ -299,7 +304,22 @@ K.food = {
     return '<div class="label-xs" style="margin-top:0;">Calories sur 7 jours</div>' + (bars.some((b) => b.v > 0) ? K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) }) : '<p class="note" style="margin:6px 0 0;">Rien de noté ces 7 derniers jours.</p>');
   },
   /* Idée pour le prochain repas (v0.29.1) : à partir de 14 h, repliable, « Une autre idée ». */
+  TIPS_OFF: true,
   _ideaShift: 0,
+  /* v0.34.1 : volet « Conseils et repères » ouvert = conseils lus (on garde les 60 derniers lus). */
+  tipsToggle(el) {
+    this._tipsOpen = el.open;
+    if (!el.open) return;
+    const p = K.profiles.active();
+    if (!p) return;
+    const seen = (p.tipsRead && p.tipsRead.list) || [];
+    const add = (this._tipKeys || []).filter((k) => seen.indexOf(k) < 0);
+    const b = el.querySelector('.nt-n');
+    if (b) b.remove();
+    if (!add.length) return;
+    p.tipsRead = { list: seen.concat(add).slice(-60) };
+    K.db.save();
+  },
   _ideaOpen: false,
   ideaHtml(p, d, list) {
     const x = K.nutrition.idea(p, d, list, new Date(), this._ideaShift), esc = K.ui.esc;

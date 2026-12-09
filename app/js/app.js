@@ -66,7 +66,7 @@ K.app = {
     K.db.save();
     K.ui.haptic();
     this.render();
-    K.ui.toast(k === 'dayHealth' ? (on ? 'Pas et sommeil affichés' : 'Pas et sommeil masqués : rien n\'est effacé') : (k === 'nutrition' ? 'Onglet Nutrition ' : 'Onglet Club ') + (on ? 'affiché' : 'masqué : rien n\'est effacé'));
+    K.ui.toast(k === 'dayHealth' ? (on ? 'Pas et sommeil affichés' : 'Pas et sommeil masqués : rien n\'est effacé') : k === 'nutriTips' ? (on ? 'Conseils et repères affichés' : 'Conseils et repères masqués') : (k === 'nutrition' ? 'Onglet Nutrition ' : 'Onglet Club ') + (on ? 'affiché' : 'masqué : rien n\'est effacé'));
   },
   /* v0.34 : séance en cours, l'exercice ou la série change → glissement (K.motion.vt). */
   _liveKey(p) {

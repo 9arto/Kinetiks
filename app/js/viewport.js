@@ -33,7 +33,9 @@ K.viewport = {
       const H = this.screenH(), h = window.innerHeight;
       // Écart crédible seulement (bande du bug : quelques dizaines à ~300 px).
       if (H && H - h > 20 && H - h < 400) gap = H - h;
-      if (window.scrollY) window.scrollTo(0, 0);
+      // v0.34.1 : seulement l'écran de séance (fait pour tenir sur un écran). Ailleurs, un bouton qui
+      // disparaît en redessinant l'écran déclenche aussi « focusout » : la page remontait en haut.
+      if (window.scrollY && document.body.classList.contains('live')) window.scrollTo(0, 0);
     }
     if (gap === this.gap) return;
     this.gap = gap;

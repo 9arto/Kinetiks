@@ -1,6 +1,6 @@
 # Suivi
 
-## 09/12/2026 — v0.32.1 : la séance tient sur un écran pendant le repos (local)
+## 09/12/2026 — v0.32.1 : la séance tient sur un écran pendant le repos (en ligne)
 - Retour iPhone : avec le chrono dans la séance, la page dépassait l'écran (bouton « Série faite » coupé).
 - La carte de repos prend seulement la place libre (celle du dessin) et choisit sa taille selon cette place (requêtes de conteneur `@container rest`) : grande carte si la place suffit, carte moyenne (sans « Repos », chiffre 48 px), sinon carte compacte sur une ligne. Remplace le réglage fixe « écran de moins de 700 px ».
 - Mesuré sans défilement à 390×844, 393×740 (hauteur utile d'un iPhone installé), 375×667 et 375×600, aussi pendant les 3 dernières secondes et sur « Go ! ».

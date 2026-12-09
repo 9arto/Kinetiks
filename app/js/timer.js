@@ -92,7 +92,7 @@ K.timer = {
     }
     const n = K.tabs.seance.nextInfo();
     const C = 2 * Math.PI * 112;
-    ov.innerHTML = '<div class="rest-dim" onclick="K.timer.minimize()"></div>'
+    ov.innerHTML = '<div class="rest-dim" aria-label="Réduire le repos" onclick="K.timer.minimize()"></div>'
       + '<div class="rest-sheet glass"><div class="rs-grab"></div>'
       + '<div class="rs-top"><button type="button" class="gbtn glass" aria-label="Réduire le repos (le chrono continue)" onclick="K.timer.minimize()">' + K.icon('chevron-down') + '</button>'
       + '<div><b>Repos</b><div class="rest-sess num" id="restSess"></div></div><span></span></div>'

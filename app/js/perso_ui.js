@@ -1,6 +1,7 @@
 /* ============================================================================
-   Kinetiks — FENÊTRE « MATÉRIEL, SPORT ET CARDIO » (v0.15.2, lot C)
-   Matériel à la maison, records connus, sport ou métier physique, cardio.
+   Kinetiks — FENÊTRE « MATÉRIEL ET SPORT » (v0.15.2, lot C)
+   Matériel à la maison, records connus, sport ou métier physique.
+   v0.30.3 : le cardio est réglé dans « Mes préférences » (cardioHtml).
    Moteur : js/engine/perso.js (K.perso). Données : p.prefs, p.cardioLog.
    ============================================================================ */
 window.K = window.K || {};
@@ -12,8 +13,7 @@ K.persoUi = {
     const p = K.profiles.active();
     const pr = K.program.prefs(p);
     this._d = { gear: pr.gear ? Object.assign({}, pr.gear) : null, records: JSON.parse(JSON.stringify(pr.records)),
-      sport: { days: pr.sport.days.slice(), type: pr.sport.type }, job: pr.job, cardio: pr.cardio,
-      cardioDays: pr.cardioDays.slice(), cardioAct: pr.cardioAct || K.perso.plannedAct(p), cardioMin: pr.cardioMin };
+      sport: { days: pr.sport.days.slice(), type: pr.sport.type }, job: pr.job };
     this.render();
   },
 
@@ -80,30 +80,36 @@ K.persoUi = {
       + '<div class="chip-row">' + chip(d.job === 'non', 'Peu physique', 'K.persoUi.set(\'job\',\'non\')') + chip(d.job === 'physique', 'Physique (port de charges, debout)', 'K.persoUi.set(\'job\',\'physique\')') + '</div>'
       + (d.job === 'physique' ? '<p class="note" style="margin:0;">Semaine allégée proposée toutes les 5 semaines au lieu de 6, et pas de série d\'accessoire en plus.</p>' : '');
 
-    // 4. Cardio.
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Matériel et sport</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + h
+      + '<button type="button" class="btn-primary" style="width:100%;margin-top:16px;" onclick="K.persoUi.save()">Enregistrer</button>');
+  },
+
+  /* v0.30.3 : réglages du cardio, affichés dans « Mes préférences » (ns = contrôleur : K.prefs). */
+  cardioHtml(p, d, ns, title) {
+    const P = K.perso, esc = K.ui.esc, W = K.program.WEEKDAYS;
+    const chip = (on, label, js, aria) => '<button type="button" class="chip' + (on ? ' active' : '') + '" aria-pressed="' + !!on + '"' + (aria ? ' aria-label="' + aria + '"' : '') + ' onclick="' + js + '">' + label + '</button>';
     const z2 = P.zone2(p);
     const ded = d.cardio === '1' || d.cardio === '2' || d.cardio === '3';
-    h += title('Cardio')
-      + '<div class="chip-row">' + chip(d.cardio === 'non', 'Non', 'K.persoUi.set(\'cardio\',\'non\')')
-      + chip(d.cardio === 'fin', esc(P.CARDIO.fin), 'K.persoUi.set(\'cardio\',\'fin\')')
-      + chip(ded, 'Séances de cardio', 'K.persoUi.set(\'cardio\',\'' + (ded ? d.cardio : '2') + '\')') + '</div>';
+    let h = title('Cardio')
+      + '<div class="chip-row">' + chip(d.cardio === 'non', 'Non', '' + ns + '.setCardio(\'cardio\',\'non\')')
+      + chip(d.cardio === 'fin', esc(P.CARDIO.fin), '' + ns + '.setCardio(\'cardio\',\'fin\')')
+      + chip(ded, 'Séances de cardio', '' + ns + '.setCardio(\'cardio\',\'' + (ded ? d.cardio : '2') + '\')') + '</div>';
     if (ded) {
       // v0.28 : jours fixes (facultatif), activité et durée prévues.
       const warn = P.beforeLegs(p, d.cardioDays);
       h += '<div class="label-xs" style="margin-top:10px;">Mes jours de cardio (facultatif)</div>'
-        + '<div class="chip-row day-row">' + W.map((w, i) => chip(d.cardioDays.includes(i), w.charAt(0) + w.slice(1, 3).toLowerCase(), 'K.persoUi.toggleCardioDay(' + i + ')', w)).join('') + '</div>'
-        + (d.cardioDays.length ? '' : '<div class="chip-row">' + ['1', '2', '3'].map((k) => chip(d.cardio === k, k + ' par semaine', 'K.persoUi.set(\'cardio\',\'' + k + '\')')).join('') + '</div>')
+        + '<div class="chip-row day-row">' + W.map((w, i) => chip(d.cardioDays.includes(i), w.charAt(0) + w.slice(1, 3).toLowerCase(), '' + ns + '.toggleCardioDay(' + i + ')', w)).join('') + '</div>'
+        + (d.cardioDays.length ? '' : '<div class="chip-row">' + ['1', '2', '3'].map((k) => chip(d.cardio === k, k + ' par semaine', '' + ns + '.setCardio(\'cardio\',\'' + k + '\')')).join('') + '</div>')
         + (warn.length ? '<p class="note cd-warn">' + K.icon('triangle-alert') + '<span>' + esc(warn.map((x) => W[x].charAt(0) + W[x].slice(1).toLowerCase()).join(', ')) + ' : veille de ta séance de jambes. Reste tranquille ce jour-là, ou choisis un autre jour.</span></p>' : '')
-        + '<div class="label-xs" style="margin-top:10px;">Activité prévue</div>' + this.actGrid(d.cardioAct, 'K.persoUi.set(\'cardioAct\',\'%\')')
-        + '<div class="label-xs">Durée prévue</div><div class="chip-row">' + [20, 30, 45, 60].map((m) => chip(d.cardioMin === m, m + ' min', 'K.persoUi.set(\'cardioMin\',' + m + ')')).join('') + '</div>';
+        + '<div class="label-xs" style="margin-top:10px;">Activité prévue</div>' + this.actGrid(d.cardioAct, ns + '.setCardio(\'cardioAct\',\'%\')')
+        + '<div class="label-xs">Durée prévue</div><div class="chip-row">' + [20, 30, 45, 60].map((m) => chip(d.cardioMin === m, m + ' min', '' + ns + '.setCardio(\'cardioMin\',' + m + ')')).join('') + '</div>';
     }
     h += '<p class="note" style="margin:0;">' + (d.cardio === 'non' ? 'Conseillé pour le cœur et la perte de gras : 10 min suffisent pour commencer.'
         : 'Tranquille = zone 2' + (z2 ? ' (' + z2 + ')' : '') + ' : tu peux encore parler. Le cardio noté s\'ajoute à tes calories du jour ; il ne compte pas dans les records.') + '</p>';
 
-    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Matériel, sport et cardio</div>'
-      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
-      + h
-      + '<button type="button" class="btn-primary" style="width:100%;margin-top:16px;" onclick="K.persoUi.save()">Enregistrer</button>');
+    return h;
   },
 
   setGear(on) {
@@ -171,11 +177,14 @@ K.persoUi = {
     bits.push(nr ? nr + ' record' + (nr > 1 ? 's' : '') + ' connu' + (nr > 1 ? 's' : '') : 'aucun record');
     if (pr.sport.days.length) bits.push('sport le ' + pr.sport.days.map((d) => W[d].toLowerCase()).join(', '));
     if (pr.job === 'physique') bits.push('métier physique');
-    bits.push('cardio : ' + (pr.cardioDays.length && P.dedicated(p) ? pr.cardioDays.map((d) => W[d].toLowerCase()).join(', ') + ' (' + P.CARDIO_ACTS[P.plannedAct(p)].label.toLowerCase() + ' ' + pr.cardioMin + ' min)' : P.CARDIO[pr.cardio].toLowerCase()));
     return bits.join(' · ');
   },
+  cardioSummary(p) {
+    const pr = K.program.prefs(p), P = K.perso, W = K.program.WEEKDAYS;
+    return 'cardio : ' + (pr.cardioDays.length && P.dedicated(p) ? pr.cardioDays.map((d) => W[d].toLowerCase()).join(', ') + ' (' + P.CARDIO_ACTS[P.plannedAct(p)].label.toLowerCase() + ' ' + pr.cardioMin + ' min)' : P.CARDIO[pr.cardio].toLowerCase());
+  },
   card(p) {
-    return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Matériel, sport et cardio</div>'
+    return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Matériel et sport</div>'
       + '<button type="button" class="btn-secondary" onclick="K.persoUi.open()">Modifier</button></div>'
       + '<p class="note" style="margin:0;">' + K.ui.esc(this.summary(p)) + '</p></div>';
   },

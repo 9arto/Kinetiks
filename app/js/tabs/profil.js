@@ -119,7 +119,7 @@ K.tabs.profil = {
       + (K.myEx ? '<div class="card-header" style="margin:12px 0 0;"><div><div class="label-xs" style="margin:0;">Mes exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + (K.myEx.list(p).length ? K.myEx.list(p).length + ' créé' + (K.myEx.list(p).length > 1 ? 's' : '') + ' par toi' : 'Une machine qui manque ? Crée-la') + '</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.myExUi.manage()">Gérer</button></div>' : '') + '</div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.30.2</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.31.0</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 
@@ -147,7 +147,8 @@ K.tabs.profil = {
       + row('nutrition', 'Nutrition', 'Repas, calories, protéines, eau et compléments.')
       + row('club', 'Club', 'Fil, classement et séances avec des amis.')
       + '<p class="note" style="margin:8px 0 0;">Masquer un onglet n\'efface rien : tout revient quand tu le réaffiches.'
-      + (member ? ' Tu restes membre de ton club et tes séances y restent partagées (réglable dans le Club).' : '') + '</p></div>';
+      + (member ? ' Tu restes membre de ton club et tes séances y restent partagées (réglable dans le Club).' : '') + '</p>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="K.tips.reset()">' + K.icon('lightbulb') + 'Revoir les astuces</button></div>';
   },
 
   prefsCard(p) {
@@ -155,7 +156,7 @@ K.tabs.profil = {
     const esc = K.ui.esc;
     const bits = [pr.minutes ? pr.minutes + ' min par séance' : 'pas de limite de temps',
       pr.pains.length ? 'précautions : ' + pr.pains.map((k) => K.program.PAINS[k].label.toLowerCase()).join(', ') : 'aucune précaution',
-      pr.like.length + ' aimé' + (pr.like.length > 1 ? 's' : '') + ', ' + pr.avoid.length + ' évité' + (pr.avoid.length > 1 ? 's' : '')];
+      pr.like.length + ' aimé' + (pr.like.length > 1 ? 's' : '') + ', ' + pr.avoid.length + ' évité' + (pr.avoid.length > 1 ? 's' : ''), K.persoUi.cardioSummary(p)];
     return '<div class="card"><div class="card-header"><div class="label-xs" style="margin:0;">Mes préférences d\'entraînement</div>'
       + '</div>'
       + '<p class="note" style="margin:0 0 10px;">' + esc(bits.join(' · ')) + '</p>'

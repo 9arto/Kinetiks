@@ -122,7 +122,7 @@ K.mobility = {
       + '<div class="mob-progress"><i style="width:' + Math.round(s.i / s.list.length * 100) + '%"></i></div>'
       + '<div class="note" style="margin:6px 0 0;">' + (s.i + 1) + ' / ' + s.list.length + '</div>'
       + '<div class="mob-stage">'
-      +   '<div class="label-xs" style="margin:0;color:var(--accent);">' + (s.rest ? 'Prépare-toi' : 'En cours') + (shown.sideLabel ? ' · ' + shown.sideLabel : '') + '</div>'
+      +   '<div class="label-xs" style="margin:0;color:var(--accent-ink);">' + (s.rest ? 'Prépare-toi' : 'En cours') + (shown.sideLabel ? ' · ' + shown.sideLabel : '') + '</div>'
       +   '<div class="mob-name">' + esc(shown.n) + '</div>'
       +   '<div class="mob-clock mono" id="mobClock">' + shown.s + '</div>'
       +   (photo ? '<div style="max-width:260px;margin:0 auto 10px;">' + photo + '</div>' : '')

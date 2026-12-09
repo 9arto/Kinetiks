@@ -137,6 +137,7 @@ K.profiles = {
       goals: K.goals ? K.goals.normalize(raw.goals) : (Array.isArray(raw.goals) ? raw.goals : []),
       monthSeen: /^\d{4}-\d{2}$/.test(raw.monthSeen || '') ? raw.monthSeen : null,
       // v0.18.5 : guide « Complète ton profil » (étapes faites ou passées, masqué jusqu'au…).
+      tips: K.tips ? K.tips.normalize(raw.tips) : (raw.tips && typeof raw.tips === 'object' ? raw.tips : null),
       setup: K.setup ? K.setup.normalize(raw.setup) : (raw.setup && typeof raw.setup === 'object' ? raw.setup : null),
       // Journal alimentaire (food.js).
       food: K.food ? K.food.normalize(raw.food) : (raw.food || { days: {}, recent: [] }),

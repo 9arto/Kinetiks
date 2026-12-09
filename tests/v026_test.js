@@ -44,7 +44,7 @@ const st = K.setup.STEPS.find((s) => s.key === 'nutri');
 const pN = K.profiles.normalize({ name: 'S', show: { nutrition: false } });
 const pY = K.profiles.normalize({ name: 'S' });
 ok(K.setup.isDone(pN, st) && !K.setup.isDone(pY, st), 'étape nutrition passée si masquée');
-ok(K.setup.state(pN).total === K.setup.STEPS.length - 1 && K.setup.state(pY).total === K.setup.STEPS.length, 'étape masquée non comptée (x sur 6)');
+ok(K.setup.state(pN).total === K.setup.state(pY).total - 1 && K.setup.state(pY).total === K.setup.STEPS.length - 1, /* v0.30.3 : étape régime réservée aux nouveaux profils */ 'étape masquée non comptée (x sur 6)');
 
 // 5. Code de l'interface : chaque entrée vers Nutrition/Club vérifie le choix.
 const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'app', f), 'utf8');

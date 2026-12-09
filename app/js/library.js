@@ -66,7 +66,7 @@ K.library = {
       +   ex.m.map((m) => '<span class="tag tag-accent">' + esc(K.MUSCLES[m]) + '</span>').join('')
       +   ex.m2.map((m) => '<span class="tag">' + esc(K.MUSCLES[m]) + '</span>').join('')
       + '</div>'
-      + '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent);">Technique</div><div style="font-size:14px;">' + esc(ex.cue || '—') + '</div></div>'
+      + '<div class="pro-cue-box"><div class="label-xs" style="color:var(--accent-ink);">Technique</div><div style="font-size:14px;">' + esc(ex.cue || '—') + '</div></div>'
       + '<div class="card" style="padding:4px 14px;">'
       +   '<div class="list-row"><span class="note" style="margin:0;">Mouvement</span><span>' + esc(K.PATTERNS[ex.p] || ex.p) + '</span></div>'
       +   '<div class="list-row"><span class="note" style="margin:0;">Matériel</span><span>' + esc(this.KIND[ex.k] || '') + '</span></div>'

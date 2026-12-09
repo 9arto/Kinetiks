@@ -1,13 +1,15 @@
 /* ============================================================================
-   Kinetiks — ACCUEIL GUIDÉ (7 écrans courts) + MODE DÉMO
-   1 Prénom · 2 Objectif et niveau · 3 Corps · 4 Poids visé · 5 Alimentation
-   · 6 Matériel, jours et temps · 7 Douleurs et appli Santé.
+   Kinetiks — ACCUEIL GUIDÉ (8 écrans courts) + MODE DÉMO
+   1 Prénom · 2 Objectif et niveau · 3 Corps · 4 Poids visé · 5 Onglets utiles
+   (Nutrition, Club) · 6 Matériel, jours et temps · 7 Douleurs et appli Santé
+   · 8 Ton appli (les onglets en une ligne chacun). v0.30.3 : régime, aliments
+   évités et repas par jour passent dans « Complète ton profil ».
    Les réponses restent en mémoire si on revient en arrière.
    ============================================================================ */
 window.K = window.K || {};
 
 K.ob = {
-  STEPS: 7,
+  STEPS: 8,
   DEFAULTS: { name: '', sex: 'M', age: '28', height: '178', weight: '80', bf: '', level: 'intermediaire', freq: '4', style: 'hypertrophie', equip: 'salle_complete',
     goal: 'auto', targetWeight: '', diet: 'omni', avoid: [], meals: 4, minutes: null, pains: [], health: false, days: [0, 1, 3, 4], nutri: true, club: true },
   STYLE_ICON: { hypertrophie: 'biceps-flexed', powerbuilding: 'dumbbell', force: 'weight', heavyduty: 'flame', perte_gras: 'zap', calisthenie: 'person-standing', athletique: 'footprints', longevite: 'leaf' },
@@ -152,12 +154,12 @@ K.ob = {
         break;
       }
       case 5:
-        title = 'Ce que tu manges';
-        sub = v.nutri ? 'Pour une journée type et des conseils qui te ressemblent.' : 'Tu pourras activer le suivi plus tard dans ton profil.';
-        body = '<div class="label-xs">Suivre mes repas dans l\'appli</div><div class="chip-row">' + chip(v.nutri, 'Oui', 'K.ob.set(\'nutri\',true)') + chip(!v.nutri, 'Non, pas besoin', 'K.ob.set(\'nutri\',false)') + '</div>'
-          + (!v.nutri ? '<p class="note">L\'onglet Nutrition sera masqué. Ton programme et ta pesée ne changent pas.</p>' : '<div class="label-xs" style="margin-top:10px;">Régime</div><div class="chip-row">' + Object.keys(N.DIETS).map((k) => chip(v.diet === k, esc(N.DIETS[k].split(' (')[0]), 'K.ob.set(\'diet\',\'' + k + '\')')).join('') + '</div>'
-          + '<div class="label-xs" style="margin-top:10px;">J\'évite (allergie, intolérance, goût)</div><div class="chip-row">' + Object.keys(N.AVOID).map((k) => chip(v.avoid.includes(k), esc(N.AVOID[k]), 'K.ob.toggle(\'avoid\',\'' + k + '\')')).join('') + '</div>'
-          + '<div class="label-xs" style="margin-top:10px;">Repas par jour</div><div class="chip-row">' + [3, 4, 5].map((n) => chip(v.meals === n, n + ' repas', 'K.ob.set(\'meals\',' + n + ')')).join('') + '</div>');
+        title = 'Ce qui t\'intéresse';
+        sub = 'Un onglet qui ne te sert pas est masqué. Rien n\'est effacé : tout se réactive dans ton profil.';
+        body = '<div class="label-xs">Suivre ce que je mange</div><div class="chip-row">' + chip(v.nutri, 'Oui', 'K.ob.set(\'nutri\',true)') + chip(!v.nutri, 'Non, pas besoin', 'K.ob.set(\'nutri\',false)') + '</div>'
+          + '<p class="note" style="margin:4px 0 0;">' + (v.nutri ? 'Onglet Nutrition : repas, calories, protéines, eau.' : 'Onglet Nutrition masqué. Ton programme et ta pesée ne changent pas.') + '</p>'
+          + '<div class="label-xs" style="margin-top:14px;">M\'entraîner avec des amis</div><div class="chip-row">' + chip(v.club, 'Oui', 'K.ob.set(\'club\',true)') + chip(!v.club, 'Non, pas besoin', 'K.ob.set(\'club\',false)') + '</div>'
+          + '<p class="note" style="margin:4px 0 0;">' + (v.club ? 'Onglet Club : fil, classement, séances ensemble.' : 'Onglet Club masqué.') + '</p>';
         break;
       case 6:
         title = 'Matériel et temps';
@@ -175,9 +177,21 @@ K.ob = {
         sub = 'Scoliose, hernie, tension… Les exercices à risque seront remplacés par des équivalents plus doux.';
         body = K.program.painChips(v.pains, chip, (k) => 'K.ob.toggle(\'pains\',\'' + k + '\')', 'K.ob.set(\'pains\',[])')
           + (v.pains.length ? '<p class="note">Précaution, pas un diagnostic : une douleur qui dure plus de 2 semaines ou qui augmente se montre à un médecin ou un kiné.</p>' : '')
-          + '<label class="ob-check"><input type="checkbox" id="ob_health"' + (v.health ? ' checked' : '') + ' onchange="K.ob.v.health=this.checked"> <span><b>Importer mes données Santé (iPhone)</b><br><span class="note" style="margin:0;">Poids, pas, sommeil, cœur : repères plus justes et « forme du jour ». Restent sur le téléphone.</span></span></label>'
-          + '<label class="ob-check"><input type="checkbox" id="ob_club"' + (v.club ? ' checked' : '') + ' onchange="K.ob.v.club=this.checked"> <span><b>Je m\'entraîne avec des amis</b><br><span class="note" style="margin:0;">Affiche l\'onglet Club : fil, classement, séances ensemble. Modifiable dans le profil.</span></span></label>';
+          + '<label class="ob-check"><input type="checkbox" id="ob_health"' + (v.health ? ' checked' : '') + ' onchange="K.ob.v.health=this.checked"> <span><b>Importer mes données Santé (iPhone)</b><br><span class="note" style="margin:0;">Poids, pas, sommeil, cœur : repères plus justes et « forme du jour ». Restent sur le téléphone.</span></span></label>';
         break;
+      case 8: {
+        title = 'Ton appli';
+        sub = 'Tes onglets, en bas de l\'écran.';
+        const row = (ico, t, s) => '<div class="ob-tab"><span class="ob-icon">' + K.icon(ico) + '</span><span><b>' + t + '</b><br><span class="note" style="margin:0;">' + s + '</span></span></div>';
+        body = row('sun', 'Aujourd\'hui', 'Ta séance du jour, ta semaine et tes chiffres.')
+          + row('dumbbell', 'Entraînement', 'Ton programme, tes séances perso et le cardio.')
+          + (v.nutri ? row('utensils', 'Nutrition', 'Tes repas, calories et protéines.') : '')
+          + row('chart-line', 'Progrès', 'Poids, records, mensurations et médailles.')
+          + (v.club ? row('users', 'Club', 'Tes amis, le classement et les séances ensemble.') : '')
+          + row('user', 'Le rond en haut à droite', 'Ton profil et tous les réglages.')
+          + '<p class="note">Une petite astuce s\'affichera la première fois que tu ouvres chaque écran.</p>';
+        break;
+      }
     }
     const pct = Math.round(this.step / this.STEPS * 100);
     this.el('obWizard').innerHTML = '<div class="ob-progress"><span style="width:' + pct + '%"></span></div>'
@@ -187,7 +201,7 @@ K.ob = {
       + (this.errors.length ? '<div class="error-box">' + this.errors.map((e) => esc(e.msg)).join('<br>') + '</div>' : '')
       + body + '</div>'
       + '<div class="btn-row ob-nav">' + (this.step > 1 ? '<button type="button" class="btn-secondary" onclick="K.ob.back()">' + K.icon('chevron-left') + 'Retour</button>' : '')
-      + '<button type="button" class="btn-primary" onclick="K.ob.next()">' + (this.step === this.STEPS ? 'Créer mon profil' : 'Continuer') + '</button></div>'
+      + '<button type="button" class="btn-primary" onclick="K.ob.next()">' + (this.step === this.STEPS ? 'C\'est parti' : 'Continuer') + '</button></div>'
       + (this.step === 1 ? '<button type="button" class="btn-secondary" style="width:100%;margin-top:14px;" onclick="startQuickDemo()">Essayer avec un profil démo</button>'
         + '<div style="text-align:center;margin-top:8px;"><label class="btn-ghost" style="display:inline-block;cursor:pointer;">Importer une sauvegarde JSON'
         + '<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label></div>'
@@ -203,6 +217,7 @@ K.ob = {
     if (!res.ok) { this.errors = res.errors; this.step = res.errors.some((e) => e.field === 'name') ? 1 : 3; this.render(true); return; }
     const p = K.profiles.create(res.values);
     p.show = { nutrition: v.nutri !== false, club: v.club !== false };
+    p.setup = K.setup.normalize({ askDiet: v.nutri !== false }); // v0.30.3 : régime, aliments évités, repas → « Complète ton profil »
     p.nutri = K.nutrition.normalize({ set: true, goal: v.goal, targetWeight: v.targetWeight, diet: v.diet, avoid: v.avoid, meals: v.meals });
     // v0.15.2 : cardio de fin de séance proposé d'office pour la perte de gras et la longévité (modifiable dans le profil).
     p.prefs = K.program.normalizePrefs({ minutes: v.minutes, pains: v.pains, days: v.days, done: true, cardio: v.style === 'perte_gras' || v.style === 'longevite' ? 'fin' : 'non' });

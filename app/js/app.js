@@ -20,8 +20,22 @@ K.app = {
     const key = list.map((x) => x[0]).join(',');
     if (el.dataset.k === key && el.childElementCount) return;
     el.dataset.k = key;
-    el.style.gridTemplateColumns = 'repeat(' + list.length + ', minmax(0, 1fr))';
-    el.innerHTML = list.map(([id, label, ico]) => '<button type="button" class="nav-btn" data-tab="' + id + '" onclick="switchTab(\'' + id + '\')">' + K.icon(ico) + '<span>' + label + '</span></button>').join('');
+    el.style.gridTemplateColumns = '';
+    // v0.31 : barre en verre ; la capsule (.nav-lens) glisse sous l'onglet choisi.
+    el.innerHTML = '<span class="nav-lens" aria-hidden="true"></span>' + list.map(([id, label, ico]) => '<button type="button" class="nav-btn" data-tab="' + id + '" onclick="switchTab(\'' + id + '\')">' + K.icon(ico) + '<span>' + label + '</span></button>').join('');
+  },
+  lens() {
+    const el = document.getElementById('bottomNav');
+    const L = el && el.querySelector('.nav-lens');
+    if (!L) return;
+    const b = el.querySelector('.nav-btn.active');
+    if (!b || !b.offsetWidth) { L.style.opacity = '0'; return; }
+    const x = b.offsetLeft + 'px', moved = L.classList.contains('ready') && L.style.left && L.style.left !== x;
+    L.style.opacity = '1';
+    L.style.left = x;
+    L.style.width = b.offsetWidth + 'px';
+    if (moved) { L.classList.add('moving'); clearTimeout(this._lt); this._lt = setTimeout(() => L.classList.remove('moving'), 220); }
+    if (!L.classList.contains('ready')) requestAnimationFrame(() => L.classList.add('ready'));
   },
   header(p) {
     const t = K.state.tab;
@@ -53,6 +67,7 @@ K.app = {
     // Séance en cours : plein écran, sans en-tête ni onglets.
     document.body.classList.toggle('live', !!(p && p.activeSession && K.state.tab === 'seance'));
     document.body.classList.toggle('live-focus', document.body.classList.contains('live') && !K.state.liveList);
+    this.lens();
     const app = document.getElementById('app');
     if (!p) { app.innerHTML = ''; return; }
     const tab = K.tabs[K.state.tab] || K.tabs.today;
@@ -68,6 +83,7 @@ K.app = {
       if (tab.mounted) tab.mounted(p);
       if (K.motion) K.motion.counts(app); // v0.18.7 : chiffres qui défilent
       if (K.timer) K.timer.sync();
+      if (K.tips) K.tips.check(p); // v0.30.3 : astuce au premier usage
     } catch (e) {
       // Un onglet en erreur ne doit pas bloquer toute l'appli.
       console.error(e);

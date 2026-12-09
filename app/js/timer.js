@@ -12,20 +12,22 @@ K.timer = {
 
   total: 0,
 
-  /* Pendant la séance plein écran : grand écran de repos (anneau, +30 s, Passer, série suivante).
-     Ailleurs (vue liste, minuteur libre) : petit bandeau en bas. */
-  big() { return document.body.classList.contains('live') && !K.state.liveList && !this.mini; },
-  /* v0.23 : réduire le grand écran de repos pour revenir aux exercices (le chrono continue dans le bandeau). */
-  mini: false,
+  /* v0.31 : le repos démarre en petit (pastille en verre : anneau, temps, Passer) ;
+     toucher la pastille ouvre la grande feuille (anneau, −15 s / +15 s, série suivante). */
+  big() { return !this.mini; },
+  /* Réduire la feuille pour revenir aux exercices (le chrono continue dans la pastille). */
+  mini: true,
   minimize(i) { this.mini = true; if (i != null && K.tabs.seance) { K.state.liveIdx = i; K.state.liveSet = null; K.app.render(); } this.sync(); },
   expand() { if (!this.endAt) return; this.mini = false; this.sync(); },
 
   start(seconds) {
     this.endAt = Date.now() + seconds * 1000;
     this.total = seconds;
-    this.mini = false;
+    this.mini = true;
     this._unlockSound();
-    if (this.big()) this._showRest(); else document.getElementById('timerPill').classList.add('visible');
+    const ov = document.getElementById('restOverlay');
+    if (ov) ov.hidden = true;
+    document.getElementById('timerPill').classList.add('visible');
     clearInterval(this.tick);
     this.tick = setInterval(() => this.update(), 250);
     this.update();
@@ -42,7 +44,7 @@ K.timer = {
     clearInterval(this.tick);
     this.tick = null;
     this.endAt = 0;
-    this.mini = false;
+    this.mini = true;
     document.getElementById('timerPill').classList.remove('visible');
     const ov = document.getElementById('restOverlay');
     if (ov) ov.hidden = true;
@@ -59,16 +61,17 @@ K.timer = {
       document.body.appendChild(ov);
     }
     const n = K.tabs.seance.nextInfo();
-    const slug = n && K.exImages.drawing(n.exId);
     const C = 2 * Math.PI * 112;
-    ov.innerHTML = '<div class="rest-label">Repos</div><div class="rest-sess num" id="restSess"></div>'
+    ov.innerHTML = '<div class="rest-dim" onclick="K.timer.minimize()"></div>'
+      + '<div class="rest-sheet glass"><div class="rs-grab"></div>'
+      + '<div class="rs-top"><button type="button" class="gbtn glass" aria-label="Réduire le repos (le chrono continue)" onclick="K.timer.minimize()">' + K.icon('chevron-down') + '</button>'
+      + '<div><b>Repos</b><div class="rest-sess num" id="restSess"></div></div><span></span></div>'
       + '<div class="rest-ring"><svg viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="112" fill="none" stroke="var(--surface-3)" stroke-width="12"/>'
       + '<circle id="restArc" cx="125" cy="125" r="112" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0" transform="rotate(-90 125 125)"/></svg>'
-      + '<div class="t num" id="restT" aria-live="off">0:00</div></div>'
-      + '<div class="rest-actions"><button type="button" onclick="K.timer.adjust(-15)">−15 s</button><button type="button" onclick="K.timer.adjust(30)">+30 s</button><button type="button" class="primary" onclick="K.timer.skip()">Passer</button></div>'
-      + (n ? '<button type="button" class="rest-next" aria-label="Voir ' + K.ui.esc(n.name) + ' (le repos continue)" onclick="K.timer.minimize(' + n.i + ')">' + (slug ? '<span class="ex-thumb wg" style="width:52px;height:52px;"><i style="' + K.exImages.mask(slug, 1) + '"></i></span>' : '')
-        + '<div><small>Ensuite · ' + K.ui.esc(n.name) + '</small><b class="num">' + K.ui.esc(n.txt) + '</b></div>' + K.icon('chevron-right') + '</button>' : '')
-      + '<button type="button" class="rest-mini" onclick="K.timer.minimize()">' + K.icon('list') + 'Voir les exercices (le repos continue)</button>';
+      + '<div class="c"><div class="t num" id="restT" aria-live="off">0:00</div><div class="s">sur <span class="num" id="restTot"></span></div></div></div>'
+      + '<div class="rest-actions"><button type="button" class="num" onclick="K.timer.adjust(-15)">−15 s</button><button type="button" class="num" onclick="K.timer.adjust(15)">+15 s</button></div>'
+      + (n ? '<div class="rest-next">Ensuite : <b>' + K.ui.esc(n.name) + '</b><br><span class="num">' + K.ui.esc(n.txt) + '</span></div>' : '')
+      + '<button type="button" class="done-btn rest-skip" onclick="K.timer.skip()">' + K.icon('skip-forward') + 'Passer le repos</button></div>';
     ov.hidden = false;
   },
   skip() { this.stop(); K.ui.haptic(); },
@@ -83,24 +86,27 @@ K.timer = {
 
   update() {
     const left = Math.max(0, Math.ceil((this.endAt - Date.now()) / 1000));
-    const mm = String(Math.floor(left / 60)).padStart(2, '0');
     const ss = String(left % 60).padStart(2, '0');
-    document.getElementById('timerDisplay').textContent = mm + ':' + ss;
+    document.getElementById('timerDisplay').textContent = Math.floor(left / 60) + ':' + ss;
+    const ms = Math.max(0, this.endAt - Date.now()), frac = ms / 1000 / Math.max(1, this.total);
+    const pa = document.getElementById('pillArc');
+    if (pa) pa.setAttribute('stroke-dashoffset', (135.1 * (1 - frac)).toFixed(1));
     // v0.30.2 : temps de séance affiché pendant le repos (bandeau et grand écran).
     const el = K.tabs.seance && K.tabs.seance.elapsedText ? K.tabs.seance.elapsedText() : '';
     const ps = document.getElementById('timerSess');
-    if (ps) ps.textContent = el ? 'Séance ' + el : '';
+    if (ps) ps.textContent = el ? ' · séance ' + el : '';
     const rs = document.getElementById('restSess');
     if (rs) rs.textContent = el ? 'Séance ' + el : '';
     const t = document.getElementById('restT');
     if (t && !document.getElementById('restOverlay').hidden) {
       t.textContent = Math.floor(left / 60) + ':' + ss;
+      const tot = document.getElementById('restTot');
+      if (tot) tot.textContent = Math.floor(this.total / 60) + ':' + String(this.total % 60).padStart(2, '0');
       const arc = document.getElementById('restArc');
       const C = 2 * Math.PI * 112;
       // v0.18.7 : l'anneau se vide en continu (au 1/4 de seconde, lissé en CSS) ; les 3 dernières secondes pulsent.
-      const ms = Math.max(0, this.endAt - Date.now());
-      if (arc) arc.setAttribute('stroke-dashoffset', (C * (1 - ms / 1000 / Math.max(1, this.total))).toFixed(1));
-      const ring = t.parentElement;
+      if (arc) arc.setAttribute('stroke-dashoffset', (C * (1 - frac)).toFixed(1));
+      const ring = t.closest('.rest-ring');
       if (ring) ring.classList.toggle('ending', left > 0 && left <= 3);
     }
     if (left === 0) this.finish();

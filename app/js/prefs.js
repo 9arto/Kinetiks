@@ -18,6 +18,7 @@ K.prefs = {
   open() {
     const p = K.profiles.active();
     this._draft = K.program.prefs(p);
+    if (!this._draft.cardioAct) this._draft.cardioAct = K.perso.plannedAct(p);
     this._exOpen = false;
     this.render(true);
   },
@@ -84,7 +85,8 @@ K.prefs = {
       + '<summary><span><b>Exercices aimés ou à éviter</b><br><span class="note" style="margin:0;">' + d.like.length + ' aimé' + (d.like.length > 1 ? 's' : '') + ', ' + d.avoid.length + ' évité' + (d.avoid.length > 1 ? 's' : '') + '</span></span>' + K.icon('chevron-right') + '</summary>'
       + '<p class="note" style="margin:4px 0 6px;">Aimé = proposé en priorité. Éviter = jamais proposé (un équivalent le remplace).</p>'
       + '<div class="card" style="padding:4px 12px;margin-bottom:0;">' + (rows || '<p class="note">Pas encore de programme.</p>') + '</div></details>'
-      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.prefs.save(true);K.persoUi.open()">Matériel, sport et cardio</button>'
+      + '<div id="prefCardio" style="margin:16px 0 14px;">' + K.persoUi.cardioHtml(p, d, 'K.prefs', (t) => '<div class="label-xs">' + t + '</div>') + '</div>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.prefs.save(true);K.persoUi.open()">Matériel et sport</button>'
       + '<div class="btn-row" style="margin-bottom:8px;"><button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.food.openGoals()">Objectif nutrition</button>'
       + '<button type="button" class="btn-secondary" onclick="K.prefs.save(true);K.health.openImport()">Données Santé</button></div>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.prefs.save()">Enregistrer</button>', { keepScroll: !first });
@@ -96,6 +98,24 @@ K.prefs = {
     if (k === 'restM' || k === 'restS' || k === 'restA') this._draft[k] = v || null;
     K.ui.haptic();
     this.render();
+  },
+  /* v0.30.3 : cardio réglé ici. */
+  setCardio(k, v) {
+    if (['cardio', 'cardioAct', 'cardioMin'].includes(k)) this._draft[k] = v;
+    K.ui.haptic();
+    this.render();
+  },
+  toggleCardioDay(i) {
+    const l = this._draft.cardioDays || [];
+    this._draft.cardioDays = (l.includes(i) ? l.filter((x) => x !== i) : l.concat(i)).sort((a, b) => a - b);
+    K.ui.haptic();
+    this.render();
+  },
+  /* Ouvre les préférences sur le cardio (prérempli si besoin). */
+  openCardio(fill) {
+    this.open();
+    if (fill) { Object.assign(this._draft, fill); this.render(); }
+    setTimeout(() => { const el = document.getElementById('prefCardio'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
   },
   toggleDay(i) {
     const l = this._draft.days;

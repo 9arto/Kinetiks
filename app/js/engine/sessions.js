@@ -53,6 +53,19 @@ K.sessions = {
     return null;
   },
 
+  /* v0.31 : écart avec la dernière fois pour la série j (charge ou répétitions), seulement s'il y en a un.
+     Rend { up, n, txt } (ex. up=true, n='2,5 kg', txt='de plus') ou null quand c'est pareil ou inconnu. */
+  cmp(last, j, field, val, timed) {
+    if (!last || !last.sets || !last.sets.length || val == null) return null;
+    const ref = last.sets[Math.min(j, last.sets.length - 1)];
+    const r = ref ? ref[field] : null;
+    if (r == null) return null;
+    const d = Math.round((val - r) * 100) / 100;
+    if (!d) return null;
+    const unit = field === 'kg' ? ' kg' : timed ? ' s' : ' rép.';
+    return { up: d > 0, n: String(Math.abs(d)).replace('.', ',') + unit, txt: d > 0 ? 'de plus' : 'de moins' };
+  },
+
   /* Charge et répétitions proposées pour la prochaine fois. */
   suggest(p, item) {
     const last = this.last(p, item.exId);

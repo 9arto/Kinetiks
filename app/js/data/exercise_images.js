@@ -81,7 +81,7 @@ if (typeof window !== 'undefined') {
       return this.html(id)
         + (drawn && this._set.has(id) ? '<details class="why" style="margin-top:8px;"><summary>Voir en photos</summary>' + this.photos(id) + '</details>' : '')
         + '<div class="label-xs" style="margin-top:12px;">Muscles travaillés</div>' + K.bodymap.forExercise(ex, 260)
-        + (ex && ex.cue ? '<div class="pro-cue-box" style="margin-top:12px;"><div class="label-xs" style="color:var(--accent);">Technique</div><div style="font-size:14px;">' + K.ui.esc(ex.cue) + '</div></div>' : '');
+        + (ex && ex.cue ? '<div class="pro-cue-box" style="margin-top:12px;"><div class="label-xs" style="color:var(--accent-ink);">Technique</div><div style="font-size:14px;">' + K.ui.esc(ex.cue) + '</div></div>' : '');
     },
     /* Fiche exercice : tout sur un écran, sans défilement (dessin + schéma se partagent la hauteur). */
     // extra (v0.27) : HTML ajouté sous la technique (échauffement, progression) ; true = garder celui déjà affiché.
@@ -102,7 +102,7 @@ if (typeof window !== 'undefined') {
         + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
         + (demo ? '<div class="exd-demo">' + demo + '</div><div class="exd-bar"><span>' + credit + '</span>' + toggle + '</div>' : '')
         + '<div class="exd-map">' + K.bodymap.svg(ex.m, ex.m2, 200) + '</div>' + K.bodymap.legend(ex.m, ex.m2)
-        + (ex.cue ? '<div class="pro-cue-box exd-cue"><div class="label-xs" style="color:var(--accent);margin-bottom:2px;">Technique</div><div>' + esc(ex.cue) + '</div></div>' : '')
+        + (ex.cue ? '<div class="pro-cue-box exd-cue"><div class="label-xs" style="color:var(--accent-ink);margin-bottom:2px;">Technique</div><div>' + esc(ex.cue) + '</div></div>' : '')
         + (this._extra ? this._extra.html : ''),
         { fit: true });
     }

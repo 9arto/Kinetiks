@@ -327,14 +327,16 @@ K.tabs.club = {
     const mineM = plans.find((m) => m.uid === uid);
     const mine = new Set(mineM ? mineM.plan.slots : []);
     const today = (new Date().getDay() + 6) % 7;
-    let grid = '<div class="club-schedule-grid">';
+    // v0.34.3 : une ligne par jour et trois capsules (Matin, Midi, Soir) à la taille du doigt, au lieu de 7 colonnes étroites
+    const DAYS_S = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
+    let grid = '<div class="cp-grid">';
     for (let d = 0; d < 7; d++) {
-      grid += '<div class="club-day-col' + (d === today ? ' today' : '') + '"><div class="club-day-hdr">' + this.DAYS[d] + '</div>';
+      grid += '<div class="cp-row' + (d === today ? ' today' : '') + '"><span class="cp-day">' + DAYS_S[d] + '</span>';
       this.SLOTS.forEach((s, si) => {
         const key = d + '-' + si;
         const who = plans.filter((m) => m.uid !== uid && (m.plan.slots || []).includes(key));
-        grid += '<button type="button" class="club-slot-btn' + (mine.has(key) ? ' active' : '') + '" onclick="K.tabs.club.toggleSlot(\'' + key + '\')">' + s
-          + (who.length ? '<div class="club-friend-pill">' + who.length + ' </div>' : '') + '</button>';
+        grid += '<button type="button" class="chip cp-slot' + (mine.has(key) ? ' active' : '') + '" aria-pressed="' + mine.has(key) + '" aria-label="' + ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'][d] + ' ' + s.toLowerCase() + (who.length ? ', ' + who.length + ' ami' + (who.length > 1 ? 's' : '') : '') + '" onclick="K.tabs.club.toggleSlot(\'' + key + '\')">' + s
+          + (who.length ? '<span class="cp-n">' + who.length + '</span>' : '') + '</button>';
       });
       grid += '</div>';
     }
@@ -373,16 +375,24 @@ K.tabs.club = {
       const st = m.week === wk && m.stats ? m.stats : { sessions: 0, volume: 0, sets: 0, streak: m.stats ? m.stats.streak : 0, freq: m.stats ? m.stats.freq : 0 };
       return { m, st };
     }).sort((a, b) => (b.st.sessions - a.st.sessions) || (b.st.volume - a.st.volume));
-    const medal = [];
     const tw = K.medalsUi ? K.medalsUi.winnersMap() : {};
+    // v0.34.3 : classement redessiné (rang en pastille, couleur du membre, barre des séances prévues, score à droite)
+    const row = (r, i) => {
+      const n = Number(r.st.sessions) || 0, f = Number(r.st.freq) || 0, streak = Number(r.st.streak) || 0, vol = (Number(r.st.volume) || 0) / 1000;
+      const sub = [streak ? streak + ' sem. d\'affilée' : '', vol ? K.ui.fmtNum(vol, 1) + ' t' : ''].filter(Boolean).join(' · ') || 'Pas encore de séance';
+      const pct = f ? Math.min(100, Math.round(n / f * 100)) : (n ? 100 : 0);
+      const name = this.nameOf(r.m.uid, r.m.pseudo);
+      return '<div class="rk-row' + (r.m.uid === uid ? ' me' : '') + (n ? '' : ' zero') + '">'
+        + '<span class="rk-pos' + (n && i === 0 ? ' p1' : '') + '"' + (n ? ' aria-label="' + (i + 1) + 'e"' : ' aria-hidden="true"') + '>' + (n ? i + 1 : '') + '</span>'
+        + this.avatar(r.m.uid, this.realName(r.m.uid, r.m.pseudo))
+        + '<div class="rk-mid"><div class="rk-name"><b>' + esc(name) + '</b>' + (tw[r.m.uid] ? '<span class="tr-mark" role="img" aria-label="Trophée : ' + esc(tw[r.m.uid].join(', ')) + '">' + K.icon('trophy') + '</span>' : '') + (r.m.live && now - r.m.live < 3 * 3600000 ? '<span class="live-dot"></span>' : '') + '</div>'
+        + '<div class="rk-bar"><i style="width:' + pct + '%"></i></div>'
+        + '<div class="rk-sub">' + sub + '</div></div>'
+        + '<div class="rk-val"><b>' + n + '</b>' + (f ? '<span>/' + f + '</span>' : '') + '<small>séance' + (n > 1 || f > 1 ? 's' : '') + '</small></div></div>';
+    };
     return (K.medalsUi ? K.medalsUi.trophiesBlock() : '') + '<div class="card"><div class="label-xs">Semaine du ' + K.ui.fmtDate(wk).slice(0, 5) + '</div>'
-      + rows.map((r, i) => '<div class="list-row rank-row' + (r.m.uid === uid ? ' me' : '') + '">'
-        + '<span class="mono rank-num">' + (r.st.sessions ? (medal[i] || (i + 1)) : '–') + '</span>'
-        + '<span style="flex:1;min-width:0;"><b>' + esc(r.m.pseudo || '…') + '</b>' + (tw[r.m.uid] ? ' <span class="tr-mark" role="img" aria-label="Trophée : ' + esc(tw[r.m.uid].join(', ')) + '">' + K.icon('trophy') + '</span>' : '') + (r.m.live && now - r.m.live < 3 * 3600000 ? ' <span class="live-dot"></span>' : '')
-        + '<br><span class="note" style="margin:0;">' + (Number(r.st.streak) || 0) + ' sem. d\'affilée</span></span>'
-        + '<span class="mono" style="text-align:right;white-space:nowrap;"><b>' + (Number(r.st.sessions) || 0) + (r.st.freq ? '/' + r.st.freq : '') + '</b> séances<br><span class="note" style="margin:0;">' + K.ui.fmtNum((Number(r.st.volume) || 0) / 1000, 1) + ' t · ' + (Number(r.st.sets) || 0) + ' séries</span></span>'
-        + '</div>').join('')
-      + '<p class="note">Classé par séances puis par volume. Chacun progresse à son niveau : la régularité compte plus que les tonnes.</p></div>';
+      + '<div class="rk-list">' + rows.map(row).join('') + '</div>'
+      + '<p class="note" style="margin-top:10px;">Classé par séances puis par volume. Chacun progresse à son niveau : la régularité compte plus que les tonnes.</p></div>';
   },
 
   /* ---------- Défis ---------- */

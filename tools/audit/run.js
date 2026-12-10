@@ -61,10 +61,11 @@ async function pass(browser, base, P) {
       + '<p style="width:40px;font-size:15px"><b>72,5 kg ×</b> <b style="display:inline">12</b><b>53,8 kg avant</b></p>'
       + '<button type="button" class="btn-secondary" style="display:block;height:48px;padding:0 0 20px 14px;line-height:20px">Décalé</button>'
       + '<button type="button" class="btn-secondary" style="transition:transform .7s">Lent</button>'
+      + '<div class="segmented seg-4" style="width:200px;grid-template-columns:repeat(4,minmax(0,1fr))"><button type="button">Fil</button><button type="button">Défis</button><button type="button">Planning</button><button type="button">Classement</button></div>'
       + '<div><button type="button" class="btn-secondary">Dessus</button><button type="button" class="btn-secondary" style="margin-top:-20px;display:block">Dessous</button></div>';
     document.body.prepend(d); document.body.prepend(z); const r = kAudit('contrôle'); d.remove(); z.remove();
     const ks = new Set((r.theme || []).map((x) => x.k));
-    const miss = ['case', 'shape', 'coupé', 'centre', 'durée', 'chevauche'].filter((k) => !ks.has(k));
+    const miss = ['case', 'shape', 'coupé', 'centre', 'durée', 'chevauche', 'déborde'].filter((k) => !ks.has(k));
     if (miss.length) console.error('Contrôle du thème : non détecté → ' + miss.join(', '));
     return r.contrast.some((x) => /illisible/.test(x.t)) && !miss.length; });
   const bg = await page.evaluate(async (theme) => { K.theme.set(theme); window.kFast = true; await new Promise((r) => setTimeout(r, 200)); return getComputedStyle(document.body).backgroundColor; }, P.theme);

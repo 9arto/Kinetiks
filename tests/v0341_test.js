@@ -24,7 +24,7 @@ ok(/class="btn-stack"><div class="btn-pair">/.test(A('js/tabs/programme.js')) &&
 // Haut d'écran : fondu sous la barre, plus de coupure
 ok(/\.topbar::after \{[^}]*linear-gradient/.test(A('css/style.css')), 'fondu sous la barre du haut');
 // Lignes de liste : le texte de gauche prend la place libre
-ok(/\.list-row > span:first-child:not\(:only-child\) \{ flex: 1 1 auto/.test(A('css/style.css')), 'texte des lignes de liste pleine largeur');
+ok(/\.list-row > span\[style\*="min-width:0"\] \{ flex: 1 1 auto; \}/.test(A('css/style.css')), 'texte des lignes de liste pleine largeur');
 // Pastille des conseils : seulement les non lus
 ok(/TIPS_OFF: true/.test(A('js/food.js')) && !/row\('nutriTips'/.test(A('js/tabs/profil.js')), 'Conseils et repères retirés de l\'appli');
 ok(/tipsToggle\(el\)/.test(A('js/food.js')) && /seen\.indexOf\(k\) < 0\)\.length/.test(A('js/food.js')), 'pastille = conseils non lus');
@@ -34,5 +34,11 @@ ok(!/documentElement\.style\.setProperty\('--tk'/.test(app), 'la variable de dé
 ok(/animation-timeline: scroll\(root block\)/.test(css) && /@keyframes kTbBar/.test(css), 'barre animée par Safari selon le défilement');
 ok(/\.topbar::after \{ opacity: var\(--tk, 0\); \}/.test(css), 'fondu invisible tout en haut');
 ok(/\.topbar \{ height: calc\(var\(--safe-top\) \+ var\(--tb-full, 76px\)\); padding-bottom: 10px; will-change: transform;/.test(css), 'la barre ne change plus de hauteur');
+// v0.34.3 : Club (onglets à la largeur du texte, classement redessiné, planning en lignes), lignes de liste sans rang étiré
+const club = A('js/tabs/club.js');
+ok(/\.segmented\.seg-4 \{ grid-template-columns: repeat\(4, auto\); \}/.test(css), 'onglets du Club à la largeur de leur nom');
+ok(/class="rk-list"/.test(club) && /rk-bar/.test(club) && /Pas encore de séance/.test(club), 'classement : barre des séances, pas de « 0 sem. d\'affilée »');
+ok(/class="cp-grid"/.test(club) && /chip cp-slot/.test(club), 'planning : une ligne par jour, capsules à la taille du doigt');
+ok(!/\.list-row > span:first-child:not\(:only-child\) \{ flex/.test(css), 'plus de 1re colonne étirée dans les lignes de liste');
 console.log(fails ? fails + ' échec(s)' : 'v0.34.1 : tout est bon');
 process.exit(fails ? 1 : 0);

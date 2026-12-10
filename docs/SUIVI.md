@@ -1,6 +1,6 @@
 # Suivi
 
-## 10/12/2026 — v0.34.3 : Club (local)
+## 10/12/2026 — v0.34.3 : Club (en ligne)
 - Onglets du Club à la largeur de leur nom (« Classement » dépassait).
 - Classement de la semaine redessiné : rang en pastille (1er en orange), couleur du membre, barre des séances faites / prévues, « 4 sem. d'affilée · 7,6 t », score « 2/4 » à droite ; « Pas encore de séance » au lieu de « 0 sem. d'affilée · 0 t ».
 - Planning : une ligne par jour, 3 capsules Matin / Midi / Soir (avant : 7 colonnes de 34 px, texte 10 px).

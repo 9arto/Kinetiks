@@ -1,5 +1,12 @@
 # Suivi
 
+## 10/12/2026 — v0.34.3 : Club (local)
+- Onglets du Club à la largeur de leur nom (« Classement » dépassait).
+- Classement de la semaine redessiné : rang en pastille (1er en orange), couleur du membre, barre des séances faites / prévues, « 4 sem. d'affilée · 7,6 t », score « 2/4 » à droite ; « Pas encore de séance » au lieu de « 0 sem. d'affilée · 0 t ».
+- Planning : une ligne par jour, 3 capsules Matin / Midi / Soir (avant : 7 colonnes de 34 px, texte 10 px).
+- Effet de bord de v0.34.1 corrigé (la 1re colonne des lignes de liste s'étirait) ; bouton « Démarrer » des séances perso/cardio jamais plus étroit que son texte.
+- Audit : faux club de 5 membres (les vrais écrans du Club n'étaient jamais contrôlés) et contrôle « déborde » (texte plus large que son bouton), vérifiés sur l'ancien code.
+
 ## 09/12/2026 — v0.34.2 : barre du haut fluide (en ligne)
 - Saccade du titre en défilant : la variable de défilement était posée sur toute la page (tout recalculé à chaque image) et la barre changeait de hauteur. Maintenant la barre glisse (transformation seule) ; sur iOS 26, Safari l'anime lui-même d'après le défilement (`animation-timeline: scroll()`), sinon `--tk` posé sur la barre seule.
 - Fondu sous la barre invisible tout en haut de la page (il apparaît en défilant).

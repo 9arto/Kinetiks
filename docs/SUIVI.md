@@ -1,5 +1,13 @@
 # Suivi
 
+## 17/12/2026 — v0.35.0 : séance réorganisable, « Séance en cours » (local, pas encore en ligne)
+- Réorganiser les exercices en séance : menu « … » > Réorganiser (aussi dans « Toute la séance »), on glisse la poignée. Cette séance seulement ; séries, charges et coches gardées ; superset renuméroté selon l'ordre (`K.tabs.seance.openOrder/dropItem`).
+- Séance réduite : la pastille du bas dit « Séance en cours » (temps écoulé, nom de la séance ou repos restant) sur tous les onglets ; la toucher ramène dans la séance (`K.timer.pill/away/openPill`). « Passer » le repos se fait dans la séance. Minuteur libre inchangé.
+- Coupure en bas après le clavier (iOS 26) : l'ancien contournement étirait l'écran sous la fenêtre, là où iOS ne dessine rien. Maintenant tout reste dans la fenêtre (`html.vp-fix`, marge du bas réduite). Panne simulée (793 pour 852) : bas du bouton 844 avant, 785 après. **À confirmer sur l'iPhone.**
+- Trouvé en passant (visible sur une capture de Jérémy) : en sortant de la séance, titre et page remontaient sous la bande floutée (titre mesuré alors qu'il était masqué). Corrigé dans `K.app._render`.
+- Vérifié : 31 suites de tests, audit 4 passes à 0 alerte (4 écrans ajoutés), glisser réel dans WebKit. Copie d'avant : `sauvegardes/v0343_avant_v0350/`.
+- Essai séparé : coque iPhone native en vrai Liquid Glass, dépôt public `9arto/kinetiks-ios`, dossier voisin `Kinetiks-iOS` (voir DECISIONS).
+
 ## 10/12/2026 — v0.34.3 : Club (en ligne)
 - Onglets du Club à la largeur de leur nom (« Classement » dépassait).
 - Classement de la semaine redessiné : rang en pastille (1er en orange), couleur du membre, barre des séances faites / prévues, « 4 sem. d'affilée · 7,6 t », score « 2/4 » à droite ; « Pas encore de séance » au lieu de « 0 sem. d'affilée · 0 t ».

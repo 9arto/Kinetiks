@@ -45,7 +45,7 @@ K.app = {
     const tt = document.getElementById('topTitle');
     tt.innerHTML = (small ? '<small>' + small + '</small>' : '') + '<span class="tt-big">' + title + '</span>';
     // v0.33 : hauteur de la barre en grand (la page commence juste en dessous, rien ne saute en défilant)
-    document.documentElement.style.setProperty('--tb-full', (tt.offsetHeight + 24) + 'px');
+    if (tt.offsetHeight) document.documentElement.style.setProperty('--tb-full', (tt.offsetHeight + 24) + 'px');
     if (!this._tsc) {
       // Le grand titre suit le doigt : réduit en continu sur les 50 premiers pixels de défilement (comme sur iPhone)
       this._tsc = true;
@@ -93,13 +93,14 @@ K.app = {
   _render() {
     const p = K.profiles.active();
     if (K.state.tab === 'nutrition' && p && !K.shown(p, 'nutrition')) K.state.tab = 'today';
+    // Séance en cours : plein écran, sans en-tête ni onglets.
+    // v0.35 : AVANT l'en-tête, qui mesure le titre (encore masqué en sortant de la séance, la page remontait trop haut).
+    document.body.classList.toggle('live', !!(p && p.activeSession && K.state.tab === 'seance'));
+    document.body.classList.toggle('live-focus', document.body.classList.contains('live') && !K.state.liveList);
     this.nav();
     this.header(p);
     const navTab = K.state.tab === 'seance' ? 'programme' : K.state.tab;
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === navTab));
-    // Séance en cours : plein écran, sans en-tête ni onglets.
-    document.body.classList.toggle('live', !!(p && p.activeSession && K.state.tab === 'seance'));
-    document.body.classList.toggle('live-focus', document.body.classList.contains('live') && !K.state.liveList);
     this.lens();
     const app = document.getElementById('app');
     if (!p) { app.innerHTML = ''; return; }

@@ -303,6 +303,7 @@ K.tabs.seance = {
       K.FEATURES.repcam && K.repcam.supports(it.exId) && it.unit !== 's' ? tile('camera', 'Compter (caméra)', 'closeSheet();K.repcam.open(' + i + ',' + Math.max(0, it.log.findIndex((x) => !x.done)) + ')') : '',
       it.log.some((y) => y.done) ? tile('rotate-ccw', 'Remettre à zéro', 'K.tabs.seance.resetItem(' + i + ')') : '',
       tile('plus', 'Ajouter un exercice', 'K.tabs.seance.openAddEx()'),
+      s.items.length > 1 ? tile('grip-vertical', 'Réorganiser', 'K.tabs.seance.openOrder()') : '',
       s.items.length > 1 ? tile('x', 'Retirer l\'exercice', 'K.tabs.seance.removeItem(' + i + ')', 'red') : '',
       tile('list', 'Toute la séance', 'K.tabs.seance.setView(true)'),
       s.sportLight ? tile('rotate-ccw', 'Séance normale', 'K.persoUi.normal()') : ''
@@ -348,6 +349,40 @@ K.tabs.seance = {
     s.items.push(base);
     K.ui.haptic && K.ui.haptic();
     this._after(ex.n + ' ajouté en fin de séance.');
+  },
+
+  /* v0.35 : changer l'ordre des exercices en glissant (cette séance seulement, le programme ne bouge pas). */
+  openOrder() {
+    const { s } = this._cur();
+    if (!s || s.items.length < 2) return;
+    const esc = K.ui.esc, cur = this.focusIdx(s);
+    const rows = s.items.map((it, i) => {
+      const d = it.log.filter((y) => y.done).length, all = it.log.length > 0 && d === it.log.length;
+      return '<div class="ro-row' + (all ? ' done' : '') + '" data-drag-i="' + i + '">' + K.exImages.thumb(it.exId, 44, false)
+        + '<div class="ro-t"><b>' + esc(it.name) + '</b><span class="num">' + (all ? 'Terminé' : d + '/' + it.log.length + ' séries')
+        + (i === cur && !all ? ' · affiché' : '') + (it.ss ? ' · superset ' + it.ss + it.ssPos : '') + '</span></div>'
+        + K.drag.handle(it.name) + '</div>';
+    }).join('');
+    K.ui.openSheet(this._sheetHead('Réorganiser', 'Glisse la poignée pour changer l\'ordre')
+      + '<div class="ro-list" data-drag="live">' + rows + '</div>'
+      + '<p class="note">Pour cette séance seulement : ton programme ne change pas.</p>'
+      + '<button type="button" class="btn-primary" style="width:100%;margin-top:8px;" onclick="closeSheet()">Terminé</button>', { keepScroll: true });
+  },
+  dropItem(from, to) {
+    const { s } = this._cur();
+    if (!s) return;
+    const it = s.items[this.focusIdx(s)];
+    K.drag.reorder(s.items, from, to);
+    // Superset : le 1er de la paire reste celui qu'on fait en premier.
+    const seen = {};
+    s.items.forEach((x) => { if (x.ss) { seen[x.ss] = (seen[x.ss] || 0) + 1; x.ssPos = seen[x.ss]; } });
+    // Exercice commencé : on reste dessus. Sinon on affiche le premier à faire dans le nouvel ordre.
+    const d = it.log.filter((y) => y.done).length;
+    K.state.liveIdx = d && d < it.log.length ? s.items.indexOf(it) : null;
+    K.state.liveSet = null;
+    K.db.save();
+    K.app.render();
+    this.openOrder();
   },
 
   /* Remplacer par un exercice qui travaille les mêmes muscles, avec le matériel du profil. */
@@ -488,7 +523,8 @@ K.tabs.seance = {
     if (s.sportLight) notes.push('Sport demain : jambes allégées (1 série de moins, 1 répétition de plus en réserve). <button type="button" class="link-btn" onclick="K.persoUi.normal()">Séance normale</button>');
     if (notes.length) html += '<div class="rationale-box">' + notes.join('<br>') + '</div>';
     html += s.items.map((it, i) => this.itemCard(p, s, it, i)).join('');
-    html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:14px;" onclick="K.tabs.seance.openAddEx()">' + K.icon('plus') + 'Ajouter un exercice</button>';
+    html += '<div class="btn-pair" style="margin-bottom:14px;"><button type="button" class="btn-secondary" onclick="K.tabs.seance.openAddEx()">' + K.icon('plus') + 'Ajouter</button>'
+      + '<button type="button" class="btn-secondary" onclick="K.tabs.seance.openOrder()"' + (s.items.length > 1 ? '' : ' disabled') + '>' + K.icon('grip-vertical') + 'Réorganiser</button></div>';
 
     html += '<div class="card"><label class="label-xs" for="sessNote">Notes de séance</label>'
       + '<textarea id="sessNote" rows="2" maxlength="500" placeholder="Sensations, douleur, sommeil…" onchange="K.tabs.seance.setNote(this.value)">' + esc(s.note) + '</textarea></div>'
@@ -780,6 +816,8 @@ K.tabs.seance = {
     K.app.render();
   }
 };
+
+if (K.drag) K.drag.handlers.live = (arg, from, to) => K.tabs.seance.dropItem(from, to);
 
 /* v0.23 : sur iPhone (appli installée, iOS 26), après la saisie d'une charge le clavier se ferme
    mais la page reste décalée : une grande bande vide apparaît sous la séance. On remet la page en place. */

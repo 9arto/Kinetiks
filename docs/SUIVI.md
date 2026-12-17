@@ -1,5 +1,10 @@
 # Suivi
 
+## 17/12/2026 — v0.36.0 : barre du bas qui se réduit (prête, pas publiée)
+- En descendant (24 px), la barre devient un rond de 56 px avec l'icône de l'onglet ouvert ; elle se rouvre en remontant (16 px), en haut de page ou en touchant le rond (la page ne bouge pas). `js/navbar.js`, classe `body.nav-min`.
+- Repos / séance en cours : la pastille descend à droite du rond. Profil ouvert : la barre reste entière (aucun onglet choisi).
+- Vérifié : 32 suites de tests, audit 4 passes x 130 écrans à 0 alerte, vrais défilements dans WebKit (clair 390, sombre 375). **À voir sur l'iPhone : fluidité et flou.** Copie d'avant : `sauvegardes/v0351_avant_v0360/`.
+
 ## 17/12/2026 — v0.35.1 : retour depuis « Toute la séance » (en ligne)
 - Flèche de retour vers l'exercice dans le bandeau du haut, visible même en défilant. Remplace « Un par un » (peu clair, disparaissait) et « Réduire » (quittait la séance : reste dans la vue exercice).
 

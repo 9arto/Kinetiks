@@ -2240,3 +2240,23 @@ body:not(.live):has(.timer-pill.visible) :is(.toast, .update-bar, .tip-bubble:no
 .lh-back { flex: none; background: var(--surface-2); border: 0; }
 .lh-t { flex: 1; min-width: 0; }
 .lh-n { font-weight: 700; font-size: 17px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ============================================================================
+   v0.36 — Barre du bas réduite en rond quand on descend (js/navbar.js, body.nav-min)
+   ============================================================================ */
+:root { --nav-x: max(16px, calc(50vw - 260px)); --nav-ease: .35s cubic-bezier(.3, 1.1, .4, 1); }
+.bottom-nav { left: var(--nav-x); right: auto; margin: 0; max-width: none; box-sizing: border-box; width: calc(100vw - 2 * var(--nav-x)); transition: width var(--nav-ease), height var(--nav-ease); }
+.bottom-nav .nav-btn { min-width: 0; transition: color .25s, flex-grow var(--nav-ease), opacity .25s, visibility 0s; }
+.bottom-nav .nav-btn svg { flex: none; }
+.timer-pill { left: var(--nav-x); right: var(--nav-x); margin: 0; max-width: none; box-sizing: border-box; transition: left var(--nav-ease), bottom var(--nav-ease), height var(--nav-ease), padding var(--nav-ease); }
+body.nav-min .bottom-nav { width: 56px; height: 56px; }
+body.nav-min .bottom-nav .nav-btn { height: 48px; min-height: 48px; }
+body.nav-min .bottom-nav .nav-btn:not(.active) { flex-grow: 0; opacity: 0; visibility: hidden; transition: color .25s, flex-grow var(--nav-ease), opacity .15s, visibility 0s .15s; }
+body.nav-min .nav-lens { opacity: 0 !important; }
+/* Repos ou séance en cours : la pastille se pose à droite du rond */
+body.nav-min:not(.live) .timer-pill { left: calc(var(--nav-x) + 66px); bottom: var(--nav-bottom); height: 56px; padding: 4px; }
+body.nav-min:not(.live) .timer-pill :is(.pill-open, .pill-skip) { height: 48px; }
+body.nav-min:not(.live) .timer-pill .pill-ring { width: 44px; height: 44px; }
+body.nav-min:not(.live) .timer-pill .pill-t { font-size: 19px; line-height: 1.15; }
+body.nav-min:not(.live):has(.timer-pill.visible) :is(.toast, .update-bar, .tip-bubble:not(.top)) { bottom: calc(var(--nav-bottom) + 76px); }
+@media (prefers-reduced-motion: reduce) { .bottom-nav, .bottom-nav .nav-btn, body.nav-min .bottom-nav .nav-btn:not(.active), .timer-pill { transition: none; } }

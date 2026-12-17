@@ -46,5 +46,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app
+      # GitHub met parfois quelques secondes à retrouver le paquet qu'il vient de recevoir (échecs du 17/12/2026).
+      - run: sleep 30
       - id: deployment
         uses: actions/deploy-pages@v4

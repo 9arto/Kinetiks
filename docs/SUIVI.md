@@ -1,6 +1,6 @@
 # Suivi
 
-## 17/12/2026 — v0.35.1 : retour depuis « Toute la séance » (local, pas encore en ligne)
+## 17/12/2026 — v0.35.1 : retour depuis « Toute la séance » (en ligne)
 - Flèche de retour vers l'exercice dans le bandeau du haut, visible même en défilant. Remplace « Un par un » (peu clair, disparaissait) et « Réduire » (quittait la séance : reste dans la vue exercice).
 
 ## 17/12/2026 — v0.35.0 : séance réorganisable, « Séance en cours » (en ligne)

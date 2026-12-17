@@ -34,5 +34,8 @@ ok(/openPill\(\) \{ if \(this\.away\(\)\) window\.switchTab\('seance'\)/.test(t)
 ok(!/--app-h/.test(css + A('js/viewport.js')), 'plus rien n\'est étiré sous la fenêtre d\'iOS');
 const app = A('js/app.js');
 ok(app.indexOf("classList.toggle('live',") < app.indexOf('    this.header(p);') && /if \(tt\.offsetHeight\)/.test(app), 'sortie de séance : titre mesuré une fois visible');
+const sc = A('js/tabs/seance.js');
+const head = sc.slice(sc.indexOf('card live-head'), sc.indexOf('vol-track'));
+ok(/lh-back/.test(head) && head.includes('K.tabs.seance.setView(false)') && !sc.includes('>Un par un<'), 'toute la séance : flèche de retour dans le bandeau collé en haut');
 console.log(fails ? fails + ' échec(s)' : 'v0.35 : tout est bon');
 process.exit(fails ? 1 : 0);

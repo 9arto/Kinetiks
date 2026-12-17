@@ -502,13 +502,12 @@ K.tabs.seance = {
     const pct = total ? Math.round(done / total * 100) : 0;
 
     let html = ''
-      + '<div class="run-top"><button type="button" onclick="switchTab(\'today\')">' + K.icon('chevron-left') + 'Réduire</button>'
-      + '<span class="num" id="sessClock">0:00</span>'
-      + '<button type="button" onclick="K.tabs.seance.setView(false)">Un par un</button></div>'
-      + '<div class="card live-head">'
-      +   '<div class="card-header" style="margin-bottom:8px;"><div><div class="label-xs" style="margin:0;"><span class="live-dot"></span> En cours</div>'
-      +   '<div style="font-weight:700;font-size:17px;margin-top:4px;">' + esc(s.dayName) + (s.byCoach ? ' <span class="ai-mark">' + K.icon('sparkles') + 'coach</span>' : '') + '</div></div>'
-      +   '<div class="note num" style="margin:0;">' + done + '/' + total + ' séries</div></div>'
+      // v0.35.1 : retour à l'exercice dans le bandeau collé en haut (avant : « Un par un », qui partait en défilant).
+      + '<div class="card live-head"><div class="lh-row">'
+      +   '<button type="button" class="gbtn lh-back" aria-label="Revenir à l\'exercice" onclick="K.tabs.seance.setView(false)">' + K.icon('chevron-left') + '</button>'
+      +   '<div class="lh-t"><div class="label-xs" style="margin:0;"><span class="live-dot"></span> En cours · <span class="num" id="sessClock">0:00</span></div>'
+      +   '<div class="lh-n">' + esc(s.dayName) + (s.byCoach ? ' <span class="ai-mark">' + K.icon('sparkles') + 'coach</span>' : '') + '</div></div>'
+      +   '<div class="note num" style="margin:0;white-space:nowrap;">' + done + '/' + total + ' séries</div></div>'
       +   '<div class="vol-track" style="height:6px;"><span class="vol-bar" style="top:0;bottom:0;width:' + pct + '%;"></span></div>'
       + '</div>';
 

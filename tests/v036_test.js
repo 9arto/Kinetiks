@@ -1,0 +1,24 @@
+// Vérifie v0.36 : barre du bas réduite en descendant, rouverte en remontant. Lancer : node tests/v036_test.js
+const fs = require('fs'), path = require('path');
+const A = (f) => fs.readFileSync(path.join(__dirname, '..', 'app', f), 'utf8');
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
+global.window = global;
+global.K = {};
+new Function('window', 'K', A('js/navbar.js'))(global, K);
+const N = K.navbar;
+const go = (...ys) => { ys.forEach((y) => { N.min = N.next(y, 1000); }); return N.min; };
+ok(go(10, 30) === false, 'tout en haut : entière');
+ok(go(45, 52) === false, 'petit mouvement : ne bouge pas');
+ok(go(75, 100) === true, 'on descend : réduite');
+ok(go(95, 92) === true, 'petit retour du doigt : reste réduite');
+ok(go(80, 70) === false, 'on remonte : rouverte');
+ok(go(200, 400, 700) === true, 'on redescend : réduite');
+ok(go(1000, 1030, 1010, 1000) === true, 'rebond en bas de page : reste réduite');
+ok(go(960) === false, 'on remonte depuis le bas : rouverte');
+ok(go(500, 600, 20) === false, 'retour en haut d\'un coup : entière');
+ok(go(-30, 0) === false, 'élastique du haut : entière');
+const sw = A('sw.js'), html = A('index.html');
+ok(sw.includes("'js/navbar.js'") && html.includes('js/navbar.js'), 'fichier chargé et disponible hors-ligne');
+console.log(fails ? fails + ' échec(s)' : 'v0.36 : tout est bon');
+process.exit(fails ? 1 : 0);

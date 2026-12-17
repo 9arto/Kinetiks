@@ -30,10 +30,13 @@ K.app = {
     if (!L) return;
     const b = el.querySelector('.nav-btn.active');
     if (!b || !b.offsetWidth) { L.style.opacity = '0'; return; }
-    const x = b.offsetLeft + 'px', moved = L.classList.contains('ready') && L.style.left && L.style.left !== x;
+    // v0.36 : place calculée sur la barre ENTIÈRE (réduite ou en train de s'ouvrir, la mesure serait fausse).
+    const all = [...el.querySelectorAll('.nav-btn')], gap = parseFloat(getComputedStyle(el).left) || 16;
+    const bw = (window.innerWidth - 2 * gap - 8) / all.length;
+    const x = (4 + all.indexOf(b) * bw).toFixed(1) + 'px', moved = L.classList.contains('ready') && L.style.left && L.style.left !== x;
     L.style.opacity = '1';
     L.style.left = x;
-    L.style.width = b.offsetWidth + 'px';
+    L.style.width = bw.toFixed(1) + 'px';
     if (moved) { L.classList.add('moving'); clearTimeout(this._lt); this._lt = setTimeout(() => L.classList.remove('moving'), 220); }
     if (!L.classList.contains('ready')) requestAnimationFrame(() => L.classList.add('ready'));
   },
@@ -97,10 +100,12 @@ K.app = {
     // v0.35 : AVANT l'en-tête, qui mesure le titre (encore masqué en sortant de la séance, la page remontait trop haut).
     document.body.classList.toggle('live', !!(p && p.activeSession && K.state.tab === 'seance'));
     document.body.classList.toggle('live-focus', document.body.classList.contains('live') && !K.state.liveList);
+    if (K.navbar && document.body.classList.contains('live')) K.navbar.set(false);
     this.nav();
     this.header(p);
     const navTab = K.state.tab === 'seance' ? 'programme' : K.state.tab;
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === navTab));
+    if (K.navbar && K.navbar.min && !document.querySelector('.nav-btn.active')) K.navbar.set(false);
     this.lens();
     const app = document.getElementById('app');
     if (!p) { app.innerHTML = ''; return; }

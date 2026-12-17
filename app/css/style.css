@@ -2234,3 +2234,9 @@ body:not(.live):has(.timer-pill.visible) :is(.toast, .update-bar, .tip-bubble:no
 .ro-t b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
 .ro-t span { font-size: 13px; color: var(--text-2); }
 .ro-row .drag-handle { color: var(--text-2); }
+
+/* v0.35.1 — « Toute la séance » : bandeau collé en haut avec la flèche de retour */
+.lh-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.lh-back { flex: none; background: var(--surface-2); border: 0; }
+.lh-t { flex: 1; min-width: 0; }
+.lh-n { font-weight: 700; font-size: 17px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

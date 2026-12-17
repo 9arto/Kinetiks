@@ -20,6 +20,41 @@ K.timer = {
   minimize(i) { this.mini = true; if (i != null && K.tabs.seance) { K.state.liveIdx = i; K.state.liveSet = null; K.app.render(); } this.sync(); },
   expand() { if (!this.endAt) return; this.mini = false; this.sync(); },
 
+  /* v0.35 : séance réduite (on regarde un autre onglet) → la pastille dit « Séance en cours »,
+     avec le repos s'il tourne ; la toucher ramène dans la séance. */
+  away() {
+    const p = K.profiles.active(), s = p && p.activeSession;
+    return s && K.state.tab !== 'seance' ? s : null;
+  },
+  openPill() { if (this.away()) window.switchTab('seance'); else this.expand(); },
+  _set(id, txt) { const el = document.getElementById(id); if (el && el.textContent !== txt) el.textContent = txt; },
+  _ring(f) { const a = document.getElementById('pillArc'); if (a) a.setAttribute('stroke-dashoffset', (135.1 * (1 - f)).toFixed(1)); },
+  pill() {
+    const s = this.away(), el = document.getElementById('timerPill');
+    const open = el.querySelector('.pill-open');
+    el.classList.toggle('ses', !!s);
+    if (!s) {
+      clearInterval(this._sesT); this._sesT = null;
+      this._set('pillLab', 'Repos'); this._set('timerSess', '');
+      open.setAttribute('aria-label', 'Repos : ouvrir le chrono');
+      if (!this.endAt) el.classList.remove('visible');
+      return;
+    }
+    const time = K.tabs.seance.elapsedText();
+    this._set('pillLab', 'Séance en cours');
+    this._set('timerSess', time ? ' · ' + time : '');
+    open.setAttribute('aria-label', 'Séance en cours : revenir dans la séance');
+    if (!this.endAt) {
+      // Sans repos : nom de la séance, anneau = séries faites.
+      let n = 0, d = 0;
+      s.items.forEach((it) => it.log.forEach((l) => { n++; if (l.done) d++; }));
+      this._set('timerDisplay', s.dayName || 'Séance');
+      this._ring(n ? d / n : 0);
+    }
+    el.classList.add('visible');
+    if (!this._sesT) this._sesT = setInterval(() => this.pill(), 1000);
+  },
+
   start(seconds) {
     this.endAt = Date.now() + seconds * 1000;
     this.total = seconds;
@@ -52,6 +87,7 @@ K.timer = {
     if (ov) ov.hidden = true;
     const slot = this._slot();
     if (slot) slot.innerHTML = '';
+    this.pill(); // séance réduite : la pastille reste, sans le repos
   },
 
   /* v0.32 : pendant la séance, sur l'exercice dont une série est faite, le repos prend la place
@@ -107,6 +143,7 @@ K.timer = {
   skip() { this.stop(); K.ui.haptic(); },
   /* Après un changement d'écran : grand écran de repos ou petit bandeau selon le contexte. */
   sync() {
+    this.pill();
     if (!this.endAt) return;
     const ov = document.getElementById('restOverlay'), slot = this._slot(), pill = document.getElementById('timerPill');
     if (this.big()) { pill.classList.remove('visible'); if (!ov || ov.hidden) this._showRest(); }
@@ -118,14 +155,11 @@ K.timer = {
   update() {
     const left = Math.max(0, Math.ceil((this.endAt - Date.now()) / 1000));
     const ss = String(left % 60).padStart(2, '0');
-    document.getElementById('timerDisplay').textContent = Math.floor(left / 60) + ':' + ss;
+    this._set('timerDisplay', (this.away() ? 'Repos ' : '') + Math.floor(left / 60) + ':' + ss);
     const ms = Math.max(0, this.endAt - Date.now()), frac = ms / 1000 / Math.max(1, this.total);
-    const pa = document.getElementById('pillArc');
-    if (pa) pa.setAttribute('stroke-dashoffset', (135.1 * (1 - frac)).toFixed(1));
+    this._ring(frac);
     // v0.30.2 : temps de séance affiché pendant le repos (bandeau et grand écran).
     const el = K.tabs.seance && K.tabs.seance.elapsedText ? K.tabs.seance.elapsedText() : '';
-    const ps = document.getElementById('timerSess');
-    if (ps) ps.textContent = ''; // v0.31.1 : pastille sans le temps de séance (il reste dans la feuille)
     const rs = document.getElementById('restSess');
     if (rs) rs.textContent = el ? 'Séance ' + el : '';
     const t = document.getElementById('restT');

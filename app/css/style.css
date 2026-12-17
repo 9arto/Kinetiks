@@ -1702,11 +1702,7 @@ body.live:has(.timer-pill.visible) .container { padding-bottom: calc(96px + env(
 .pill-sess { display: block; font-size: 12px; color: var(--text-2); white-space: nowrap; }
 .pill-sess:empty { display: none; }
 /* v0.30.2 : bug iOS 26 (fenêtre plus courte que l'écran après le clavier, js/viewport.js) :
-   on rend leur vraie hauteur aux écrans fixes et on redescend ce qui est collé en bas. */
-html.vp-fix body.live .run, html.vp-fix .rest-ov { bottom: auto; height: var(--app-h); }
-html.vp-fix .timer-pill { bottom: calc(74px + env(safe-area-inset-bottom) - var(--vp-gap)); }
-html.vp-fix body.live .timer-pill { bottom: calc(16px + env(safe-area-inset-bottom) - var(--vp-gap)); }
-html.vp-fix .bottom-nav { bottom: calc(0px - var(--vp-gap)); }
+   voir le bloc v0.35 en fin de fichier. */
 
 
 /* v0.30.3 : astuce au premier usage (bulle au-dessus des onglets, ou sous l'en-tête en séance) */
@@ -1799,7 +1795,6 @@ html.vp-fix .bottom-nav { bottom: calc(0px - var(--vp-gap)); }
 .nav-lens { position: absolute; top: 4px; left: 0; width: 0; height: 56px; border-radius: 28px; background: var(--glass-sel); box-shadow: inset 0 0.5px 0 var(--glass-edge); z-index: 0; pointer-events: none; opacity: 0; }
 .nav-lens.ready { transition: left .45s cubic-bezier(.3, 1.25, .5, 1), width .45s cubic-bezier(.3, 1.25, .5, 1), transform .45s, opacity .2s; }
 .nav-lens.moving { transform: scaleY(1.12); }
-html.vp-fix .bottom-nav { bottom: calc(var(--nav-bottom) - var(--vp-gap)); }
 .container { padding-bottom: calc(var(--nav-bottom) + 92px); }
 .toast { bottom: calc(var(--nav-bottom) + 76px); }
 .tip-bubble { bottom: calc(var(--nav-bottom) + 76px); }
@@ -1807,8 +1802,6 @@ html.vp-fix .bottom-nav { bottom: calc(var(--nav-bottom) - var(--vp-gap)); }
 /* Pastille du repos : anneau + temps + Passer ; la toucher ouvre la feuille */
 .timer-pill { left: 16px; right: 16px; max-width: 520px; margin: 0 auto; height: 72px; border-radius: 36px; padding: 10px; gap: 6px; border: 0; justify-content: flex-start; bottom: calc(var(--nav-bottom) + 74px); }
 body.live .timer-pill { bottom: var(--nav-bottom); }
-html.vp-fix .timer-pill { bottom: calc(var(--nav-bottom) + 74px - var(--vp-gap)); }
-html.vp-fix body.live .timer-pill { bottom: calc(var(--nav-bottom) - var(--vp-gap)); }
 .timer-pill .pill-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 52px; border-radius: 26px; }
 .pill-ring { width: 48px; height: 48px; flex: none; }
 .pill-ring circle:last-child { transition: stroke-dashoffset .25s linear; }
@@ -2214,3 +2207,30 @@ body.live .topbar { animation: none; transform: none; height: env(safe-area-inse
 .cp-slot.active .cp-n { background: rgba(0, 0, 0, .18); color: var(--on-accent); }
 /* v0.34.3 : bouton « Démarrer » des séances perso et cardio : jamais plus étroit que son texte */
 .mn-go { flex-shrink: 0; white-space: nowrap; min-width: max-content; padding: 0 16px; }
+
+/* ============================================================================
+   v0.35 — Réorganiser la séance, pastille « Séance en cours », bas d'écran d'iOS 26
+   ============================================================================ */
+/* Fenêtre trop courte après le clavier : iOS ne dessine rien dessous. Tout reste au-dessus, marge du bas réduite. */
+html.vp-fix { --nav-bottom: 6px; }
+html.vp-fix body.live .run { padding-bottom: 8px; }
+html.vp-fix body.live:has(.timer-pill.visible) .run { padding-bottom: 88px; }
+
+/* Pastille « Séance en cours » : toute la pastille ramène dans la séance */
+.pill-go { display: none; }
+.timer-pill.ses .pill-skip { display: none; }
+.timer-pill.ses .pill-txt { flex: 1; }
+.timer-pill.ses .pill-t { font-size: 19px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timer-pill.ses .pill-go { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: 4px; border-radius: 22px; background: var(--accent); color: var(--on-accent); }
+.pill-go svg { width: 22px; height: 22px; }
+/* La pastille ne cache ni la fin des pages, ni les messages, ni la mise à jour */
+body:not(.live):has(.timer-pill.visible) .container { padding-bottom: calc(var(--nav-bottom) + 172px); }
+body:not(.live):has(.timer-pill.visible) :is(.toast, .update-bar, .tip-bubble:not(.top)) { bottom: calc(var(--nav-bottom) + 156px); }
+
+/* Réorganiser les exercices */
+.ro-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; }
+.ro-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 6px 8px 10px; border-radius: 18px; background: var(--surface-2); }
+.ro-t { flex: 1; min-width: 0; }
+.ro-t b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.ro-t span { font-size: 13px; color: var(--text-2); }
+.ro-row .drag-handle { color: var(--text-2); }

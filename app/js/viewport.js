@@ -5,8 +5,10 @@
    apparaît (WebKit bug 297779, forums Apple 799216 / 800125). L'écran de séance se tasse
    alors (« affichage compacté »).
    Ici : en appli installée, sans clavier ouvert, si la fenêtre est nettement plus courte
-   que l'écran, on donne la vraie hauteur à l'écran de séance, au grand écran de repos,
-   au bandeau de repos et à la barre d'onglets (variables --app-h et --vp-gap).
+   que l'écran (classe vp-fix, variable --vp-gap).
+   v0.35 : avant, on étirait l'écran de séance jusqu'en bas, mais iOS ne DESSINE rien sous sa fenêtre
+   trop courte : le bouton « Série faite » était coupé. Maintenant tout reste dans la partie dessinée,
+   et la marge du bas (inutile, la bande vide suffit) est rendue au contenu.
    Rien n'est stocké ; sans le bug, rien ne change.
    ============================================================================ */
 window.K = window.K || {};
@@ -37,11 +39,17 @@ K.viewport = {
       // disparaît en redessinant l'écran déclenche aussi « focusout » : la page remontait en haut.
       if (window.scrollY && document.body.classList.contains('live')) window.scrollTo(0, 0);
     }
+    // Une tentative par fermeture du clavier : remettre l'écran en page aide parfois iOS à retrouver sa hauteur.
+    if (gap && !this._kick) {
+      this._kick = true;
+      const run = document.querySelector('body.live .run');
+      if (run) { run.style.display = 'none'; void document.body.offsetHeight; run.style.display = ''; this.later(); }
+    }
+    if (!gap) this._kick = false;
     if (gap === this.gap) return;
     this.gap = gap;
     root.classList.toggle('vp-fix', gap > 0);
     root.style.setProperty('--vp-gap', gap + 'px');
-    root.style.setProperty('--app-h', (window.innerHeight + gap) + 'px');
   },
   later() { clearTimeout(this._t); this._t = setTimeout(() => this.check(), 350); }
 };
@@ -50,7 +58,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   const v = K.viewport;
   ['resize', 'orientationchange', 'pageshow', 'focus'].forEach((e) => window.addEventListener(e, () => v.later()));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => v.later());
-  document.addEventListener('focusout', () => v.later());
+  document.addEventListener('focusout', () => { v._kick = false; v.later(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) v.later(); });
   v.later();
 }

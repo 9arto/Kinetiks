@@ -1,6 +1,6 @@
 # Suivi
 
-## 17/12/2026 — v0.36.0 : barre du bas qui se réduit (prête, pas publiée)
+## 17/12/2026 — v0.36.0 : barre du bas qui se réduit (en ligne)
 - En descendant (24 px), la barre devient un rond de 56 px avec l'icône de l'onglet ouvert ; elle se rouvre en remontant (16 px), en haut de page ou en touchant le rond (la page ne bouge pas). `js/navbar.js`, classe `body.nav-min`.
 - Repos / séance en cours : la pastille descend à droite du rond. Profil ouvert : la barre reste entière (aucun onglet choisi).
 - Vérifié : 32 suites de tests, audit 4 passes x 130 écrans à 0 alerte, vrais défilements dans WebKit (clair 390, sombre 375). **À voir sur l'iPhone : fluidité et flou.** Copie d'avant : `sauvegardes/v0351_avant_v0360/`.

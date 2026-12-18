@@ -14,3 +14,7 @@
 ## Compteur de répétitions à la caméra — mis de côté le 07/12/2026 (v0.18.1)
 - Pourquoi retiré : jugé gadget par Jérémy.
 - Code gardé : `js/repcam.js` (testé dans `tests/extras_test.js`). Pour réactiver : `K.FEATURES.repcam = true`.
+
+## Coque iPhone native (vrai Liquid Glass d'Apple) — mise de côté le 18/12/2026
+- Prête dans `../Kinetiks-iOS` (dépôt `9arto/kinetiks-ios`) : onglets, rond du profil et bandeau natifs, contenu = le site en ligne. Testée sur les Mac de GitHub (`essai.yml`).
+- Pour reprendre : compte développeur Apple (99 $/an) et un Mac capable de faire tourner Xcode 26, ou continuer avec les Mac de GitHub. Raison de la pause : voir `DECISIONS.md` (18/12/2026).

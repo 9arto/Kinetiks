@@ -1,6 +1,6 @@
 # Suivi
 
-## 18/12/2026 — v0.36.2 : barre aux proportions de Gamelle & Panier (local)
+## 18/12/2026 — v0.36.2 : barre aux proportions de Gamelle & Panier (en ligne)
 - Demande de Jérémy : mêmes proportions que Gamelle. Déployée : toute la largeur moins 32 px, 52 px de haut (au lieu de 64), onglets 46 px, icônes 23 px. Réduite : 75 % de l'écran (300 px au plus), centrée, 48 px, onglets 44 px, icônes 22 px. Pastille Repos/Séance à 10 px au-dessus.
 - Mesuré (WebKit) : 390 px → 358×52 puis 293×48 ; 375 px → 343×52 puis 281×48 ; capsule alignée sur l'onglet actif. 32 suites OK. Sauvegarde : `sauvegardes/v0361_avant_v0362/`.
 

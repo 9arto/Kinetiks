@@ -1,8 +1,8 @@
 /* ============================================================================
    Kinetiks — v0.36 : barre du bas qui se réduit au défilement, comme dans les applis
-   d'Apple sous iOS 26. En descendant, elle devient un rond (icône de l'onglet ouvert) ;
-   en remontant, en haut de page ou en touchant le rond, elle se rouvre.
-   La pastille « Repos / Séance en cours » descend alors à côté du rond.
+   d'Apple sous iOS 26. v0.36.1 (choix de Jérémy) : en descendant, elle RÉTRÉCIT en gardant
+   tous ses onglets (plus de rond) ; en remontant ou en haut de page, elle reprend sa taille.
+   La pastille « Repos / Séance en cours » descend un peu avec elle.
    Tout passe par la classe body.nav-min (dessin dans style.css). Rien n'est stocké.
    ============================================================================ */
 window.K = window.K || {};
@@ -24,26 +24,16 @@ K.navbar = {
     return this.min;
   },
   set(on) {
-    const el = document.getElementById('bottomNav');
-    const act = el && el.querySelector('.nav-btn.active');
-    on = !!(on && act && !document.body.classList.contains('live')); // profil ouvert : aucun onglet choisi, la barre reste entière
+    on = !!(on && !document.body.classList.contains('live'));
     if (on === this.min) return;
     this.min = on;
     this._run = 0;
     document.body.classList.toggle('nav-min', on);
-    el.querySelectorAll('.nav-btn').forEach((b) => b.setAttribute('aria-label', on && b === act ? 'Afficher les onglets' : b.title));
   },
   init() {
     window.addEventListener('scroll', () => {
       this.set(this.next(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
     }, { passive: true });
-    // Le rond rouvre la barre sans changer d'écran ni remonter la page.
-    document.getElementById('bottomNav').addEventListener('click', (e) => {
-      if (!this.min) return;
-      e.stopPropagation(); e.preventDefault();
-      K.ui.haptic();
-      this.set(false);
-    }, true);
   }
 };
 

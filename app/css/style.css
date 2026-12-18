@@ -2249,14 +2249,14 @@ body:not(.live):has(.timer-pill.visible) :is(.toast, .update-bar, .tip-bubble:no
 .bottom-nav .nav-btn { min-width: 0; transition: color .25s, flex-grow var(--nav-ease), opacity .25s, visibility 0s; }
 .bottom-nav .nav-btn svg { flex: none; }
 .timer-pill { left: var(--nav-x); right: var(--nav-x); margin: 0; max-width: none; box-sizing: border-box; transition: left var(--nav-ease), bottom var(--nav-ease), height var(--nav-ease), padding var(--nav-ease); }
-body.nav-min .bottom-nav { width: 56px; height: 56px; }
-body.nav-min .bottom-nav .nav-btn { height: 48px; min-height: 48px; }
-body.nav-min .bottom-nav .nav-btn:not(.active) { flex-grow: 0; opacity: 0; visibility: hidden; transition: color .25s, flex-grow var(--nav-ease), opacity .15s, visibility 0s .15s; }
-body.nav-min .nav-lens { opacity: 0 !important; }
-/* Repos ou séance en cours : la pastille se pose à droite du rond */
-body.nav-min:not(.live) .timer-pill { left: calc(var(--nav-x) + 66px); bottom: var(--nav-bottom); height: 56px; padding: 4px; }
-body.nav-min:not(.live) .timer-pill :is(.pill-open, .pill-skip) { height: 48px; }
-body.nav-min:not(.live) .timer-pill .pill-ring { width: 44px; height: 44px; }
-body.nav-min:not(.live) .timer-pill .pill-t { font-size: 19px; line-height: 1.15; }
-body.nav-min:not(.live):has(.timer-pill.visible) :is(.toast, .update-bar, .tip-bubble:not(.top)) { bottom: calc(var(--nav-bottom) + 76px); }
-@media (prefers-reduced-motion: reduce) { .bottom-nav, .bottom-nav .nav-btn, body.nav-min .bottom-nav .nav-btn:not(.active), .timer-pill { transition: none; } }
+/* v0.36.1 : la barre rétrécit (moins haute, moins large, icônes plus petites) et garde tous ses onglets */
+.nav-lens { left: calc(4px + var(--i, 0) * (100% - 8px) / var(--n, 5)) !important; width: calc((100% - 8px) / var(--n, 5)); height: calc(100% - 8px); }
+body.nav-min .bottom-nav { left: calc(var(--nav-x) + 28px); width: calc(100vw - 2 * var(--nav-x) - 56px); height: 52px; }
+body.nav-min .bottom-nav .nav-btn { height: 44px; min-height: 44px; }
+body.nav-min .bottom-nav .nav-btn svg { width: 20px; height: 20px; }
+body.nav-min:not(.live) .timer-pill { bottom: calc(var(--nav-bottom) + 62px); }
+.bottom-nav { transition: width var(--nav-ease), height var(--nav-ease), left var(--nav-ease); }
+.bottom-nav .nav-btn { transition: color .25s, height var(--nav-ease); }
+@media (prefers-reduced-motion: reduce) { .bottom-nav, .bottom-nav .nav-btn, .timer-pill { transition: none; } }
+/* v0.36.1 : séries × répétitions jamais coupées sur 2 lignes (« 3×10-15 », petits écrans) ; c'est le nom qui passe à la ligne */
+.today-ex > .num { white-space: nowrap; flex: none; }

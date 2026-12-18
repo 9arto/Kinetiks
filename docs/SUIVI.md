@@ -1,5 +1,10 @@
 # Suivi
 
+## 18/12/2026 — v0.36.1 : barre qui rétrécit sans se replier (prête, pas publiée)
+- Choix de Jérémy : en descendant, la barre garde ses 5 onglets et rétrécit (64 → 52 px de haut, 28 px de moins de chaque côté, icônes 20 px) ; la capsule de l'onglet suit (`--i`, `--n`). Plus de rond. La pastille Repos / Séance reste au-dessus et descend un peu.
+- Trouvé en vérifiant (existait en v0.36.0, dépendait du jour) : l'idée de collation après 21 h 30 dépassait parfois 300 kcal (50 tirages sur 200, jusqu'à 343) et faisait échouer `v029` → autres tirages essayés (0 sur 200, max 314) ; « 3×10-15 » coupé sur 2 lignes dans Ajuster en 375 px → `.today-ex > .num` sans retour à la ligne.
+- Vérifié : 32 suites, audit 4 passes x 130 écrans à 0 alerte, vrais défilements WebKit. Copie d'avant : `sauvegardes/v0360_avant_v0361/`.
+
 ## 17/12/2026 — v0.36.0 : barre du bas qui se réduit (en ligne)
 - En descendant (24 px), la barre devient un rond de 56 px avec l'icône de l'onglet ouvert ; elle se rouvre en remontant (16 px), en haut de page ou en touchant le rond (la page ne bouge pas). `js/navbar.js`, classe `body.nav-min`.
 - Repos / séance en cours : la pastille descend à droite du rond. Profil ouvert : la barre reste entière (aucun onglet choisi).

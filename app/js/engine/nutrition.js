@@ -523,7 +523,13 @@ K.nutrition = {
     Object.keys(days).filter((d) => d >= addDays(date, -30) && d < date).forEach((d) => (days[d] || []).forEach((e) => { if (e.code) freq[String(e.code)] = (freq[String(e.code)] || 0) + 1; }));
     const avoid = list.map((e) => Number(e.code)).filter((c) => c > 0);
     const seed = dayNum(date) * 31 + list.length * 7 + (shift || 0) * 5 + (target.late ? 1 : 0);
-    const m = this.plan(p, date, seed, { meals: [{ name: target.late ? 'Collation' : target.name, kcal: target.kcal, prot: target.prot }], light: true, avoid, prefer: (k) => freq[String(k[0])] > 0 })[0];
+    const make = (sd) => this.plan(p, date, sd, { meals: [{ name: target.late ? 'Collation' : target.name, kcal: target.kcal, prot: target.prot }], light: true, avoid, prefer: (k) => freq[String(k[0])] > 0 })[0];
+    let m = make(seed);
+    // v0.36.1 : tard le soir, la collation reste petite (certains jours le tirage dépassait : 343 kcal pour 300).
+    for (let k = 1; target.late && m && m.total.kcal > target.kcal * 1.06 && k <= 8; k++) {
+      const o = make(seed + k * 13);
+      if (o && o.items.length && o.total.kcal < m.total.kcal) m = o;
+    }
     if (!m || !m.items.length) return null;
     return { name: target.name, meal: target.i, kcal: target.kcal, prot: target.prot, habit: m.items.filter((it) => freq[String(it.code)] > 0).length, items: m.items, total: m.total, remK, remP, next: rest[1] ? rest[1].m.name : null, late: !!target.late };
   },

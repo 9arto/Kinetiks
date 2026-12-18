@@ -2260,3 +2260,17 @@ body.nav-min:not(.live) .timer-pill { bottom: calc(var(--nav-bottom) + 62px); }
 @media (prefers-reduced-motion: reduce) { .bottom-nav, .bottom-nav .nav-btn, .timer-pill { transition: none; } }
 /* v0.36.1 : séries × répétitions jamais coupées sur 2 lignes (« 3×10-15 », petits écrans) ; c'est le nom qui passe à la ligne */
 .today-ex > .num { white-space: nowrap; flex: none; }
+/* v0.36.2 : mêmes proportions que la barre de Gamelle & Panier.
+   Déployée : toute la largeur (- 32 px), 52 px de haut, onglets de 46 px, icônes 23 px.
+   Réduite en descendant : 75 % de l'écran (300 px au plus), centrée, 48 px de haut, onglets de 44 px, icônes 22 px. */
+.bottom-nav { height: 52px; padding: 3px; border-radius: 26px; }
+.bottom-nav .nav-btn { height: 46px; min-height: 46px; border-radius: 23px; }
+.bottom-nav .nav-btn svg { width: 23px; height: 23px; }
+.nav-lens { left: calc(3px + var(--i, 0) * (100% - 6px) / var(--n, 5)) !important; width: calc((100% - 6px) / var(--n, 5)); height: calc(100% - 6px); top: 3px; border-radius: 23px; }
+body.nav-min .bottom-nav { width: min(300px, 75vw); left: calc((100vw - min(300px, 75vw)) / 2); height: 48px; padding: 2px; border-radius: 24px; }
+body.nav-min .bottom-nav .nav-btn { height: 44px; min-height: 44px; border-radius: 22px; }
+body.nav-min .bottom-nav .nav-btn svg { width: 22px; height: 22px; }
+body.nav-min .nav-lens { left: calc(2px + var(--i, 0) * (100% - 4px) / var(--n, 5)) !important; width: calc((100% - 4px) / var(--n, 5)); height: calc(100% - 4px); top: 2px; border-radius: 22px; }
+body:not(.live) .timer-pill { bottom: calc(var(--nav-bottom) + 62px); }
+body.nav-min:not(.live) .timer-pill { bottom: calc(var(--nav-bottom) + 58px); }
+.nav-lens.ready { transition: left .45s cubic-bezier(.3, 1.25, .5, 1), width var(--nav-ease), height var(--nav-ease), top var(--nav-ease), transform .45s, opacity .2s; }

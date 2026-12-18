@@ -21,7 +21,7 @@ ok(go(-30, 0) === false, 'élastique du haut : entière');
 const sw = A('sw.js'), html = A('index.html');
 const css = A('css/style.css'), nb = A('js/navbar.js');
 ok(!/body\.nav-min [^{]*\.nav-btn:not\(\.active\)/.test(css) && !nb.includes('Afficher les onglets'), 'v0.36.1 : tous les onglets restent visibles (plus de rond)');
-ok(/body\.nav-min \.bottom-nav \{[^}]*height: 52px/.test(css), 'v0.36.1 : barre moins haute');
+ok(/v0\.36\.2[\s\S]*\.bottom-nav \{ height: 52px[\s\S]*body\.nav-min \.bottom-nav \{ width: min\(300px, 75vw\)[^}]*height: 48px/.test(css), 'v0.36.2 : proportions de Gamelle (52 px, puis 75 % et 48 px)');
 ok(sw.includes("'js/navbar.js'") && html.includes('js/navbar.js'), 'fichier chargé et disponible hors-ligne');
 console.log(fails ? fails + ' échec(s)' : 'v0.36 : tout est bon');
 process.exit(fails ? 1 : 0);

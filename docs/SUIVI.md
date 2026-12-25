@@ -1,6 +1,6 @@
 # Suivi
 
-## 25/12/2026 — v0.37.0 : calendrier, fiabilité, suppressions annulables (PAS publiée)
+## 25/12/2026 — v0.37.0 : calendrier, fiabilité, suppressions annulables (en ligne)
 - Demande de Jérémy : audit complet, améliorations partout, calendrier des séances à la place de l'historique (mois et année). Les 4 lots proposés sont codés.
 - **Fiabilité** : mémoire du téléphone pleine = message qui reste à l'écran avec « Exporter » (avant, une séance pouvait être annoncée enregistrée sans l'être) ; restaurer garde la santé et les réglages du téléphone ; copie de secours vérifiée avant de remplacer ; fichier importé et données du Club contrôlés.
 - **Calendrier** (`js/tabs/history_cal.js`) : mois et année, détail d'un jour, séance oubliée, correction d'une séance.

@@ -1,7 +1,7 @@
 # Questions ouvertes
 
 - **Nutrition gardée 60 jours seulement** (25/12/2026) : le journal alimentaire (`food.js`) et les compléments (`engine/supp.js`) effacent au-delà (`KEEP_DAYS`). Contraire à « ne jamais perdre les données ». Proposition : garder le détail 60 jours et les totaux de chaque jour sans limite (peu de place). À décider par Jérémy.
-- v0.37 : règles Firebase à recoller, suppression du compte à essayer avec un compte d'essai.
+- v0.37 : règles Firebase à recoller (pas encore fait au 25/12/2026), suppression du compte à essayer avec un compte d'essai.
 
 - Nombre d'utilisateurs et nom définitif de l'appli : à confirmer avant mise en ligne (étape 9).
 - GymFit : CORS non confirmé (pré-vérification OK pour X-API-Key, mais aucun en-tête Access-Control-Allow-Origin vu sans clé). À tester avec une vraie clé ; si bloqué → petit relais gratuit (Cloudflare Worker).

@@ -1,7 +1,7 @@
 # Questions ouvertes
 
 - **Nutrition gardée 60 jours seulement** (25/12/2026) : le journal alimentaire (`food.js`) et les compléments (`engine/supp.js`) effacent au-delà (`KEEP_DAYS`). Contraire à « ne jamais perdre les données ». Proposition : garder le détail 60 jours et les totaux de chaque jour sans limite (peu de place). À décider par Jérémy.
-- v0.37 : règles Firebase à recoller (pas encore fait au 25/12/2026), suppression du compte à essayer avec un compte d'essai.
+- v0.37 : à essayer dans le Club sur iPhone avec les règles publiées le 25/12/2026 (partager une séance, réagir, défi) ; suppression du compte à essayer avec un compte d'essai.
 
 - Nombre d'utilisateurs et nom définitif de l'appli : à confirmer avant mise en ligne (étape 9).
 - GymFit : CORS non confirmé (pré-vérification OK pour X-API-Key, mais aucun en-tête Access-Control-Allow-Origin vu sans clé). À tester avec une vraie clé ; si bloqué → petit relais gratuit (Cloudflare Worker).
@@ -14,7 +14,7 @@
 - Agenda `.ics` : à vérifier sur iPhone (téléchargement puis « Ajouter tout »).
 - Vibration iPhone : astuce de l'interrupteur (iOS 18+), à confirmer sur un vrai iPhone ; sans effet sur les versions plus anciennes.
 - Listes d'exercices à risque par douleur : choix prudents faits par Claude, à faire relire si l'ami connaît un kiné.
-- Défis du Club et nouvelles règles `challenges` : à tester sur le vrai projet Firebase (penser à recoller `firebase/firestore.rules`).
+- Défis du Club et nouvelles règles `challenges` : à tester sur le vrai projet Firebase (règles publiées le 25/12/2026).
 - Image de séance : partage direct vers Instagram selon la version d'iOS ; sinon « Enregistrer dans Photos ». À essayer.
 - Notification push « nouvelle version » (même appli fermée) : possible plus tard via Firebase Cloud Messaging une fois le projet Firebase du Club créé. À décider.
 - Bandeau de mise à jour : à vérifier sur iPhone à la prochaine publication.

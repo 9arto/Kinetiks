@@ -14,7 +14,7 @@ for t in tests/*_test.js; do node "$t" > /dev/null || echo "ÉCHEC $t"; done
 ```bash
 for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
 ```
-- Toutes les suites doivent passer (34 en v0.37) (la publication sur GitHub les relance et bloque si l'une échoue).
+- Toutes les suites doivent passer (35 en v0.38) (la publication sur GitHub les relance et bloque si l'une échoue).
 - Code qui touche la page (`document`, `window`) : protégé par `typeof document === 'undefined'` pour les tests node.
 
 ## 3. Audit d'interface (contraste, tailles, débordements)

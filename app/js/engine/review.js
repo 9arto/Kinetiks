@@ -48,8 +48,9 @@ K.review = {
     const days = [];
     for (let i = 0; i < 7; i++) days.push(N.addDays(monday, i));
     const food = (p.food && p.food.days) || {};
-    const logged = days.filter((d) => food[d] && food[d].length);
-    const sum = (d, k) => food[d].reduce((a, e) => a + (Number(e[k]) || 0), 0);
+    const hist = (p.food && p.food.hist) || {}; // totaux des jours anciens (v0.38)
+    const logged = days.filter((d) => (food[d] && food[d].length) || hist[d]);
+    const sum = (d, k) => (food[d] || []).reduce((a, e) => a + (Number(e[k]) || 0), 0) + (hist[d] ? Number(hist[d][k]) || 0 : 0);
     const t = N.targets(p);
     const nutri = logged.length && K.shown(p, 'nutrition') ? { days: logged.length, kcal: Math.round(logged.reduce((a, d) => a + sum(d, 'kcal'), 0) / logged.length), prot: Math.round(logged.reduce((a, d) => a + sum(d, 'prot'), 0) / logged.length), tKcal: t.kcal, tProt: t.protein } : null;
     const r = { monday, end, sessions: sess.length, planned, sets, minutes, records, weight, waist, nutri, cycle: K.cycle.current(p, end) };

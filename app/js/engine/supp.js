@@ -10,12 +10,12 @@
    - Vitamine D, oméga-3, magnésium, électrolytes : simple « pris ».
    - Eau : ml bus par jour, objectif = repère existant (K.nutrition.targets().water).
    Données : p.supp = { on: [ids], cfg: { id: { dose, kcal, prot, carb, fat, mg } },
-     log: { 'AAAA-MM-JJ': { id: ['HH:MM', …] } }, water: { 'AAAA-MM-JJ': ml } }, 60 jours.
+     log: { 'AAAA-MM-JJ': { id: ['HH:MM', …] } }, water: { 'AAAA-MM-JJ': ml } },
+     gardés sans limite (v0.38).
    ============================================================================ */
 window.K = window.K || {};
 
 K.supp = {
-  KEEP_DAYS: 60,
   /* kind : food = compte dans le journal (macros pour une dose), daily = 1 par jour, caf = caféine (mg), take = simple prise. */
   CATALOG: {
     whey: { name: 'Whey', kind: 'food', dose: 30, kcal: 120, prot: 24, carb: 2.5, fat: 1.8, hint: 'Valeurs d\'une dose de 30 g : adapte à ton étiquette.' },
@@ -65,11 +65,6 @@ K.supp = {
     const merged = this.normalize({ cfg: { [id]: Object.assign({}, s.cfg[id] || {}, vals) } }).cfg[id];
     if (merged) s.cfg[id] = merged; else delete s.cfg[id];
   },
-  prune(p) {
-    const s = this.data(p);
-    const min = K.nutrition.addDays(K.ui.today(), -this.KEEP_DAYS);
-    ['log', 'water'].forEach((k) => Object.keys(s[k]).forEach((d) => { if (d < min) delete s[k][d]; }));
-  },
   _now() { const t = new Date(); return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); },
 
   /* ---------- Prises ---------- */
@@ -88,7 +83,6 @@ K.supp = {
       const per = { kcal: c.kcal / c.dose * 100, prot: c.prot / c.dose * 100, carb: c.carb / c.dose * 100, fat: c.fat / c.dose * 100, fib: null, sug: null, salt: null };
       entry = K.food.add(p, { name: c.name, per }, c.dose, date);
     }
-    this.prune(p);
     return entry;
   },
   /* Retire la dernière prise du jour (pour les « food », retire aussi la dernière entrée du journal à ce nom). */
@@ -102,7 +96,9 @@ K.supp = {
     const c = this.cfg(p, id);
     if (c.kind === 'food' && K.food) {
       const list = K.food.data(p).days[date] || [];
-      for (let i = list.length - 1; i >= 0; i--) if (list[i].name === c.name) { list.splice(i, 1); break; }
+      let found = false;
+      for (let i = list.length - 1; i >= 0; i--) if (list[i].name === c.name) { list.splice(i, 1); found = true; break; }
+      if (!found) K.food.unarchive(p, date, c); // jour ancien : retiré du total gardé
       if (!list.length) delete K.food.data(p).days[date];
     }
     return true;
@@ -114,7 +110,6 @@ K.supp = {
     const s = this.data(p);
     const v = Math.max(0, Math.min(10000, (s.water[date] || 0) + ml));
     if (v) s.water[date] = v; else delete s.water[date];
-    this.prune(p);
     return v;
   },
   waterTarget(p, date) {

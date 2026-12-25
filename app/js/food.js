@@ -7,8 +7,10 @@
    - Conseils : ce qu'il reste à manger (en grammes concrets), alertes fibres /
      sucres / sel, alternatives si on dépasse (Ciqual + Open Food Facts mieux
      notés au Nutri-Score), journée type avec les quantités.
-   Données : p.food = { days: { 'AAAA-MM-JJ': [aliments] }, recent: [produits] },
-   60 jours gardés. Seuls le code-barres ou le mot recherché partent vers
+   Données : p.food = { days: { 'AAAA-MM-JJ': [aliments] }, hist: { 'AAAA-MM-JJ':
+   { n, kcal, prot, carb, fat, fib, sug, salt } }, recent: [produits] }.
+   Détail des aliments : 60 jours ; ensuite le total du jour passe dans hist,
+   gardé sans limite (v0.38). Seuls le code-barres ou le mot recherché partent vers
    Open Food Facts (base collaborative : valeurs parfois incomplètes).
    Lecteur de code-barres : celui du navigateur s'il existe (Android/Chrome),
    sinon la bibliothèque libre « barcode-detector » (MIT) chargée au 1er usage.
@@ -39,6 +41,14 @@ K.food = {
     Object.keys(t).forEach((k) => { t[k] = k === 'salt' ? Math.round(t[k] * 10) / 10 : Math.round(t[k]); });
     return t;
   },
+  /* Total d'un jour (v0.38) : aliments encore détaillés + total gardé des jours anciens. n = nombre d'aliments. */
+  archived(p, date) { return (this.data(p).hist || {})[date] || null; },
+  dayTotals(p, date) {
+    const list = this.entries(p, date), t = this.totals(list), h = this.archived(p, date);
+    t.n = list.length;
+    if (h) { this.NUTR.forEach((k) => { const v = t[k] + (Number(h[k]) || 0); t[k] = k === 'salt' ? Math.round(v * 10) / 10 : Math.round(v); }); t.n += h.n || 0; }
+    return t;
+  },
   /* Valeurs d'une portion à partir des valeurs pour 100 g (null = inconnu). */
   portion(per, g) {
     const o = {};
@@ -65,7 +75,7 @@ K.food = {
     // Récents : sans doublon, 20 maximum.
     const key = prod.code || prod.name;
     f.recent = [Object.assign({}, prod, { lastG: g })].concat(f.recent.filter((r) => (r.code || r.name) !== key)).slice(0, 20);
-    this.prune(p);
+    this.prune(p, d);
     K.db.save();
     return e;
   },
@@ -78,10 +88,24 @@ K.food = {
     K.db.save();
     this.openDay();
   },
-  prune(p) {
+  /* Jours de plus de 60 jours : le détail s'en va, le total est ajouté à hist (jamais écrasé).
+     Le jour qu'on vient de modifier (keep) et celui qu'on peut encore annuler gardent leur détail. */
+  prune(p, keep) {
     const f = this.data(p);
     const min = K.nutrition.addDays(K.ui.today(), -this.KEEP_DAYS);
-    Object.keys(f.days).forEach((d) => { if (d < min) delete f.days[d]; });
+    Object.keys(f.days).filter((d) => d < min && d !== keep && !(this._undo && this._undo.date === d)).forEach((d) => {
+      const t = this.dayTotals(p, d);
+      if (t.n) (f.hist = f.hist || {})[d] = t;
+      delete f.days[d];
+    });
+  },
+  /* Retire une portion d'un total gardé (complément décoché sur un jour ancien). */
+  unarchive(p, date, per) {
+    const h = this.archived(p, date);
+    if (!h) return;
+    this.NUTR.forEach((k) => { const v = Number(per[k]) || 0; h[k] = Math.max(0, Math.round((h[k] - (k === 'salt' ? v : Math.round(v))) * 10) / 10); });
+    h.n -= 1;
+    if (h.n <= 0) delete this.data(p).hist[date];
   },
 
   /* Nettoyage à l'import / au chargement. */
@@ -102,6 +126,17 @@ K.food = {
       }));
       if (l.length) out.days[d] = l;
     });
+    // Totaux des jours anciens (v0.38) : date plausible et nombres positifs, sans limite de durée.
+    const hist = {}, tot = (v, max) => { const n = Number(v); return isFinite(n) && n > 0 ? Math.min(max, Math.round(n * 10) / 10) : 0; };
+    Object.keys(raw.hist && typeof raw.hist === 'object' ? raw.hist : {}).filter((d) => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d)).forEach((d) => {
+      const h = raw.hist[d];
+      if (!h || typeof h !== 'object') return;
+      const o = {};
+      this.NUTR.forEach((k) => { o[k] = tot(h[k], k === 'kcal' ? 99999 : 9999); });
+      o.n = Math.round(tot(h.n, 999)) || (o.kcal ? 1 : 0);
+      if (o.n) hist[d] = o;
+    });
+    if (Object.keys(hist).length) out.hist = hist;
     const prods = (a, max) => (Array.isArray(a) ? a : []).filter((r) => r && typeof r.name === 'string').slice(0, max).map((r) => ({
       code: str(r.code, 16, /^c?\d{1,14}$/), name: r.name.slice(0, 60), brand: String(r.brand || '').slice(0, 40),
       grp: str(r.grp, 6, /^\d+$/), cat: str(r.cat, 80, /^[a-z]{2}:[\w-]+$/), ns: str(r.ns, 1, /^[a-e]$/),
@@ -268,6 +303,7 @@ K.food = {
       return '<button type="button" class="meal-head' + (open ? ' open' : '') + '" data-mi="' + i + '" aria-expanded="' + open + '" onclick="K.food.toggleMeal(' + i + ',' + (l.length > 0) + ')">' + K.icon('chevron-right') + '<span>' + esc(m.name) + (l.length && !open ? ' <span class="meal-n">· ' + l.length + ' aliment' + (l.length > 1 ? 's' : '') + '</span>' : '') + '</span><span class="mono">' + tt.kcal + (goalSet ? ' / ' + m.kcal : '') + ' kcal</span></button>'
         + (open ? '<div class="fold-body">' + (l.length ? l.map(row).join('') + '<button type="button" class="link-btn save-meal" onclick="K.food.openSaveMeal(' + i + ')">' + K.icon('save') + 'Enregistrer ce repas</button>' : '<p class="note" style="margin:2px 0 4px 26px;">Rien de noté.</p>') + '</div>' : '');
     }).join('');
+    const old = this.archived(p, d); // jour ancien : seul le total est gardé
     const anyOpen = meals.some((m, i) => this.isOpen(i, list.some((e) => Math.min(e.meal || 0, meals.length - 1) === i)));
     return '<div class="day-nav"><button type="button" class="btn-icon-close" aria-label="Jour précédent" onclick="K.food.shiftDay(-1)">' + K.icon('chevron-left') + '</button>'
       + '<b>' + (d === ui.today() ? 'Aujourd\'hui' : esc(ui.fmtDate(d))) + '</b>'
@@ -290,8 +326,8 @@ K.food = {
         return '<details class="nutri-tips"' + (this._tipsOpen ? ' open' : '') + ' ontoggle="K.food.tipsToggle(this)"><summary>' + K.icon('lightbulb') + '<span>Conseils et repères</span>' + (n ? '<b class="nt-n">' + n + '</b>' : '') + K.icon('chevron-down') + '</summary><div class="nt-body">' + items.join('') + '</div></details>';
       })()
       + this.ideaHtml(p, d, list)
-      + '<div class="meal-fold"><button type="button" class="link-btn" onclick="K.food.foldAll(' + !anyOpen + ')">' + K.icon(anyOpen ? 'chevron-up' : 'chevron-down') + (anyOpen ? 'Tout replier' : 'Tout déplier') + '</button></div>'
-      + byMeal
+      + (old ? '<p class="note" style="margin:4px 0 0;">' + (list.length ? 'Total du jour gardé, avec ce que tu viens d\'ajouter.' : 'Le détail des repas est gardé ' + this.KEEP_DAYS + ' jours. Pour ce jour, il reste le total : ' + s.kcal.toLocaleString('fr-FR') + ' kcal et ' + ui.fmtNum(s.prot) + ' g de protéines.') + '</p>' : '')
+      + (old && !list.length ? '' : '<div class="meal-fold"><button type="button" class="link-btn" onclick="K.food.foldAll(' + !anyOpen + ')">' + K.icon(anyOpen ? 'chevron-up' : 'chevron-down') + (anyOpen ? 'Tout replier' : 'Tout déplier') + '</button></div>' + byMeal)
       + (K.state.tab === 'nutrition' ? '' : '<button type="button" class="btn-primary" style="width:100%;margin-top:12px;" onclick="K.food.openAdd()">' + K.icon('plus') + 'Ajouter un aliment</button>') // v0.33 : dans l'onglet, juste sous les cercles
       + (K.state.tab === 'nutrition' ? '' : '<button type="button" class="btn-secondary" style="width:100%;margin-top:6px;" onclick="K.food.openPlan()">Mon plan et ma journée type</button>'
       + '<div class="label-xs" style="margin-top:16px;">Calories sur 7 jours</div>' + K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) }));
@@ -301,7 +337,25 @@ K.food = {
     const ui = K.ui, days = [];
     for (let i = 6; i >= 0; i--) days.push(K.nutrition.addDays(ui.today(), -i));
     const bars = days.map((x) => { const tt = this.totals(this.entries(p, x)); return { label: ui.fmtDate(x).slice(0, 5), v: tt.kcal, tip: ui.fmtDate(x) + ' : ' + tt.kcal + ' kcal, ' + tt.prot + ' g prot.' }; });
-    return '<div class="label-xs" style="margin-top:0;">Calories sur 7 jours</div>' + (bars.some((b) => b.v > 0) ? K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) }) : '<p class="note" style="margin:6px 0 0;">Rien de noté ces 7 derniers jours.</p>');
+    return '<div class="label-xs" style="margin-top:0;">Calories sur 7 jours</div>' + (bars.some((b) => b.v > 0) ? K.charts.bars(bars, { fmt: (v) => String(Math.round(v)) }) : '<p class="note" style="margin:6px 0 0;">Rien de noté ces 7 derniers jours.</p>') + this.monthsHtml(p);
+  },
+  /* Moyenne par mois (v0.38), jours notés seulement, sans aujourd'hui (journée pas finie). 12 mois au plus, dès 2 mois notés. */
+  months(p) {
+    const f = this.data(p), today = K.ui.today(), by = {};
+    new Set(Object.keys(f.days).concat(Object.keys(f.hist || {}))).forEach((d) => {
+      if (d >= today) return;
+      const t = this.dayTotals(p, d);
+      if (!t.n) return;
+      const m = by[d.slice(0, 7)] = by[d.slice(0, 7)] || { days: 0, kcal: 0, prot: 0 };
+      m.days++; m.kcal += t.kcal; m.prot += t.prot;
+    });
+    return Object.keys(by).sort().slice(-12).map((k) => ({ month: k, days: by[k].days, kcal: Math.round(by[k].kcal / by[k].days), prot: Math.round(by[k].prot / by[k].days) }));
+  },
+  monthsHtml(p) {
+    const l = this.months(p);
+    if (l.length < 2) return '';
+    const bars = l.map((m) => { const lb = m.month.slice(5) + '/' + m.month.slice(2, 4); return { label: lb, v: m.kcal, tip: lb + ' : ' + m.kcal + ' kcal et ' + m.prot + ' g prot. par jour (' + m.days + ' jour' + (m.days > 1 ? 's notés)' : ' noté)') }; });
+    return '<div class="label-xs" style="margin-top:16px;">Calories par jour, moyenne du mois</div>' + K.charts.bars(bars, { fmt: (v) => String(Math.round(v)), hint: 'Touche une barre pour voir la valeur' });
   },
   /* Idée pour le prochain repas (v0.29.1) : à partir de 14 h, repliable, « Une autre idée ». */
   TIPS_OFF: true,

@@ -14,6 +14,7 @@ K.tabs.nutrition = {
   OPAC: [1, 0.78, 0.58, 0.44, 0.32],
   _meals(p, d) {
     const F = K.food, list = F.entries(p, d), names = K.nutrition.MEALS[K.nutrition.settings(p).meals].map((m) => m[0]);
+    if (F.archived(p, d)) return [{ name: 'Journée', i: 0, kcal: F.dayTotals(p, d).kcal }]; // jour ancien : plus de détail par repas
     return names.map((name, i) => ({ name, i, kcal: Math.round(list.filter((e) => Math.min(e.meal || 0, names.length - 1) === i).reduce((x, e) => x + (Number(e.kcal) || 0), 0)) }));
   },
   summary(p, d, a, n) {
@@ -43,7 +44,7 @@ K.tabs.nutrition = {
         + '<div class="mb-tr"><i class="np-bar" style="width:' + w.toFixed(1) + '%;background:' + (big ? 'var(--red)' : 'var(--m-' + key + ')') + '"></i><u style="left:calc(80% - 1px)"></u></div>'
         + '<div class="mb-s' + (big ? ' over' : '') + '">' + sub + '</div></div>';
     };
-    const shown = meals.length <= 4 ? meals : meals.filter((m) => m.kcal > 0);
+    const shown = K.food.archived(p, d) ? [] : meals.length <= 4 ? meals : meals.filter((m) => m.kcal > 0);
     return '<div class="card np" id="npCard" data-kcal="' + s.kcal + '"><div class="np-top"><span class="t">' + (d === K.ui.today() ? 'Aujourd\'hui' : esc(K.ui.fmtDate(d))) + '</span>'
       + (t.training === true ? '<span class="np-chip">Jour d\'entraînement · +150 kcal</span>' : '')
       + (t.cardio ? '<span class="np-chip np-cardio">' + K.icon('heart-pulse') + 'Cardio · +' + t.cardio + ' kcal</span>' : '') + '</div>'
@@ -76,17 +77,18 @@ K.tabs.nutrition = {
   openDetail() {
     const p = K.profiles.active(), F = K.food, esc = K.ui.esc, d = F.day();
     const list = F.entries(p, d), mt = K.nutrition.mealTargets(p, d);
-    const rows = mt.map((m, i) => {
+    const old = F.archived(p, d), tot = old ? F.dayTotals(p, d) : F.totals(list);
+    const rows = old ? '<p class="note">Le détail des repas est gardé ' + F.KEEP_DAYS + ' jours. Total du jour : ' + K.ui.fmtNum(tot.prot) + ' g de protéines, ' + K.ui.fmtNum(tot.carb) + ' g de glucides, ' + K.ui.fmtNum(tot.fat) + ' g de lipides.</p>' : mt.map((m, i) => {
       const tt = F.totals(list.filter((e) => Math.min(e.meal || 0, mt.length - 1) === i));
       return '<div class="list-row"><span style="min-width:0;"><b>' + esc(m.name) + '</b><br><span class="note" style="margin:0;">' + tt.prot + ' g prot. · ' + tt.carb + ' g gluc. · ' + tt.fat + ' g lip.</span></span>'
         + '<span class="mono" style="white-space:nowrap;"><b>' + tt.kcal + '</b> / ' + m.kcal + ' kcal</span></div>';
     }).join('');
-    const tot = F.totals(list), t = K.nutrition.targets(p, d);
+    const t = K.nutrition.targets(p, d);
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Repas de ' + (d === K.ui.today() ? 'la journée' : esc(K.ui.fmtDate(d))) + '</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + rows
       + '<div class="list-row"><span><b>Total</b></span><span class="mono"><b>' + tot.kcal + '</b> / ' + t.kcal + ' kcal</span></div>'
-      + '<p class="note">Repères par repas calculés sur ton objectif du jour. Ce qui compte, c\'est la journée et la moyenne de la semaine, pas chaque repas.</p>');
+      + (old ? '' : '<p class="note">Repères par repas calculés sur ton objectif du jour. Ce qui compte, c\'est la journée et la moyenne de la semaine, pas chaque repas.</p>'));
   },
 
   render(p) {

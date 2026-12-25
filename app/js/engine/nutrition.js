@@ -461,7 +461,7 @@ K.nutrition = {
   /* ---------- Conseils du jour à partir du journal ---------- */
   advice(p, date, list) {
     const t = this.targets(p, date);
-    const s = K.food.totals(list);
+    const s = K.food.archived(p, date) ? K.food.dayTotals(p, date) : K.food.totals(list); // jour ancien : total gardé
     const out = [];
     if (!list.length) return { t, s, tips: [{ type: 'info', k: 'kcal', text: this.settings(p).set
       ? 'Rien de noté. Objectif du jour : ' + t.kcal + ' kcal dont ' + t.protein + ' g de protéines.'

@@ -1,5 +1,6 @@
 # Décisions
 
+- **25/12/2026 — Nutrition : détail des aliments 60 jours, puis total de chaque jour gardé sans limite (accord de Jérémy).** Raison : ne jamais perdre les données ; le détail complet pendant des années prendrait trop de place, les totaux de 10 ans font environ 330 Ko. Eau et compléments : gardés sans limite.
 - **25/12/2026 — La barre du bas reste transparente (décision de Jérémy).** Elle fait partie du design Liquid Glass : ne plus proposer de la rendre opaque.
 - **25/12/2026 — Calendrier à la place de l'historique, en mois et en année (décision de Jérémy).**
 - **25/12/2026 — « Annuler » après une suppression plutôt qu'une question avant.** Raison : on confirme sans lire ; revenir en arrière protège mieux. Le compte Club, lui, demande le mot de passe car rien ne peut le ramener.

@@ -3,6 +3,7 @@
 Une ligne par version, avec les fichiers et fonctions concernés. Pour retrouver une fonction : chercher un mot ici, ne pas tout lire. Nouvelle version = nouvelle ligne en haut de la liste. Le détail daté est dans `SUIVI.md`.
 (Déplacé depuis `CLAUDE.md` le 25/12/2026, texte inchangé, ordre d'origine.)
 
+- **v0.36.3** (local) : une mise à jour ne supprime plus que les caches `kinetiks-…` (`app/sw.js`, `activate`), le hors-ligne d'En soi est gardé.
 - Version 0.9 = étapes 1-6 + GymFit + Club (Firebase, à activer) + extras + % de gras, photos des mouvements, compteur de reps caméra + **nutrition reliée au profil** (objectifs, Ciqual hors-ligne, journal par repas, conseils, journée type) + **import Santé iPhone** + forme du jour + agenda .ics.
 - **v0.9** : écran Aujourd'hui (1er onglet), accueil guidé 7 écrans, repas en 1 geste, J'ai X minutes, douleurs, exercices aimés/évités, séance adaptée à la forme, cycles, bilan du dimanche, mode clair auto.
 - **v0.9.1** : miniatures photo + schéma des muscles (face/dos) sur les exercices et la séance du jour, interface sans emojis décoratifs.

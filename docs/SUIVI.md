@@ -1,5 +1,9 @@
 # Suivi
 
+## 25/12/2026 — v0.36.3 : ne plus effacer le hors-ligne des autres applis (local, pas publiée)
+- Kinetiks et En soi partagent le site 9arto.github.io, donc la même liste de caches. À chaque mise à jour, Kinetiks supprimait aussi la copie hors-ligne d'En soi (pas ses données). `app/sw.js` ne supprime plus que les caches `kinetiks-…`.
+- Vérifié : 33 suites (nouvelle : `v0363`, qui échoue bien sur l'ancien code), activation réelle dans WebKit (cache `en-soi-v0.14.0` gardé avec son contenu, `kinetiks-v0.36.2` supprimé, images gardées), audit 4 passes x 130 écrans à 0 alerte. Pas testé sur l'iPhone. Copie d'avant : `sauvegardes/v0362_avant_v0363/`.
+
 ## 18/12/2026 — v0.36.2 : barre aux proportions de Gamelle & Panier (en ligne)
 - Demande de Jérémy : mêmes proportions que Gamelle. Déployée : toute la largeur moins 32 px, 52 px de haut (au lieu de 64), onglets 46 px, icônes 23 px. Réduite : 75 % de l'écran (300 px au plus), centrée, 48 px, onglets 44 px, icônes 22 px. Pastille Repos/Séance à 10 px au-dessus.
 - Mesuré (WebKit) : 390 px → 358×52 puis 293×48 ; 375 px → 343×52 puis 281×48 ; capsule alignée sur l'onglet actif. 32 suites OK. Sauvegarde : `sauvegardes/v0361_avant_v0362/`.

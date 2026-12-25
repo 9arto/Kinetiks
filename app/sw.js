@@ -4,7 +4,7 @@
    Les images (photos, dessins) ont leur propre cache IMG, gardé d'une version
    à l'autre : une mise à jour ne retélécharge que le code (~100 Ko au lieu de ~8 Mo).
    Si une image change SANS changer de nom, augmenter IMG. */
-const VERSION = 'kinetiks-v0.36.2';
+const VERSION = 'kinetiks-v0.36.3';
 const IMG = 'kinetiks-img-v1';
 importScripts('js/data/exercise_images.js', 'js/data/exercise_drawings.js'); // photos (self.K_EX_IMG) et dessins (self.K.DRAWINGS)
 const FILES = [
@@ -37,9 +37,11 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 
+// Le site 9arto.github.io héberge plusieurs applis qui partagent la même liste de caches :
+// ne supprimer que ceux de Kinetiks, jamais ceux d'une autre appli (En soi…).
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== IMG).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('kinetiks-') && k !== VERSION && k !== IMG).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

@@ -35,4 +35,5 @@ Commande qui lance tout : voir `VERIFS.md`, partie 2.
 - `node tests/v0341_test.js` (conseils masqués, page qui ne remonte plus, boutons empilés)
 - `node tests/v035_test.js` (réorganiser la séance, pastille « Séance en cours »)
 - `node tests/v036_test.js` (barre du bas réduite)
+- `node tests/v0363_test.js` (mise à jour : anciens caches de Kinetiks supprimés, ceux des autres applis gardés)
 - `tests/cloud_fake.js` = faux serveur Club pour tester sans Firebase.

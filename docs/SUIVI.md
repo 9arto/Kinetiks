@@ -1,11 +1,12 @@
 # Suivi
 
-## 25/12/2026 — v0.38.0 : totaux de nutrition gardés sans limite (codée, PAS publiée)
+## 25/12/2026 — v0.38.0 : totaux de nutrition gardés sans limite (en ligne)
 - Demande de Jérémy : ne plus effacer la nutrition après 60 jours. Le détail des aliments reste 60 jours, puis le total du jour est gardé (`p.food.hist`). Eau et compléments ne sont plus effacés.
 - Ajouté sans demande : « Calories par jour, moyenne du mois » en bas de Nutrition, dès 2 mois notés.
 - Les jours déjà effacés par les versions précédentes ne reviennent pas.
 - Vérifié : 35 suites (données v0.37 de 100 jours, import, annulation, mémoire pleine), audit 4 passes x 147 écrans, captures sombre et clair. Pas testé : vrai iPhone.
-- Copie d'avant : `sauvegardes/2026-12-25_avant_v0.38/`. À la publication : passer « pas publiée » à « en ligne » dans `VERSIONS.md` et ici.
+- En ligne le 25/12/2026 : fichiers en ligne identiques au projet, version v0.38.0 installée dans WebKit. Le navigateur intégré de Claude refuse d'enregistrer `sw.js` alors que WebKit l'accepte.
+- Copie d'avant : `sauvegardes/2026-12-25_avant_v0.38/`.
 
 ## 25/12/2026 — Règles Firestore de la v0.37 publiées
 - `firebase/firestore.rules` mis en ligne dans la console Firebase, à la demande de Jérémy. Relu après rechargement : identique au fichier du projet.

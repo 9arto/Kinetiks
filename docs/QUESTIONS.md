@@ -1,6 +1,5 @@
 # Questions ouvertes
 
-- **Nutrition gardée 60 jours seulement** (25/12/2026) : le journal alimentaire (`food.js`) et les compléments (`engine/supp.js`) effacent au-delà (`KEEP_DAYS`). Contraire à « ne jamais perdre les données ». Proposition : garder le détail 60 jours et les totaux de chaque jour sans limite (peu de place). À décider par Jérémy.
 - v0.37 : à essayer dans le Club sur iPhone avec les règles publiées le 25/12/2026 (partager une séance, réagir, défi) ; suppression du compte à essayer avec un compte d'essai.
 
 - Nombre d'utilisateurs et nom définitif de l'appli : à confirmer avant mise en ligne (étape 9).

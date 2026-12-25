@@ -69,9 +69,8 @@ ok(S.waterTarget(p, today) >= 2500 && S.waterTarget(p, today) <= 3500, 'objectif
 const evil = S.normalize({ on: ['whey', '<x>', 'whey'], cfg: { whey: { dose: 'abc', prot: 9999, kcal: 100 }, hack: { dose: 1 } }, log: { '2026-13-99x': { whey: ['10:00'] }, [today]: { whey: ['10:00', '<b>', 5], nope: ['10:00'] } }, water: { [today]: 99999, [ago(1)]: 500 } });
 ok(JSON.stringify(evil.on) === '["whey"]' && JSON.stringify(evil.cfg) === '{"whey":{"kcal":100}}', 'réglages piégés nettoyés : ' + JSON.stringify(evil.cfg));
 ok(JSON.stringify(evil.log) === JSON.stringify({ [today]: { whey: ['10:00'] } }) && JSON.stringify(evil.water) === JSON.stringify({ [ago(1)]: 500 }), 'journal piégé nettoyé');
-S.addWater(p, 300, ago(90));
-S.prune(p);
-ok(!(ago(90) in p.supp.water), 'eau de plus de 60 jours effacée');
+S.addWater(p, 300, ago(90)); S.addWater(p, 250, today); S.addWater(p, -250, today);
+ok(p.supp.water[ago(90)] === 300, 'eau de plus de 60 jours gardée (v0.38)');
 
 // 7. Rechargement : tout est gardé.
 const again = K.profiles.normalize(JSON.parse(JSON.stringify(p)));

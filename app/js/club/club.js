@@ -129,19 +129,19 @@ K.club = {
     this.invites = [];
     if (this.me.activeClub !== id) { this.me.activeClub = id; K.cloud.updateMe({ activeClub: id }).catch(() => {}); }
     this._unwatch = K.cloud.watch(id,
-      (m) => { this.members = m; this.refresh(); },
-      (f) => { this.feed = f; this.refresh(); },
+      (m) => { this.members = K.clubSafe.members(m); this.refresh(); },
+      (f) => { this.feed = K.clubSafe.posts(f); this.refresh(); },
       (e) => {
         if (e.code === 'permission-denied' && !this._reopening) { this._reopening = true; this.onUser(K.cloud.user).finally(() => { this._reopening = false; }); return; }
         this.set('error', e.message);
       },
       (list) => {
         const before = this.challenges.map((c) => c.id).join();
-        this.challenges = list.map((c) => K.challenges.normalize(c)).filter(Boolean);
+        this.challenges = K.clubSafe.challenges(list);
         this.refresh();
         if (this.challenges.map((c) => c.id).join() !== before) this.pushStats().catch(() => {}); // nouveau défi : on envoie sa progression
       },
-      (inv) => { this.invites = inv; this.refresh(); });
+      (inv) => { this.invites = K.clubSafe.posts(inv); this.refresh(); });
     this.status = 'ready';
     await this.pushStats().catch(() => {});
     this.refresh();
@@ -225,7 +225,33 @@ K.club = {
   STATUS_KEY: 'kinetiks_cloud_status',
   status_() { try { return JSON.parse(K.SafeStorage.getItem(this.STATUS_KEY) || '{}') || {}; } catch (e) { return {}; } },
   _setStatus(patch) { K.SafeStorage.setItem(this.STATUS_KEY, JSON.stringify(Object.assign(this.status_(), patch))); },
-  async backupNow(silent) {
+  /* Supprime le compte en ligne ; les données du téléphone ne bougent pas.
+     Les envois (sauvegarde, stats) sont coupés pendant ce temps : rien ne doit recréer ce qu'on efface. */
+  async deleteAccount(password) {
+    if (this._deleting) return;
+    this._deleting = true;
+    this.stop();
+    try {
+      if (this._bk) await this._bk.catch(() => {});
+      await K.cloud.deleteAccount(password);
+      K.SafeStorage.removeItem(this.STATUS_KEY);
+      K.db.data.lastCloudBackupAt = null;
+      K.db.save();
+      this.saveSettings({ used: false });
+      this.club = null; this.me = null; this.members = []; this.feed = []; this.challenges = []; this.invites = [];
+      this.set('signedOut');
+    } catch (e) {
+      this._deleting = false;
+      if (K.cloud.user) this.onUser(K.cloud.user); // on se remet dans le vrai état du serveur
+      throw e;
+    }
+    this._deleting = false;
+  },
+  backupNow(silent) {
+    if (this._deleting) return Promise.reject(new Error('Suppression du compte en cours.'));
+    return (this._bk = this._backupNow(silent));
+  },
+  async _backupNow(silent) {
     const json = this.backupJSON();
     const sig = this._hash(json.replace(/"exportedAt":"[^"]*"/, ''));
     this._setStatus({ tryAt: Date.now() });
@@ -244,7 +270,7 @@ K.club = {
   /* Sauvegarde discrète : à la fermeture / au retour dans l'appli, si connecté, si les données ont changé,
      au plus une fois par heure (un échec est retenté au retour suivant). */
   maybeBackup() {
-    if (!this.settings().autoBackup || !K.cloud.user || this._busy) return;
+    if (!this.settings().autoBackup || !K.cloud.user || this._busy || this._deleting) return;
     const st = this.status_();
     if (st.tryAt && Date.now() - st.tryAt < 3600000 && !st.err) return;
     if (st.tryAt && Date.now() - st.tryAt < 600000) return; // après un échec : 10 min d'attente
@@ -276,7 +302,7 @@ K.club = {
     const b = await K.cloud.backupLoad();
     if (!b) { K.ui.toast('Aucune sauvegarde en ligne pour ce compte.'); return; }
     const when = b.at ? new Date(b.at).toLocaleString('fr-FR') : 'date inconnue';
-    if (!window.confirm('Restaurer la sauvegarde en ligne du ' + when + ' ?\nLes profils du fichier remplaceront ceux du même nom sur ce téléphone.')) return;
+    if (!window.confirm('Restaurer la sauvegarde en ligne du ' + when + ' ?')) return;
     const n = K.backup.importText(b.json);
     if (n) { K.ui.toast(n + ' profil(s) restauré(s).'); K.app.render(); }
   }

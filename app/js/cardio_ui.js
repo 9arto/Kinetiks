@@ -15,7 +15,7 @@ K.cardioUi = {
   recordsCard(p) {
     const C = K.cardioPlan, P = K.perso, list = C.records(p);
     if (!list.length) return '';
-    const n = this._allRec ? 40 : 5, esc = this.esc;
+    const n = this._allRec ? list.length : 5, esc = this.esc;
     return '<div class="card"><div class="card-header" style="margin-bottom:4px;"><div class="label-xs" style="margin:0;">Records cardio</div><span class="tag">' + list.length + '</span></div>'
       + list.slice(0, n).map((r) => {
         const A = P.CARDIO_ACTS[r.act];
@@ -165,7 +165,9 @@ K.cardioUi = {
   removeEdit() {
     const p = K.profiles.active(), e = this._e;
     if (!e || !window.confirm('Supprimer « ' + e.name + ' » ? Le cardio déjà noté reste dans l\'historique.')) return;
+    const i = K.cardioPlan.mine(p).findIndex((t) => t.id === e.id), old = K.cardioPlan.mine(p)[i];
     K.cardioPlan.remove(p, e.id); K.db.save(); K.ui.closeSheet(); K.app.render();
+    if (old) K.ui.undo('Séance cardio supprimée.', () => K.ui.putBack(K.cardioPlan.mine(p), old, i));
   },
   startEdit() { this._syncName(); const t = K.cardioPlan.normOne(this._e); if (t) this.start(t); },
 

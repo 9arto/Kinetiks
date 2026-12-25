@@ -280,7 +280,7 @@ K.perso = {
   },
   normalizeLog(raw) {
     return (Array.isArray(raw) ? raw : []).filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Number(x.min) >= 5 && Number(x.min) <= 300)
-      .slice(-300).map((x) => {
+      .slice(-3000).map((x) => { // v0.37 : 300 avant, le plus ancien cardio finissait effacé
         const o = { date: x.date, min: Math.round(Number(x.min)) };
         // v0.28 : activité, intensité, distance (absentes avant : rien n'est inventé).
         if (CARDIO_ACTS[x.act]) o.act = x.act;

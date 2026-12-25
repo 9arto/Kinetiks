@@ -14,7 +14,7 @@ K.tabs.club = {
 
   render(p) {
     const c = K.club;
-    const head = '<p class="section-sub">S\'entraîner entre potes.</p>';
+    const head = '';
     if (!K.cloud.configured()) return head + this.notConfigured();
     if (!K.cloud.online()) return head + this.box('globe', 'Club disponible en ligne', 'Le Club fonctionne quand l\'appli est ouverte depuis son adresse internet (ou installée sur l\'écran d\'accueil), pas depuis un fichier ouvert en double-clic.');
     c.boot();
@@ -229,7 +229,7 @@ K.tabs.club = {
     const c = K.club;
     const esc = K.ui.esc;
     const uid = K.cloud.user.uid;
-    let html = '<div class="card"><div class="coach-input"><textarea id="clubPost" rows="1" maxlength="280" placeholder="Un message pour le club…">' + esc(c.draft) + '</textarea>'
+    let html = '<div class="card"><div class="coach-input"><textarea id="clubPost" rows="1" maxlength="280" placeholder="Un message…">' + esc(c.draft) + '</textarea>'
       + '<button type="button" class="btn-primary" onclick="K.tabs.club.postText()">Publier</button></div>'
       + '<button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="K.togetherUi.open()">' + K.icon('users') + 'Faire une séance avec un ami</button></div>';
     if (c.feed.length) html += '<p class="note" style="margin:-4px 2px 10px;">Touche un message pour réagir.</p>';
@@ -476,7 +476,8 @@ K.tabs.club = {
   /* ---------- Réglages ---------- */
   accountCard() {
     return '<div class="card"><div class="label-xs">Compte</div><div class="note" style="margin:0 0 10px;">' + K.ui.esc(K.cloud.user ? K.cloud.user.email : '') + '</div>'
-      + '<button type="button" class="btn-ghost" style="width:100%;" onclick="K.tabs.club.signOut()">Se déconnecter</button></div>';
+      + '<button type="button" class="btn-ghost" style="width:100%;" onclick="K.tabs.club.signOut()">Se déconnecter</button>'
+      + '<button type="button" class="btn-ghost" style="width:100%;margin-top:6px;color:var(--red);" onclick="K.tabs.club.askDelete()">Supprimer mon compte</button></div>';
   },
 
   settingsCard(p, others) {
@@ -495,7 +496,7 @@ K.tabs.club = {
       + '<div class="list-row"><span>Profil partagé</span><span>' + (linked ? esc(linked.name) : '—')
       +   (p && (!linked || linked.id !== p.id) ? ' <button type="button" class="link-btn" style="padding:0 0 0 6px;" onclick="K.tabs.club.link()">utiliser « ' + esc(p.name) + ' »</button>' : '') + '</span></div>'
       + '<div class="btn-row" style="margin-top:10px;">'
-      +   '<button type="button" class="btn-secondary" onclick="K.tabs.club.backup()">☁︎ Sauvegarder</button>'
+      +   '<button type="button" class="btn-secondary" onclick="K.tabs.club.backup()">' + K.icon('upload') + 'Sauvegarder</button>'
       +   '<button type="button" class="btn-secondary" onclick="K.tabs.club.restore()">Restaurer</button>'
       + '</div>'
       + '<p class="note">Dernière sauvegarde en ligne : ' + (last ? new Date(last).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais') + '. Faite après chaque séance et quand tu quittes l\'appli (au plus 1 fois par heure). Privée (visible par toi seul), sans les clés IA, les données Santé ni les photos.</p>'
@@ -510,7 +511,7 @@ K.tabs.club = {
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.another()">' + K.icon('plus') + 'Autre club</button>'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.leave()">Quitter ce club</button>'
       +   '<button type="button" class="btn-ghost" onclick="K.tabs.club.signOut()">Déconnexion</button>'
-      + '</div></details>';
+      + '</div><button type="button" class="btn-ghost" style="width:100%;margin-top:8px;color:var(--red);" onclick="K.tabs.club.askDelete()">Supprimer mon compte</button></details>';
   },
 
   async rename() {
@@ -575,6 +576,31 @@ K.tabs.club = {
     if (!window.confirm('Se déconnecter du Club sur ce téléphone ? (Tes données d\'entraînement restent sur le téléphone.)')) return;
     K.club.stop();
     await K.cloud.signOut().catch(() => {});
+  },
+
+  /* ---------- Supprimer le compte (v0.37) ---------- */
+  askDelete() {
+    K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Supprimer mon compte</div>'
+      + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
+      + '<p class="note" style="margin-top:0;"><b>Effacé pour toujours :</b> ton compte, ta sauvegarde en ligne, ta fiche, tes messages, tes réactions et tes défis, dans tous tes clubs.</p>'
+      + '<p class="note"><b>Gardé :</b> tout ce qui est sur ce téléphone (programme, séances, nutrition, photos). Sans sauvegarde en ligne, pense à exporter tes données depuis le Profil.</p>'
+      + '<div id="delErr" class="error-box" style="display:none;"></div>'
+      + '<div class="form-row" style="margin-top:16px;"><label class="label-xs" for="delPass">Ton mot de passe, pour confirmer</label><input id="delPass" type="password" autocomplete="current-password"></div>'
+      + '<button type="button" id="delGo" class="btn-danger" style="width:100%;" onclick="K.tabs.club.doDelete()">Supprimer définitivement</button>', { fit: true });
+  },
+  async doDelete() {
+    const pass = document.getElementById('delPass'), btn = document.getElementById('delGo'), err = document.getElementById('delErr');
+    const say = (m) => { if (err) { err.textContent = m; err.style.display = m ? 'block' : 'none'; } };
+    if (!pass.value) { say('Indique ton mot de passe.'); return; }
+    say(''); btn.disabled = true; btn.textContent = 'Suppression…';
+    try {
+      await K.club.deleteAccount(pass.value);
+      K.ui.closeSheet();
+      K.ui.toast('Compte supprimé. Tes données restent sur ce téléphone.', 5000);
+    } catch (e) {
+      if (!document.getElementById('delErr')) K.ui.toast(e.message, 5000);
+      say(e.message); btn.disabled = false; btn.textContent = 'Supprimer définitivement';
+    }
   },
 
   async backup() {

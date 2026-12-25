@@ -3,6 +3,7 @@
    - Mensurations : dans le profil (p.measures), incluses dans les sauvegardes.
    - Photos : stockées DANS LE TÉLÉPHONE (IndexedDB), réduites à 1280 px.
      Jamais envoyées nulle part, ni dans l'export, ni au Club, ni au coach IA.
+     v0.37 : à la demande, un fichier .zip à part (K.photoZip), enregistré sur le téléphone.
    Plus fiable qu'un « body scan » : même lumière, même pose, même heure,
    comparées à 4-8 semaines d'écart.
    ============================================================================ */
@@ -41,6 +42,8 @@ K.photos = {
       .then((l) => (l || []).sort((a, b) => (a.date + a.id).localeCompare(b.date + b.id)));
   },
   remove(id) { return this._tx('readwrite', (s) => s.delete(id)); },
+  put(ph) { return this._tx('readwrite', (s) => s.put(ph)); },
+  get(id) { return this._tx('readonly', (s) => s.get(id)); },
   async removeProfile(profileId) {
     const l = await this.list(profileId).catch(() => []);
     for (const ph of l) await this.remove(ph.id);
@@ -63,7 +66,7 @@ K.photos = {
     const blob = await this.shrink(file);
     if (!blob) throw new Error('Impossible de traiter cette photo.');
     const ph = { id: 'ph_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), profileId, pose, date, blob };
-    await this._tx('readwrite', (s) => s.put(ph));
+    await this.put(ph);
     return ph;
   },
   url(blob) { const u = URL.createObjectURL(blob); this._urls.push(u); return u; },
@@ -190,7 +193,9 @@ K.body = {
     return '<div class="card"><div class="card-header" style="margin-bottom:6px;"><div class="label-xs" style="margin:0;">Photos de progression</div>'
       + '<label class="btn-secondary" style="cursor:pointer;">Ajouter<input type="file" accept="image/*" style="display:none;" onchange="K.body.addPhoto(event)"></label></div>'
       + '<div id="photoGrid" class="photo-grid"><p class="note">Chargement…</p></div>'
-      + '<p class="note">Les photos restent dans ce téléphone : elles ne sont ni exportées, ni partagées au Club, ni envoyées au coach. Conseil : même endroit, même lumière, toutes les 4 semaines.</p></div>';
+      + '<div class="btn-row" style="margin-top:10px;"><button type="button" id="phOut" class="btn-secondary" style="display:none;" onclick="K.body.exportPhotos()">' + K.icon('download') + 'Enregistrer une copie</button>'
+      +   '<label class="btn-secondary" style="cursor:pointer;">' + K.icon('upload') + 'Remettre une copie<input type="file" accept=".zip,application/zip" style="display:none;" onchange="K.body.importPhotos(event)"></label></div>'
+      + '<p class="note">Les photos restent dans ce téléphone : jamais en ligne, ni au Club, ni dans la sauvegarde. « Enregistrer une copie » crée un fichier à part, à garder où tu veux : c\'est le seul moyen de les retrouver si tu changes de téléphone. Conseil : même endroit, même lumière, toutes les 4 semaines.</p></div>';
   },
 
   /* Appelé après l'affichage de l'onglet Stats. */
@@ -202,10 +207,11 @@ K.body = {
     try { list = await K.photos.list(p.id); } catch (e) { grid.innerHTML = '<p class="note">' + K.ui.esc(e.message) + '</p>'; return; }
     if (!document.getElementById('photoGrid')) return;
     this._list = list;
+    const out = document.getElementById('phOut'); if (out) out.style.display = list.length ? '' : 'none';
     if (!list.length) { grid.innerHTML = '<p class="note">Aucune photo pour l\'instant.</p>'; return; }
     const html = list.slice().reverse().map((ph) => '<button type="button" class="photo-thumb" onclick="K.body.viewPhoto(\'' + ph.id + '\')">'
       + '<img alt="" src="' + K.photos.url(ph.blob) + '"><span>' + K.ui.fmtDate(ph.date).slice(0, 5) + ' · ' + K.ui.esc(K.photos.POSES[ph.pose] || '') + '</span></button>').join('');
-    grid.innerHTML = html + (list.length >= 2 ? '<button type="button" class="btn-ghost photo-compare" onclick="K.body.compare()">⇆ Comparer avant / après</button>' : '');
+    grid.innerHTML = html + (list.length >= 2 ? '<button type="button" class="btn-ghost photo-compare" onclick="K.body.compare()">Comparer avant / après</button>' : '');
   },
 
   addPhoto(event) {
@@ -253,10 +259,41 @@ K.body = {
   },
 
   async delPhoto(id) {
-    if (!window.confirm('Supprimer définitivement cette photo ?')) return;
-    await K.photos.remove(id).catch(() => {});
+    const ph = (this._list || []).find((x) => x.id === id);
+    if (!ph || !window.confirm('Supprimer cette photo ?')) return;
+    try { await K.photos.remove(id); } catch (e) { K.ui.toast('Photo non supprimée : réessaie.', 4000); return; }
     K.ui.closeSheet();
     K.app.render();
+    K.ui.undo('Photo supprimée.', () => { K.photos.put(ph).then(() => K.app.render()).catch(() => K.ui.toast('Impossible de remettre la photo.', 4000)); });
+  },
+
+  async exportPhotos() {
+    const p = K.profiles.active();
+    try {
+      const list = await K.photos.list(p.id);
+      if (!list.length) { K.ui.toast('Aucune photo à enregistrer.'); return; }
+      K.ui.toast('Préparation…');
+      const blob = await K.photoZip.make(list);
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'kinetiks-photos-' + K.ui.today() + '.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      K.ui.toast(list.length + (list.length > 1 ? ' photos' : ' photo') + ' dans le fichier. Vérifie qu\'il est bien dans Fichiers.', 5000);
+    } catch (e) { K.ui.toast('Copie impossible : ' + (e.message || 'erreur') + '.', 4000); }
+  },
+  async importPhotos(event) {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const p = K.profiles.active();
+    try {
+      const found = await K.photoZip.read(file);
+      if (!found.length) { K.ui.toast('Aucune photo Kinetiks dans ce fichier.', 4000); return; }
+      if (!window.confirm('Ajouter ' + found.length + (found.length > 1 ? ' photos' : ' photo') + ' au profil « ' + p.name + ' » ? Celles déjà présentes ne sont pas doublées, rien n\'est remplacé.')) return;
+      const n = await K.photoZip.restore(p.id, found);
+      K.app.render();
+      K.ui.toast(n ? n + (n > 1 ? ' photos ajoutées.' : ' photo ajoutée.') : 'Tout était déjà là.', 4000);
+    } catch (e) { K.app.render(); K.ui.toast(e.message || 'Fichier illisible.', 4000); }
   },
 
   /* Première et dernière photo de la même pose, côte à côte. */

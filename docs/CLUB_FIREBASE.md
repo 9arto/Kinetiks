@@ -40,6 +40,13 @@ on reste très loin des limites gratuites (50 000 lectures et 20 000 écritures 
 3. Mode : **production** → Créer.
 4. Onglet **Règles** → tout effacer → coller **tout le contenu** du fichier `firebase/firestore.rules` → **Publier**.
 
+### Mettre à jour les règles (nécessaire avec la v0.37)
+1. Même onglet **Règles**. **Avant d'effacer**, copier l'ancien texte dans une note : c'est le retour en arrière.
+2. Tout effacer → coller le nouveau contenu de `firebase/firestore.rules` → **Publier**.
+   Si Firebase affiche une erreur en rouge, ne pas publier : envoyer une capture à Claude.
+3. Vérifier dans l'appli : ouvrir le fil du Club, mettre une réaction, partager une séance.
+4. Si « Accès refusé » apparaît : recoller l'ancien texte et publier.
+
 ## 5. Autoriser l'adresse où l'appli est en ligne
 Le Club **ne marche pas** en ouvrant le fichier `index.html` directement (adresse `file://`).
 Il faut une vraie adresse web, par exemple GitHub Pages (`https://9arto.github.io`).
@@ -61,7 +68,7 @@ La clé de `config.js` n'est pas secrète, mais sans limite n'importe quel site 
 5. **Ajouter** ces 3 adresses, une par une :
    - `https://9arto.github.io/*`
    - `https://kinetiks-b7c8d.firebaseapp.com/*`
-   - `http://localhost:8765/*` (pour les essais de Claude sur l'ordinateur)
+   - `http://localhost:8775/*` (pour les essais de Claude sur l'ordinateur)
 6. Ne rien changer dans « Restrictions relatives aux API ». **Enregistrer**.
 7. Attendre ~5 minutes, puis ouvrir l'onglet Club de l'appli : il doit marcher comme avant.
    - S'il affiche une erreur « API key… referer blocked » : une adresse est mal tapée (vérifier le `/*` à la fin).
@@ -82,3 +89,5 @@ La clé de `config.js` n'est pas secrète, mais sans limite n'importe quel site 
 - Pour chaque club : la liste des membres, leurs stats de la semaine, le planning, le fil (séances, records, réactions).
 - La **sauvegarde en ligne** (si activée) : profils et séances, **sans** la clé IA, **sans** l'historique du coach, **sans** les photos.
 - Les **photos ne quittent jamais le téléphone**.
+
+**Supprimer son compte** (v0.37) : Club → réglages → Supprimer mon compte, avec son mot de passe. Efface le compte, la sauvegarde en ligne, la fiche, les messages, les réactions et les défis. Reste sur le serveur : le nom du club. Se déconnecter d'abord sur ses autres appareils, sinon l'un d'eux peut renvoyer une sauvegarde pendant 1 h au plus.

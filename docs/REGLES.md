@@ -8,7 +8,7 @@
 - Export JSON sans la clé Gemini.
 - **Mise à jour** : augmenter `VERSION` dans `app/sw.js` et ajouter tout nouveau fichier à `FILES`. Stratégie réseau d'abord (3 s), cache sinon. La nouvelle version attend dans le téléphone : bandeau « Nouvelle version · Installer » (`K.update`, message `SKIP_WAITING`). Ne pas remettre `skipWaiting()` automatique dans `install`.
 - Avant chaque étape : copie `sauvegardes/app_<date>_etape<N>`.
-- Tester : serveur local `.claude/launch.json` (« kinetiks », port 8765).
+- Tester : serveur local `.claude/launch.json` (« kinetiks », port 8775).
 - Scripts internes isolés dans `(() => { ... })();` quand ils déclarent des constantes (évite les collisions de noms entre fichiers).
 - Exercices : `id` jamais modifié (stocké dans les programmes). Nouvel exercice = nouvelle ligne dans `exercises.js`.
 - Moteur : modifier `DAY_TEMPLATES`, `SPLITS`, `SCHEMES`, `score()` dans `engine/program.js`, puis lancer `node tests/engine_test.js` (doit afficher 0 problème) et augmenter `K.ENGINE_VERSION`.
@@ -52,3 +52,6 @@
 - Club : post `type: 'medal'` (`data: {id, title, tier}`) = médaille partagée. Fiche membre `stats.month` et `stats.prevMonth` = `{key, sessions, planned, records, together, streak}` pour les trophées (jamais le poids).
 - `program.shift` (entier, absent = 0) : décalage des exercices secondaires/accessoires choisi par « Régénérer » ; gardé quand le programme est recalculé après un changement de profil.
 - v0.24 : `program.engine` 2 = équilibré ; `program.keepEngine` = version refusée (« Garder le mien »). Jour `template: 'rappel'` : contenu enregistré = repli, contenu réel calculé dans `K.tweaks.effective` (`day.rappel = {reason, why}`). `p.prefs.reps` ('auto'|'lourd'|'moyen'|'leger'|'mixte'), `restM/restS/restA` (secondes ou null). Signature `|v24:` seulement si réglés.
+- v0.37 : `K.db.save()` renvoie `true` ou `false`. Ne jamais afficher « Enregistré » sans regarder ce résultat ; en cas d'échec, `K.storageAlert` prévient.
+- v0.37 : tout ce qui vient du Club passe par `K.clubSafe`, tout fichier importé par `K.backup` (identifiants : lettres, chiffres, `_` et `-` seulement). `K.ui.esc()` sert au texte affiché, pas à une valeur placée dans un `onclick`.
+- v0.37 : une limite sur une liste enregistrée (`.slice(-N)`) efface des données : la choisir large et l'écrire ici. Cardio 3000, mobilité 3000, séances cardio perso 300, journal alimentaire et compléments 60 jours (voir `QUESTIONS.md`).

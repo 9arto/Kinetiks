@@ -22,7 +22,7 @@ K.tabs.nutrition = {
       return '<div class="card np"><div class="np-top"><span class="t">' + (d === K.ui.today() ? 'Aujourd\'hui' : esc(K.ui.fmtDate(d))) + '</span></div>'
         + '<div class="nz-tot">' + [[fmt(s.kcal), 'kcal'], [s.prot + ' g', 'protéines'], [s.carb + ' g', 'glucides'], [s.fat + ' g', 'lipides']].map((x) => '<span><b class="num">' + x[0] + '</b>' + x[1] + '</span>').join('') + '</div>'
         + '<p class="note" style="margin:0 0 10px;">Règle ton objectif (perdre, maintenir ou prendre) pour voir ce qu\'il te reste à manger et quand c\'est atteint.</p>'
-        + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.food.openGoals()">Régler mon objectif</button></div>';
+        + '<button type="button" class="btn-secondary" style="width:100%;" onclick="K.food.openGoals()">Régler mon objectif</button></div>';
     }
     const meals = this._meals(p, d);
     const S = 148, W = 11, R = (S - W) / 2, C = 2 * Math.PI * R, GAP = 4;

@@ -26,6 +26,17 @@
     },
     async resetPassword() { await tick(); },
     async signOut() { this.user = null; this._emit(); },
+    async deleteAccount(pw) {
+      need(); await tick(); const uid = this.user.uid, email = Object.keys(S.accounts).find((k) => S.accounts[k].uid === uid);
+      if (S.accounts[email].pw !== pw) throw new Error('Mot de passe incorrect. Rien n\'a été supprimé.');
+      for (const id of S.users[uid].clubs) {
+        if (!S.clubs[id] || !S.clubs[id].members.includes(uid)) continue;
+        S.feed[id] = S.feed[id].filter((x) => x.uid !== uid); S.feed[id].forEach((x) => { delete (x.reactions || {})[uid]; });
+        S.challenges[id] = (S.challenges[id] || []).filter((x) => x.createdBy !== uid);
+        delete S.members[id][uid]; S.clubs[id].members = S.clubs[id].members.filter((x) => x !== uid);
+      }
+      delete S.backups[uid]; delete S.users[uid]; delete S.accounts[email]; this.user = null; notify(); this._emit();
+    },
     async me() { need(); return JSON.parse(JSON.stringify(S.users[this.user.uid])); },
     async updateMe(patch) { need(); Object.assign(S.users[this.user.uid], patch); },
     async createClub(name) {
@@ -50,13 +61,13 @@
       delete S.members[id][uid]; S.clubs[id].members = S.clubs[id].members.filter((x) => x !== uid);
       S.clubs[id].banned = (S.clubs[id].banned || []).concat(uid); notify();
     },
-    async getClub(id) { need(); return S.clubs[id] ? JSON.parse(JSON.stringify(Object.assign({ id }, S.clubs[id]))) : null; },
+    async getClub(id) { need(); return S.clubs[id] ? JSON.parse(JSON.stringify(Object.assign({}, S.clubs[id], { id }))) : null; },
     watch(id, onM, onF, onE, onC, onI) {
       const w = () => {
         try { member(id); } catch (e) { onE && onE(e); return; }
         if (onI) onI(S.feed[id].filter((f) => f.type === 'invite').map((f) => JSON.parse(JSON.stringify(f))));
         if (onC) onC((S.challenges[id] || []).map((c) => JSON.parse(JSON.stringify(c))));
-        onM(Object.keys(S.members[id]).map((uid) => Object.assign({ uid }, JSON.parse(JSON.stringify(S.members[id][uid])))));
+        onM(Object.keys(S.members[id]).map((uid) => Object.assign({}, JSON.parse(JSON.stringify(S.members[id][uid])), { uid })));
         onF(S.feed[id].slice().sort((a, b) => b.at - a.at).slice(0, 30).map((f) => JSON.parse(JSON.stringify(f))));
       };
       watchers.push(w); w();

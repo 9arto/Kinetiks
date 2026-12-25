@@ -1,5 +1,10 @@
 # Décisions
 
+- **25/12/2026 — La barre du bas reste transparente (décision de Jérémy).** Elle fait partie du design Liquid Glass : ne plus proposer de la rendre opaque.
+- **25/12/2026 — Calendrier à la place de l'historique, en mois et en année (décision de Jérémy).**
+- **25/12/2026 — « Annuler » après une suppression plutôt qu'une question avant.** Raison : on confirme sans lire ; revenir en arrière protège mieux. Le compte Club, lui, demande le mot de passe car rien ne peut le ramener.
+- **25/12/2026 — Les photos se copient à part (zip), jamais dans la sauvegarde en ligne.** Raison : elles ne quittent le téléphone que si la personne enregistre elle-même la copie.
+
 - **18/12/2026 — Barre du bas : elle rétrécit, elle ne se replie pas en rond.** Choix de Jérémy : garder tous les onglets visibles en défilant (v0.36.1). Le rond façon Apple (v0.36.0) est abandonné.
 - **18/12/2026 — Coque native mise de côté (décision de Jérémy).** Essai réussi (9 tests sur 9) mais gain visuel modeste face au coût (99 $/an, fabrication sur les Mac de GitHub, pas d'Xcode 26 sur le Mac de Jérémy, 2 choses à maintenir). On continue sur l'appli web seule. L'essai (`9arto/kinetiks-ios`, dossier `Kinetiks-iOS`) reste prêt à reprendre : nouveau Mac, App Store, ou si Safari apprend à déformer l'arrière-plan.
 - **17/12/2026 — Essai d'une coque iPhone native (Liquid Glass d'Apple).** Safari ne sait pas déformer l'arrière-plan : le vrai verre demande du natif. Essai gratuit demandé par Jérémy : onglets, rond du profil et bandeau en composants Apple, contenu = le site en ligne, inchangé. Fabriqué par GitHub (le Mac de Jérémy ne peut pas lancer Xcode 26). Compte Apple (99 $/an) seulement si l'essai convainc ; la version web reste la base commune.

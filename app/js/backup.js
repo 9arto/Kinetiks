@@ -46,7 +46,35 @@ K.backup = {
   /* Copie locale des données juste avant une restauration, pour pouvoir revenir en arrière (7 jours). */
   BEFORE_KEY: 'kinetiks_before_restore',
   snapshot() {
-    try { K.SafeStorage.setItem(this.BEFORE_KEY, JSON.stringify({ at: new Date().toISOString(), data: K.db.data })); return true; } catch (e) { return false; }
+    // Renvoie true seulement si la copie est vraiment écrite (en navigation privée : gardée le temps de la visite).
+    try { return K.SafeStorage.setItem(this.BEFORE_KEY, JSON.stringify({ at: new Date().toISOString(), data: K.db.data })) || !K.SafeStorage.persistent; } catch (e) { return false; }
+  },
+  /* v0.37 : un fichier de sauvegarde peut venir de n'importe où. Les identifiants servent dans des boutons :
+     on en retire les signes dangereux, partout de la même façon (les liens entre données sont conservés). */
+  cleanIds(root) {
+    const BAD = /['"<>&\\`]/g, isId = (k) => /^(id|.+Id)$/.test(k), bad = new Set();
+    const bads = (v) => typeof v === 'string' && v.search(BAD) !== -1;
+    const look = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach((k) => { if (!Array.isArray(o) && isId(k) && bads(o[k])) bad.add(o[k]); look(o[k]); }); };
+    look(root);
+    if (!bad.size) return root;
+    const fix = (v) => v.replace(BAD, '') || 'id';
+    const walk = (o) => {
+      if (Array.isArray(o)) return o.map((v) => (typeof v === 'string' ? (bad.has(v) ? fix(v) : v) : walk(v)));
+      if (!o || typeof o !== 'object') return o;
+      const r = {};
+      Object.keys(o).forEach((k) => { r[bad.has(k) ? fix(k) : k] = isId(k) && bads(o[k]) ? fix(o[k]) : walk(o[k]); });
+      return r;
+    };
+    return walk(root);
+  },
+  /* Copie de plus de 7 jours : plus proposée, elle ne fait que prendre de la place. */
+  dropExpired() {
+    try {
+      const s = JSON.parse(K.SafeStorage.getItem(this.BEFORE_KEY) || 'null');
+      if (!s || !s.at || !(Date.now() - Date.parse(s.at) > 7 * 86400000)) return false;
+      K.SafeStorage.removeItem(this.BEFORE_KEY);
+      return true;
+    } catch (e) { return false; }
   },
   snapshotInfo() {
     try {
@@ -60,8 +88,8 @@ K.backup = {
     try { s = JSON.parse(K.SafeStorage.getItem(this.BEFORE_KEY) || 'null'); } catch (e) {}
     if (!s || !s.data) return false;
     K.db.data = K.db.normalize(s.data);
-    K.db.save();
-    K.SafeStorage.removeItem(this.BEFORE_KEY);
+    // La copie n'est effacée qu'une fois les données vraiment enregistrées.
+    if (K.db.save() || !K.SafeStorage.persistent) K.SafeStorage.removeItem(this.BEFORE_KEY);
     return true;
   },
 
@@ -91,23 +119,38 @@ K.backup = {
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { throw new Error('Ce fichier n\'est pas une sauvegarde lisible.'); }
     if (!parsed || parsed.app !== 'kinetiks') throw new Error('Ce fichier n\'est pas une sauvegarde Kinetiks.');
+    parsed = this.cleanIds(parsed);
     const incoming = K.db.normalize(parsed);
     const ids = Object.keys(incoming.profiles);
     if (!ids.length) throw new Error('La sauvegarde ne contient aucun profil.');
 
     const existing = ids.filter((id) => K.db.data.profiles[id]);
-    if (existing.length && !window.confirm(existing.length + ' profil(s) existent déjà et seront remplacés par ceux du fichier. Continuer ?')) {
-      return 0;
+    // v0.37 : ce que la sauvegarde ne contient pas (Santé et bilans du coach, jamais envoyés en ligne) reste sur le téléphone.
+    const raw = {};
+    Object.values(parsed.profiles).forEach((r) => { if (r && typeof r === 'object') raw[r.id] = r; });
+    const keep = (id, k) => K.db.data.profiles[id] && raw[id] && raw[id][k] === undefined && K.db.data.profiles[id][k] != null;
+    if (existing.length) {
+      const n = (p) => { const c = p.sessions.length; return c + ' séance' + (c > 1 ? 's' : '') + (c ? ', la dernière le ' + K.ui.fmtDate(p.sessions.reduce((a, s) => (s.date > a ? s.date : a), '')) : ''); };
+      const lines = existing.map((id) => '« ' + incoming.profiles[id].name + ' »\nSur ce téléphone : ' + n(K.db.data.profiles[id]) + '\nDans la sauvegarde : ' + n(incoming.profiles[id]));
+      const health = existing.some((id) => keep(id, 'health'));
+      if (!window.confirm('Remplacer par la sauvegarde ?\n\n' + lines.join('\n\n') + (health ? '\n\nTes données Santé restent sur ce téléphone.' : ''))) return 0;
     }
-    if (Object.keys(K.db.data.profiles).length) this.snapshot(); // retour en arrière possible
+    if (Object.keys(K.db.data.profiles).length && !this.snapshot()
+      && !window.confirm('La mémoire est pleine : impossible de garder une copie de tes données actuelles, donc pas de retour en arrière possible. Continuer quand même ?')) return 0;
+    const before = Object.assign({}, K.db.data, { profiles: Object.assign({}, K.db.data.profiles) });
     ids.forEach((id) => {
       const old = K.db.data.profiles[id];
       const p = incoming.profiles[id];
       if (old && !p.geminiKey) p.geminiKey = old.geminiKey;
+      ['health', 'coachLog'].forEach((k) => { if (keep(id, k)) p[k] = old[k]; });
       K.db.data.profiles[id] = p;
     });
     K.db.data.activeProfileId = incoming.activeProfileId || ids[0];
-    K.db.save();
+    if (!K.db.save() && K.SafeStorage.persistent) {
+      K.db.data = before; // rien n'a été écrit : on garde l'état d'avant, sur le téléphone comme à l'écran
+      K.db.save();
+      throw new Error('Mémoire du téléphone pleine : la sauvegarde n\'a pas été restaurée. Tes données n\'ont pas changé.');
+    }
     return ids.length;
   }
 };
@@ -123,7 +166,7 @@ window.importBackupJSON = (event) => {
   reader.onload = () => {
     try {
       let parsed = null;
-      try { parsed = JSON.parse(String(reader.result)); } catch (e) {}
+      try { parsed = K.backup.cleanIds(JSON.parse(String(reader.result))); } catch (e) {}
       if (parsed && parsed.app === 'kinetiks-sessions') {
         const added = K.backup.mergeSessions(parsed);
         if (added) { K.ui.toast(added + ' séances ajoutées à ton historique.', 4000); K.app.render(); }

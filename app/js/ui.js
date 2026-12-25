@@ -20,6 +20,23 @@ K.ui = {
     this._toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
   },
 
+  /* v0.37 : message avec un bouton (« Annuler » après une suppression), 6 secondes. */
+  toastAction(msg, label, fn, ms) {
+    this.toast(msg, ms || 6000);
+    const el = document.getElementById('toast');
+    if (!el || !el.appendChild || !document.createElement) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-btn'; b.textContent = label;
+    b.onclick = () => { clearTimeout(this._toastTimer); el.classList.remove('show'); fn(); };
+    el.appendChild(b);
+  },
+  undo(msg, fn) { this.toastAction(msg, 'Annuler', fn); },
+  /* Remet un élément supprimé à sa place dans sa liste (une seule fois). */
+  putBack(list, item, i) {
+    if (!list.some((x) => x.id === item.id)) list.splice(Math.min(i, list.length), 0, item);
+    K.db.save(); K.app.render();
+  },
+
   /* Action à faire quand la fenêtre se ferme ou change de contenu (ex. couper la caméra). */
   onSheetClose(fn) { this._sheetHook = fn; },
   _runSheetHook() { const f = this._sheetHook; this._sheetHook = null; if (f) try { f(); } catch (e) {} },

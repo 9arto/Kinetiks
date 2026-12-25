@@ -271,7 +271,8 @@ K.sessions = {
       if (it.unit !== 's') { reps += l.reps || 0; volume += (l.kg || 0) * (l.reps || 0); }
     }));
     const end = s.endedAt ? new Date(s.endedAt) : new Date();
-    const min = Math.max(0, Math.round((end - new Date(s.startedAt)) / 60000));
+    let min = Math.max(0, Math.round((end - new Date(s.startedAt)) / 60000));
+    if (!s.endedAt && min > 720) min = 0; // v0.37 : séance importée sans heure de fin → durée inconnue, pas « depuis »
     return { sets, volume: Math.round(volume), reps, minutes: min };
   },
 
@@ -358,6 +359,67 @@ K.sessions = {
   remove(p, id) {
     p.sessions = p.sessions.filter((s) => s.id !== id);
     K.db.save();
+  },
+
+  /* ---------- v0.37 : séance oubliée ou à corriger ----------
+     Le brouillon vit en mémoire : rien ne change dans le profil avant upsert(). */
+  _hm(iso) { const d = new Date(iso); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); },
+  _draftItem(p, it) {
+    const inf = this.info(it);
+    const o = { exId: it.exId, name: inf.name, k: inf.k, role: it.role, unit: it.unit === 's' ? 's' : 'reps', sets: it.sets, min: it.min, max: it.max, rest: it.rest, rir: it.rir };
+    const sug = this.suggest(p, o);
+    o.log = [];
+    for (let i = 0; i < o.sets; i++) o.log.push({ kg: sug.kg, reps: sug.reps, done: true });
+    return o;
+  },
+  /* from : { day } (jour du programme), { mine } (Ma séance) ou rien (vide). */
+  draftNew(p, date, from) {
+    from = from || {};
+    const src = from.mine ? K.mine.dayOf(from.mine) : from.day || { id: '', name: 'Séance', exercises: [] };
+    const items = src.exercises.map((it) => this._draftItem(p, it));
+    return { id: null, date, time: '18:00', minutes: items.length ? Math.round(K.program.duration({ exercises: items, items }, true)) || 60 : 60, dayName: src.name, dayId: from.day ? src.id : '', mine: from.mine ? from.mine.id : undefined, items };
+  },
+  draftFrom(s) {
+    return { id: s.id, date: s.date, time: this._hm(s.startedAt), minutes: this.summary(s).minutes, dayName: s.dayName, items: JSON.parse(JSON.stringify(s.items)) };
+  },
+  /* Enregistre le brouillon. Rend { s } ou { error }. Tout ce qui n'est pas modifiable à l'écran
+     (note, ressenti, cardio, coach…) est repris de la séance d'origine. */
+  upsert(p, d) {
+    const old = d.id ? p.sessions.find((x) => x.id === d.id) : null;
+    if (d.id && !old) return { error: 'Cette séance n\'existe plus.' };
+    if (!isDate(d.date) || isNaN(Date.parse(d.date + 'T12:00:00'))) return { error: 'Choisis une date.' };
+    if (d.date > K.ui.today()) return { error: 'La date est dans le futur.' };
+    if (!/^\d{2}:\d{2}$/.test(d.time || '')) return { error: 'Choisis une heure.' };
+    const was = old ? this.draftFrom(old) : null;
+    const minutes = num(d.minutes, old && was.minutes === 0 ? 0 : 1, 600);
+    if (minutes == null) return { error: 'Durée : entre 1 et 600 minutes.' };
+    const empty = (v) => v == null || String(v).trim() === '';
+    for (const it of d.items) for (const l of it.log) {
+      if (!empty(l.kg) && num(l.kg, 0, 600) == null) return { error: it.name + ' : charge à vérifier (0 à 600 kg).' };
+      if (!empty(l.reps) && num(l.reps, 0, 999) == null) return { error: it.name + ' : ' + (it.unit === 's' ? 'secondes' : 'répétitions') + ' à vérifier.' };
+    }
+    const items = d.items.map((it) => Object.assign({}, it, { log: it.log.filter((l) => !empty(l.reps) && num(l.reps, 0, 999) > 0).map((l) => ({ kg: num(l.kg, 0, 600), reps: num(l.reps, 0, 999), done: l.done !== false })) })).filter((it) => it.log.length);
+    if (!items.length) return { error: 'Note au moins une série avec ses répétitions.' };
+    let startedAt, endedAt;
+    if (old && d.date === old.date && d.time === was.time && minutes === was.minutes) { startedAt = old.startedAt; endedAt = old.endedAt; }
+    else {
+      const a = new Date(d.date + 'T' + d.time + ':00');
+      startedAt = a.toISOString(); endedAt = minutes ? new Date(a.getTime() + minutes * 60000).toISOString() : null;
+    }
+    const base = old || { id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), dayId: d.dayId, mine: d.mine, note: '' };
+    const s = this.normalize(Object.assign({}, base, { date: d.date, startedAt, endedAt, dayName: String(d.dayName || '').trim() || 'Séance', items }));
+    if (!s) return { error: 'Séance impossible à enregistrer.' };
+    if (old) p.sessions[p.sessions.indexOf(old)] = s; else p.sessions.push(s);
+    this.sort(p);
+    K.db.save();
+    return { s };
+  },
+  sort(p) { p.sessions.sort((a, b) => (a.date + a.startedAt).localeCompare(b.date + b.startedAt)); },
+  /* Remet une séance supprimée (bouton « Annuler »). */
+  putBack(p, s) {
+    if (!s || p.sessions.some((x) => x.id === s.id)) return false;
+    p.sessions.push(s); this.sort(p); K.db.save();
+    return true;
   },
 
   /* Remet une séance en forme (chargement, import d'un fichier). */

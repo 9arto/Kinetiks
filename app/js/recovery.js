@@ -166,7 +166,7 @@ K.mobility = {
     clearInterval(this._tick);
     K.timer._beep();
     if (p) {
-      p.mobilityLog = (p.mobilityLog || []).concat({ date: K.ui.today(), key: s.key }).slice(-200);
+      p.mobilityLog = (p.mobilityLog || []).concat({ date: K.ui.today(), key: s.key }).slice(-3000);
       K.db.save();
     }
     this._s = null;
@@ -298,6 +298,6 @@ K.cardio = {
     if (!st) return '';
     const goal = this.stepGoal(p);
     return '<div class="card today-row"><span>' + K.icon('footprints', 'ico-accent') + ' <b class="mono">' + st.avg.toLocaleString('fr-FR') + '</b> pas/jour <span class="note">(7 j, objectif ' + goal.toLocaleString('fr-FR') + ')</span></span>'
-      + '<button type="button" class="btn-ghost" onclick="switchTab(\'scanstats\')">Cardio</button></div>';
+      + '<button type="button" class="btn-ghost" onclick="K.state.statView=\'cardio\';switchTab(\'scanstats\')">Cardio</button></div>';
   }
 };

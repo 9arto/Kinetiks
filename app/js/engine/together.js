@@ -92,7 +92,7 @@ K.together = {
 
   /* ---------- Réponses gardées sur le téléphone ---------- */
   normalize(list) {
-    return (Array.isArray(list) ? list : []).filter((t) => t && typeof t.id === 'string' && t.id && ISO.test(t.date || '')).slice(-MAX).map((t) => ({
+    return (Array.isArray(list) ? list : []).filter((t) => t && typeof t.id === 'string' && /^[\w-]{1,60}$/.test(t.id.slice(0, 60)) && ISO.test(t.date || '')).slice(-MAX).map((t) => ({
       id: t.id.slice(0, 60), date: t.date, time: /^\d{2}:\d{2}$/.test(t.time || '') ? t.time : '',
       answer: t.answer === 'non' ? 'non' : 'oui', from: str(t.from, 60), fromName: str(t.fromName, 40),
       dayName: str(t.dayName, 60), items: this.cleanItems(t.items), applied: ISO.test(t.applied || '') ? t.applied : null,

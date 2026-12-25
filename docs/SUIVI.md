@@ -1,6 +1,6 @@
 # Suivi
 
-## 25/12/2026 — v0.36.3 : ne plus effacer le hors-ligne des autres applis (local, pas publiée)
+## 25/12/2026 — v0.36.3 : ne plus effacer le hors-ligne des autres applis (en ligne)
 - Kinetiks et En soi partagent le site 9arto.github.io, donc la même liste de caches. À chaque mise à jour, Kinetiks supprimait aussi la copie hors-ligne d'En soi (pas ses données). `app/sw.js` ne supprime plus que les caches `kinetiks-…`.
 - Vérifié : 33 suites (nouvelle : `v0363`, qui échoue bien sur l'ancien code), activation réelle dans WebKit (cache `en-soi-v0.14.0` gardé avec son contenu, `kinetiks-v0.36.2` supprimé, images gardées), audit 4 passes x 130 écrans à 0 alerte. Pas testé sur l'iPhone. Copie d'avant : `sauvegardes/v0362_avant_v0363/`.
 

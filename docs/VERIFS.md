@@ -55,7 +55,7 @@ Seuils (tous à 0 problème, sauf exception notée) :
 ## 6. Mise à jour et publication
 - Version augmentée à 2 endroits : `VERSION` dans `app/sw.js` et le libellé en bas du profil (`app/js/tabs/profil.js`).
 - Nouveau fichier JS ou CSS : ajouté à la liste `FILES` de `app/sw.js`.
-- Docs : `docs/SUIVI.md` (daté), `docs/REGLES.md` / `docs/DECISIONS.md` si besoin, index de `CLAUDE.md`.
+- Docs : `docs/SUIVI.md` (daté), `docs/REGLES.md` / `docs/DECISIONS.md` si besoin, une ligne en haut de `docs/VERSIONS.md` (et `docs/TESTS.md` si nouveau test). `CLAUDE.md` reste court : ne pas y ajouter les versions.
 - Ne jamais publier `original/`, `import_gymday/`, `app/_apercu/`, `sauvegardes/`, ni de clé API.
 - Publier seulement si Jérémy dit « publie ». Après `git push` : attendre que `https://9arto.github.io/Kinetiks/sw.js` affiche la nouvelle version.
 - Audit : `kRunAll` coupe lui-même les animations (sinon fausses alertes de contraste dans les fenêtres du bas). Après une retouche CSS : vider le cache hors-ligne **et** recharger 2 fois (le navigateur garde l'ancienne feuille de style).

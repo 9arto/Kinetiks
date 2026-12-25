@@ -114,11 +114,13 @@ K.goalsUi = {
     K.ui.toast('Objectif enregistré.');
   },
   remove(id) {
-    if (!window.confirm('Retirer cet objectif ?')) return;
-    K.goals.remove(K.profiles.active(), id);
+    const p = K.profiles.active(), i = K.goals.list(p).findIndex((g) => g.id === id), old = K.goals.list(p)[i];
+    if (!old) return;
+    K.goals.remove(p, id);
     K.db.save();
     K.ui.closeSheet();
     K.app.render();
+    K.ui.undo('Objectif retiré.', () => K.ui.putBack(K.goals.list(p), old, i));
   },
   seen(id) {
     const g = K.goals.find(K.profiles.active(), id);

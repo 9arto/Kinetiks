@@ -108,6 +108,33 @@ K.cloud = {
     try { await fb.A.sendPasswordResetEmail(fb.auth, email); } catch (e) { throw nice(e); }
   },
   async signOut() { await this.init(); await fb.A.signOut(fb.auth); },
+  /* Supprimer son compte (v0.37). Le mot de passe est vérifié AVANT d'effacer quoi que ce soit ;
+     le compte lui-même part en dernier : après une coupure, on peut recommencer. */
+  async deleteAccount(password) {
+    await this.init();
+    const F = fb.F, u = fb.auth.currentUser;
+    if (!u) throw new Error('Tu n\'es pas connecté.');
+    try {
+      await fb.A.reauthenticateWithCredential(u, fb.A.EmailAuthProvider.credential(u.email, password));
+      const uid = u.uid, me = await F.getDoc(F.doc(fb.db, 'users', uid));
+      for (const id of ((me.exists() && me.data().clubs) || [])) {
+        const ref = F.doc(fb.db, 'clubs', id), c = await F.getDoc(ref);
+        if (!c.exists() || !(c.data().members || []).includes(uid)) continue;
+        const feed = await F.getDocs(F.collection(ref, 'feed'));
+        for (const d of feed.docs) {
+          if (d.data().uid === uid) await F.deleteDoc(d.ref);
+          else if ((d.data().reactions || {})[uid] !== undefined) await F.updateDoc(d.ref, { ['reactions.' + uid]: F.deleteField() });
+        }
+        const ch = await F.getDocs(F.query(F.collection(ref, 'challenges'), F.where('createdBy', '==', uid)));
+        for (const d of ch.docs) await F.deleteDoc(d.ref);
+        await F.deleteDoc(F.doc(ref, 'members', uid));
+        await F.updateDoc(ref, { members: F.arrayRemove(uid) });
+      }
+      await F.deleteDoc(F.doc(fb.db, 'users', uid, 'private', 'backup'));
+      await F.deleteDoc(F.doc(fb.db, 'users', uid));
+      await fb.A.deleteUser(u);
+    } catch (e) { throw e && /auth\/(invalid-credential|wrong-password)/.test(e.code || '') ? new Error('Mot de passe incorrect. Rien n\'a été supprimé.') : nice(e); }
+  },
 
   async me() {
     await this.init();
@@ -167,7 +194,7 @@ K.cloud = {
     await this.init();
     try {
       const s = await fb.F.getDoc(fb.F.doc(fb.db, 'clubs', id));
-      return s.exists() ? Object.assign({ id }, s.data()) : null;
+      return s.exists() ? Object.assign({}, s.data(), { id }) : null;
     } catch (e) { throw nice(e); }
   },
 
@@ -177,14 +204,14 @@ K.cloud = {
     this.init().then(() => {
       const fail = (e) => onError && onError(nice(e));
       offs.push(fb.F.onSnapshot(fb.F.collection(fb.db, 'clubs', id, 'members'),
-        (qs) => onMembers(qs.docs.map((d) => Object.assign({ uid: d.id }, d.data()))), fail));
+        (qs) => onMembers(qs.docs.map((d) => Object.assign({}, d.data(), { uid: d.id }) /* l'identifiant du serveur gagne toujours */)), fail));
       offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'feed'), fb.F.orderBy('at', 'desc'), fb.F.limit(30)),
-        (qs) => onFeed(qs.docs.map((d) => Object.assign({ id: d.id }, d.data(), { at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
+        (qs) => onFeed(qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id, at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
       // Invitations à une séance (v0.21) : écoutées à part pour ne pas disparaître du fil (30 derniers messages).
       // Égalité seule, sans tri : pas d'index à créer dans Firebase.
       if (onInvites) {
         offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'feed'), fb.F.where('type', '==', 'invite'), fb.F.limit(30)),
-          (qs) => onInvites(qs.docs.map((d) => Object.assign({ id: d.id }, d.data(), { at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
+          (qs) => onInvites(qs.docs.map((d) => Object.assign({}, d.data(), { id: d.id, at: d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now() }))), fail));
       }
       if (onChallenges) {
         offs.push(fb.F.onSnapshot(fb.F.query(fb.F.collection(fb.db, 'clubs', id, 'challenges'), fb.F.orderBy('end', 'desc'), fb.F.limit(20)),

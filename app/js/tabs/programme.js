@@ -82,17 +82,22 @@ K.tabs.programme = {
   render(p) {
     const esc = K.ui.esc;
     const prog = this.ensure(p);
+    // v0.37 : Programme / Calendrier des séances.
+    const top = K.calUi.tabs(K.state.trainView === 'cal' ? 'cal' : 'prog');
+    if (K.state.trainView === 'cal') return top + K.calUi.render(p);
     const di = this.dayIndex(prog);
     const day = prog.days[di];
     const outdated = prog.basis !== K.program.basis(p);
 
     const wdOf = this._wd(prog);
-    const pills = prog.days.map((d, i) => ({ d, i })).sort((a, b) => wdOf(a.d) - wdOf(b.d)).map(({ d, i }) =>
+    // v0.37 : dans l'ordre des dates affichées (la prochaine séance d'abord).
+    const nowWd = (new Date().getDay() + 6) % 7, inDays = (d) => (wdOf(d) - nowWd + 7) % 7;
+    const pills = prog.days.map((d, i) => ({ d, i })).sort((a, b) => inDays(a.d) - inDays(b.d)).map(({ d, i }) =>
       '<button type="button" class="day-pill day-pill-2' + (i === di ? ' active' : '') + '" onclick="K.app.selectDay(' + i + ')">'
       + '<b>' + this.dayLabel(wdOf(d)) + '</b><small>' + esc(d.name) + '</small></button>');
 
     let html = ''
-      + '<h1 class="section-title">Programme de la semaine</h1>'
+      + top
       + this.summary(p, prog)
       + K.tweaksUI.programmeBanner(p);
 
@@ -145,8 +150,7 @@ K.tabs.programme = {
     }
 
     html += (K.mineUi ? K.mineUi.card(p) : '') + (K.cardioUi ? K.cardioUi.trainCard(p) : '') + this.volumeCard(p, prog); // v0.27 : Mes séances
-    // Entraînement = programme + historique des séances + minuteur libre (v0.13).
-    html += K.tabs.seance.historyCard(p) + K.tabs.seance.timerCard();
+    html += K.tabs.seance.timerCard();
 
     html += '<div class="btn-stack"><div class="btn-pair"><button type="button" class="btn-secondary" aria-label="Partager le programme" onclick="K.progShare.share()">' + K.icon('share') + 'Partager</button><button type="button" class="btn-secondary" aria-label="Régénérer le programme" onclick="K.tabs.programme.regenerate(true)">' + K.icon('rotate-ccw') + 'Régénérer</button></div><button type="button" class="btn-secondary" onclick="K.calendar.open()">' + K.icon('calendar') + 'Ajouter à mon agenda</button></div>'
       + '';
@@ -422,10 +426,14 @@ K.tabs.programme = {
   remove(di, i) {
     const { day } = this._day(di);
     if (day.exercises.length <= 1) { K.ui.toast('Garde au moins un exercice.'); return; }
-    const ex = this.exOf(day.exercises[i]);
-    if (!window.confirm('Retirer « ' + (ex ? ex.n : 'cet exercice') + ' » de la séance ?')) return;
-    day.exercises.splice(i, 1);
-    this._commit('Exercice retiré.');
+    const p = K.profiles.active(), old = day.exercises.splice(i, 1)[0];
+    if (!old) return;
+    this._commit();
+    K.ui.undo('Exercice retiré.', () => {
+      if (!p.program || !p.program.days.includes(day)) { K.ui.toast('Le programme a changé : annulation impossible.'); return; }
+      day.exercises.splice(Math.min(i, day.exercises.length), 0, old);
+      K.db.save(); K.app.render();
+    });
   },
 
   openSwap(di, i, once) {

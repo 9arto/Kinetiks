@@ -151,8 +151,8 @@ ok((src('js/tabs/seance.js').match(/K\.mineUi\.saveFrom/g) || []).length === 2, 
 // 11. Historique repliable, eau et compléments seulement dans Nutrition
 {
   const se = src('js/tabs/seance.js'), td = src('js/tabs/today.js'), nu = src('js/tabs/nutrition.js');
-  ok(/<details class="card hist-fold"/.test(se) && /K\.state\.histOpen/.test(se), 'historique repliable, état gardé');
-  ok(/dernière/.test(se), 'historique fermé : nombre et dernière séance');
+  // v0.37 : l'historique est devenu un calendrier (détail dans v037_test.js)
+  ok(/K\.calUi\.link\(p\)/.test(se) && !/historyCard/.test(se), 'écran Séance : accès au calendrier des séances');
   ok(!/suppUi\.todayCard/.test(td), 'pas de carte eau sur l\'accueil');
   ok(/K\.suppUi\.card\(p, d\)/.test(nu), 'carte eau dans Nutrition');
 }
@@ -165,7 +165,7 @@ ok((src('js/tabs/seance.js').match(/K\.mineUi\.saveFrom/g) || []).length === 2, 
   ok(/_settle\(/.test(dr) && /'pressing'/.test(dr) && /scale\(1\.03\)/.test(dr), 'glisser : appui, soulèvement, pose');
   ok(/K\.motion\.foldCard/.test(pr) && /K\.motion\.foldCard/.test(mu), 'cartes déroulées (Entraînement et éditeur)');
   ok(/kinetiks_dragHint/.test(pr) && /Appui long sur un exercice/.test(pr) && /this\.hintDone\(\)/.test(pr), 'astuce du glisser, effacée au 1er déplacement');
-  ok(/Ma séance<\/span>/.test(se) && /K\.motion\.details/.test(se), 'historique : pastille Ma séance, ouverture animée');
+  ok(/Ma séance<\/span>/.test(fs.readFileSync(path.join(__dirname, '../app/js/tabs/history_cal.js'), 'utf8')), 'calendrier : pastille Ma séance');
   ok(/Technique et progression/.test(pr) && /'Technique<\/button>'/.test(mu), 'libellés de la fiche harmonisés');
   ok(/prefers-reduced-motion: reduce\) \{ \.exo-fold\.pressing/.test(css), 'CSS : animations coupées si demandé');
 }

@@ -165,14 +165,14 @@ K.cardioPlan = {
       name: String(t.name || 'Ma séance cardio').trim().slice(0, 40) || 'Ma séance cardio',
       act: K.perso.CARDIO_ACTS[t.act] ? t.act : 'velo', blocks, at: Number(t.at) || 0 };
   },
-  normalizeMine(raw) { return (Array.isArray(raw) ? raw : []).map((t) => this.normOne(t)).filter(Boolean).slice(0, 30); },
+  normalizeMine(raw) { return (Array.isArray(raw) ? raw : []).map((t) => this.normOne(t)).filter(Boolean).slice(-300); },
   mine(p) { if (!Array.isArray(p.cardioMine)) p.cardioMine = []; return p.cardioMine; },
   save(p, t) {
     const x = this.normOne(Object.assign({}, t, { at: Date.now() }));
     if (!x) return null;
     const l = this.mine(p), i = l.findIndex((y) => y.id === x.id);
     if (i >= 0) l[i] = x; else l.push(x);
-    p.cardioMine = l.slice(-30);
+    p.cardioMine = l.slice(-300);
     return x;
   },
   remove(p, id) { p.cardioMine = this.mine(p).filter((t) => t.id !== id); },

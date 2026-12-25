@@ -80,25 +80,46 @@ K.tabs.scanstats = {
     return pts;
   },
 
+  VIEWS: [['force', 'Force'], ['corps', 'Corps'], ['cardio', 'Cardio']],
+  setView(v) { K.state.statView = v; K.app.render(); window.scrollTo(0, 0); },
+  view() { const v = K.state.statView; return this.VIEWS.some((x) => x[0] === v) ? v : 'force'; },
+
+  /* v0.37 : un chiffre principal, puis une ligne de repères plus discrets. */
+  hero(label, val, unit, sub, facts) {
+    return '<div class="card stat-hero"><div class="label-xs">' + label + '</div>'
+      + '<div class="stat-main"><b>' + val + '</b>' + (unit ? '<span>' + unit + '</span>' : '') + '</div>'
+      + (sub ? '<p class="note">' + sub + '</p>' : '')
+      + (facts.length ? '<div class="stat-facts">' + facts.map((f) => '<div><b>' + f[0] + '</b><span>' + f[1] + '</span></div>').join('') + '</div>' : '') + '</div>';
+  },
+
   render(p) {
+    const v = this.view();
+    return '<div class="segmented seg-3" style="margin-bottom:12px;">' + this.VIEWS.map((x) => '<button type="button" class="' + (x[0] === v ? 'active' : '') + '" aria-pressed="' + (x[0] === v) + '" onclick="K.tabs.scanstats.setView(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>'
+      + (v === 'corps' ? this.bodySection(p) : v === 'cardio' ? this.cardioSection(p) : this.forceSection(p));
+  },
+
+  cardioSection(p) {
+    const mon = this.monday(K.ui.today());
+    let min = 0, kcal = 0, n = 0;
+    for (let i = 0; i < 7; i++) { const d = K.perso.day(p, this.addDays(mon, i)); min += d.min; kcal += d.kcal; n += d.list.length; }
+    return this.hero('Cette semaine', String(min), 'min', '', [[String(n), n > 1 ? 'cardios notés' : 'cardio noté'], [K.ui.fmtNum(Math.round(kcal)), 'kcal estimées']])
+      + (K.cardioUi ? K.cardioUi.recordsCard(p) : '')
+      + K.cardio.card(p);
+  },
+
+  forceSection(p) {
     const ui = K.ui;
     const esc = ui.esc;
-    const kpi = (label, val, sub) =>
-      '<div class="kpi-box"><div class="label-xs" style="margin:0;">' + label + '</div><div class="kpi-val">' + val + '</div><div class="note" style="margin:0;">' + sub + '</div></div>';
-
     const weeks = this.weeks(p, 8);
     const thisWeek = weeks[weeks.length - 1];
     const recs = K.sessions.records(p);
     const recList = Object.keys(recs).map((id) => Object.assign({ id }, recs[id])).sort((a, b) => b.e1rm - a.e1rm);
+    const streak = this.streak(p);
 
-    let html = ''
-      + '<p class="section-sub">Ton évolution, séance après séance.</p>'
-      + '<div class="kpi-grid">'
-      +   kpi('Cette semaine', thisWeek.count + ' / ' + p.freq, 'séances faites / prévues')
-      +   kpi('Régularité', this.streak(p) + ' sem.', 'd\'affilée avec au moins 1 séance')
-      +   kpi('Volume semaine', ui.fmtNum(thisWeek.volume / 1000, 1) + ' t', thisWeek.sets + ' séries validées')
-      +   kpi('Séances', String(p.sessions.length), 'enregistrées au total')
-      + '</div>';
+    let html = this.hero('Séances cette semaine', String(thisWeek.count), 'sur ' + p.freq + ' prévues', '', [
+      [ui.fmtNum(thisWeek.volume / 1000, 1) + ' t', thisWeek.sets + (thisWeek.sets > 1 ? ' séries' : ' série')],
+      [String(streak), streak > 1 ? 'semaines d\'affilée' : 'semaine d\'affilée'],
+      [String(p.sessions.length), p.sessions.length > 1 ? 'séances en tout' : 'séance en tout']]);
     if (K.goalsUi) html += K.goalsUi.card(p); // objectifs chiffrés (v0.17.2)
     if (K.medalsUi) html += K.medalsUi.card(p); // médailles (v0.22)
     if (K.monthUi && p.sessions.length) html += '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:12px;" onclick="K.monthUi.open()">' + K.icon('calendar') + 'Bilan du mois</button>';
@@ -143,7 +164,7 @@ K.tabs.scanstats = {
           + (gain != null ? '<p class="note"><b style="color:var(--text);">' + (gain >= 0 ? '+' : '') + ui.fmtNum(gain) + ' %</b> depuis le ' + esc(first.label) + '. ' : '<p class="note">')
           + '1RM estimé = charge que tu pourrais soulever une seule fois, calculée depuis tes séries (formule d\'Epley). Ne cherche pas à le tester réellement.</p></div>';
 
-        const nRec = this._allRec ? 30 : 5;
+        const nRec = this._allRec ? recList.length : 5;
         html += '<div class="card"><div class="card-header" style="margin-bottom:4px;"><div class="label-xs" style="margin:0;">Records (meilleure série)</div>'
           + '<span class="tag">' + recList.length + '</span></div>'
           + recList.slice(0, nRec).map((r) => '<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.name) + '</span>'
@@ -153,10 +174,6 @@ K.tabs.scanstats = {
           + '</div>';
       }
     }
-
-    if (K.cardioUi) html += K.cardioUi.recordsCard(p); // v0.29
-    html += K.cardio.card(p);
-    html += this.bodySection(p);
     return html;
   },
 
@@ -178,22 +195,17 @@ K.tabs.scanstats = {
         trend = (perWeek > 0 ? '+' : '') + ui.fmtNum(perWeek) + ' kg/sem sur 4 sem.';
       }
     }
-    const kpi = (label, val, sub) =>
-      '<div class="kpi-box"><div class="label-xs" style="margin:0;">' + label + '</div><div class="kpi-val">' + val + '</div><div class="note" style="margin:0;">' + sub + '</div></div>';
-    const rows = log.slice().reverse().slice(0, 12).map((e) =>
+    const rows = log.slice().reverse().slice(0, this._allW ? log.length : 12).map((e) =>
       '<div class="list-row"><span class="mono">' + ui.fmtDate(e.date) + '</span>'
       + '<span style="display:flex;align-items:center;gap:10px;"><b class="mono">' + ui.fmtKg(e.kg) + ' kg</b>'
       + '<button type="button" class="btn-icon-close" aria-label="Supprimer" onclick="K.tabs.scanstats.removeWeight(\'' + e.date + '\')">' + K.icon('x') + '</button></span></div>'
     ).join('');
 
     return ''
-      + '<h2 class="section-title" style="margin-top:22px;">Corps</h2>'
-      + '<div class="kpi-grid">'
-      +   kpi('Poids actuel', ui.fmtKg(p.weight) + ' kg', trend || log.length + ' pesée(s)')
-      +   kpi('Depuis le début', (diff > 0 ? '+' : '') + ui.fmtKg(diff) + ' kg', log.length ? 'depuis le ' + ui.fmtDate(log[0].date) : '')
-      +   kpi('IMC', String(m.bmi).replace('.', ','), 'repère grossier, ignore la masse musculaire')
-      +   kpi('Métabolisme de base', m.bmr + ' kcal', 'au repos, estimation')
-      + '</div>'
+      + this.hero('Poids actuel', ui.fmtKg(p.weight), 'kg', trend, [
+          [(diff > 0 ? '+' : '') + ui.fmtKg(diff) + ' kg', log.length ? 'depuis le ' + ui.fmtDate(log[0].date) : 'depuis le début'],
+          [String(m.bmi).replace('.', ','), 'IMC (ignore le muscle)'],
+          [String(m.bmr), 'kcal au repos']])
       + '<div class="card"><div class="label-xs">Courbe de poids</div>'
       +   K.charts.line(log.map((e) => ({ label: ui.fmtDate(e.date).slice(0, 5), v: e.kg, tip: ui.fmtDate(e.date) + ' : ' + ui.fmtKg(e.kg) + ' kg' })), { fmt: (v) => K.ui.fmtNum(v) })
       +   '<p class="note">Le poids varie de ±1 kg d\'un jour à l\'autre (eau, sel, repas) : regarde la tendance sur plusieurs semaines.</p>'
@@ -209,7 +221,8 @@ K.tabs.scanstats = {
       +   '<button type="button" class="btn-primary" style="width:100%;" onclick="K.tabs.scanstats.addWeight()">Enregistrer la pesée</button>'
       +   '<p class="note">Conseil : pèse-toi le matin à jeun, dans les mêmes conditions.</p>'
       + '</div>'
-      + '<div class="card"><details class="why"><summary>Historique des pesées (' + log.length + ')</summary>' + (rows || '<p class="note">Aucune pesée.</p>') + '</details></div>';
+      + '<div class="card"><details class="why"' + (this._allW ? ' open' : '') + '><summary>Historique des pesées (' + log.length + ')</summary>' + (rows || '<p class="note">Aucune pesée.</p>')
+      + (log.length > 12 && !this._allW ? '<button type="button" class="link-btn" style="width:100%;margin-top:6px;" onclick="K.tabs.scanstats._allW=1;K.app.render()">Voir tout (' + log.length + ')</button>' : '') + '</details></div>';
   },
 
   mounted(p) { K.body.mountPhotos(p); },
@@ -230,8 +243,13 @@ K.tabs.scanstats = {
   removeWeight(date) {
     const p = K.profiles.active();
     if (p.weightLog.length <= 1) { K.ui.toast('Garde au moins une pesée.'); return; }
-    if (!window.confirm('Supprimer la pesée du ' + K.ui.fmtDate(date) + ' ?')) return;
+    const old = p.weightLog.find((e) => e.date === date);
+    if (!old) return;
     K.profiles.removeWeight(p.id, date);
     K.app.render();
+    K.ui.undo('Pesée supprimée.', () => {
+      if (!p.weightLog.some((e) => e.date === date)) { p.weightLog.push(old); K.profiles._sortLog(p); K.db.save(); }
+      K.app.render();
+    });
   }
 };

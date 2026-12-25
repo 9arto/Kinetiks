@@ -9,18 +9,18 @@
 
 ## 2. Tests automatiques
 ```bash
-for t in engine sessions extras nutrition v09 v010 v012 v015 learn v0152 v016 v017 v018 v020 v021 v022 v023 v024 v025 v026 v027; do node tests/${t}_test.js; done
+for t in tests/*_test.js; do node "$t" > /dev/null || echo "ÉCHEC $t"; done
 ```
 ```bash
 for f in app/sw.js app/js/*.js app/js/*/*.js; do node --check "$f"; done
 ```
-- Les 10 suites doivent passer (la publication sur GitHub les relance et bloque si l'une échoue).
+- Toutes les suites doivent passer (34 en v0.37) (la publication sur GitHub les relance et bloque si l'une échoue).
 - Code qui touche la page (`document`, `window`) : protégé par `typeof document === 'undefined'` pour les tests node.
 
 ## 3. Audit d'interface (contraste, tailles, débordements)
 **Méthode rapide (depuis le 09/12/2026)** : `node tools/audit/run.js` fait les 4 passes en même temps dans un navigateur invisible au moteur de Safari (WebKit, Playwright 1.56.1, marche sur macOS 13), profil démo neuf, contrôle « texte illisible » compris, erreurs JS relevées. ~1 min 30. Rapport et captures des écrans en alerte : `app/_apercu/audit_out/` (`--shots` = tous les écrans, `--only=dark-390` = une passe). Installer l'outil la 1re fois : `cd tools/audit && npm install` (dossier `node_modules` non publié). Captures d'écrans précis : `node tools/audit/shot.js <dossier> light 390x844 "<js>|<nom>"`.
 
-Méthode manuelle (si l'outil ne marche pas) — dans le navigateur (aperçu « kinetiks », port 8765), console de la page :
+Méthode manuelle (si l'outil ne marche pas) — dans le navigateur (aperçu « kinetiks », port 8775), console de la page :
 ```js
 await new Promise((ok) => { const s = document.createElement('script'); s.src = '/_apercu/audit.js?' + Date.now(); s.onload = ok; document.head.appendChild(s); });
 window._R = null; kRunAll().then((r) => (window._R = r));
@@ -40,6 +40,15 @@ Seuils (tous à 0 problème, sauf exception notée) :
 - Nouvel écran ou nouvelle fenêtre : l'ajouter à la liste de `kRunAll()` dans `app/_apercu/audit.js`.
 
 - **Contrôles du thème** (champ `theme` de l'audit, v0.34) : `shape` bouton/pastille pas en capsule ou hauteur hors 36/40/44/48/56 · `font` bouton à 13,3 px ou < 13 px · `case` case à cocher native visible · `coupé` libellé de bouton ou texte court avec chiffre sur 2 lignes · `centre` texte d'un bouton décentré en hauteur (> 3 px) · `durée` transition de bouton hors .15/.25/.35 s · `déborde` texte plus large que son bouton (v0.34.3) · `chevauche` deux éléments touchables qui se recouvrent, ou deux capsules collées à moins de 4 px (v0.34.1) · `FENÊTRE : défile` pour une fenêtre marquée `data-noscroll`. Sur l'iPhone, vérifier aussi qu'ouvrir/fermer un bloc ne fait pas remonter la page (le navigateur de test ne reproduit pas ce bug). Le contrôle de départ injecte un faux défaut de chaque sorte et échoue s'il n'en voit pas un. Nouvel écran : utiliser les classes du thème (`btn-*`, `chip`, `segmented`, `label.tag`) et il est vérifié d'office.
+
+## 3 bis. Essais de panne (depuis la v0.37)
+Les tests et l'audit regardent l'appli quand tout va bien. À refaire dès qu'on touche à l'enregistrement, à l'import, au Club ou à une suppression ; un essai non fait se dit dans le rapport.
+- Mémoire pleine : aucun « Enregistré » affiché, message visible, export possible.
+- Restaurer sur le même téléphone, puis comparer champ par champ avant/après.
+- Fichier importé abîmé ou coupé : refusé, rien de modifié.
+- Données du Club mal formées : ignorées ou nettoyées.
+- Limites silencieuses : chercher `.slice(-`, `MAX`, `KEEP_DAYS` ; chacune efface-t-elle des données ?
+- Chaque écran de l'audit contient bien ce que dit son nom (`must(sélecteur, nombre)`).
 
 ## 4. Vérification à l'œil (captures)
 - Écrans modifiés, en sombre et en clair, en 390 × 844 et 375 × 667.

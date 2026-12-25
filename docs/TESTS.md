@@ -36,4 +36,5 @@ Commande qui lance tout : voir `VERIFS.md`, partie 2.
 - `node tests/v035_test.js` (réorganiser la séance, pastille « Séance en cours »)
 - `node tests/v036_test.js` (barre du bas réduite)
 - `node tests/v0363_test.js` (mise à jour : anciens caches de Kinetiks supprimés, ceux des autres applis gardés)
+- `node tests/v037_test.js` (calendrier, mémoire pleine, restauration, fichiers et Club contrôlés, annulations, photos en zip, limites d'historique)
 - `tests/cloud_fake.js` = faux serveur Club pour tester sans Firebase.

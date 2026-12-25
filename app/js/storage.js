@@ -62,7 +62,16 @@ K.db = {
   },
 
   save() {
-    return K.SafeStorage.setItem(K.STORAGE_KEY, JSON.stringify(this.data));
+    const text = JSON.stringify(this.data);
+    let ok = K.SafeStorage.setItem(K.STORAGE_KEY, text);
+    if (!ok && K.SafeStorage.persistent) {
+      // Mémoire pleine : on libère d'abord la copie d'avant restauration si elle est périmée (> 7 jours), puis on réessaie.
+      if (K.backup && K.backup.dropExpired && K.backup.dropExpired()) ok = K.SafeStorage.setItem(K.STORAGE_KEY, text);
+    }
+    // v0.37 : une écriture ratée se voit toujours (bandeau), quel que soit l'écran.
+    this.full = !ok && K.SafeStorage.persistent;
+    if (K.storageAlert) K.storageAlert.set(this.full);
+    return ok;
   },
 
   /* Remet n'importe quel objet en forme (données anciennes ou importées). */

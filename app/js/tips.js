@@ -1,7 +1,8 @@
 /* ============================================================================
    Kinetiks — ASTUCES AU PREMIER USAGE (v0.30.3)
-   Une petite bulle la première fois qu'on ouvre un écran, une seule à la fois,
-   puis plus jamais. Rien ne bloque : on peut continuer sans la fermer.
+   Une carte en tête d'écran la première fois qu'on l'ouvre, puis plus jamais.
+   v0.37 : dans la page (elle ne recouvre plus rien) ; en séance, bulle flottante.
+   Rien ne bloque : on peut continuer sans la fermer.
    « Revoir les astuces » dans le profil les remet à zéro.
    Données : p.tips = { seen: { clé: 1 }, off: true|undefined }
    ============================================================================ */
@@ -12,7 +13,7 @@ K.tips = {
     today: ['sun', 'Ce que tu as à faire aujourd\'hui : séance ou repos, ta semaine, tes chiffres. Sur la carte de séance, « Ajuster » adapte le temps et la forme.'],
     programme: ['dumbbell', 'Ta semaine d\'entraînement. Touche le nom d\'un exercice pour voir le mouvement, et « Mes séances » pour créer les tiennes.'],
     nutrition: ['utensils', 'Note tes repas ici. L\'objectif du jour tient compte de tes séances et de ton cardio.'],
-    scanstats: ['chart-line', 'Poids, records, mensurations et médailles. Pèse-toi 1 à 2 fois par semaine, à jeun : c\'est la tendance qui compte.'],
+    scanstats: ['chart-line', 'Trois vues : Force, Corps et Cardio. Pèse-toi 1 à 2 fois par semaine, à jeun : c\'est la tendance qui compte.'],
     club: ['users', 'Le fil de tes amis, le classement du mois et les séances ensemble. Ton poids n\'est jamais partagé.'],
     profil: ['user', 'Tout se règle ici : jours, temps, matériel, douleurs, onglets affichés et thème.'],
     live: ['play', 'Règle la charge et les répétitions, puis touche « Série faite » : le repos démarre seul. Le bouton … en haut à droite ajoute ou remplace un exercice.']
@@ -40,9 +41,13 @@ K.tips = {
     if (!p || typeof document === 'undefined') return;
     const key = this.keyFor(p);
     const cur = document.getElementById('tipBubble');
-    if (cur && cur.dataset.k !== key) this.hide();
+    const id = p.id + '|' + key;
+    if (this._cur && this._cur !== id) this._cur = null;
+    if (cur && cur.dataset.k !== key) cur.remove();
     if (!key) return;
-    this._t = setTimeout(() => this.show(p, key), 700);
+    if (key === 'live') { this._t = setTimeout(() => this.show(p, key), 700); return; }
+    // L'écran vient d'être redessiné : la carte en cours est remise à sa place.
+    if (this._cur === id) { if (!cur) this.build(key); } else this.show(p, key);
   },
 
   blocked() {
@@ -55,23 +60,29 @@ K.tips = {
     const d = this.data(p);
     if (d.off || d.seen[key]) return;
     if (this.blocked()) { this._t = setTimeout(() => this.show(p, key), 1500); return; }
+    this._cur = p.id + '|' + key;
     d.seen[key] = 1; // vue une fois = vue : on ne la repropose pas
     K.db.save();
+    this.build(key);
+  },
+
+  build(key) {
     const [ico, txt] = this.LIST[key];
     const el = document.createElement('div');
     el.id = 'tipBubble';
-    el.className = 'tip-bubble' + (key === 'live' ? ' top' : '');
+    el.className = 'tip-bubble' + (key === 'live' ? ' top' : ' inline');
     el.dataset.k = key;
     el.setAttribute('role', 'status');
     el.innerHTML = '<span class="tip-ico">' + K.icon(ico) + '</span>'
-      + '<div class="tip-body"><p>' + K.ui.esc(txt) + '</p>'
+      + '<div class="tip-body"><p>' + K.ui.esc(txt).replace(/ ([:;?!»])/g, '\u00a0$1') + '</p>'
       + '<div class="tip-actions"><button type="button" class="btn-link" onclick="K.tips.stop()">Ne plus afficher</button>'
       + '<button type="button" class="btn-primary tip-ok" onclick="K.tips.hide()">OK</button></div></div>';
+    if (key !== 'live') { document.getElementById('app').prepend(el); return; }
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('on'));
   },
 
-  hide() { const el = document.getElementById('tipBubble'); if (el) el.remove(); },
+  hide() { this._cur = null; const el = document.getElementById('tipBubble'); if (el) el.remove(); },
   stop() {
     const p = K.profiles.active();
     if (p) { this.data(p).off = true; K.db.save(); }

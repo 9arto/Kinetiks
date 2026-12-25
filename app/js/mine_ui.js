@@ -134,12 +134,13 @@ K.mineUi = {
   del(id) {
     const p = K.profiles.active(), t = K.mine.get(p, id);
     if (!t || !window.confirm('Supprimer « ' + t.name + ' » de Mes séances ? Les séances déjà faites restent dans l\'historique.')) return;
+    const i = p.mine.indexOf(t);
     K.mine.remove(p, id);
     K.db.save();
     this._ed = null;
     K.ui.closeSheet();
     K.app.render();
-    K.ui.toast('Séance supprimée.');
+    K.ui.undo('Séance supprimée.', () => K.ui.putBack(p.mine, t, i));
   },
   dup(id) {
     const p = K.profiles.active(), t = K.mine.duplicate(p, id);

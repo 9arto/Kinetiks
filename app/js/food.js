@@ -94,7 +94,7 @@ K.food = {
     if (!raw || typeof raw !== 'object') return out;
     Object.keys(raw.days || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(raw.days[d])).forEach((d) => {
       const l = raw.days[d].filter((e) => e && typeof e.name === 'string').slice(0, 80).map((e) => ({
-        id: typeof e.id === 'string' ? e.id.slice(0, 20) : 'f_' + Math.random().toString(36).slice(2, 8),
+        id: typeof e.id === 'string' && /^[\w-]{1,20}$/.test(e.id.slice(0, 20)) ? e.id.slice(0, 20) : 'f_' + Math.random().toString(36).slice(2, 8),
         name: e.name.slice(0, 60), g: num(e.g, 5000), meal: Number.isInteger(e.meal) && e.meal >= 0 && e.meal < 5 ? e.meal : 0,
         code: str(e.code, 16, /^c?\d{1,14}$/), grp: str(e.grp, 6, /^\d+$/), cat: str(e.cat, 80, /^[a-z]{2}:[\w-]+$/),
         kcal: num(e.kcal, 9000), prot: num(e.prot, 1000), carb: num(e.carb, 1000), fat: num(e.fat, 1000),
@@ -130,7 +130,7 @@ K.food = {
     const brand = Array.isArray(p.brands) ? p.brands.join(', ') : (p.brands || '');
     const cats = Array.isArray(p.categories_tags) ? p.categories_tags.filter((c) => /^[a-z]{2}:[\w-]+$/.test(c)) : [];
     return {
-      code: String(code || p.code || ''),
+      code: String(code || p.code || '').replace(/\D/g, ''),
       name: String(p.product_name_fr || p.product_name || 'Produit sans nom').trim().slice(0, 60),
       brand: brand.replace(/(^|, )xx:/g, '$1').slice(0, 40),
       per: { kcal: kcal, prot: n.proteins_100g, carb: n.carbohydrates_100g, fat: n.fat_100g, fib: n.fiber_100g, sug: n.sugars_100g, salt: n.salt_100g },
@@ -767,15 +767,15 @@ K.food = {
     const esc = K.ui.esc;
     const o = K.ui.options;
     const auto = N.settings(Object.assign({}, p, { nutri: Object.assign({}, n, { goal: 'auto' }) })).goalKey;
-    const goals = Object.assign({ auto: 'Automatique d\'après mon programme (' + N.GOALS[auto].label.toLowerCase() + ')' }, Object.fromEntries(Object.keys(N.GOALS).map((k) => [k, N.GOALS[k].label])));
+    const goals = Object.assign({ auto: 'Automatique (' + N.GOALS[auto].label.toLowerCase() + ')' }, Object.fromEntries(Object.keys(N.GOALS).map((k) => [k, N.GOALS[k].label])));
     const rates = { '': 'Recommandé', 0.25: '0,25 kg / semaine (doux)', 0.5: '0,5 kg / semaine', 0.75: '0,75 kg / semaine', 1: '1 kg / semaine (rapide)' };
     K.ui.openSheet('<div class="card-header"><div class="section-title" style="margin:0;">Mes objectifs nutrition</div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="form-row"><label class="label-xs">Objectif</label><select id="ng_goal">' + o(goals, n.goal) + '</select></div>'
-      + '<div class="grid-2 form-row"><div><label class="label-xs">Rythme</label><select id="ng_rate">' + o(rates, n.rate == null ? '' : n.rate) + '</select></div>'
-      + '<div><label class="label-xs">Poids visé (kg, opt.)</label><input id="ng_target" type="text" inputmode="decimal" autocomplete="off" value="' + (n.targetWeight ? K.ui.fmtNum(n.targetWeight) : '') + '"></div></div>'
-      + '<div class="grid-2 form-row"><div><label class="label-xs">Repas par jour</label><select id="ng_meals">' + o({ 3: '3 repas', 4: '3 repas + collation', 5: '3 repas + 2 collations' }, n.meals) + '</select></div>'
-      + '<div><label class="label-xs">Régime</label><select id="ng_diet">' + o(N.DIETS, n.diet) + '</select></div></div>'
+      + '<div class="form-row"><label class="label-xs">Rythme</label><select id="ng_rate">' + o(rates, n.rate == null ? '' : n.rate) + '</select></div>'
+      + '<div class="form-row"><label class="label-xs">Poids visé (kg, facultatif)</label><input id="ng_target" type="text" inputmode="decimal" autocomplete="off" value="' + (n.targetWeight ? K.ui.fmtNum(n.targetWeight) : '') + '"></div>'
+      + '<div class="form-row"><label class="label-xs">Repas par jour</label><select id="ng_meals">' + o({ 3: '3 repas', 4: '3 repas + collation', 5: '3 repas + 2 collations' }, n.meals) + '</select></div>'
+      + '<div class="form-row"><label class="label-xs">Régime</label><select id="ng_diet">' + o(N.DIETS, n.diet) + '</select></div>'
       + '<div class="label-xs">J\'évite (allergie, intolérance, goût)</div><div class="tag-row" style="margin-bottom:12px;">'
       + Object.keys(N.AVOID).map((k) => '<label class="tag" style="cursor:pointer;"><input type="checkbox" class="ng_avoid" value="' + k + '"' + (n.avoid.includes(k) ? ' checked' : '') + '> ' + esc(N.AVOID[k]) + '</label>').join('') + '</div>'
       + '<button type="button" class="btn-primary" style="width:100%;" onclick="K.food.saveGoals()">Enregistrer</button>'

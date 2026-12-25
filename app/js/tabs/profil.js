@@ -38,7 +38,6 @@ K.tabs.profil = {
       : '<span class="tag">aucune clé</span>';
 
     return ''
-      + '<p class="section-sub">Tes préférences d\'entraînement, tes infos et tes sauvegardes.</p>'
       + this.prefsCard(p)
       + this.tabsCard(p)
 
@@ -102,7 +101,7 @@ K.tabs.profil = {
       +     '<label class="btn-secondary" style="cursor:pointer;">︎ Importer<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)"></label>'
       +   '</div>'
       +   '<p class="note">Exporte régulièrement : si les données du navigateur sont effacées, c\'est ta seule copie. Garde le fichier dans Fichiers / iCloud Drive. '
-      +   'Dernier export : ' + (K.db.data.lastExportAt ? K.ui.fmtDate(K.db.data.lastExportAt.slice(0, 10)) : 'jamais') + '. Les photos ne sont pas dans l\'export.</p>'
+      +   'Dernier export : ' + (K.db.data.lastExportAt ? K.ui.fmtDate(K.db.data.lastExportAt.slice(0, 10)) : 'jamais') + '. Les photos n\'y sont pas : copie à part dans Progrès, Corps.</p>'
       + '</div>'
 
       + '<div class="card">'
@@ -119,7 +118,7 @@ K.tabs.profil = {
       + (K.myEx ? '<div class="card-header" style="margin:12px 0 0;"><div><div class="label-xs" style="margin:0;">Mes exercices</div>'
       +   '<div class="note" style="margin:2px 0 0;">' + (K.myEx.list(p).length ? K.myEx.list(p).length + ' créé' + (K.myEx.list(p).length > 1 ? 's' : '') + ' par toi' : 'Une machine qui manque ? Crée-la') + '</div></div>'
       +   '<button type="button" class="btn-secondary" onclick="K.myExUi.manage()">Gérer</button></div>' : '') + '</div>'
-      + '<p class="note" style="text-align:center;">Kinetiks · version 0.36.3</p>'
+      + '<p class="note" style="text-align:center;">Kinetiks · version 0.37.0</p>'
       + '<p class="note" style="text-align:center;font-size:11px;">' + K.ui.esc(K.exImages.CREDIT) + ' Schéma des muscles : MuscleMap (MIT). Photos : free-exercise-db (domaine public). Icônes : Lucide (ISC).</p>';
   },
 

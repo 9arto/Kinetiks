@@ -149,6 +149,7 @@ window.toggleProfile = () => {
 window.switchTab = (tab) => {
   if (!K.tabs[tab]) return;
   if (K.state.tab !== tab) K.ui.haptic();
+  if (tab === 'programme') K.state.trainView = 'prog'; // l'onglet ouvre toujours le programme (calendrier : K.calUi.open)
   K.state.tab = tab;
   K.app.render();
   window.scrollTo(0, 0);
@@ -217,7 +218,7 @@ K.update = {
     }).catch(() => {});
   },
   show() {
-    if (document.getElementById('updateBar')) return;
+    if (document.getElementById('updateBar') || document.getElementById('fullBar')) return;
     const p = K.profiles.active();
     const bar = document.createElement('div');
     bar.id = 'updateBar';
@@ -244,6 +245,27 @@ K.update = {
     const bar = document.getElementById('updateBar');
     if (bar) bar.remove(); // reviendra au prochain lancement de l'appli (ou à la version suivante)
     document.body.classList.remove('has-update');
+  }
+};
+
+/* ----- Mémoire pleine (v0.37) : bandeau qui reste tant que rien ne s'enregistre ----- */
+K.storageAlert = {
+  set(full) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const old = document.getElementById('fullBar');
+    if (!full) { if (old) { old.remove(); document.body.classList.remove('has-update'); } return; }
+    if (old) return;
+    if (K.update) K.update.later(); // un seul bandeau à la fois : celui-ci est plus urgent
+    const bar = document.createElement('div');
+    bar.id = 'fullBar';
+    bar.className = 'update-bar full-bar';
+    bar.setAttribute('role', 'alert');
+    bar.innerHTML = '<div class="update-ico">' + K.icon('triangle-alert') + '</div>'
+      + '<div class="update-txt"><b>Rien ne s\'enregistre</b><span>Mémoire pleine. Exporte avant de fermer l\'appli.</span></div>'
+      + '<button type="button" class="btn-primary update-btn" onclick="K.backup.exportJSON()">Exporter</button>';
+    document.body.appendChild(bar);
+    document.body.classList.add('has-update');
+    requestAnimationFrame(() => bar.classList.add('show'));
   }
 };
 

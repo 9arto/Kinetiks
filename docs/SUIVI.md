@@ -1,5 +1,14 @@
 # Suivi
 
+## 25/12/2026 — v0.37.0 : calendrier, fiabilité, suppressions annulables (PAS publiée)
+- Demande de Jérémy : audit complet, améliorations partout, calendrier des séances à la place de l'historique (mois et année). Les 4 lots proposés sont codés.
+- **Fiabilité** : mémoire du téléphone pleine = message qui reste à l'écran avec « Exporter » (avant, une séance pouvait être annoncée enregistrée sans l'être) ; restaurer garde la santé et les réglages du téléphone ; copie de secours vérifiée avant de remplacer ; fichier importé et données du Club contrôlés.
+- **Calendrier** (`js/tabs/history_cal.js`) : mois et année, détail d'un jour, séance oubliée, correction d'une séance.
+- **Organisation** : Progrès en 3 parties (Force, Corps, Cardio). **Confort** : « Annuler » après une suppression, copie des photos en zip, suppression du compte Club.
+- Limites d'historique relevées : cardio 300 → 3000, mobilité 200 → 3000, séances cardio perso 30 → 300.
+- Vérifié : 34 suites, audit d'interface 4 passes x 145 écrans, `audit_moteur.js` (17 232 profils, aucun chiffre pire qu'en v0.25) et `audit_progression.js` (912 profils, 0 problème), captures regardées.
+- **Pas testé** : vrai iPhone, vrai serveur Firebase (suppression du compte, nouvelles règles). Copie d'avant : `sauvegardes/2026-12-25_avant_v0.37/`.
+
 ## 25/12/2026 — v0.36.3 : ne plus effacer le hors-ligne des autres applis (en ligne)
 - Kinetiks et En soi partagent le site 9arto.github.io, donc la même liste de caches. À chaque mise à jour, Kinetiks supprimait aussi la copie hors-ligne d'En soi (pas ses données). `app/sw.js` ne supprime plus que les caches `kinetiks-…`.
 - Vérifié : 33 suites (nouvelle : `v0363`, qui échoue bien sur l'ancien code), activation réelle dans WebKit (cache `en-soi-v0.14.0` gardé avec son contenu, `kinetiks-v0.36.2` supprimé, images gardées), audit 4 passes x 130 écrans à 0 alerte. Pas testé sur l'iPhone. Copie d'avant : `sauvegardes/v0362_avant_v0363/`.

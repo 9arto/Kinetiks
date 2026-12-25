@@ -165,10 +165,11 @@ K.myDishes = {
   del() {
     const d = this._d;
     if (!d || !d.id || !window.confirm('Supprimer « ' + d.name + ' » ? Ce qui est déjà dans ton journal ne change pas.')) return;
-    this.remove(K.profiles.active(), d.id);
+    const p = K.profiles.active(), i = this.list(p).findIndex((x) => x.id === d.id), old = this.list(p)[i];
+    this.remove(p, d.id);
     K.db.save();
     this._d = null;
-    K.ui.toast('Plat supprimé.');
     K.food.openAdd();
+    if (old) K.ui.undo('Plat supprimé.', () => { K.ui.putBack(this.list(p), old, i); const b = document.getElementById('myDishesBox'); if (b) b.innerHTML = this.section(p); });
   }
 };

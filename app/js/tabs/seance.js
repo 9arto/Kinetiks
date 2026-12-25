@@ -69,31 +69,12 @@ K.tabs.seance = {
       +     ' onclick="K.tabs.seance.start(' + di + ')">' + K.icon('play') + 'Démarrer la séance (~' + K.tabs.today.preview(p, day, K.program.prefs(p).minutes).est + ' min)</button>'
       +   '<p class="note">↑ = charge augmentée : la dernière fois, tu as atteint le haut de la fourchette sur toutes les séries.</p>'
       + '</div>'
-      + this.historyCard(p)
+      + K.calUi.link(p)
       + this.timerCard();
   },
   timerCard() {
     return '<div class="card"><div class="label-xs">Minuteur libre</div>'
       + '<div class="grid-4">' + [60, 90, 120, 180].map((s) => '<button type="button" class="btn-secondary" onclick="K.timer.start(' + s + ')">' + K.tabs.programme.fmtRest(s) + '</button>').join('') + '</div></div>';
-  },
-
-  historyCard(p) {
-    const esc = K.ui.esc;
-    const list = p.sessions.slice().reverse().slice(0, 15);
-    const rows = list.map((s) => {
-      const sm = K.sessions.summary(s);
-      return '<button type="button" class="list-row hist-row" onclick="K.tabs.seance.openDetail(\'' + s.id + '\')">'
-        + '<span style="min-width:0;text-align:left;"><b>' + esc(s.dayName) + '</b>' + (s.byCoach ? ' <span class="ai-mark" title="Modifiée par le coach IA">' + K.icon('sparkles') + 'coach</span>' : '') + (s.mine ? ' <span class="tag hist-mine">Ma séance</span>' : '') + '<br><span class="note mono" style="margin:0;">' + K.ui.fmtDate(s.date) + ' · ' + sm.minutes + ' min</span></span>'
-        + '<span class="mono" style="text-align:right;white-space:nowrap;">' + sm.sets + ' série' + (sm.sets > 1 ? 's' : '') + '<br><span class="note" style="margin:0;">' + K.ui.fmtNum(sm.volume / 1000, 1) + ' t</span></span></button>';
-    }).join('');
-    // v0.27 : repliée par défaut (gain de place dans Entraînement), ouverte d'un toucher, état gardé pendant la visite.
-    const n = p.sessions.length, last = list[0];
-    const head = '<span class="hist-sum-t"><span class="label-xs" style="margin:0;">Historique</span>'
-      + '<span class="note" style="margin:0;">' + n + ' séance' + (n > 1 ? 's' : '') + (last ? ' · dernière ' + K.ui.fmtDate(last.date) : '') + '</span></span>'
-      + '<span class="hist-chev">' + K.icon('chevron-down') + '</span>';
-    if (!rows) return '<div class="card"><div class="label-xs">Historique</div><p class="note">Aucune séance enregistrée pour l\'instant.</p></div>';
-    return '<details class="card hist-fold"' + (K.state.histOpen ? ' open' : '') + ' ontoggle="K.state.histOpen=this.open">'
-      + '<summary class="hist-sum" onclick="K.motion.details(event, this.parentNode)">' + head + '</summary><div class="hist-body">' + rows + '</div></details>';
   },
 
   pick(v) { this._pickDay = Number(v); K.app.render(); },
@@ -764,7 +745,8 @@ K.tabs.seance = {
     K.ui.openSheet(''
       + ''
       + '<div class="sum-ico" style="text-align:center;margin-top:6px;">' + K.icon(prs.length ? 'trophy' : 'circle-check', 'ico-xl') + '</div>'
-      + '<div class="section-title" style="text-align:center;">Séance enregistrée</div>'
+      + '<div class="section-title" style="text-align:center;">' + (K.db.full ? 'Séance pas encore enregistrée' : 'Séance enregistrée') + '</div>'
+      + (K.db.full ? '<div class="error-box" style="display:block;">La mémoire du téléphone est pleine. Exporte ta sauvegarde avant de fermer l\'appli.<button type="button" class="btn-primary" style="width:100%;margin-top:10px;" onclick="K.backup.exportJSON()">Exporter la sauvegarde</button></div>' : '')
       + '<div class="grid-3" style="margin:12px 0;">' + box(sm.minutes + ' min', 'durée', sm.minutes, 0, ' min') + box(sm.sets, 'séries', sm.sets, 0, '') + box(K.ui.fmtNum(sm.volume / 1000, 1) + ' t', 'volume', Math.round(sm.volume / 100) / 10, 1, ' t') + '</div>'
       + (prs.length
         ? '<div class="card"><div class="label-xs" style="color:var(--green);">Nouveaux records (1RM estimé)</div>'
@@ -799,20 +781,26 @@ K.tabs.seance = {
       + '<span class="pr-v sets-v">' + it.log.map((l) => '<span>' + (l.kg ? K.ui.fmtNum(l.kg) + ' kg × ' : '') + l.reps + (it.unit === 's' ? ' s' : '') + '</span>').join('') + '</span></div>').join('');
     K.ui.openSheet(''
       + '<div class="card-header"><div><div class="section-title" style="margin:0;">' + esc(s.dayName) + '</div>'
-      + '<div class="note" style="margin:2px 0 0;">' + K.ui.fmtDate(s.date) + ' · ' + sm.minutes + ' min · ' + sm.sets + ' séries · ' + K.ui.fmtNum(sm.volume / 1000, 1) + ' t</div></div>'
+      + '<div class="note" style="margin:2px 0 0;">' + K.ui.fmtDate(s.date) + (sm.minutes ? ' · ' + sm.minutes + ' min' : '') + ' · ' + sm.sets + ' séries · ' + K.ui.fmtNum(sm.volume / 1000, 1) + ' t</div></div>'
       + '<button type="button" class="btn-icon-close" aria-label="Fermer" onclick="closeSheet()">' + K.icon('x') + '</button></div>'
       + '<div class="card" style="padding:4px 14px;">' + items + '</div>'
       + (s.note ? '<div class="rationale-box">' + esc(s.note) + '</div>' : '')
+      + '<div class="label-xs">Cette séance était…</div>'
+      + '<div class="segmented seg-3 rate-row" role="group" aria-label="Difficulté de la séance" style="margin-bottom:12px;">' + K.learn.RATINGS.map(([v, l]) => '<button type="button" class="' + (s.rating === v ? 'active' : '') + '" aria-pressed="' + (s.rating === v) + '" onclick="K.tabs.seance.rate(\'' + s.id + '\',\'' + v + '\')">' + l + '</button>').join('') + '</div>'
+      + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.calUi.fix(\'' + s.id + '\')">' + K.icon('pencil') + 'Corriger la séance</button>'
       + (K.mineUi ? '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.mineUi.saveFrom(\'' + s.id + '\')">' + K.icon('save') + (s.mine && K.mine.get(p, s.mine) ? 'Mettre à jour ma séance' : 'Enregistrer comme ma séance') + '</button>' : '')
       + '<button type="button" class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="K.story.share(\'' + s.id + '\')">' + K.icon('share') + 'Partager l\'image (story)</button>'
       + '<button type="button" class="btn-danger" style="width:100%;" onclick="K.tabs.seance.removeSession(\'' + s.id + '\')">Supprimer cette séance</button>');
   },
 
   removeSession(id) {
-    if (!window.confirm('Supprimer définitivement cette séance de l\'historique ?')) return;
-    K.sessions.remove(K.profiles.active(), id);
+    if (!window.confirm('Supprimer cette séance ? Tes records et tes statistiques seront recalculés sans elle.')) return;
+    const p = K.profiles.active(), s = p.sessions.find((x) => x.id === id);
+    K.sessions.remove(p, id);
+    K.club.onSessionEnd(p, null);
     K.ui.closeSheet();
     K.app.render();
+    if (s) K.ui.undo('Séance supprimée.', () => { if (K.sessions.putBack(p, s)) { K.club.onSessionEnd(p, null); K.app.render(); } });
   }
 };
 

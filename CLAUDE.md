@@ -19,10 +19,11 @@ Appli web de musculation (coach + séances + stats + club entre amis) d'un ami. 
 - `docs/PLAN.md` : options A/B/C, étapes, modèles, points de décision.
 - `docs/CLUB_FIREBASE.md` : guide pas à pas pour créer le serveur Firebase du Club. `firebase/firestore.rules` : règles de sécurité à coller.
 - `docs/RACCOURCI_SANTE.md` : récupérer les données de l'appli Santé (export zip, Raccourci iOS).
+- `tools/gestes/` : contrôle des gestes, animations et verre (`config.js` = réglages). Jamais publié.
 - `tools/gymday_to_kinetiks.py` : convertit un export GymDay (zip) en séances à ajouter (Importer). Fichiers produits dans `import_gymday/` (non publié, données perso).
 - `tools/build_ciqual.py` : régénère la table Ciqual de l'appli. `tools/build_gamelle.js` : régénère les plats Gamelle (lit le dossier voisin de Gamelle, sans le modifier). `tools/build_icons.js` : régénère les icônes (`app/js/data/icons.js`, Lucide, ISC). `tools/build_bodymap.js` : régénère le schéma des muscles (`app/js/data/body_shapes.js`, MuscleMap, MIT). `tools/build_drawings.js` : régénère les dessins (`app/img/wg/`, Workout Guide, CC BY-SA 4.0). `tools/v011_selection.js` + `v011_cues.js` : liste source des exercices v0.11.
 - `docs/EXERCICES_V011.md` : liste des 225 exercices validée.
-- `docs/SUIVI.md` : avancement daté, le plus récent en haut. **Très long : lire seulement les 60 premières lignes**, puis chercher un mot si besoin.
+- `docs/SUIVI.md` : avancement daté, le plus récent en haut. Lire les 30 premières lignes suffit pour reprendre. Avant la v0.34 : `docs/archives/` (chercher un mot).
 - `docs/DECISIONS.md` : décisions prises (long : chercher un mot).
 - `docs/QUESTIONS.md` : questions ouvertes.
 - `docs/IDEES.md` : fonctions mises de côté (coach IA, GymFit, compteur caméra) et comment les réactiver.

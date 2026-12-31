@@ -2342,3 +2342,10 @@ body.nav-min:not(.live) .timer-pill { bottom: calc(var(--nav-bottom) + 58px); }
 .stat-facts span { display: block; font-size: 12px; line-height: 1.3; color: var(--text-2); }
 /* Astuce posée dans la page : ne recouvre rien */
 .tip-bubble.inline { position: static; opacity: 1; transform: none; transition: none; max-width: none; margin: 0 0 12px; box-shadow: none; }
+
+/* v0.38.1 : la pastille de la barre glisse avec « translate » au lieu de « left » (même mouvement, sans recalcul de la page à chaque image)
+   et s'arrête vraiment quand « Réduire les animations » est activé (la règle de v0.31 était annulée plus bas). */
+.nav-lens { left: 3px !important; translate: calc(var(--i, 0) * 100%) 0; }
+body.nav-min .nav-lens { left: 2px !important; }
+.nav-lens.ready { transition: translate .45s cubic-bezier(.3, 1.25, .5, 1), width var(--nav-ease), height var(--nav-ease), top var(--nav-ease), transform .45s, opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .nav-lens.ready { transition: none; } .nav-lens.moving { transform: none; } }

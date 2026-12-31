@@ -2,7 +2,7 @@
 
 Le plus récent en haut. Avant la v0.34 : `docs/archives/SUIVI_jusqu_a_v0.33.md`.
 
-## 29/12/2026 — v0.38.1 : barre du bas et contrôle des gestes (prête, PAS publiée)
+## 29/12/2026 — v0.38.1 : barre du bas et contrôle des gestes (en ligne le 31/12/2026)
 - Pastille de la barre immobile avec « Réduire les animations » (elle bougeait encore) et plus fluide.
 - Outils : `tools/gestes/` ajouté ; l'audit mesure aussi les écrans qui entrent en fondu ; `docs/VERIFS.md` réduit au propre à Kinetiks.
 - Vérifié : 35 suites, audit 4 passes à 0 alerte, gestes à 0 défaut, 16 faux défauts tous vus. Pas testé : vrai iPhone. Copie d'avant : `sauvegardes/2026-12-29-avant-controles/`.
